@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+import sys
+from molbar import Barcode
+
+if __name__ == "__main__":
+
+    print(Barcode(sys.argv[1]).barcode)

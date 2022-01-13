@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+
+import numpy as np
+import os
+from barcodes.connectivity_barcode import Connectivity
+from barcodes.chirality_barcode import Chirality_Barcode
+from molecules.molecule import Molecule
+from molecules.xyz_file import XYZ
+
+class Barcode:
+    """
+    Class to calculate the barcode of a given molecule.
+
+    Args:
+        _path_to_file (str): path to .xyz file. Defaults to "coord.xyz"
+        molecule (Molecule): molecule as Molecule object to calculate barcode for.
+        connectivity (list): connectivity barcode
+        stereocenter (list): stereocenter barcode
+        cistrans_ring (list): cis/trans barcode for rings
+        cistrans_double_bond (list): cis/trans barcode for double bonds
+        barcode (list): concatenated barcodes
+    """
+    def __init__(self, path="coord.xyz", geometry = None, elements = None) -> None:
+        """
+        Constructs all the necassary attributes for the Barcode object.
+        Either path to .xyz file or geometry and elements as np.ndarray must be given.
+
+        Args:
+            path (str, optional): path to .xyz file. Defaults to "coord.xyz".
+            geometry (np.ndarray, optional): cartesian coordinates of molecule. Defaults to None.
+            elements (np.ndarray, optional): elements of atoms in molecule . Defaults to None.
+        """        
+
+        self._path_to_file = path
+
+        if isinstance(geometry, np.ndarray) == False and isinstance(elements, np.ndarray) == False:
+
+            n_atoms, geometry, elements = XYZ(self._path_to_file).read_file()
+
+        else:
+
+            n_atoms = len(elements)
+            
+        self.molecule = Molecule(geometry, elements, n_atoms, Detect_Rings_and_Double_Bonds=True)
+
+        self.connectivity = Connectivity(self.molecule).calculate_barcode()
+
+        chirality = Chirality_Barcode(self.molecule)
+
+        self.stereocenter = chirality.stereocenter_barcode
+
+        self.cistrans_ring = chirality.cistrans_ring_barcode
+
+        self.cistrans_double_bond = chirality.cistrans_double_bond_barcode
+
+        self.barcode = " ".join([str(x) for x in self.connectivity]) + " | " + " ".join([str(x) for x in self.stereocenter]) + " | " + " ".join([str(x) for x in self.cistrans_ring]) + " | " + " ".join([str(x) for x in self.cistrans_double_bond])
+
+
+if __name__ == '__main__':
+
+    import sys
+
+    #path = os.path.join(os.path.dirname(__file__), '..', 'data', "isomers",  "e_3_hexene.xyz")
+
+    print(Barcode(sys.argv[1]).barcode)
