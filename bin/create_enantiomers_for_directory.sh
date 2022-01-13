@@ -2,17 +2,10 @@
 
 for n in *.xyz ; do
 
-    dirname=$(echo $n | sed "s/\.xyz//g")
+    filename=$(echo $n | sed "s/\.xyz//g")
 
-    mkdir $dirname
+    create_enantiomer.py $n > $filename_enantiomer.xyz
 
-    mv $n $dirname/coord.xyz
-
-    cd $dirname
-
-    create_enantiomer.py coord.xyz
-
-    cd ..
 done
     
 

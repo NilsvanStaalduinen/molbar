@@ -34,14 +34,21 @@ This package provides an implementation of a molecular barcode as a molecular re
 1.  Edit .bashrc in your home directory and add the following two lines:
 
     ```bash
-    export PATH="/path/to/dir/molecular_barcode/bin:$PATH"
-    export PYTHONPATH="/path/to/dir/molecular_barcode/src:$PYTHONPATH"
+    export PATH="/path/to/dir/molbar/bin:$PATH"
+    export PYTHONPATH="/path/to/dir/molbar/src:$PYTHONPATH"
     ```
     To source your .bashrc, simply type
 
     ```bash
     source ~/.bashrc
     ```
+1. If using a virtual enviroment, add those lines also to the activate file in /path/to/venv/bin/
+   
+   ```bash
+    export PATH="/path/to/dir/molbar/bin:$PATH"
+    export PYTHONPATH="/path/to/dir/molbar/src:$PYTHONPATH"
+    ```
+
 
 
 ### Commandline Usage
