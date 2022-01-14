@@ -1,4 +1,3 @@
-![header](imgs/header.jpg)
 
 # MolecularBarcode
 
