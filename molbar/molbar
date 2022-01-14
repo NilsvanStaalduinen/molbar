@@ -1,0 +1,7 @@
+#/bin/bash
+
+MOLBAR_DIR=$(builtin cd $dir; pwd)
+
+source $MOLBAR_DIR/molbar/venv/bin/activate
+
+barcode.py $1

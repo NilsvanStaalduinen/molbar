@@ -1,0 +1,285 @@
+import os
+import numpy as np
+import json
+from ase import Atoms
+from dscribe.descriptors import SOAP
+from molecules.coordination_numbers import Coordination
+from geometrical_object.vector import Vector
+from geometrical_object.xyz import Geometry_in_XYZ
+from geometrical_object.zmatrix import Geometry_in_ZMatrix
+from molecules.molecular_graph import MolecularGraph
+
+atomic_charges_in_pse = {
+
+        "H": 1, "D": 1, "He": 2, 
+        "Li": 3,"Be": 4,"B": 5,"C": 6,"N": 7,"O": 8,"F": 9,"Ne": 10,
+        "Na": 11,"Mg": 12, "Al": 13, "Si": 14,"P": 15,"S": 16,"Cl": 17,"Ar": 18, 
+        "K": 19, "Ca": 20, "Br": 35 
+        
+        }
+
+class Molecule:
+    """
+    A class to represent molecule containing all important attributes of a molecule like coordinates, 
+    elements or the represenation as a graph, for example.
+
+    Args:
+            geometry (np.ndarray): cartesian coordinates of the molecule
+            elements (np.ndarray): chemical elements of the atoms in the molecule
+            n_atoms (int): number of atoms in the molecule
+            cn_matrix (np.ndarray): matrix representing the bonded atomis
+            graph (dict): graph represanting the molecule
+            ring (list): list of list, representing a ring and the atoms in that ring with their indices.
+            double_bonds: list of list containing indices of carbon atoms that are part of a C=C double bond
+
+    Methods:
+            as_graph(): Calculates the molecular graph for a given geometry and elements in a given molecule.
+            get_atomic_charges():  Gets nuclei charges for each atom in molecule as list.
+            calculate_coordination_numbers(): Calculates coordination number for each atom in input geometry.
+            detect_rings(): Detects atomic rings in molecular graph.
+            atom_in_ring(i: int): Checks if ith atom is part of same ring system of the molecule.
+            detect_geometry(): Identifies one the ideal geometries that is most similiar input geomtry with first atom in geometry is the center atom.
+            idealize_geometry(): Transforms the input geometry to a geometry with ideal angles and dihedrals.
+            calculate_chirality_index(integer: bool): Calculates the chirality index for a given atom in a molecule. 
+
+    """
+
+    def __init__(self, geometry: np.ndarray , elements: np.ndarray, n_atoms: int, Detect_Rings_and_Double_Bonds = False) -> None :
+        """
+        Constructs all the necassary attributes for the molecule object. 
+
+        Args:
+            geometry (np.ndarray): cartesian coordinates of the molecule
+            elements (np.ndarray): chemical elements of the atoms in the molecule
+            n_atoms (int): number of atoms in the molecule
+            Detect_Rings_and_Double_Bonds (bool, optional): If true, ring and double bonds in molecule are automatically detected. Defaults to False.
+        """
+        self.geometry = geometry
+
+        self.elements = elements
+
+        self.n_atoms = n_atoms
+
+        self.cn_matrix = Coordination(self.geometry, self.elements).calculate_coordination_number_matrix()
+
+        self.graph = self.as_graph()
+
+        if Detect_Rings_and_Double_Bonds == True:
+
+            self.rings = self.detect_rings()
+
+            self.double_bonds = self.detect_double_bonds()
+
+
+    def as_graph(self) -> dict:
+        """
+        Calculates the molecular graph for a given geometry and elements in a given molecule.
+
+        Returns:
+            dict: graph representing the atoms that form a bond, key atom forms a bond with the atom 
+            representated as indices in the corresponding list
+        """        
+
+        molecule_graph = {i:[x[0] for x in np.argwhere(self.cn_matrix[i] == 1)] for i in range(self.n_atoms)}
+
+        return molecule_graph
+
+    def get_atomic_charges(self) -> None:
+
+        """
+        Gets nuclei charges for each atom in molecule as list.
+        """        
+
+        charges = np.array([atomic_charges_in_pse[element] for element in self.elements])
+
+        self.atomic_charges = charges
+
+    def calculate_coordination_numbers(self) -> None:
+        """
+        Calculates coordination number for each atom in input geometry.
+        """        
+
+        coordination_numbers =  np.array([np.sum(row) for row in self.cn_matrix])
+
+        self.coordination_numbers = coordination_numbers
+
+
+    def detect_rings(self) -> list:
+        """
+        Detects atomic rings in molecular graph. 
+
+        Returns:
+            list: list of list, representing a ring and the atoms in that ring with their indices. 
+        """        
+
+        return MolecularGraph(self.graph).detect_unique_cycle()
+
+    def detect_double_bonds(self) -> list:
+        """
+        Detects the carbon atoms that are part of a C=C double bond in the given molecule. 
+        Returns:
+            list:  list of list containing indices of carbon atoms that are part of a C=C double bond
+        """        
+
+        selected_carbons = [i for i in range(self.n_atoms) if (self.elements[i] == "C") and (len(self.graph[i]) == 3) and (self.atom_in_ring(i) == False)]
+
+        filtered_graph = [self.graph[i] for i in selected_carbons]
+
+        double_bonds = []
+
+        for i in range(len(filtered_graph)):
+
+            for bonded_to_ith_atom in filtered_graph[i]:
+
+                if bonded_to_ith_atom in selected_carbons:
+                    
+                    double_bonds.append(sorted((selected_carbons[i], bonded_to_ith_atom)))
+        
+        double_bonds = [list(x) for x in set(tuple(x) for x in double_bonds)]
+
+        return double_bonds
+
+    def atom_in_ring(self, other_ring_atom: int, atom: int) -> bool:
+        """
+        Checks if atom is part of same ring system  as the other_ring_atom.
+
+        Args:
+            other_ring_atom (int): atomic index of atom that is in ring
+            i (int): atomic indices
+
+        Returns:
+            bool:  if atom part of ring system function returns True else False, bool
+        """
+
+        ring_of_other_ring_atom = []
+
+        for ring in self.rings:
+
+            if other_ring_atom in ring:        
+
+                ring_of_other_ring_atom = ring
+
+        in_ring = False
+
+        if atom in ring_of_other_ring_atom:
+
+            in_ring = True
+
+        return in_ring
+        
+
+    def detect_geometry(self) -> str:
+        """
+        Identifies one the ideal geometries that is most similiar input geomtry with first atom in geometry is the center atom.
+
+        Returns:
+            str: name for the best fitted geometry
+        """        
+
+        soap_desc = SOAP(species=[ "C", "H"], rcut=2, nmax=5, lmax=4, crossover=False)
+
+        with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'soap_ideal_geometry.json')) as json_file:
+
+            ideal_soap = json.load(json_file)
+
+        rescaled_geometry = Geometry_in_XYZ(self.geometry, self.elements).rescale_bonds()
+        
+        element_dummies = ["H"] * self.n_atoms
+        
+        element_dummies[0] = "C"
+
+        molecule = Atoms("".join(element_dummies), rescaled_geometry)
+
+        soap = soap_desc.create(molecule, positions=[0])[0]
+
+        comparison_to_soaps = {key: Vector(soap, ideal_soap[key]["soap"]).calculate_distance() for key in ideal_soap if int(len(ideal_soap[key]["geometry"])/3) == self.n_atoms}
+
+        best_fit = min(comparison_to_soaps, key=comparison_to_soaps.get)
+
+        return best_fit.replace(".xyz", "")
+
+
+    def idealize_geometry(self, best_fit: str, new_distances_based_on_rank: list) -> np.ndarray:
+        """
+        Transforms the input geometry to a geometry with ideal angles and dihedrals.
+
+        Args:
+            best_fit (str): ideal geometry, one of: linear_cn1, linear_cn2, bent, trigonal_planar, tetrahedral, trigonal_pyramidal, 
+                trigonal_bipyramidal, octahedral, seesaw, t_shaped, trigonal_planar, square_pyramidal, square_planar
+            new_distances_based_on_rank (list): rank for the groups around center atom.
+
+        Returns:
+            np.ndarray: idealized geometry as cartesian coordinates
+        """ 
+
+        _ , distance_idx, actual_angles, angles_idx, actual_dihedrals, dihedrals_idx = Geometry_in_XYZ(self.geometry, self.elements).write_zmatrix()
+
+        with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'ideal_geometries.json')) as json_file:
+
+            ideal_geometries = json.load(json_file)
+
+        ideal_angles = [min(ideal_geometries[best_fit]["angles"], key=lambda x:abs(x-angle)) for angle in actual_angles]
+
+        ideal_dihedral_angle = [min(ideal_geometries[best_fit]["dihedral"], key=lambda x:abs(x-angle)) for angle in actual_dihedrals]
+
+        idealized_geometry = Geometry_in_ZMatrix(self.elements, distance_idx, new_distances_based_on_rank,  angles_idx, ideal_angles, dihedrals_idx, ideal_dihedral_angle).write_xyz()
+
+        return idealized_geometry
+
+    
+    def calculate_chirality_index(self, integer=True) -> float:
+        """
+        Calculates the chirality index for a given atom in a molecule.
+        Args:
+            integer (bool, optional): [description]. Defaults to True.
+
+        Returns:
+            int: chirality index, 0 (achiral), 1 or -1 (chiral)
+        """        
+
+        G = 0
+
+        for i in range(self.n_atoms):
+
+            for j in range(self.n_atoms):
+
+                for k in range(self.n_atoms):
+
+                    for l in range(self.n_atoms):  
+
+                        if (i != j) and (k != l) and (i != l) and (j != k):
+
+                            u_ij = Vector(self.geometry[i], self.geometry[j]).unit_vector()
+
+                            u_kl = Vector(self.geometry[k], self.geometry[l]).unit_vector()
+
+                            u_il = Vector(self.geometry[i], self.geometry[l]).unit_vector()
+
+                            u_jk = Vector(self.geometry[j], self.geometry[k]).unit_vector()
+
+                            u_ijklil = np.dot(np.cross(u_ij, u_kl), u_il)
+
+                            u_ijjk = np.dot(u_ij, u_jk)
+
+                            u_jkkl = np.dot(u_jk, u_kl)
+
+                            G += 81*u_ijklil*u_ijjk*u_jkkl
+
+        if integer == False:
+
+            return G    
+
+        else:
+
+            if round(G) > 0:
+
+                return 1
+
+            elif round(G) < 0:
+
+                return -1
+
+            else:
+
+                return 0
+    
