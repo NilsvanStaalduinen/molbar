@@ -1,7 +1,7 @@
 
-# MolecularBarcode
+# MolBar
 
-This package provides an implementation of a molecular barcode as a molecular repesentation and as an unique identifier for given molecule in cartesian coordinates.
+This package provides an implementation of a molecular barcode as a unique representation and identifier for a specific molecule in cartesian coordinates.
 
 ## First time setup
 
