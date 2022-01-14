@@ -60,6 +60,6 @@ if __name__ == '__main__':
 
     import sys
 
-    #path = os.path.join(os.path.dirname(__file__), '..', 'data', "isomers",  "e_3_hexene.xyz")
+    #path = os.path.join(os.path.dirname(__file__), '..', 'data', "misc",  "binol.xyz")
 
     print(Barcode(sys.argv[1]).barcode)

@@ -1,3 +1,4 @@
+from turtle import clear
 import numpy as np
 from queue import Queue
 
@@ -149,19 +150,34 @@ class MolecularGraph:
 
         cycles = [list(item) for item in set(tuple(row) for row in cycles)]
 
+        cycles.sort(key=len)
+
+        for i in range(len(cycles)):
+
+            for j in range(len(cycles)):
+
+                if any(vertex in cycles[j] for vertex in cycles[i]):
+
+                    cycles.append(list(set(np.concatenate((cycles[i], cycles[j])))))
+
+        cycles.sort(key=len)
+
         subcycle = [False]*len(cycles)
 
-        for i, cycle_1 in zip(range(len(cycles)), cycles):
+        for i in range(len(cycles)):
 
-            for cycle_2 in cycles:
+            for j in range(len(cycles)):
 
-                if len(cycle_1) < len(cycle_2):
+                if (len(cycles[i]) < len(cycles[j])):
 
-                    subcycle[i] = all(vertex in cycle_2 for vertex in cycle_1)
+                    subcycle[i] = all(vertex in cycles[j] for vertex in cycles[i])
 
-        return [cycles[i] for i in range(len(subcycle)) if subcycle[i] == False]
+                if subcycle[i] == True:
+                    break
+         
+        cleared_cycles =  [cycles[i] for i in range(len(subcycle)) if subcycle[i] == False]
 
-
+        return [list(item) for item in set(tuple(cycle) for cycle in cleared_cycles)]
 
     def detect_cycle(self, starting_vertex: int, parent_vertex: int) -> list:
         """
@@ -173,6 +189,8 @@ class MolecularGraph:
         Returns:
             list: list of markers for different cycles 
         """        
+
+        self.__init__(self._graph)
 
         self.dfs(starting_vertex, parent_vertex)
 

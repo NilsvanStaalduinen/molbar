@@ -99,7 +99,7 @@ class CisTransRing(Chirality):
 
                 return new_indices*masses
 
-        return []
+        return np.zeros(self._chiral_molecule.n_atoms)
 
 
     def get_ring_masses(self) -> np.ndarray:

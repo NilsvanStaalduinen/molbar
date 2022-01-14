@@ -68,6 +68,8 @@ class Molecule:
 
             self.rings = self.detect_rings()
 
+            print(self.rings)
+
             self.double_bonds = self.detect_double_bonds()
 
 

@@ -52,8 +52,6 @@ class Chirality_Barcode:
         self.cistrans_double_bond_barcode = np.sort(np.array(cis_trans_ring_barcode_matrix).flatten())
 
         
-
-
     def calc_barcode(self, indices: list) -> list:
         """
         Constructs the matrix for the chirality barcode and calculates the eigenvalues.
