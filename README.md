@@ -32,7 +32,7 @@ This package provides an implementation of a molecular barcode as a molecular re
     export PATH="/path/to/dir/molbar/molbar:$PATH"
     export PYTHONPATH="/path/to/dir/molbar/molbar:$PYTHONPATH"
     ```
-    
+
     For sourcing, type
 
     ```bash
@@ -46,9 +46,9 @@ This package provides an implementation of a molecular barcode as a molecular re
     ```
 1.  For your virtual enviroment, add those lines also to the /path/to/venv/bin/activate file
    
-   ```bash
+    ```bash
     export PATH="/path/to/dir/molbar/molbar:$PATH"
-    export PYTHONPATH="/path/to/dir/molbar/src:$PYTHONPATH"
+    export PYTHONPATH="/path/to/dir/molbar/molbar:$PYTHONPATH"
     ```
 
 1.  To deactivate Python Virtual Environment and use your system's Python enviroment again.
