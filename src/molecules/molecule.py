@@ -139,24 +139,31 @@ class Molecule:
 
         return double_bonds
 
-    def atom_in_ring(self, i: int) -> bool:
+    def atom_in_ring(self, other_ring_atom: int, atom: int) -> bool:
         """
-        Checks if ith atom is part of same ring system of the molecule.
+        Checks if atom is part of same ring system  as the other_ring_atom.
 
         Args:
+            other_ring_atom (int): atomic index of atom that is in ring
             i (int): atomic indices
 
         Returns:
             bool:  if atom part of ring system function returns True else False, bool
-        """        
+        """
 
-        in_ring = False
+        ring_of_other_ring_atom = []
 
         for ring in self.rings:
 
-            if i in ring:
+            if other_ring_atom in ring:        
 
-                in_ring = True
+                ring_of_other_ring_atom = ring
+
+        in_ring = False
+
+        if atom in ring_of_other_ring_atom:
+
+            in_ring = True
 
         return in_ring
         

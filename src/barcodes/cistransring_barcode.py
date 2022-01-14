@@ -50,13 +50,13 @@ class CisTransRing(Chirality):
 
             indices = np.zeros(self._chiral_molecule.n_atoms)
 
-            bonded_to_ith = [x for x in self._chiral_molecule.graph[i] if (self._chiral_molecule.atom_in_ring(x) == False)]
+            bonded_to_ith = [x for x in self._chiral_molecule.graph[i] if (self._chiral_molecule.atom_in_ring(i, x) == False)]
 
             for j in self._ring:
 
                 if j != i:
 
-                    bonded_to_jth = [x for x in self._chiral_molecule.graph[j] if (self._chiral_molecule.atom_in_ring(x) == False)]
+                    bonded_to_jth = [x for x in self._chiral_molecule.graph[j] if (self._chiral_molecule.atom_in_ring(j, x) == False)]
 
                     if len(bonded_to_ith) == 2 and len(bonded_to_jth) == 2:
 
@@ -116,7 +116,7 @@ class CisTransRing(Chirality):
 
         for i in self._ring:
 
-            bonding_partner = [j for j in self._chiral_molecule.graph[i] if self._chiral_molecule.atom_in_ring(j) == False]
+            bonding_partner = [j for j in self._chiral_molecule.graph[i] if self._chiral_molecule.atom_in_ring(i, j) == False]
 
             ring_summed_mass_spheres.append(self.rank_bonded_groups([i], bonding_partner, Return_Only_Maximum_Mass_Sphere = True))
 
