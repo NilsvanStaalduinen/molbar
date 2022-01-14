@@ -5,8 +5,7 @@ This package provides an implementation of a molecular barcode as a molecular re
 
 ## First time setup
 
-1.  Optional, but recommended:
-    You may want to create a [Python Virtual Environment](https://docs.python.org/3/tutorial/venv.html)
+1.  You may want to create a [Python Virtual Environment](https://docs.python.org/3/tutorial/venv.html)
     to prevent conflicts with your system's Python environment.
 
     Create Python Virtual Environment in molbar diectory.
@@ -51,7 +50,7 @@ This package provides an implementation of a molecular barcode as a molecular re
     export PYTHONPATH="/path/to/dir/molbar/molbar:$PYTHONPATH"
     ```
 
-1.  To deactivate Python Virtual Environment and use your system's Python enviroment again.
+1.  To deactivate the virtual enviroment and use your system's Python enviroment again.
 
     ```bash
     deactivate
@@ -68,8 +67,8 @@ For calculating the barcode for L-alanine, simply type
 molbar coord.xyz 
 ```
 
-molbar is a bash script (located in /path/to/dir/molbar/bin) automatically activating your Python Virtual Environment 
-and then running the molbar.py script.
+molbar is a bash script (located in /path/to/dir/molbar/bin) automatically activating your virtual enviroment 
+and then running the molbar.py script within the virtual enviroment.
 
 The barcode is streamed to the stdout.
 
