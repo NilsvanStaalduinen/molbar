@@ -37,8 +37,10 @@ This package provides an implementation of a molecular barcode as a molecular re
     ```bash
     source ~/.bashrc
     ```
+    
     or
-        ```bash
+    
+    ```bash
     source ~/.zshrc
     ```
 1.  For your virtual enviroment, add those lines also to the /path/to/venv/bin/activate file
