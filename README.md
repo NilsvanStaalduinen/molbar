@@ -5,24 +5,20 @@ This package provides an implementation of a molecular barcode as a molecular re
 
 ## First time setup
 
-1. Optional, but recommened: 
+1.  Optional, but recommended:
     You may want to create a [Python Virtual Environment](https://docs.python.org/3/tutorial/venv.html)
     to prevent conflicts with your system's Python environment.
 
-    Create Python Virtual Environment (for example in package directory)
+    Create Python Virtual Environment in molbar diectory.
     ```bash
-    python3 -m venv venv
+    python3 -m venv /path/to/dir/molbar/venv
     ```
+    To activate the Python Virtual Environment, type
     ```bash
-    source venv/bin/activate
+    source /path/to/dir/molbar/venv/bin/activate
     ```
     Now your you are using the Python Virtual Environment.
-    
-    To deactivate Python Virtual Environment and use your system's Python enviroment again.
 
-    ```bash
-    deactivate
-    ```
  
 1.  Install the `MolecularBarcode` dependencies.
 
@@ -30,25 +26,33 @@ This package provides an implementation of a molecular barcode as a molecular re
     pip3 install -r requirements.txt
     ```
 
-1.  Edit .bashrc in your home directory and add the following two lines:
+1.  Edit .bashrc/.zshrc in your home directory and add the following lines:
 
     ```bash
-    export PATH="/path/to/dir/molbar/bin:$PATH"
-    export PYTHONPATH="/path/to/dir/molbar/src:$PYTHONPATH"
+    export PATH="/path/to/dir/molbar/molbar:$PATH"
+    export PYTHONPATH="/path/to/dir/molbar/molbar:$PYTHONPATH"
     ```
-    To source your .bashrc, simply type
+    For sourcing, type
 
     ```bash
     source ~/.bashrc
     ```
-1. If using a virtual enviroment, add those lines also to the activate file in /path/to/venv/bin/
+    or
+        ```bash
+    source ~/.zshrc
+    ```
+1.  For your virtual enviroment, add those lines also to the /path/to/venv/bin/activate file
    
    ```bash
-    export PATH="/path/to/dir/molbar/bin:$PATH"
+    export PATH="/path/to/dir/molbar/molbar:$PATH"
     export PYTHONPATH="/path/to/dir/molbar/src:$PYTHONPATH"
     ```
 
+1.  To deactivate Python Virtual Environment and use your system's Python enviroment again.
 
+    ```bash
+    deactivate
+    ```
 
 ### Commandline Usage
 
@@ -60,6 +64,10 @@ For calculating the barcode for L-alanine, simply type
 ```bash
 molbar coord.xyz 
 ```
+
+molbar is a bash script (located in /path/to/dir/molbar/bin) automatically activating your Python Virtual Environment 
+and then running the molbar.py script.
+
 The barcode is streamed to the stdout.
 
 ```bash
@@ -68,7 +76,7 @@ The barcode is streamed to the stdout.
 
 ### Usage as python module
 
-To get calculate the MolecularBarcode in an python script, for example:
+To calculate the barcode in any python script:
 
 ```bash
 from molbar import Barcode
