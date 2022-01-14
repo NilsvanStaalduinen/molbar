@@ -32,12 +32,13 @@ This package provides an implementation of a molecular barcode as a molecular re
     export PATH="/path/to/dir/molbar/molbar:$PATH"
     export PYTHONPATH="/path/to/dir/molbar/molbar:$PYTHONPATH"
     ```
+    
     For sourcing, type
 
     ```bash
     source ~/.bashrc
     ```
-    
+
     or
     
     ```bash
