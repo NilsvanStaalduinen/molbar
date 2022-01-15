@@ -13,7 +13,7 @@ class CisTransDoubleBond(Chirality):
 
     """    
 
-    def __init__(self, molecule_containing_double_bonds: Molecule, double_bond: list) -> None:
+    def __init__(self, molecule_containing_double_bonds: Molecule) -> None:
         """
         Constructs all the necassary attributes for the CisTransDoubleBond object. 
 
@@ -24,29 +24,37 @@ class CisTransDoubleBond(Chirality):
 
         super().__init__(molecule_containing_double_bonds)
 
-        self._double_bond = double_bond
+        isomer_indices = np.array([self.calculate_cistrans_double_bond_chirality(double_bond) for double_bond in self._chiral_molecule.double_bonds])
 
-        self.indices = self.calculate_cistrans_double_bond_chirality()
+        index_of_atoms = np.array([[i for i in range(2) if double_bond[i] != 0] for double_bond in isomer_indices])
 
-    def calculate_cistrans_double_bond_chirality(self) -> list:
+        self.info = (isomer_indices.sum(axis=0), index_of_atoms.flatten())
+
+    def calculate_cistrans_double_bond_chirality(self, double_bond:list) -> list:
         """
         Calculates the indices for double bond.
 
         Returns:
             list: indices for cis/trans.
-        """        
+        """
 
-        indices = np.zeros(self._chiral_molecule.n_atoms)
+        indices = np.zeros(self._chiral_molecule.n_atoms)        
 
-        i = self._double_bond[0]
+        i = double_bond[0]
 
-        j = self._double_bond[1]
+        j = double_bond[1]
 
-        bonded_to_ith = [x for x in self._chiral_molecule.graph[i] if (self._chiral_molecule.atom_in_ring(x) == False) and (x != j)]
+        bonded_to_ith = [x for x in self._chiral_molecule.graph[i] if (self._chiral_molecule.atom_in_ring_for_double_bond(x) == False) and (x != j)]
 
-        bonded_to_jth = [x for x in self._chiral_molecule.graph[j] if (self._chiral_molecule.atom_in_ring(x) == False) and (x != i)]
+        bonded_to_jth = [x for x in self._chiral_molecule.graph[j] if (self._chiral_molecule.atom_in_ring_for_double_bond(x) == False) and (x != i)]
 
-        index, returned_rank = self.detect_cis_trans(self._double_bond, bonded_to_ith, bonded_to_jth, Return_Rank = True)
+        index, returned_rank = self.detect_cis_trans(double_bond, bonded_to_ith, bonded_to_jth, Return_Rank = True)
+
+        masses = np.zeros(self._chiral_molecule.n_atoms)
+
+        masses[i] = max(returned_rank[:2])
+
+        masses[j] = max(returned_rank[2:])
 
         if index == 1:
 
@@ -62,7 +70,9 @@ class CisTransDoubleBond(Chirality):
 
                 indices[i], indices[j] = -1, 1
 
-        return indices 
+        return indices*masses
+
+
 
 
 

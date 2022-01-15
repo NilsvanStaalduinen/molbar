@@ -5,6 +5,8 @@ from .cistransring_barcode import CisTransRing
 from molecules.molecule import Molecule
 from molecules.molecular_graph import MolecularGraph
 
+np.set_printoptions(threshold=np.inf)
+
 class Chirality_Barcode:
     """
     Class 
@@ -35,24 +37,20 @@ class Chirality_Barcode:
 
         self._graph_distance_matrix = MolecularGraph(self._graph).calc_graph_distance_matrix()
 
-        stereocenter_indices = [Stereocenter(chiral_molecule, i).indices for i in range(self._n_atoms)]
+        stereocenter_info = Stereocenter(chiral_molecule).info
 
-        self.stereocenter_barcode = self.calc_barcode(stereocenter_indices)
+        self.stereocenter_barcode = self.calc_barcode(stereocenter_info[0], stereocenter_info[1])
               
-        cistrans_ring_indices = [CisTransRing(chiral_molecule, ring).indices for ring in chiral_molecule.rings]
+        cistrans_ring_infos = CisTransRing(chiral_molecule).info 
 
-        cis_trans_ring_barcode_matrix = [self.calc_barcode(indices) for indices in cistrans_ring_indices]
+        self.cistrans_ring_barcode = self.calc_barcode(cistrans_ring_infos[0], cistrans_ring_infos[1])
 
-        self.cistrans_ring_barcode = np.sort(np.array(cis_trans_ring_barcode_matrix).flatten())
+        cistrans_double_bond_infos = CisTransDoubleBond(chiral_molecule).info
 
-        cistrans_double_bond_indices = [CisTransDoubleBond(chiral_molecule, double_bond).indices for double_bond in chiral_molecule.double_bonds]
-
-        cis_trans_ring_barcode_matrix = [self.calc_barcode(indices) for indices in cistrans_double_bond_indices]
-
-        self.cistrans_double_bond_barcode = np.sort(np.array(cis_trans_ring_barcode_matrix).flatten())
-
+        self.cistrans_double_bond_barcode = self.calc_barcode(cistrans_double_bond_infos[0], cistrans_double_bond_infos[1])
         
-    def calc_barcode(self, indices: list) -> list:
+
+    def calc_barcode(self, indices: np.ndarray, atoms: np.ndarray) -> list:
         """
         Constructs the matrix for the chirality barcode and calculates the eigenvalues.
 
@@ -61,21 +59,25 @@ class Chirality_Barcode:
 
         Returns:
             list: barcode as list
-        """        
+        """
 
-        non_diag_barcode_matrix = np.zeros((self._n_atoms, self._n_atoms))
+        if isinstance(indices, np.ndarray):
 
-        non_diag_barcode_matrix[:,:] = indices
+            n_atoms_for_barcode = len(atoms)
 
-        non_diag_barcode_matrix = np.multiply(non_diag_barcode_matrix, non_diag_barcode_matrix.transpose())
+            diagonal_barcode_matrix = np.diag(indices[atoms])
 
-        barcode_matrix = np.multiply(non_diag_barcode_matrix, self._graph_distance_matrix)
+            non_diag_barcode_matrix = np.zeros((n_atoms_for_barcode, n_atoms_for_barcode))
 
-        np.fill_diagonal(barcode_matrix, indices)
-        
-        filtered_matrix = barcode_matrix[~np.all(barcode_matrix == 0, axis=1)]
+            non_diag_barcode_matrix[:, :] = indices[atoms]
 
-        filtered_matrix = filtered_matrix[:, ~np.all(filtered_matrix == 0, axis=0)]
+            non_diag_barcode_matrix = 0.5*(non_diag_barcode_matrix + non_diag_barcode_matrix.transpose())
 
-        return np.array([int(np.round(x)) for x in np.linalg.eigh(filtered_matrix)[0]])
-        
+            barcode_matrix = np.multiply(non_diag_barcode_matrix, self._graph_distance_matrix[np.ix_(atoms, atoms)])+diagonal_barcode_matrix
+
+            print(barcode_matrix)
+
+            return np.array([int(np.round(x)) for x in np.linalg.eigh(barcode_matrix)[0]])
+
+        else:
+            return np.array([])        

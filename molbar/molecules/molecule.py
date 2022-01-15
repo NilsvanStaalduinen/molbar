@@ -121,7 +121,7 @@ class Molecule:
             list:  list of list containing indices of carbon atoms that are part of a C=C double bond
         """        
 
-        selected_carbons = [i for i in range(self.n_atoms) if (self.elements[i] == "C") and (len(self.graph[i]) == 3) and (self.atom_in_ring(i) == False)]
+        selected_carbons = [i for i in range(self.n_atoms) if (self.elements[i] == "C") and (len(self.graph[i]) == 3) and (self.atom_in_ring_for_double_bond(i) == False)]
 
         filtered_graph = [self.graph[i] for i in selected_carbons]
 
@@ -138,6 +138,28 @@ class Molecule:
         double_bonds = [list(x) for x in set(tuple(x) for x in double_bonds)]
 
         return double_bonds
+
+    def atom_in_ring_for_double_bond(self,  atom: int) -> bool:
+        """
+        Checks if atom is part of same ring system  as the other_ring_atom.
+
+        Args:
+            other_ring_atom (int): atomic index of atom that is in ring
+            i (int): atomic indices
+
+        Returns:
+            bool:  if atom part of ring system function returns True else False, bool
+        """
+
+        in_ring = False
+
+        for ring in self.rings:
+
+            if atom in ring:
+                
+                in_ring = True
+
+        return in_ring
 
     def atom_in_ring(self, other_ring_atom: int, atom: int) -> bool:
         """

@@ -17,7 +17,7 @@ class CisTransRing(Chirality):
 
     """   
 
-    def __init__(self, molecule_containing_a_ring: Molecule, atoms_as_ring: list) -> None:
+    def __init__(self, molecule_containing_a_ring: Molecule) -> None:
         """
         Constructs all the necassary attributes for the CisTransRing object. 
 
@@ -30,14 +30,14 @@ class CisTransRing(Chirality):
 
         super().__init__(molecule_containing_a_ring)
 
-        self._ring = atoms_as_ring
+        isomer_indices = np.array([self.calculate_cistrans_ring_chirality(ring) for ring in self._chiral_molecule.rings])
 
-        self._n_atoms_in_ring = len(atoms_as_ring)
+        index_of_atoms = np.array([[i for i in range(len(ring)) if ring[i] != 0] for ring in isomer_indices])
 
-        self.indices = self.calculate_cistrans_ring_chirality()
+        self.info = (isomer_indices.sum(axis=0), index_of_atoms.flatten())
 
 
-    def calculate_cistrans_ring_chirality(self) -> list:
+    def calculate_cistrans_ring_chirality(self, ring) -> list:
         """
         Assigns ring atoms to two groups according to whether their highest-priority substituent is above or below the ring plane.
         Group that has more members get the index 1, the other group -1. 
@@ -46,13 +46,13 @@ class CisTransRing(Chirality):
             list: indices for assigned groups (1 or -1), (n_atoms,) list
         """       
 
-        for i in self._ring:
+        for i in ring:
 
             indices = np.zeros(self._chiral_molecule.n_atoms)
 
             bonded_to_ith = [x for x in self._chiral_molecule.graph[i] if (self._chiral_molecule.atom_in_ring(i, x) == False)]
 
-            for j in self._ring:
+            for j in ring:
 
                 if j != i:
 
@@ -95,14 +95,14 @@ class CisTransRing(Chirality):
                                 
                         new_indices[key] = 1
 
-                masses = self.get_ring_masses()
+                masses = self.get_ring_masses(ring)
 
                 return new_indices*masses
 
         return np.zeros(self._chiral_molecule.n_atoms)
 
 
-    def get_ring_masses(self) -> np.ndarray:
+    def get_ring_masses(self, ring) -> np.ndarray:
         """
         Calculates the artifical masses for ring atoms.
 
@@ -114,7 +114,7 @@ class CisTransRing(Chirality):
 
         ring_summed_mass_spheres = []
 
-        for i in self._ring:
+        for i in ring:
 
             bonding_partner = [j for j in self._chiral_molecule.graph[i] if self._chiral_molecule.atom_in_ring(i, j) == False]
 
@@ -122,7 +122,7 @@ class CisTransRing(Chirality):
 
         rank_for_ring_groups = self.prioritise_mass_spheres(ring_summed_mass_spheres)
         
-        for i, atom_index in zip(range(self._n_atoms_in_ring), self._ring):
+        for i, atom_index in zip(range(len(ring)), ring):
 
             masses[atom_index] = rank_for_ring_groups[i] 
 

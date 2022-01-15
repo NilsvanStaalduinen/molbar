@@ -11,18 +11,21 @@ class Stereocenter(Chirality):
        
     """    
 
-    def __init__(self, stereocenter_molecule: Molecule, i: int) -> None:
+    def __init__(self, stereocenter_molecule: Molecule) -> None:
         """
         Constructs all the necassary attributes for the Stereocenter object.
 
         Args:
             stereocenter_molecule (Molecule): molecule to detect stereocenters for.
-            i (int): atomic index
         """        
 
         super().__init__(stereocenter_molecule)
 
-        self.indices = self.calculate_stereocenter_chirality(i)
+        chiral_indices = np.array([self.calculate_stereocenter_chirality(i) for i in range(stereocenter_molecule.n_atoms)])
+
+        index_of_atoms = [i for i in range(stereocenter_molecule.n_atoms) if chiral_indices[i] != 0]
+
+        self.info = (chiral_indices, index_of_atoms)
 
     def calculate_stereocenter_chirality(self, i) -> int:
         """
