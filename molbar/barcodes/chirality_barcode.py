@@ -61,7 +61,9 @@ class Chirality_Barcode:
             list: barcode as list
         """
 
-        if isinstance(indices, np.ndarray):
+        all_zeros = not indices.any()
+    
+        if all_zeros == False:
 
             n_atoms_for_barcode = len(atoms)
 
@@ -75,8 +77,8 @@ class Chirality_Barcode:
 
             barcode_matrix = np.multiply(non_diag_barcode_matrix, self._graph_distance_matrix[np.ix_(atoms, atoms)])+diagonal_barcode_matrix
 
-
             return np.array([int(np.round(x)) for x in np.linalg.eigh(barcode_matrix)[0]])
 
         else:
-            return np.array([])        
+            return np.array([])
+

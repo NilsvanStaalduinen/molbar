@@ -21,7 +21,7 @@ class Stereocenter(Chirality):
 
         super().__init__(stereocenter_molecule)
 
-        chiral_indices = np.array([self.calculate_stereocenter_chirality(i) for i in range(stereocenter_molecule.n_atoms)])
+        chiral_indices = np.array([self.calculate_stereocenter_chirality(i)*stereocenter_molecule.masses[i] for i in range(stereocenter_molecule.n_atoms)])
 
         index_of_atoms = [i for i in range(stereocenter_molecule.n_atoms) if chiral_indices[i] != 0]
 
