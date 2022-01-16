@@ -95,37 +95,9 @@ class CisTransRing(Chirality):
                                 
                         new_indices[key] = 1
 
-                masses = self.get_ring_masses(ring)
-
-                return new_indices*masses
+                return new_indices
 
         return np.zeros(self._chiral_molecule.n_atoms)
 
-
-    def get_ring_masses(self, ring) -> np.ndarray:
-        """
-        Calculates the artifical masses for ring atoms.
-
-        Returns:
-            np.ndarray: list of mapped masses for ring atoms.
-        """              
-
-        masses = np.zeros(self._chiral_molecule.n_atoms)
-
-        ring_summed_mass_spheres = []
-
-        for i in ring:
-
-            bonding_partner = [j for j in self._chiral_molecule.graph[i] if self._chiral_molecule.atom_in_ring(i, j) == False]
-
-            ring_summed_mass_spheres.append(self.rank_bonded_groups([i], bonding_partner, Return_Only_Maximum_Mass_Sphere = True))
-
-        rank_for_ring_groups = self.prioritise_mass_spheres(ring_summed_mass_spheres)
-        
-        for i, atom_index in zip(range(len(ring)), ring):
-
-            masses[atom_index] = rank_for_ring_groups[i] 
-
-        return masses
 
 

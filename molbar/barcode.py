@@ -60,7 +60,7 @@ if __name__ == '__main__':
 
     import sys
 
-    #path = os.path.join(os.path.dirname(__file__), '..', 'data', "isomers", "z_3_hexene.xyz")
+    path = os.path.join(os.path.dirname(__file__), '..', 'data', "stereocenter", "z_3_hexene.xyz")
 
     print(Barcode(sys.argv[1]).barcode)
     #print(Barcode(path).barcode)

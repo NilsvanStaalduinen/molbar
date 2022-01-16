@@ -4,6 +4,8 @@ from .stereocenter_barcode import Stereocenter
 from .cistransring_barcode import CisTransRing
 from molecules.molecule import Molecule
 from molecules.molecular_graph import MolecularGraph
+from stereoisomerism.chirality import Chirality
+from geometrical_object.rank import Rank
 
 np.set_printoptions(threshold=np.inf)
 
@@ -11,8 +13,8 @@ class Chirality_Barcode:
     """
     Class 
     Args:
-        _n_atoms (int): number of atoms in molecule
-        _graph (dict): graph represenating the molecule
+        _chiral_molecule (Molecule): chiral molecule to calculate barcode for.
+        _chirality (Chirality): chirality class for molecule.
         _graph_distance_matrix (np.ndarray): distance matrix
         _stereocenter_barcode (list): stereocenter barcode
         _cistrans_ring_barcode (list): cis/trans barcode for ring systems
@@ -20,6 +22,7 @@ class Chirality_Barcode:
 
     Methods:
         calc_barcode(indices: list): Constructs the matrix for the chirality barcode and calculates the eigenvalues.
+        get_artifical_masses(indices_of_atoms: list) : Calculates the artifical masses for atoms based on ranking mass spheres.
 
     """    
 
@@ -29,13 +32,12 @@ class Chirality_Barcode:
 
         Args:
             chiral_molecule (Molecule): Molecule object for molecule to calculate the barcode for.
-        """        
+        """
+        self._chiral_molecule = chiral_molecule
 
-        self._n_atoms = chiral_molecule.n_atoms
+        self._chirality = Chirality(chiral_molecule)
 
-        self._graph = chiral_molecule.as_graph()
-
-        self._graph_distance_matrix = MolecularGraph(self._graph).calc_graph_distance_matrix()
+        self._graph_distance_matrix = MolecularGraph(self._chiral_molecule.graph).calc_graph_distance_matrix()
 
         stereocenter_info = Stereocenter(chiral_molecule).info
 
@@ -56,6 +58,7 @@ class Chirality_Barcode:
 
         Args:
             indices (list): stereocenter or cis/trans indidces for each atom.
+            atoms (list): atomic indices, where chirality index is non-zero.
 
         Returns:
             list: barcode as list
@@ -67,11 +70,13 @@ class Chirality_Barcode:
 
             n_atoms_for_barcode = len(atoms)
 
-            diagonal_barcode_matrix = np.diag(indices[atoms])
+            indices_with_masses = indices[atoms]*self.get_artifical_masses(atoms)
+
+            diagonal_barcode_matrix = np.diag(indices_with_masses)
 
             non_diag_barcode_matrix = np.zeros((n_atoms_for_barcode, n_atoms_for_barcode))
 
-            non_diag_barcode_matrix[:, :] = indices[atoms]
+            non_diag_barcode_matrix[:, :] = indices_with_masses
 
             non_diag_barcode_matrix = 0.5*(non_diag_barcode_matrix + non_diag_barcode_matrix.transpose())
 
@@ -81,4 +86,18 @@ class Chirality_Barcode:
 
         else:
             return np.array([])
+
+    def get_artifical_masses(self, indices_of_atoms: list) -> np.ndarray:
+        """
+        Calculates the artifical masses for atoms based on ranking mass spheres.
+
+        Returns:
+            np.ndarray: list of mapped masses.
+        """ 
+
+        summed_mass_spheres = self._chirality.get_summed_mass_spheres(MolecularGraph(self._chiral_molecule.graph), indices_of_atoms)
+
+        masses = self._chirality.prioritise_mass_spheres(summed_mass_spheres)
+
+        return masses
 

@@ -50,12 +50,6 @@ class CisTransDoubleBond(Chirality):
 
         index, returned_rank = self.detect_cis_trans(double_bond, bonded_to_ith, bonded_to_jth, Return_Rank = True)
 
-        masses = np.zeros(self._chiral_molecule.n_atoms)
-
-        masses[i] = max(returned_rank[:2])
-
-        masses[j] = max(returned_rank[2:])
-
         if index == 1:
 
             indices[i], indices[j] = 1, 1
@@ -70,7 +64,7 @@ class CisTransDoubleBond(Chirality):
 
                 indices[i], indices[j] = -1, 1
 
-        return indices*masses
+        return indices
 
 
 

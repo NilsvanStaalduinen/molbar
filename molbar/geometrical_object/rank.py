@@ -6,14 +6,11 @@ class Rank:
 
     Args:
 
-        _rank (list): ranking of groups around center atom.
-        _sorted_rank (list): sorted ranking of groups around center atom. 
-        _value (list): sorted unique elements of an array
-        _count: the number of times each unique value comes up in the input array
+        _matrix (list): rank matrix, ranking the nth mass sphere of the ith group with other nth mass sphere with other j groups.
+        rank (np.ndarray): overall rank of mass spheres.
 
     Method: 
-        get_uniques(): Identifiying uniques in rank list.
-        get_duplicate(): Identifiying duplicates in rank list.
+        get_ranking(): Identifiying uniques in rank list.
 
     """
    
@@ -24,49 +21,48 @@ class Rank:
 
         Args:
             rank_matrix (list): list representing the rank of groups.
-        """        
-        
-        self._rank = rank_matrix
-
-        indices_for_sorting = np.argsort(self._rank)
-
-        self._sorted_rank = self._rank[indices_for_sorting]
-
-        self._value, index_first_occurence, self._count = np.unique(self._sorted_rank, return_counts=True, return_index=True)
-
-        self.splitted_indices = np.split(indices_for_sorting, index_first_occurence[1:])
-
-        
-    def get_uniques(self) -> list:
-        """
-        Identifiying uniques in rank list.
-
-        Returns:
-            list: unique ranks 
-        """        
-
-        splitted_indices = list(filter(lambda x: x.size == 1 , self.splitted_indices))
-
-        if splitted_indices:
-
-            return splitted_indices[0]
-
-        else:
-
-            return []
-
-    def get_duplicates(self) -> tuple:
-        """
-        Identifiying duplicates in rank list.
-
-        Returns:
-           np.ndarray: duplicated ranks
-           np.ndarray: indices of duplicates ranks
         """  
 
-        splitted_indices = list(filter(lambda x: x.size > 1 , self.splitted_indices))
+        self._matrix = rank_matrix
 
-        values = self._value[self._count > 1]
+        self.rank = self.get_ranking()      
+        
 
-        return values, splitted_indices
+    def get_ranking(self) -> np.ndarray:
+        """
+        Map rank matrix to final rank for mass spheres.
 
+        Returns:
+            np.ndarray: final rank
+        """        
+
+        number_of_spheres = len(self._matrix[0])
+
+        keys = [str(i) for i in range(number_of_spheres)]
+
+        dtype = [(str(i), int) for i in range(number_of_spheres)]
+
+        values = [tuple(molecule) for molecule in self._matrix]
+
+        rank = np.array(values, dtype)
+
+        sorted_index = np.argsort(rank, order=keys, axis=0)
+
+        rank_without_duplicates = [np.where(sorted_index == molecule)[0][0] for molecule in range(len(sorted_index))]
+
+        _, starting_index, counts = np.unique(rank, return_counts=True, return_index=True)
+
+        final_rank = rank_without_duplicates.copy()
+
+        for index, count in zip(starting_index, counts):
+
+            rank_for_duplicates = rank_without_duplicates[index]
+
+            for i in range(1, count):
+
+                duplicate_index = np.where(rank_without_duplicates == (rank_for_duplicates+i))[0][0]
+
+                final_rank[duplicate_index] = rank_for_duplicates
+
+        return np.array(final_rank)+1
+    

@@ -74,28 +74,13 @@ class Chirality:
         self._chiral_molecule = chiral_molecule
 
 
-    def rank_bonded_groups(self, center_atoms: list, bonded_to_center_atoms: list, Return_Only_Maximum_Mass_Sphere = False) -> list:
-        """
-        Calculates the summed mass spheres around an the center atoms.
-
-        Args:
-            center_atoms (list): atomic indices of center atoms.
-            bonded_to_ith_atom (list): list of atomic indices of atoms bonded to center atoms.
-            Return_Only_Maximum_Mass_Sphere (bool, optional): if true maximum mass spheres is returned. Defaults to False.
-
-        Returns:
-            list: rank indices of the groups bonded to the center atoms.
-        """        
-
-        filtered_graph = MolecularGraph(self._chiral_molecule.graph).without_certain_atoms(center_atoms)
-        
-        graph_for_mass_spheres = MolecularGraph(filtered_graph)
+    def get_summed_mass_spheres(self, mass_sphere_graph: MolecularGraph, bonded_atoms: list) -> list:
 
         summed_mass_spheres = []
 
-        for j in bonded_to_center_atoms:
+        for j in bonded_atoms:
 
-            distances = graph_for_mass_spheres.calc_graph_distance(j)
+            distances = mass_sphere_graph.calc_graph_distance(j)
 
             mass_spheres = [[atomic_masses[self._chiral_molecule.elements[key]] for key in distances if distances[key] == value] for value in set(distances.values()) if value != 9999999]
             
@@ -113,15 +98,30 @@ class Chirality:
 
             summed_mass_spheres.append([round(x,1) for x in summed_mass_sphere])
 
-        final_rank = self.prioritise_mass_spheres(summed_mass_spheres)
+        return summed_mass_spheres
 
-        if Return_Only_Maximum_Mass_Sphere == False:
+    def rank_bonded_groups(self, center_atoms: list, bonded_to_center_atoms: list) -> list:
+        """
+        Calculates the summed mass spheres around an the center atoms.
 
-            return final_rank
+        Args:
+            center_atoms (list): atomic indices of center atoms.
+            bonded_to_ith_atom (list): list of atomic indices of atoms bonded to center atoms.
+            Return_Only_Maximum_Mass_Sphere (bool, optional): if true maximum mass spheres is returned. Defaults to False.
 
-        else:
+        Returns:
+            list: rank indices of the groups bonded to the center atoms.
+        """        
 
-            return summed_mass_spheres[np.argmax(final_rank)]
+        filtered_graph = MolecularGraph(self._chiral_molecule.graph).without_certain_atoms(center_atoms)
+        
+        graph_for_mass_spheres = MolecularGraph(filtered_graph)
+
+        mass_spheres_summed = self.get_summed_mass_spheres(graph_for_mass_spheres, bonded_to_center_atoms)
+
+        final_rank = self.prioritise_mass_spheres(mass_spheres_summed)
+
+        return final_rank
 
 
     def prioritise_mass_spheres(self, summed_mass_spheres: list) -> list:
@@ -133,66 +133,19 @@ class Chirality:
 
         Returns:
            list: final ranks of groups bonded to center atoms
-        """        
+        """       
 
         pad = len(max(summed_mass_spheres, key=len))
         
         priorities = [i + [0]*(pad-len(i)) for i in summed_mass_spheres]
                     
         ranks_of_spheres = np.array(rankdata(priorities, method="min", axis=0))
+ 
+        final_rank = Rank(ranks_of_spheres).rank
 
-        ranks_transposed = ranks_of_spheres.T
-
-        return self.prioritise(ranks_transposed)
+        return final_rank
 
         
-    def prioritise(self, rank_matrix: np.ndarray) -> list:
-        """
-        Priotise groups based on rank matrix.
-
-        Args:
-            rank_matrix (np.ndarray): each row ranks the nth mass sphere around each atom bonding to the ith center atom
-
-        Returns:
-            list: final ranks of groups bonded to center atoms
-        """        
-
-        ranks = rank_matrix[0]
-
-        for n in range(1, np.shape(rank_matrix)[0]):
-
-            duplicates, duplicate_indices = Rank(ranks).get_duplicates()
-
-            if len(duplicates) >= 1:
-
-                desired_ranks = [list(range(duplicate, duplicate+len(index))) for duplicate, index in zip(duplicates, duplicate_indices)]
-                
-                for desired_rank, index in zip(desired_ranks, duplicate_indices):
-
-                    rank_in_nth_sphere = rank_matrix[n][index]
-
-                    uniques_indices = Rank(rank_in_nth_sphere).get_uniques()
-
-                    indices_still_existing_duplicates  = [i for i in range(len(rank_in_nth_sphere)) if i not in uniques_indices]
-
-                    sorted_indices_nth_sphere = np.argsort(rank_in_nth_sphere)
-                    
-                    index_desired_rank = [list(np.where(sorted_indices_nth_sphere == unique)[0])[0] for unique in  uniques_indices]
-
-                    updated_rank = np.array(desired_rank)[index_desired_rank]
-
-                    ranks[index[uniques_indices]] = updated_rank
-
-                    new_expected_rank = [rank for rank in desired_rank if rank not in updated_rank]
-                    
-                    ranks[index[indices_still_existing_duplicates]] = np.min(new_expected_rank)
-
-            else:
-                break
-
-        return ranks
-
-
     def detect_cis_trans(self, partner: list, bonding_to_ith_atom: list, bonding_to_jth_atom: list, Return_Rank = False) -> list:
         """
         Calculates cis/trans index for two atoms. 
