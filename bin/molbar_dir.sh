@@ -8,15 +8,17 @@ touch barcode.csv
 
 echo "molecule, barcode" >> barcode.csv
 
+barcode () {
+  file=$(echo $n | sed "s/\.xyz//g")
+  barcode=$(barcode.py $n)
+  echo "$file, $barcode" >> barcode.csv
+}
+
+N=12
 for n in *.xyz ; do
-
+    ((i=i%N)); ((i++==0)) && wait
     echo $n
-
-    file=$(echo $n | sed "s/\.xyz//g")
-
-    barcode=$(barcode.py $n)
-
-    echo "$file, $barcode" >> barcode.csv
+    barcode &
 
 done
 
