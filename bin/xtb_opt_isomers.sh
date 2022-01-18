@@ -15,6 +15,12 @@ for n in *.xyz;do
   cd $curdir/$dirname
 
   xtb coord.xyz --gfn 2 --opt > xtb.out &
+  wait
+
+  cp xtbopt.xyz ../$n
 
   cd $curdir
+
+  rm -r $dirname
+
 done
