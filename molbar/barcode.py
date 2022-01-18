@@ -6,6 +6,7 @@ from barcodes.connectivity_barcode import Connectivity
 from barcodes.chirality_barcode import Chirality_Barcode
 from molecules.molecule import Molecule
 from molecules.xyz_file import XYZ
+import timeit
 
 class Barcode:
     """

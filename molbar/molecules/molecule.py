@@ -8,6 +8,7 @@ from geometrical_object.vector import Vector
 from geometrical_object.xyz import Geometry_in_XYZ
 from geometrical_object.zmatrix import Geometry_in_ZMatrix
 from molecules.molecular_graph import MolecularGraph
+import timeit
 
 atomic_charges_in_pse = {
 
@@ -92,6 +93,8 @@ class Molecule:
         self.graph = self.as_graph()
 
         if Detect_Rings_and_Double_Bonds == True:
+
+            starttime = timeit.default_timer()
 
             self.rings = self.detect_rings()
 

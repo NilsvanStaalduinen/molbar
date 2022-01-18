@@ -1,0 +1,8 @@
+savefig.bbox : tight
+savefig.dpi : 300
+figure.figsize : 12 , 9
+font.size : 14
+font.family : serif
+font.sans-serif : Times
+axes.prop_cycle : (cycler('color', ['00549F','F6A800', 'CC071E', 'BDCD00', '0098A1', 'A11035', '006165', '612158', '7A6FAC']) + cycler('linestyle',['solid','solid','solid','solid','dashed','dashed','dashed','dashed','dotted']))
+legend.markerscale : 1.5
