@@ -32,14 +32,14 @@ for molecule in molecules:
 
         if i == 0:
 
-            with open(file_name+".xyz", "w") as file:
+            with open("s_"+file_name.lower()+".xyz", "w") as file:
                 print(str(len(xyz["atoms"])) + "\n", file= file)
                 for atom in xyz["atoms"]:
                     print(atom["element"] +"      " + str(atom["x"]) +"      " + str(atom["y"])+"      " + str(atom["z"]), file=file)
 
         else:
 
-            with open(f"{i+1}_{file_name}.xyz", "w") as file:
+            with open(f"{i+1}_{file_name.lower()}.xyz", "w") as file:
                 print(str(len(xyz["atoms"])) + "\n" + " \n", file= file)
                 for atom in xyz["atoms"]:
                     print(atom["element"] +"      " + str(atom["x"]) +"      " + str(atom["y"])+"      " + str(atom["z"]) , file=file)

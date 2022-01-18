@@ -89,6 +89,8 @@ if __name__ == "__main__":
 
     import sys
 
+    print(sys.argv[1])
+
     n_atoms, lines = read_xyz(sys.argv[1])
 
     geometry, elements = convert_xyz(lines)
