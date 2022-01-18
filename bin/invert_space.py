@@ -95,4 +95,4 @@ if __name__ == "__main__":
 
     enantiomer = [[-x for x in line ]for line in geometry]
 
-    write_xyz_file(enantiomer, elements, sys.argv[1].replace(".xyz", "_enantiomer.xyz"))
+    write_xyz_file(enantiomer, elements, "2_"+sys.argv[1])
