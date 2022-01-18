@@ -4,7 +4,7 @@ for n in *.xyz ; do
 
     filename=$(echo $n | sed "s/\.xyz//g")
 
-    invert_space.py $n > 2_$filename.xyz
+    invert_space.py $n > $filename.xyz
 
 done
     
