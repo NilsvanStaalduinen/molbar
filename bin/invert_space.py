@@ -73,6 +73,8 @@ def write_xyz_file(geometry, elements, file_name):
 
     """ 
 
+    print("New file name: ", file_name)
+
     n_atoms = len(elements)
 
     geometry_string = [[str(coordinate) for coordinate in coordinates] for coordinates in geometry]
@@ -89,12 +91,39 @@ if __name__ == "__main__":
 
     import sys
 
-    print(sys.argv[1])
+    file_to_read = sys.argv[1]
 
-    n_atoms, lines = read_xyz(sys.argv[1])
+    print("Old file:", file_to_read)
+
+    n_atoms, lines = read_xyz(file_to_read)
 
     geometry, elements = convert_xyz(lines)
 
     enantiomer = [[-x for x in line ]for line in geometry]
 
-    write_xyz_file(enantiomer, elements, sys.argv[1].replace("r_", "s_").replace("s_", "r_").replace("rr_", "ss_").replace("ss_", "rr_").replace("rs_", "sr_").replace("sr_", "rs_"))
+    if file_to_read.startswith("r_"):
+            
+        new_file = file_to_read.replace("r_", "s_")
+
+    if file_to_read.startswith("s_"):
+            
+        new_file = file_to_read.replace("s_", "r_")
+
+    if file_to_read.startswith("ss_"):
+            
+        new_file = file_to_read.replace("ss_", "rr_")
+
+    if file_to_read.startswith("rr_"):
+            
+        new_file = file_to_read.replace("rr_", "ss_")
+
+    if file_to_read.startswith("sr_"):
+            
+        new_file = file_to_read.replace("sr_", "rs_")
+
+    if file_to_read.startswith("rs_"):
+            
+        new_file = file_to_read.replace("rs_", "sr_")
+
+
+    write_xyz_file(enantiomer, elements, new_file)

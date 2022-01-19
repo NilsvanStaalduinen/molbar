@@ -6,7 +6,7 @@ source $MOLBAR_DIR/molbar/venv/bin/activate
 
 touch barcode.csv
 
-echo "molecule, barcode" >> barcode.csv
+echo "Molecule,Molecular Barcode" >> barcode.csv
 
 barcode () {
   file=$(echo $n | sed "s/\.xyz//g")
