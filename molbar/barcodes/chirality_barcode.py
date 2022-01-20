@@ -6,6 +6,7 @@ from molecules.molecule import Molecule
 from molecules.molecular_graph import MolecularGraph
 from stereoisomerism.chirality import Chirality
 from geometrical_object.rank import Rank
+import timeit
 
 np.set_printoptions(threshold=np.inf)
 
@@ -39,17 +40,29 @@ class Chirality_Barcode:
 
         self._graph_distance_matrix = MolecularGraph(self._chiral_molecule.graph).calc_graph_distance_matrix()
 
-        stereocenter_info = Stereocenter(chiral_molecule).info
+        stereocenter_infos = Stereocenter(chiral_molecule).info
 
-        self.stereocenter_barcode = self.calc_barcode(stereocenter_info[0], stereocenter_info[1])
+        starttime = timeit.default_timer()
+
+        self.stereocenter_barcode = self.calc_barcode(stereocenter_infos[0], stereocenter_infos[1])
+
+        print("Calculating stereocenter barcode takes:", timeit.default_timer() - starttime)
               
-        cistrans_ring_infos = CisTransRing(chiral_molecule).info 
+        cistrans_ring_infos = CisTransRing(chiral_molecule).info
 
+        starttime = timeit.default_timer()
+        
         self.cistrans_ring_barcode = self.calc_barcode(cistrans_ring_infos[0], cistrans_ring_infos[1])
+
+        print("Calculating cis/trans barcode takes:", timeit.default_timer() - starttime)
 
         cistrans_double_bond_infos = CisTransDoubleBond(chiral_molecule).info
 
+        starttime = timeit.default_timer()
+
         self.cistrans_double_bond_barcode = self.calc_barcode(cistrans_double_bond_infos[0], cistrans_double_bond_infos[1])
+
+        print("Calculating double bond barcode takes:", timeit.default_timer() - starttime)
         
 
     def calc_barcode(self, indices: np.ndarray, atoms: np.ndarray) -> list:

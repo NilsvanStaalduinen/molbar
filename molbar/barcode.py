@@ -41,8 +41,12 @@ class Barcode:
         else:
 
             n_atoms = len(elements)
+
+        starttime = timeit.default_timer()
             
         self.molecule = Molecule(geometry, elements, n_atoms, Detect_Rings_and_Double_Bonds=True)
+
+        print("Calculating molecule properties takes:", timeit.default_timer() - starttime)
 
         self.connectivity = Connectivity(self.molecule).calculate_barcode()
 
@@ -61,7 +65,9 @@ if __name__ == '__main__':
 
     import sys
 
-    path = os.path.join(os.path.dirname(__file__), '..', 'data', "stereocenter", "z_3_hexene.xyz")
+    #path = os.path.join(os.path.dirname(__file__), '..', 'data', "stereocenter", "z_3_hexene.xyz")
+
+    path = "/Users/nilsvanstaalduinen/molbar/data/misc/pdb7m53.xyz"
 
     print(Barcode(sys.argv[1]).barcode)
     #print(Barcode(path).barcode)

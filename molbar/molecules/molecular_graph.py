@@ -160,6 +160,8 @@ class MolecularGraph:
 
                     cycles.append(list(set(np.concatenate((cycles[i], cycles[j])))))
 
+        cycles = [list(item) for item in set(tuple(row) for row in cycles)]
+
         cycles.sort(key=len)
 
         subcycle = [False]*len(cycles)

@@ -32,9 +32,11 @@ class CisTransRing(Chirality):
 
         isomer_indices = np.array([self.calculate_cistrans_ring_chirality(ring) for ring in self._chiral_molecule.rings])
 
-        index_of_atoms = np.array([[i for i in range(len(ring)) if ring[i] != 0] for ring in isomer_indices])
+        index_of_atoms = [[i for i in range(len(ring)) if ring[i] != 0] for ring in isomer_indices]
 
-        self.info = (isomer_indices.sum(axis=0), index_of_atoms.flatten())
+        index_of_atoms_1d = [i for row in index_of_atoms for i in row]
+
+        self.info = (isomer_indices.sum(axis=0), index_of_atoms_1d)
 
 
     def calculate_cistrans_ring_chirality(self, ring) -> list:
