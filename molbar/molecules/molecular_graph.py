@@ -136,9 +136,15 @@ class MolecularGraph:
 
         Returns:
             list: list of list of indices, each list represents one cycle
-        """         
-        
-        duplicate_cycles = [self.detect_cycle(i, self._graph[i][0]) for i in range(self._n_atoms)]
+        """ 
+
+        duplicate_cycles = []
+
+        for i in range(self._n_atoms):
+
+            if len(self._graph[i]) > 0:
+
+                duplicate_cycles.append(self.detect_cycle(i, self._graph[i][0]))
 
         cycles = []
 
