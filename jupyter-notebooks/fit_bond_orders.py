@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
+from pytest import param
 from tqdm import tqdm
 
 
@@ -20,16 +21,18 @@ def sigmoid_function(ri, rj, rij, d):
         return round(1/(1+np.exp(exponent)))
 
 
-def bond_order(r_covi, r_covj, r_ij, a,b,c):
+def bond_order(r_covi, r_covj, r_ij, a):
 
-    return sigmoid_function(r_covi, r_covj, r_ij, a) + sigmoid_function(r_covi, r_covj, r_ij, b) + sigmoid_function(r_covi, r_covj, r_ij, c)
+    return sigmoid_function(r_covi, r_covj, r_ij, a) + sigmoid_function(r_covi, r_covj, r_ij, 4/3)
 
 
-def loss_function(dff,a,b,c, verbose = False):
+def loss_function(dff,a, verbose = False):
 
-        predicted =  dff.apply(lambda x: bond_order(x.first_radius, x.second_radius, x.L2dist, a, b, c), axis=1)
+        predicted =  dff.apply(lambda x: bond_order(x.first_radius, x.second_radius, x.L2dist, a), axis=1)
 
-        L = np.linalg.norm(predicted-df["nbond"])
+        L = ((predicted- df["nbond"])**2).mean(axis=0)
+
+        print(L)
         
         if verbose == True:
                 print("Loss function", L, file=file)
@@ -37,9 +40,9 @@ def loss_function(dff,a,b,c, verbose = False):
         return L
 
 
-def get_gradient(dfff, a, b, c, h):
+def get_gradient(dfff, a, h):
 
-    return np.array([(loss_function(dfff, a+h, b, c, verbose=True) - loss_function(dfff, a-h, b, c))/h**2,  (loss_function(dfff, a, b+h, c) - loss_function(dfff, a, b-h, c))/h**2, (loss_function(dfff, a, b, c+h) - loss_function(dfff, a, b, c-h))/h**2])
+    return (loss_function(dfff, a+h, verbose=True) - loss_function(dfff, a-h))/h**2
 
 
 if __name__=="__main__":
@@ -58,23 +61,32 @@ if __name__=="__main__":
 
     df["second_radius"] = df["second_atom"].apply(lambda x: covalent_radii_per_element[x])
 
-    df = df[["first_radius", "second_radius", "L2dist", "nbond"]].iloc[:1000]
+    df = df[["first_radius", "second_radius", "L2dist", "nbond"]]
 
+    df = df[df["nbond"] != 3]
 
-    parameter = np.array([7/6, 6/5, 4/3])
+    parameter = 0.66*4/3
 
+    old_parameter = 2
+    
     with open("paramter.out","w") as file:
 
-        for n in tqdm(range(2)):
+        for n in tqdm(range(1000)):
 
                 print("_______________", file=file)
 
                 print(f"{n}th iteration", file=file)
 
-                parameter += -0.01*get_gradient(df, parameter[0], parameter[1], parameter[2], 0.1)
+                parameter += -0.01*get_gradient(df, parameter, 0.1)
 
-                print(f"a = {parameter[0]}, b = {parameter[1]}, c = {parameter[2]}", file=file)
+                print(f"a = {parameter}", file=file)
 
+                if np.abs(old_parameter-parameter) < 0.01:
+                        
+                        print(f"Done. Final loss function {loss_function(df, parameter)}")
+                        break
+                
+                old_parameter = parameter
 
 
 
