@@ -19,9 +19,9 @@ def sigmoid_function(ri, rj, rij, d):
         return round(1/(1+np.exp(exponent)))
 
 
-def bond_order(r_covi, r_covj, r_ij, a):
+def bond_order(r_covi, r_covj, r_ij, a,b,c):
 
-    return sigmoid_function(r_covi, r_covj, r_ij, a[0]) + sigmoid_function(r_covi, r_covj, r_ij, a[1]) + sigmoid_function(r_covi, r_covj, r_ij, a[2] )
+    return sigmoid_function(r_covi, r_covj, r_ij, a) + sigmoid_function(r_covi, r_covj, r_ij, b) + sigmoid_function(r_covi, r_covj, r_ij, c)
 
 
 def loss_function(dff,a,b,c, verbose = False):
