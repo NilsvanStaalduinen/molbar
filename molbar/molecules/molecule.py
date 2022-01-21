@@ -94,6 +94,8 @@ class Molecule:
 
         if Detect_Rings_and_Double_Bonds == True:
 
+            print({j: self.cn_matrix[26, j] for j in range(len(self.cn_matrix[26])) if self.cn_matrix[26, j] != 0 })
+
             starttime = timeit.default_timer()
 
             self.rings = self.detect_rings()

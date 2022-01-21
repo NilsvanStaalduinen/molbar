@@ -46,7 +46,7 @@ class Chirality_Barcode:
 
         self.stereocenter_barcode = self.calc_barcode(stereocenter_infos[0], stereocenter_infos[1])
 
-        print("Calculating stereocenter barcode takes:", timeit.default_timer() - starttime)
+        #print("Calculating stereocenter barcode takes:", timeit.default_timer() - starttime)
               
         cistrans_ring_infos = CisTransRing(chiral_molecule).info
 
@@ -54,7 +54,7 @@ class Chirality_Barcode:
         
         self.cistrans_ring_barcode = self.calc_barcode(cistrans_ring_infos[0], cistrans_ring_infos[1])
 
-        print("Calculating cis/trans barcode takes:", timeit.default_timer() - starttime)
+        #print("Calculating cis/trans barcode takes:", timeit.default_timer() - starttime)
 
         cistrans_double_bond_infos = CisTransDoubleBond(chiral_molecule).info
 
@@ -62,7 +62,7 @@ class Chirality_Barcode:
 
         self.cistrans_double_bond_barcode = self.calc_barcode(cistrans_double_bond_infos[0], cistrans_double_bond_infos[1])
 
-        print("Calculating double bond barcode takes:", timeit.default_timer() - starttime)
+        #print("Calculating double bond barcode takes:", timeit.default_timer() - starttime)
         
 
     def calc_barcode(self, indices: np.ndarray, atoms: np.ndarray) -> list:

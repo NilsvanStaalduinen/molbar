@@ -46,7 +46,7 @@ class Barcode:
             
         self.molecule = Molecule(geometry, elements, n_atoms, Detect_Rings_and_Double_Bonds=True)
 
-        print("Calculating molecule properties takes:", timeit.default_timer() - starttime)
+        #print("Calculating molecule properties takes:", timeit.default_timer() - starttime)
 
         self.connectivity = Connectivity(self.molecule).calculate_barcode()
 
