@@ -5,6 +5,7 @@ from molecules.molecular_graph import MolecularGraph
 from molecules.molecule import Molecule
 from geometrical_object.rank import Rank
 from geometrical_object.zmatrix import Geometry_in_ZMatrix
+from geometrical_object.xyz import Geometry_in_XYZ
 
 
 atomic_masses = {'H' : 1.008, 'D' : 1.008,'He' : 4.003, 'Li' : 6.941, 'Be' : 9.012,\
@@ -75,6 +76,16 @@ class Chirality:
 
 
     def get_summed_mass_spheres(self, mass_sphere_graph: MolecularGraph, bonded_atoms: list) -> list:
+        """
+        Calculates the summed mass_spheres starting from the bonded_atoms.
+
+        Args:
+            mass_sphere_graph (MolecularGraph): molecular graph object
+            bonded_atoms (list): atomic indices of starting atoms
+
+        Returns:
+            list: summed mass spheres
+        """        
 
         summed_mass_spheres = []
 
@@ -82,7 +93,35 @@ class Chirality:
 
             distances = mass_sphere_graph.calc_graph_distance(j)
 
-            mass_spheres = [[atomic_masses[self._chiral_molecule.elements[key]] for key in distances if distances[key] == value] for value in set(distances.values()) if value != 9999999]
+            atomic_spheres = [[key for key in distances if distances[key] == value] for value in set(distances.values()) if value != 9999999]
+
+            mass_spheres = []
+
+            for i in range(len(atomic_spheres)):
+
+                mass_sphere = []
+
+                if i == 0:
+
+                    mass_sphere.append(atomic_masses[self._chiral_molecule.elements[atomic_spheres[i][0]]])
+
+                if i > 0:
+
+                    for k in atomic_spheres[i]:
+
+                        k_bonded_to = set(self._chiral_molecule.graph[k])
+
+                        previous_atomic_sphere = set(atomic_spheres[i-1])
+
+                        bonding_partner_in_previous_atomic_sphere = list(k_bonded_to.intersection(previous_atomic_sphere))[0]
+
+                        atomic_mass = atomic_masses[self._chiral_molecule.elements[k]]
+
+                        bond_order = self._chiral_molecule.bo_matrix[k, bonding_partner_in_previous_atomic_sphere]
+
+                        mass_sphere.append(atomic_mass*bond_order)
+
+                mass_spheres.append(mass_sphere)
             
             summed_mass_sphere = []
 
@@ -171,10 +210,22 @@ class Chirality:
         if (len(set(self.rank[:2])) == 2) and (len(set(self.rank[2:])) == 2):
 
             mapped_rank = LocalChiralGeometry(local_geometry, self.rank).get_mapped_rank()
-                
-            ranked_geometry = Geometry_in_ZMatrix(["X", "X", "X", "X", "X"], [1, 1, 1, 1, 1] , mapped_rank, [2 ,3, 4], [90]*3, [2, 3], [120, 180]).write_xyz()
 
-            return_values.append(Molecule(ranked_geometry, ["C", "H", "H", "H", "H"], 5).calculate_chirality_index())
+            if mapped_rank[1] > mapped_rank[3]:
+
+                return_values.append(-1)
+
+            else:
+                
+                return_values.append(1)
+
+            #print(self.rank, mapped_rank)
+                
+            #ranked_geometry = Geometry_in_ZMatrix(["X", "X", "X", "X", "X"], [1, 1, 1, 1, 1] , [1], [2 ,3, 4], [90]*3, [2, 3], [120, 180]).write_xyz()
+
+            #print(Molecule(ranked_geometry, ["C", "H", "H", "H", "H"], 5).calculate_chirality_index())
+
+            #return_values.append(Molecule(ranked_geometry, ["C", "H", "H", "H", "H"], 5).calculate_chirality_index())
 
         else:
 

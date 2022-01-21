@@ -50,6 +50,8 @@ class Chirality_Barcode:
               
         cistrans_ring_infos = CisTransRing(chiral_molecule).info
 
+        print(cistrans_ring_infos)
+
         starttime = timeit.default_timer()
         
         self.cistrans_ring_barcode = self.calc_barcode(cistrans_ring_infos[0], cistrans_ring_infos[1])

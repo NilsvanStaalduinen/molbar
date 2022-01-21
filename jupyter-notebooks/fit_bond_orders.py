@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
+from tqdm import tqdm
 
 
 covalent_radii_per_element = {
@@ -31,7 +32,7 @@ def loss_function(dff,a,b,c, verbose = False):
         L = np.linalg.norm(predicted-df["nbond"])
         
         if verbose == True:
-                print("Loss function", L, )
+                print("Loss function", L, file=file)
 
         return L
 
@@ -39,8 +40,6 @@ def loss_function(dff,a,b,c, verbose = False):
 def get_gradient(dfff, a, b, c, h):
 
     return np.array([(loss_function(dfff, a+h, b, c, verbose=True) - loss_function(dfff, a-h, b, c))/h**2,  (loss_function(dfff, a, b+h, c) - loss_function(dfff, a, b-h, c))/h**2, (loss_function(dfff, a, b, c+h) - loss_function(dfff, a, b, c-h))/h**2])
-
-
 
 
 if __name__=="__main__":
@@ -59,20 +58,22 @@ if __name__=="__main__":
 
     df["second_radius"] = df["second_atom"].apply(lambda x: covalent_radii_per_element[x])
 
-    df = df[["first_radius", "second_radius", "L2dist", "nbond"]]
+    df = df[["first_radius", "second_radius", "L2dist", "nbond"]].iloc[:1000]
 
 
-    parameter = np.array([4/3, 1, 2/3])
+    parameter = np.array([7/6, 6/5, 4/3])
 
-    for n in range(2):
+    with open("paramter.out","w") as file:
 
-        print("_______________")
+        for n in tqdm(range(2)):
 
-        print(f"{n}th iteration")
+                print("_______________", file=file)
 
-        parameter += -0.1*get_gradient(df, parameter[0], parameter[1], parameter[2], 0.01)
+                print(f"{n}th iteration", file=file)
 
-        print(f"a = {parameter[0]}, b = {parameter[1]}, c = {parameter[2]}")
+                parameter += -0.01*get_gradient(df, parameter[0], parameter[1], parameter[2], 0.1)
+
+                print(f"a = {parameter[0]}, b = {parameter[1]}, c = {parameter[2]}", file=file)
 
 
 

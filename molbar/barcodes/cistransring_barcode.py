@@ -64,6 +64,8 @@ class CisTransRing(Chirality):
 
                         index = self.detect_cis_trans([i, j], bonded_to_ith, bonded_to_jth)
 
+                        print(index, i, j, bonded_to_ith, bonded_to_jth)
+
                         indices[j] = index[0]
 
 

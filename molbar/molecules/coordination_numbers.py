@@ -67,7 +67,40 @@ class Coordination:
         return coordination_numbers_from_i
 
 
-    def sigmoid_function(self, i: int, j: int, a=16, integer=True) -> float:
+    def calculate_bond_order_matrix(self) -> None:
+        """
+        Calculates coordination number matrix, where each matrix element is the coordination number between atom i and j.
+
+        Returns:
+            np.ndarray: matrix representing the atoms that are bonded. 
+        """
+
+        return np.array([self.calculate_bond_order_between_two_atoms(i) for i in range(self._coordination_number_of_atoms)])
+
+    def calculate_bond_order_between_two_atoms(self, i: int) -> list:
+        """
+        Calculates the coordination number between ith and all other atoms.
+
+        Args:
+            i (int): index of atom
+
+        Returns:
+            list: list of atomic indices that are bonded to ith atom.
+
+        """
+
+        a1 = 4/3
+
+        a2 = 0.66*4/3
+
+        a3 = 0.6*4/3
+
+        bond_order_from_i  = [(self.sigmoid_function(i, j, a1) + self.sigmoid_function(i, j, a2) + self.sigmoid_function(i, j, a3)) if i != j else 0 for j in range(self._coordination_number_of_atoms)]
+
+        return bond_order_from_i
+
+
+    def sigmoid_function(self, i: int, j: int, a=4/3, integer=True) -> float:
         """
         Calculates the sigmoid function between two atoms for coordination number.
 
@@ -87,7 +120,7 @@ class Coordination:
 
         r_ij = Vector(self._coordination_geometry[i], self._coordination_geometry[j]).calculate_distance()
 
-        exponent = -a*(4/3*(r_cov_i+r_cov_j)/r_ij-1)
+        exponent = -16*(a*(r_cov_i+r_cov_j)/r_ij-1)
 
         if integer == True:
 
