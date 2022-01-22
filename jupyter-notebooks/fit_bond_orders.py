@@ -21,28 +21,33 @@ def sigmoid_function(ri, rj, rij, d):
         return round(1/(1+np.exp(exponent)))
 
 
-def bond_order(r_covi, r_covj, r_ij, a):
+def bond_order(r_covi, r_covj, r_ij, d):
 
-    return sigmoid_function(r_covi, r_covj, r_ij, a) + sigmoid_function(r_covi, r_covj, r_ij, 4/3)
+    return sigmoid_function(r_covi, r_covj, r_ij, d) + sigmoid_function(r_covi, r_covj, r_ij, 4/3)
 
 
-def loss_function(dff,a, verbose = False):
+def loss_function(dff,c):
 
-        predicted =  dff.apply(lambda x: bond_order(x.first_radius, x.second_radius, x.L2dist, a), axis=1)
-
-        L = ((predicted- df["nbond"])**2).mean(axis=0)
-
-        print(L)
+        predicted =  dff.apply(lambda x: bond_order(x.first_radius, x.second_radius, x.L2dist, c), axis=1)
         
-        if verbose == True:
-                print("Loss function", L, file=file)
+        L = ((predicted- df["nbond"])**2).mean(axis=0)
 
         return L
 
 
 def get_gradient(dfff, a, h):
 
-    return (loss_function(dfff, a+h, verbose=True) - loss_function(dfff, a-h))/h**2
+    l1 = loss_function(dfff, a+h)
+
+    l2 = loss_function(dfff, a-h)
+
+    g = (l1 - l2)/h**2
+
+    print(f"loss function +h: {l1}")
+    print(f"loss function -h: {l2}")
+    print(f"gradient: {g}")
+
+    return g
 
 
 if __name__=="__main__":
@@ -65,10 +70,13 @@ if __name__=="__main__":
 
     df = df[df["nbond"] != 3]
 
-    parameter = 0.66*4/3
+    parameter = 0.915
+
+    print(parameter)
 
     old_parameter = 2
-    
+
+
     with open("paramter.out","w") as file:
 
         for n in tqdm(range(1000)):
@@ -80,6 +88,8 @@ if __name__=="__main__":
                 parameter += -0.01*get_gradient(df, parameter, 0.1)
 
                 print(f"a = {parameter}", file=file)
+                print(f"a = {parameter}")
+
 
                 if np.abs(old_parameter-parameter) < 0.01:
                         
