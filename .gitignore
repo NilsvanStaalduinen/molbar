@@ -8,7 +8,6 @@ __pycache__/
 
 # Distribution / packaging
 build/
-data/
 venv/
 develop-eggs/
 dist/
