@@ -91,9 +91,9 @@ class Coordination:
 
         a1 = 4/3
 
-        a2 = 0.66*4/3
+        a2 = 0.925
 
-        a3 = 0.6*4/3
+        a3 = 0.8
 
         bond_order_from_i  = [(self.sigmoid_function(i, j, a1) + self.sigmoid_function(i, j, a2) + self.sigmoid_function(i, j, a3)) if i != j else 0 for j in range(self._coordination_number_of_atoms)]
 

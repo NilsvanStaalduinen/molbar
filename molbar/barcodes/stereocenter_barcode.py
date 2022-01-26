@@ -2,6 +2,16 @@ import numpy as np
 from stereoisomerism.chirality import Chirality
 from molecules.molecule import Molecule
 
+
+atomic_charges_in_pse = {
+
+        "H": 1, "D": 1, "He": 2, 
+        "Li": 3,"Be": 4,"B": 5,"C": 6,"N": 7,"O": 8,"F": 9,"Ne": 10,
+        "Na": 11,"Mg": 12, "Al": 13, "Si": 14,"P": 15,"S": 16,"Cl": 17,"Ar": 18, 
+        "K": 19, "Ca": 20, "Br": 35 
+        
+        }
+
 class Stereocenter(Chirality):
     """
     Class that represents stereocenter chirality, class-based inheritance from Chirality object.
@@ -46,7 +56,17 @@ class Stereocenter(Chirality):
 
         local_elements = self._chiral_molecule.elements[filtered_atomic_indices]
 
-        if local_elements[0] == "C":
+        Possible_Chiral = False
+
+        if atomic_charges_in_pse[local_elements[0]] < 10 and len(bonded_to_ith_atom) > 3:
+
+            Possible_Chiral = True
+
+        if atomic_charges_in_pse[local_elements[0]] >= 10:
+
+            Possible_Chiral = True
+
+        if Possible_Chiral == True:
 
             local_natoms = len(local_elements)
 

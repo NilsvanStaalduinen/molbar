@@ -3,6 +3,9 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from pytest import param
 from tqdm import tqdm
+from scipy.optimize import curve_fit
+import scipy.optimize as optimize
+import seaborn as sns
 
 
 covalent_radii_per_element = {
@@ -18,86 +21,71 @@ def sigmoid_function(ri, rj, rij, d):
 
         exponent = -16*(d*(ri+rj)/rij-1)
 
-        return round(1/(1+np.exp(exponent)))
+        return 1/(1+np.exp(exponent))
 
+# 0.9225, 0.85
+def bond_order(c, integer = False):
 
-def bond_order(r_covi, r_covj, r_ij, d):
-
-    return sigmoid_function(r_covi, r_covj, r_ij, d) + sigmoid_function(r_covi, r_covj, r_ij, 4/3)
-
-
-def loss_function(dff,c):
-
-        predicted =  dff.apply(lambda x: bond_order(x.first_radius, x.second_radius, x.L2dist, c), axis=1)
+        data = df[["first_radius", "second_radius", "L2dist"]].values
         
-        L = ((predicted- df["nbond"])**2).mean(axis=0)
+        r_covi = data[:, 0]
+        r_covj = data[:,1]
+        r_ij = data[:, 2]
+        
+        if integer == False:
+                return sigmoid_function(r_covi, r_covj, r_ij, c) + sigmoid_function(r_covi, r_covj, r_ij, 4/3)
+        
+        else: 
+                return np.round(sigmoid_function(r_covi, r_covj, r_ij, c) + sigmoid_function(r_covi, r_covj, r_ij, 4/3))
+
+
+def loss_function(params):
+        
+
+        predicted = bond_order(params)
+        
+        L = np.sqrt(((predicted- df["nbond"])**2).mean(axis=0))
+
+        print(params, L)
 
         return L
 
-
-def get_gradient(dfff, a, h):
-
-    l1 = loss_function(dfff, a+h)
-
-    l2 = loss_function(dfff, a-h)
-
-    g = (l1 - l2)/h**2
-
-    print(f"loss function +h: {l1}")
-    print(f"loss function -h: {l2}")
-    print(f"gradient: {g}")
-
-    return g
-
-
 if __name__=="__main__":
 
-    df = pd.read_csv("train_bonds.csv")
+        df = pd.read_csv("train_bonds.csv")
 
-    df = df[df["error"] == 0]
+        df = df[df["error"] == 0]
 
-    df["first_atom"] = df["bond_type"].str[3]
+        df["first_atom"] = df["bond_type"].str[3]
 
-    df["second_atom"] = df["bond_type"].str[4]
+        df["second_atom"] = df["bond_type"].str[4]
 
-    df.loc[df["nbond"] == 1.5, "nbond"] = 2
+        df.loc[df["nbond"] == 1.5, "nbond"] = 2
 
-    df["first_radius"] = df["first_atom"].apply(lambda x: covalent_radii_per_element[x])
+        df["first_radius"] = df["first_atom"].apply(lambda x: covalent_radii_per_element[x])
 
-    df["second_radius"] = df["second_atom"].apply(lambda x: covalent_radii_per_element[x])
+        df["second_radius"] = df["second_atom"].apply(lambda x: covalent_radii_per_element[x])
 
-    df = df[["first_radius", "second_radius", "L2dist", "nbond"]]
+        df = df[["first_radius", "second_radius", "L2dist", "nbond"]]
 
-    df = df[df["nbond"] != 3]
+        df = df[df["nbond"] != 3]
 
-    parameter = 0.915
+        initial_guess = 4/3
 
-    print(parameter)
+        result = optimize.minimize(loss_function, initial_guess, bounds=[(0, 2)])
 
-    old_parameter = 2
+        if result.success:
+                fitted_params = result.x
 
+                print(fitted_params)
+        else:
+                raise ValueError(result.message)
 
-    with open("paramter.out","w") as file:
+        df["predicted"] = bond_order(0.915, integer = False)
 
-        for n in tqdm(range(1000)):
+        print(round(df["predicted"]).value_counts())
 
-                print("_______________", file=file)
-
-                print(f"{n}th iteration", file=file)
-
-                parameter += -0.01*get_gradient(df, parameter, 0.1)
-
-                print(f"a = {parameter}", file=file)
-                print(f"a = {parameter}")
-
-
-                if np.abs(old_parameter-parameter) < 0.01:
-                        
-                        print(f"Done. Final loss function {loss_function(df, parameter)}")
-                        break
-                
-                old_parameter = parameter
-
+        print(df["nbond"].value_counts())
 
 
 
