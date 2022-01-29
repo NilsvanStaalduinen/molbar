@@ -113,13 +113,13 @@ class Chirality:
 
                         previous_atomic_sphere = set(atomic_spheres[i-1])
 
-                        bonding_partner_in_previous_atomic_sphere = list(k_bonded_to.intersection(previous_atomic_sphere))[0]
+                        #bonding_partner_in_previous_atomic_sphere = list(k_bonded_to.intersection(previous_atomic_sphere))[0]
 
                         atomic_mass = atomic_masses[self._chiral_molecule.elements[k]]
 
-                        bond_order = self._chiral_molecule.bo_matrix[k, bonding_partner_in_previous_atomic_sphere]
+                        #bond_order = self._chiral_molecule.bo_matrix[k, bonding_partner_in_previous_atomic_sphere]
 
-                        mass_sphere.append(atomic_mass*bond_order)
+                        mass_sphere.append(atomic_mass)
 
                 mass_spheres.append(mass_sphere)
             

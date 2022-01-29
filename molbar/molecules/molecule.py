@@ -336,4 +336,49 @@ class Molecule:
             else:
 
                 return 0
-    
+
+    def calc_spat_product(self, rank: list):
+
+        """
+        Calculates the chirality index for a given atom in a molecule based on the spat product.
+        Args:
+            rank (list, optional): rank indices for substituents
+
+        Returns:
+            int: chirality index, 0 (achiral), 1 or -1 (chiral)
+        """ 
+        
+        G = 0
+
+        sorted_rank = sorted(rank)
+
+        masses_rank = {value: [i for i in range(len(rank)) if rank[i] == value] for value in sorted(set(rank))}
+
+        for l in masses_rank[sorted_rank[0]]:
+
+            for i in masses_rank[sorted_rank[-1]]:
+
+                if i != l:
+
+                    for j in masses_rank[sorted_rank[-2]]:
+
+                        if j != i and j != l:
+
+                            for k in masses_rank[sorted_rank[-3]]:
+
+                                if k != j and k != i and k != l:
+
+                                    G += np.dot(np.cross(self.geometry[i], self.geometry[j]), self.geometry[k])
+
+        if round(G) > 0:
+
+            return 1
+
+        elif round(G) < 0:
+
+            return -1
+
+        else:
+
+            return 0
+        

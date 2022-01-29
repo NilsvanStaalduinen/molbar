@@ -81,16 +81,20 @@ class Stereocenter(Chirality):
             if best_geometry_fit == "trigonal_pyramidal":
 
                 local_molecule.geometry = ideal_geometry
+
+                return local_molecule.calc_spat_product(rank)
                 
-                return local_molecule.calculate_chirality_index()
+                #return local_molecule.calculate_chirality_index()
             
             else:
                 
                 local_molecule.geometry = ideal_geometry[1:]
 
                 local_molecule.n_atoms += -1
+
+                return local_molecule.calc_spat_product(rank)
                 
-                return local_molecule.calculate_chirality_index()
+                #return local_molecule.calculate_chirality_index()
         
         else:
 
