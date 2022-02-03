@@ -105,25 +105,27 @@ if __name__ == "__main__":
             
         new_file = file_to_read.replace("r_", "s_")
 
-    if file_to_read.startswith("s_"):
+    elif file_to_read.startswith("s_"):
             
         new_file = file_to_read.replace("s_", "r_")
 
-    if file_to_read.startswith("ss_"):
+    elif file_to_read.startswith("ss_"):
             
         new_file = file_to_read.replace("ss_", "rr_")
 
-    if file_to_read.startswith("rr_"):
+    elif file_to_read.startswith("rr_"):
             
         new_file = file_to_read.replace("rr_", "ss_")
 
-    if file_to_read.startswith("sr_"):
+    elif file_to_read.startswith("sr_"):
             
         new_file = file_to_read.replace("sr_", "rs_")
 
-    if file_to_read.startswith("rs_"):
+    elif file_to_read.startswith("rs_"):
             
         new_file = file_to_read.replace("rs_", "sr_")
 
+    else:
+	    new_file = "2_"+file_to_read 
 
     write_xyz_file(enantiomer, elements, new_file)

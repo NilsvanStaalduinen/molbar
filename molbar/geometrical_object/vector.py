@@ -38,6 +38,18 @@ class Vector :
 
         self._l = l
 
+    def distance_vector(self) -> np.ndarray:
+        """
+        Calculates distance vector between two vectors. 
+
+        Returns:
+            np.ndarray: unit vector between the i and j vector
+
+        """
+
+        v = self._i - self._j
+        
+        return v 
 
     def unit_vector(self) -> np.ndarray:
         """

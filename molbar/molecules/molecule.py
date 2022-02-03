@@ -98,6 +98,8 @@ class Molecule:
 
             self.bo_matrix = Coordination(self.geometry, self.elements).calculate_bond_order_matrix()
 
+            print(self.bo_matrix)
+
             self.rings = self.detect_rings()
 
             self.double_bonds = self.detect_double_bonds()
@@ -368,7 +370,11 @@ class Molecule:
 
                                 if k != j and k != i and k != l:
 
+                                    
+
                                     G += np.dot(np.cross(self.geometry[i], self.geometry[j]), self.geometry[k])
+
+        print(G)
 
         if round(G) > 0:
 
@@ -381,4 +387,27 @@ class Molecule:
         else:
 
             return 0
+
+    def calc_volume(self):
+        
+        matrix = []
+
+        print(self.geometry)
+
+        for i in range(1, self.n_atoms):
+
+            u_i0 = Vector(self.geometry[i], self.geometry[0]).distance_vector()
+
+            print(u_i0)
+
+            matrix.append(u_i0)
+
+        return np.linalg.det(matrix)
+        
+    
+            
+
+
+
+
         

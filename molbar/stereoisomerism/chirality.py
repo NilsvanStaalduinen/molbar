@@ -6,6 +6,7 @@ from molecules.molecule import Molecule
 from geometrical_object.rank import Rank
 from geometrical_object.zmatrix import Geometry_in_ZMatrix
 from geometrical_object.xyz import Geometry_in_XYZ
+import itertools
 
 
 atomic_masses = {'H' : 1.008, 'D' : 1.008,'He' : 4.003, 'Li' : 6.941, 'Be' : 9.012,\
@@ -75,7 +76,7 @@ class Chirality:
         self._chiral_molecule = chiral_molecule
 
 
-    def get_summed_mass_spheres(self, mass_sphere_graph: MolecularGraph, bonded_atoms: list) -> list:
+    def get_mass_spheres(self, mass_sphere_graph: MolecularGraph, bonded_atoms: list) -> list:
         """
         Calculates the summed mass_spheres starting from the bonded_atoms.
 
@@ -87,7 +88,7 @@ class Chirality:
             list: summed mass spheres
         """        
 
-        summed_mass_spheres = []
+        mass_spheres_of_bonded_atoms = []
 
         for j in bonded_atoms:
 
@@ -113,31 +114,57 @@ class Chirality:
 
                         previous_atomic_sphere = set(atomic_spheres[i-1])
 
-                        #bonding_partner_in_previous_atomic_sphere = list(k_bonded_to.intersection(previous_atomic_sphere))[0]
+                        bonding_partner_in_previous_atomic_sphere = list(k_bonded_to.intersection(previous_atomic_sphere))[0]
 
                         atomic_mass = atomic_masses[self._chiral_molecule.elements[k]]
 
-                        #bond_order = self._chiral_molecule.bo_matrix[k, bonding_partner_in_previous_atomic_sphere]
+                        bond_order = self._chiral_molecule.bo_matrix[k, bonding_partner_in_previous_atomic_sphere]
 
-                        mass_sphere.append(atomic_mass)
+                        for n in range(bond_order):
 
-                mass_spheres.append(mass_sphere)
+                            mass_sphere.append(atomic_mass)
+
+                mass_spheres.append(sorted(mass_sphere, reverse=True))
             
-            summed_mass_sphere = []
+            mass_spheres_of_bonded_atoms.append(mass_spheres)
 
-            for k in range(len(mass_spheres)):
+        max_number_of_spheres = 0
 
-                if k == 0:
+        for spheres in mass_spheres_of_bonded_atoms:
 
-                    summed_mass_sphere.append(np.sum(mass_spheres[k])) 
+            max_number_of_spheres = max(max_number_of_spheres, len(spheres))
 
-                else:
+        for spheres in mass_spheres_of_bonded_atoms:
 
-                    summed_mass_sphere.append(summed_mass_sphere[k-1] + np.sum(mass_spheres[k]))
+            spheres += [[0]] * (max_number_of_spheres - len(spheres))
 
-            summed_mass_spheres.append([round(x,1) for x in summed_mass_sphere])
+        max_number_of_atoms_in_spheres = []
 
-        return summed_mass_spheres
+        for n in range(max_number_of_spheres):
+
+            max_number_of_atoms_in_nth_sphere = 0
+
+            for spheres in mass_spheres_of_bonded_atoms:
+
+                max_number_of_atoms_in_nth_sphere = max(max_number_of_atoms_in_nth_sphere, len(spheres[n]))
+
+            max_number_of_atoms_in_spheres.append(max_number_of_atoms_in_nth_sphere)
+
+        cleaned_mass_spheres_of_bonded_atoms = []
+
+        for k in range(len(bonded_atoms)):
+
+            cleaned_mass_spheres_of_bonded_atom = []
+
+            for n in range(max_number_of_spheres):
+            
+                cleaned_mass_spheres_of_bonded_atom.append(mass_spheres_of_bonded_atoms[k][n] + [0] * (max_number_of_atoms_in_spheres[n] - len(mass_spheres_of_bonded_atoms[k][n])))
+
+            flat_list = [item for sublist in cleaned_mass_spheres_of_bonded_atom for item in sublist]
+
+            cleaned_mass_spheres_of_bonded_atoms.append(flat_list)
+        
+        return cleaned_mass_spheres_of_bonded_atoms
 
     def rank_bonded_groups(self, center_atoms: list, bonded_to_center_atoms: list) -> list:
         """
@@ -156,9 +183,9 @@ class Chirality:
         
         graph_for_mass_spheres = MolecularGraph(filtered_graph)
 
-        mass_spheres_summed = self.get_summed_mass_spheres(graph_for_mass_spheres, bonded_to_center_atoms)
+        mass_spheres = self.get_mass_spheres(graph_for_mass_spheres, bonded_to_center_atoms)
 
-        final_rank = self.prioritise_mass_spheres(mass_spheres_summed)
+        final_rank = self.prioritise_mass_spheres(mass_spheres)
 
         return final_rank
 
@@ -172,13 +199,9 @@ class Chirality:
 
         Returns:
            list: final ranks of groups bonded to center atoms
-        """       
+        """
 
-        pad = len(max(summed_mass_spheres, key=len))
-        
-        priorities = [i + [0]*(pad-len(i)) for i in summed_mass_spheres]
-                    
-        ranks_of_spheres = np.array(rankdata(priorities, method="min", axis=0))
+        ranks_of_spheres = np.array(rankdata(summed_mass_spheres, method="min", axis=0))
  
         final_rank = Rank(ranks_of_spheres).rank
 

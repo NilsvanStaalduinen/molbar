@@ -72,29 +72,41 @@ class Stereocenter(Chirality):
 
             rank = self.rank_bonded_groups([i], bonded_to_ith_atom)
 
-            local_molecule = Molecule(local_geometry, local_elements, local_natoms)
-            
-            best_geometry_fit = local_molecule.detect_geometry()
+            if len(set(rank)) == len(rank):
 
-            ideal_geometry = local_molecule.idealize_geometry(best_geometry_fit, rank)
-
-            if best_geometry_fit == "trigonal_pyramidal":
-
-                local_molecule.geometry = ideal_geometry
-
-                return local_molecule.calc_spat_product(rank)
+                local_molecule = Molecule(local_geometry, local_elements, local_natoms)
                 
-                #return local_molecule.calculate_chirality_index()
-            
+                best_geometry_fit = local_molecule.detect_geometry()
+
+                ideal_geometry = local_molecule.idealize_geometry(best_geometry_fit, rank)
+
+                if best_geometry_fit == "trigonal_pyramidal":
+
+                    local_molecule.geometry = ideal_geometry
+
+                    #return local_molecule.calc_spat_product(rank)
+
+                    #print(local_molecule.calc_volume())
+                    
+                    return local_molecule.calculate_chirality_index()
+                
+                else:
+                    
+                    local_molecule.geometry = ideal_geometry[1:]
+
+                    local_molecule.n_atoms += -1
+
+                    #return local_molecule.calc_spat_product(rank)
+
+                    print(i, rank, local_molecule.calc_volume())
+                    
+                    print("spat", local_molecule.calc_spat_product(rank))
+                    
+                    return local_molecule.calculate_chirality_index()
+
             else:
-                
-                local_molecule.geometry = ideal_geometry[1:]
 
-                local_molecule.n_atoms += -1
-
-                return local_molecule.calc_spat_product(rank)
-                
-                #return local_molecule.calculate_chirality_index()
+                return 0
         
         else:
 

@@ -108,7 +108,7 @@ class Chirality_Barcode:
             np.ndarray: list of mapped masses.
         """ 
 
-        summed_mass_spheres = self._chirality.get_summed_mass_spheres(MolecularGraph(self._chiral_molecule.graph), indices_of_atoms)
+        summed_mass_spheres = self._chirality.get_mass_spheres(MolecularGraph(self._chiral_molecule.graph), indices_of_atoms)
 
         masses = self._chirality.prioritise_mass_spheres(summed_mass_spheres)
 
