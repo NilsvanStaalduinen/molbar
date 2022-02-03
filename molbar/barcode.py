@@ -69,5 +69,5 @@ if __name__ == '__main__':
 
     #path = "/Users/nilsvanstaalduinen/molbar/data/misc/pdb7m53.xyz"
 
-    print(Barcode(sys.argv[1]).barcode)
+    Barcode(sys.argv[1]).barcode
     #print(Barcode(path).barcode)

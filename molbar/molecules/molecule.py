@@ -98,8 +98,6 @@ class Molecule:
 
             self.bo_matrix = Coordination(self.geometry, self.elements).calculate_bond_order_matrix()
 
-            print(self.bo_matrix)
-
             self.rings = self.detect_rings()
 
             self.double_bonds = self.detect_double_bonds()
@@ -295,6 +293,8 @@ class Molecule:
 
         G = 0
 
+        print(self.geometry, self.elements)
+
         for i in range(self.n_atoms):
 
             for j in range(self.n_atoms):
@@ -304,6 +304,8 @@ class Molecule:
                     for l in range(self.n_atoms):  
 
                         if (i != j) and (k != l) and (i != l) and (j != k):
+
+                            print(self.elements[i],self.elements[j],self.elements[l],self.elements[k] )
 
                             u_ij = Vector(self.geometry[i], self.geometry[j]).unit_vector()
 
@@ -319,7 +321,9 @@ class Molecule:
 
                             u_jkkl = np.dot(u_jk, u_kl)
 
-                            G += 81*u_ijklil*u_ijjk*u_jkkl
+                            G += atomic_masses[self.elements[i]]*atomic_masses[self.elements[j]]*atomic_masses[self.elements[k]]*atomic_masses[self.elements[l]]*u_ijklil*u_ijjk*u_jkkl
+
+        print(G)
 
         if integer == False:
 
@@ -370,11 +374,7 @@ class Molecule:
 
                                 if k != j and k != i and k != l:
 
-                                    
-
                                     G += np.dot(np.cross(self.geometry[i], self.geometry[j]), self.geometry[k])
-
-        print(G)
 
         if round(G) > 0:
 

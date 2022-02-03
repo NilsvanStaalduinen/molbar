@@ -72,7 +72,7 @@ class Stereocenter(Chirality):
 
             rank = self.rank_bonded_groups([i], bonded_to_ith_atom)
 
-            if len(set(rank)) == len(rank):
+            if len(set(rank)) == len(rank) and len(rank) > 3:
 
                 local_molecule = Molecule(local_geometry, local_elements, local_natoms)
                 
@@ -92,15 +92,16 @@ class Stereocenter(Chirality):
                 
                 else:
                     
-                    local_molecule.geometry = ideal_geometry[1:]
+                    #local_molecule.geometry = ideal_geometry[1:]
+                    local_molecule.geometry = local_molecule.geometry[1:]
+                    local_molecule.elements = local_molecule.elements[1:]
+
 
                     local_molecule.n_atoms += -1
 
                     #return local_molecule.calc_spat_product(rank)
-
-                    print(i, rank, local_molecule.calc_volume())
                     
-                    print("spat", local_molecule.calc_spat_product(rank))
+                    #print("spat", local_molecule.calc_spat_product(rank))
                     
                     return local_molecule.calculate_chirality_index()
 
