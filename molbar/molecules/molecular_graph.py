@@ -2,6 +2,7 @@ from turtle import clear
 import numpy as np
 from queue import Queue
 
+
 class MolecularGraph:
     """
     A class to represent the molecule as a graph.
@@ -257,3 +258,5 @@ if __name__ == "__main__":
     graph = [[1,5],[0,2], [1,3,6], [2,4,9], [3,5], [0,4], [2,7],[6, 8], [7,9], [3,8]]
 
     graph_dict = {i: graph[i] for i in range(len(graph))}
+
+    MolecularGraph(graph_dict).detect_cycle(0,1)

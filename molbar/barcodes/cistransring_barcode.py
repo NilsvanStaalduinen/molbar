@@ -1,6 +1,8 @@
+from tokenize import group
 import numpy as np
 from stereoisomerism.chirality import Chirality
 from molecules.molecule import Molecule
+from molecules.molecular_graph import MolecularGraph
 
 
 class CisTransRing(Chirality):
@@ -75,28 +77,64 @@ class CisTransRing(Chirality):
 
                 group2 = [j for j in range(len(indices)) if indices[j] == -1]
 
+                mass_spheres = self.get_mass_spheres(MolecularGraph(self._chiral_molecule.graph), ring)
+
+                rank = self.prioritise_mass_spheres(mass_spheres)
+
+                unique_rank = np.unique(rank)
+
                 new_indices = np.zeros(len(indices))
 
-                if len(group1) >= len(group2):
+                for number in sorted(unique_rank, reverse=True):
 
-                    for key in group1:
+                    rank_indices = [i for i in range(len(rank)) if rank[i] == number]
 
-                        new_indices[key] = 1
+                    if(all(idx in group1 for idx in rank_indices)):
+                        
+                        for key in group1:
 
-                    for key in group2:
+                            new_indices[key] = 1
 
-                        new_indices[key] = -1
+                        for key in group2:
 
-                else:
+                            new_indices[key] = -1
 
-                    for key in group1:
+                    elif(all(idx in group2 for idx in rank_indices)):
 
-                        new_indices[key] = -1
+                        for key in group2:
 
-                    for key in group2:
+                            new_indices[key] = 1
+
+                        for key in group1:
+
+                            new_indices[key] = -1
+                    
+                    if 1 in new_indices or -1 in new_indices:
+
+                        break
+
+                if all(new_indices == 0):
+                    
+                    if len(group1) >= len(group2):
+
+                        for key in group1:
+
+                                new_indices[key] = 1
+
+                        for key in group2:
+
+                                new_indices[key] = -1
+
+                    else:
+
+                        for key in group2:
+
+                                new_indices[key] = 1
+
+                        for key in group1:
+
+                                new_indices[key] = -1
                                 
-                        new_indices[key] = 1
-
                 return new_indices
 
         return np.zeros(self._chiral_molecule.n_atoms)

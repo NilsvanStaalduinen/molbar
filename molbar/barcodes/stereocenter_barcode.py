@@ -8,7 +8,7 @@ atomic_charges_in_pse = {
         "H": 1, "D": 1, "He": 2, 
         "Li": 3,"Be": 4,"B": 5,"C": 6,"N": 7,"O": 8,"F": 9,"Ne": 10,
         "Na": 11,"Mg": 12, "Al": 13, "Si": 14,"P": 15,"S": 16,"Cl": 17,"Ar": 18, 
-        "K": 19, "Ca": 20, "Br": 35 
+        "K": 19, "Ca": 20, "Br": 35 , "I": 53
         
         }
 
@@ -58,11 +58,11 @@ class Stereocenter(Chirality):
 
         Possible_Chiral = False
 
-        if atomic_charges_in_pse[local_elements[0]] < 10 and len(bonded_to_ith_atom) > 3:
+        if atomic_charges_in_pse[local_elements[0]] < 10 and len(bonded_to_ith_atom) == 4:
 
             Possible_Chiral = True
 
-        if atomic_charges_in_pse[local_elements[0]] >= 10:
+        if atomic_charges_in_pse[local_elements[0]] >= 10 and len(bonded_to_ith_atom) == 4:
 
             Possible_Chiral = True
 
@@ -72,10 +72,10 @@ class Stereocenter(Chirality):
 
             rank = self.rank_bonded_groups([i], bonded_to_ith_atom)
 
-            if len(set(rank)) == len(rank) and len(rank) > 3:
+            if len(rank) == len(set(rank)):
 
                 local_molecule = Molecule(local_geometry, local_elements, local_natoms)
-                
+                    
                 best_geometry_fit = local_molecule.detect_geometry()
 
                 ideal_geometry = local_molecule.idealize_geometry(best_geometry_fit, rank)
@@ -84,29 +84,21 @@ class Stereocenter(Chirality):
 
                     local_molecule.geometry = ideal_geometry
 
-                    #return local_molecule.calc_spat_product(rank)
-
-                    #print(local_molecule.calc_volume())
+                    return local_molecule.calc_spat_product(rank)
+                    #return local_molecule.calculate_chirality_index()
                     
-                    return local_molecule.calculate_chirality_index()
-                
                 else:
-                    
-                    #local_molecule.geometry = ideal_geometry[1:]
-                    local_molecule.geometry = local_molecule.geometry[1:]
-                    local_molecule.elements = local_molecule.elements[1:]
+                        
+                    local_molecule.geometry = ideal_geometry[1:]
 
-
+                    #local_molecule.geometry = local_molecule.geometry[1:]
+                
                     local_molecule.n_atoms += -1
 
-                    #return local_molecule.calc_spat_product(rank)
-                    
-                    #print("spat", local_molecule.calc_spat_product(rank))
-                    
-                    return local_molecule.calculate_chirality_index()
+                    return local_molecule.calc_spat_product(rank)
+                    #return local_molecule.calculate_chirality_index()
 
             else:
-
                 return 0
         
         else:

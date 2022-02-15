@@ -9,31 +9,31 @@ from geometrical_object.xyz import Geometry_in_XYZ
 import itertools
 
 
-atomic_masses = {'H' : 1.008, 'D' : 1.008,'He' : 4.003, 'Li' : 6.941, 'Be' : 9.012,\
-                 'B' : 10.811, 'C' : 12.011, 'N' : 14.007, 'O' : 15.999,\
-                 'F' : 18.998, 'Ne' : 20.180, 'Na' : 22.990, 'Mg' : 24.305,\
-                 'Al' : 26.982, 'Si' : 28.086, 'P' : 30.974, 'S' : 32.066,\
-                 'Cl' : 35.453, 'Ar' : 39.948, 'K' : 39.098, 'Ca' : 40.078,\
-                 'Sc' : 44.956, 'Ti' : 47.867, 'V' : 50.942, 'Cr' : 51.996,\
-                 'Mn' : 54.938, 'Fe' : 55.845, 'Co' : 58.933, 'Ni' : 58.693,\
-                 'Cu' : 63.546, 'Zn' : 65.38, 'Ga' : 69.723, 'Ge' : 72.631,\
-                 'As' : 74.922, 'Se' : 78.971, 'Br' : 79.904, 'Kr' : 84.798,\
-                 'Rb' : 84.468, 'Sr' : 87.62, 'Y' : 88.906, 'Zr' : 91.224,\
-                 'Nb' : 92.906, 'Mo' : 95.95, 'Tc' : 98.907, 'Ru' : 101.07,\
-                 'Rh' : 102.906, 'Pd' : 106.42, 'Ag' : 107.868, 'Cd' : 112.414,\
-                 'In' : 114.818, 'Sn' : 118.711, 'Sb' : 121.760, 'Te' : 126.7,\
-                 'I' : 126.904, 'Xe' : 131.294, 'Cs' : 132.905, 'Ba' : 137.328,\
-                 'La' : 138.905, 'Ce' : 140.116, 'Pr' : 140.908, 'Nd' : 144.243,\
-                 'Pm' : 144.913, 'Sm' : 150.36, 'Eu' : 151.964, 'Gd' : 157.25,\
-                 'Tb' : 158.925, 'Dy': 162.500, 'Ho' : 164.930, 'Er' : 167.259,\
-                 'Tm' : 168.934, 'Yb' : 173.055, 'Lu' : 174.967, 'Hf' : 178.49,\
-                 'Ta' : 180.948, 'W' : 183.84, 'Re' : 186.207, 'Os' : 190.23,\
-                 'Ir' : 192.217, 'Pt' : 195.085, 'Au' : 196.967, 'Hg' : 200.592,\
-                 'Tl' : 204.383, 'Pb' : 207.2, 'Bi' : 208.980, 'Po' : 208.982,\
-                 'At' : 209.987, 'Rn' : 222.081, 'Fr' : 223.020, 'Ra' : 226.025,\
-                 'Ac' : 227.028, 'Th' : 232.038, 'Pa' : 231.036, 'U' : 238.029,}
+atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 'Li': 6.941, 'Be': 9.012,
+                 'B': 10.811, 'C': 12.011, 'N': 14.007, 'O': 15.999,
+                 'F': 18.998, 'Ne': 20.180, 'Na': 22.990, 'Mg': 24.305,
+                 'Al': 26.982, 'Si': 28.086, 'P': 30.974, 'S': 32.066,
+                 'Cl': 35.453, 'Ar': 39.948, 'K': 39.098, 'Ca': 40.078,
+                 'Sc': 44.956, 'Ti': 47.867, 'V': 50.942, 'Cr': 51.996,
+                 'Mn': 54.938, 'Fe': 55.845, 'Co': 58.933, 'Ni': 58.693,
+                 'Cu': 63.546, 'Zn': 65.38, 'Ga': 69.723, 'Ge': 72.631,
+                 'As': 74.922, 'Se': 78.971, 'Br': 79.904, 'Kr': 84.798,
+                 'Rb': 84.468, 'Sr': 87.62, 'Y': 88.906, 'Zr': 91.224,
+                 'Nb': 92.906, 'Mo': 95.95, 'Tc': 98.907, 'Ru': 101.07,
+                 'Rh': 102.906, 'Pd': 106.42, 'Ag': 107.868, 'Cd': 112.414,
+                 'In': 114.818, 'Sn': 118.711, 'Sb': 121.760, 'Te': 126.7,
+                 'I': 126.904, 'Xe': 131.294, 'Cs': 132.905, 'Ba': 137.328,
+                 'La': 138.905, 'Ce': 140.116, 'Pr': 140.908, 'Nd': 144.243,
+                 'Pm': 144.913, 'Sm': 150.36, 'Eu': 151.964, 'Gd': 157.25,
+                 'Tb': 158.925, 'Dy': 162.500, 'Ho': 164.930, 'Er': 167.259,
+                 'Tm': 168.934, 'Yb': 173.055, 'Lu': 174.967, 'Hf': 178.49,
+                 'Ta': 180.948, 'W': 183.84, 'Re': 186.207, 'Os': 190.23,
+                 'Ir': 192.217, 'Pt': 195.085, 'Au': 196.967, 'Hg': 200.592,
+                 'Tl': 204.383, 'Pb': 207.2, 'Bi': 208.980, 'Po': 208.982,
+                 'At': 209.987, 'Rn': 222.081, 'Fr': 223.020, 'Ra': 226.025,
+                 'Ac': 227.028, 'Th': 232.038, 'Pa': 231.036, 'U': 238.029, }
 
-    
+
 ideal_angles = {
         "linear_cn1": {"angles": [], "dihedral": []},
         "linear_cn2": {"angles": [180.0], "dihedral": []},
@@ -62,8 +62,8 @@ class Chirality:
         rank_bonded_groups(center_atoms: list, bonded_to_center_atoms: list, Return_Only_Maximum_Mass_Sphere = False): Calculates the summed mass spheres around an the center atoms.
         prioritise_mass_spheres(summed_mass_spheres: list): Prioritise mass spheres.
         prioritise(rank_matrix: np.ndarray): Priotise groups based on rank matrix.
-        detect_cis_trans(partner: list, bonding_to_ith_atom: list, bonding_to_jth_atom: list, Return_Rank = False): Calculates cis/trans index for two atoms. 
-    """    
+        detect_cis_trans(partner: list, bonding_to_ith_atom: list, bonding_to_jth_atom: list, Return_Rank = False): Calculates cis/trans index for two atoms.
+    """
 
     def __init__(self, chiral_molecule: Molecule):
         """
@@ -71,10 +71,9 @@ class Chirality:
 
         Args:
             chiral_molecule (Molecule): Molecule object to calculate the barcode for.
-        """        
+        """
 
         self._chiral_molecule = chiral_molecule
-
 
     def get_mass_spheres(self, mass_sphere_graph: MolecularGraph, bonded_atoms: list) -> list:
         """
@@ -86,7 +85,7 @@ class Chirality:
 
         Returns:
             list: summed mass spheres
-        """        
+        """
 
         mass_spheres_of_bonded_atoms = []
 
@@ -94,36 +93,47 @@ class Chirality:
 
             distances = mass_sphere_graph.calc_graph_distance(j)
 
-            atomic_spheres = [[key for key in distances if distances[key] == value] for value in set(distances.values()) if value != 9999999]
-
+            atomic_spheres = [[key for key in distances if distances[key] == value]
+                for value in set(distances.values()) if value != 9999999]
+            
             mass_spheres = []
 
             for i in range(len(atomic_spheres)):
 
                 mass_sphere = []
 
-                if i == 0:
+                for k in atomic_spheres[i]:
 
-                    mass_sphere.append(atomic_masses[self._chiral_molecule.elements[atomic_spheres[i][0]]])
+                    if i == 0:
 
-                if i > 0:
+                        atomic_mass = atomic_masses[self._chiral_molecule.elements[k]]
 
-                    for k in atomic_spheres[i]:
+                        mass_sphere.append(atomic_mass)
 
+                    else:
+            
                         k_bonded_to = set(self._chiral_molecule.graph[k])
 
                         previous_atomic_sphere = set(atomic_spheres[i-1])
 
                         bonding_partner_in_previous_atomic_sphere = list(k_bonded_to.intersection(previous_atomic_sphere))[0]
 
+                        bond_order_previous = self._chiral_molecule.bond_order[bonding_partner_in_previous_atomic_sphere]
+
+                        bond_order = self._chiral_molecule.bond_order[k]
+
+                        average_bond_order = 0.5*(bond_order+bond_order_previous)+0.01
+                        
+                        if average_bond_order > 1.3 and average_bond_order < 1.5:
+
+                            average_bond_order += 0.2
+
                         atomic_mass = atomic_masses[self._chiral_molecule.elements[k]]
 
-                        bond_order = self._chiral_molecule.bo_matrix[k, bonding_partner_in_previous_atomic_sphere]
-
-                        for n in range(bond_order):
+                        for _ in range(int(round(average_bond_order))):
 
                             mass_sphere.append(atomic_mass)
-
+                                                               
                 mass_spheres.append(sorted(mass_sphere, reverse=True))
             
             mass_spheres_of_bonded_atoms.append(mass_spheres)
@@ -138,33 +148,28 @@ class Chirality:
 
             spheres += [[0]] * (max_number_of_spheres - len(spheres))
 
-        max_number_of_atoms_in_spheres = []
-
         for n in range(max_number_of_spheres):
 
-            max_number_of_atoms_in_nth_sphere = 0
+            max_number_of_sphere_atoms = 0
 
-            for spheres in mass_spheres_of_bonded_atoms:
+            for j in range(len(bonded_atoms)):
 
-                max_number_of_atoms_in_nth_sphere = max(max_number_of_atoms_in_nth_sphere, len(spheres[n]))
+                 max_number_of_sphere_atoms = max(max_number_of_sphere_atoms, len(mass_spheres_of_bonded_atoms[j][n]))
 
-            max_number_of_atoms_in_spheres.append(max_number_of_atoms_in_nth_sphere)
+            for j in range(len(bonded_atoms)):
 
-        cleaned_mass_spheres_of_bonded_atoms = []
+                new_sphere = mass_spheres_of_bonded_atoms[j][n] + [0] * (max_number_of_sphere_atoms - len(mass_spheres_of_bonded_atoms[j][n]))
 
-        for k in range(len(bonded_atoms)):
+                mass_spheres_of_bonded_atoms[j][n] = new_sphere
 
-            cleaned_mass_spheres_of_bonded_atom = []
 
-            for n in range(max_number_of_spheres):
-            
-                cleaned_mass_spheres_of_bonded_atom.append(mass_spheres_of_bonded_atoms[k][n] + [0] * (max_number_of_atoms_in_spheres[n] - len(mass_spheres_of_bonded_atoms[k][n])))
+        final_mass_spheres = []
 
-            flat_list = [item for sublist in cleaned_mass_spheres_of_bonded_atom for item in sublist]
+        for j in range(len(bonded_atoms)):
 
-            cleaned_mass_spheres_of_bonded_atoms.append(flat_list)
-        
-        return cleaned_mass_spheres_of_bonded_atoms
+            final_mass_spheres.append([atom for sphere in mass_spheres_of_bonded_atoms[j] for atom in sphere])
+             
+        return final_mass_spheres
 
     def rank_bonded_groups(self, center_atoms: list, bonded_to_center_atoms: list) -> list:
         """
@@ -241,14 +246,6 @@ class Chirality:
             else:
                 
                 return_values.append(1)
-
-            #print(self.rank, mapped_rank)
-                
-            #ranked_geometry = Geometry_in_ZMatrix(["X", "X", "X", "X", "X"], [1, 1, 1, 1, 1] , [1], [2 ,3, 4], [90]*3, [2, 3], [120, 180]).write_xyz()
-
-            #print(Molecule(ranked_geometry, ["C", "H", "H", "H", "H"], 5).calculate_chirality_index())
-
-            #return_values.append(Molecule(ranked_geometry, ["C", "H", "H", "H", "H"], 5).calculate_chirality_index())
 
         else:
 

@@ -4,6 +4,7 @@ import numpy as np
 import os
 from barcodes.connectivity_barcode import Connectivity
 from barcodes.chirality_barcode import Chirality_Barcode
+from barcodes.double_bond_barcode import DB_Barcode
 from molecules.molecule import Molecule
 from molecules.xyz_file import XYZ
 import timeit
@@ -56,7 +57,8 @@ class Barcode:
 
         self.cistrans_ring = chirality.cistrans_ring_barcode
 
-        self.cistrans_double_bond = chirality.cistrans_double_bond_barcode
+        self.cistrans_double_bond = DB_Barcode(self.molecule).cistrans_double_bond_barcode
+        #self.cistrans_double_bond = []
 
         self.barcode = " ".join([str(x) for x in self.connectivity]) + " | " + " ".join([str(x) for x in self.stereocenter]) + " | " + " ".join([str(x) for x in self.cistrans_ring]) + " | " + " ".join([str(x) for x in self.cistrans_double_bond])
 
@@ -69,5 +71,6 @@ if __name__ == '__main__':
 
     #path = "/Users/nilsvanstaalduinen/molbar/data/misc/pdb7m53.xyz"
 
-    Barcode(sys.argv[1]).barcode
+    print(Barcode(sys.argv[1]).barcode)
+
     #print(Barcode(path).barcode)

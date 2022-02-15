@@ -1,3 +1,4 @@
+from asyncio import new_event_loop
 import numpy as np
 from .cistrans_db_barcode import CisTransDoubleBond
 from .stereocenter_barcode import Stereocenter
@@ -54,16 +55,6 @@ class Chirality_Barcode:
         
         self.cistrans_ring_barcode = self.calc_barcode(cistrans_ring_infos[0], cistrans_ring_infos[1])
 
-        #print("Calculating cis/trans barcode takes:", timeit.default_timer() - starttime)
-
-        cistrans_double_bond_infos = CisTransDoubleBond(chiral_molecule).info
-
-        starttime = timeit.default_timer()
-
-        self.cistrans_double_bond_barcode = self.calc_barcode(cistrans_double_bond_infos[0], cistrans_double_bond_infos[1])
-
-        #print("Calculating double bond barcode takes:", timeit.default_timer() - starttime)
-        
 
     def calc_barcode(self, indices: np.ndarray, atoms: np.ndarray) -> list:
         """
@@ -108,9 +99,11 @@ class Chirality_Barcode:
             np.ndarray: list of mapped masses.
         """ 
 
-        summed_mass_spheres = self._chirality.get_mass_spheres(MolecularGraph(self._chiral_molecule.graph), indices_of_atoms)
+        graph = self._chiral_molecule.graph
 
-        masses = self._chirality.prioritise_mass_spheres(summed_mass_spheres)
+        mass_spheres = self._chirality.get_mass_spheres(MolecularGraph(graph), indices_of_atoms)
+
+        masses = self._chirality.prioritise_mass_spheres(mass_spheres)
 
         return masses
 

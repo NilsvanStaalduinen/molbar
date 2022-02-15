@@ -12,15 +12,24 @@ import timeit
 
 atomic_charges_in_pse = {
 
-        "H": 1, "D": 1, "He": 2, 
+        "X": 0, "H": 1, "D": 1, "He": 2, 
         "Li": 3,"Be": 4,"B": 5,"C": 6,"N": 7,"O": 8,"F": 9,"Ne": 10,
         "Na": 11,"Mg": 12, "Al": 13, "Si": 14,"P": 15,"S": 16,"Cl": 17,"Ar": 18, 
-        "K": 19, "Ca": 20, "Br": 35 
+        "K": 19, "Ca": 20, "Br": 35 ,"I":53
+        
+        }
+
+atomic_valences = {
+
+        "X": [2],"H": [1], "D": [1], "He": [0], 
+        "Li": [1],"Be": [2],"B": [3],"C": [4],"N": [3],"O": [2],"F": [1],"Ne": [0],
+        "Na": [1],"Mg": [2], "Al": [3], "Si": [4],"P": [3,5],"S": [2,4,6],"Cl": [1],"Ar": [0], 
+        "K": [1], "Ca": [2], "Br": [1] , "I": [1]
         
         }
 
 
-atomic_masses = {'H' : 1.008, 'D' : 1.008,'He' : 4.003, 'Li' : 6.941, 'Be' : 9.012,\
+atomic_masses = {'X': 0, 'H' : 1.008, 'D' : 1.008,'He' : 4.003, 'Li' : 6.941, 'Be' : 9.012,\
                  'B' : 10.811, 'C' : 12.011, 'N' : 14.007, 'O' : 15.999,\
                  'F' : 18.998, 'Ne' : 20.180, 'Na' : 22.990, 'Mg' : 24.305,\
                  'Al' : 26.982, 'Si' : 28.086, 'P' : 30.974, 'S' : 32.066,\
@@ -96,8 +105,38 @@ class Molecule:
 
             starttime = timeit.default_timer()
 
-            self.bo_matrix = Coordination(self.geometry, self.elements).calculate_bond_order_matrix()
+            #self.bo_matrix = Coordination(self.geometry, self.elements).calculate_bond_order_matrix()
 
+            average_bond_order = []
+
+            for i in range(n_atoms):
+
+                cn = np.sum(self.cn_matrix[i])
+
+                vn = 0
+
+                j = 0
+
+                valences = atomic_valences[self.elements[i]]
+
+                while cn > vn:
+
+                    if j < len(valences):
+
+                        vn = valences[j]
+
+                        j += 1
+
+                    else:
+                        break
+
+                if cn != 0:
+                    average_bond_order.append(vn/cn)
+                else:
+                    average_bond_order.append(0)  
+
+            self.bond_order = average_bond_order
+            
             self.rings = self.detect_rings()
 
             self.double_bonds = self.detect_double_bonds()
@@ -146,14 +185,16 @@ class Molecule:
 
         return MolecularGraph(self.graph).detect_unique_cycle()
 
+        #return MolecularGraph(self.graph).detect_cycle(0, self.graph[0][0])
+
     def detect_double_bonds(self) -> list:
         """
         Detects the carbon atoms that are part of a C=C double bond in the given molecule. 
         Returns:
             list:  list of list containing indices of carbon atoms that are part of a C=C double bond
-        """        
+        """
 
-        selected_carbons = [i for i in range(self.n_atoms) if (self.elements[i] == "C") and (len(self.graph[i]) == 3) and (self.atom_in_ring_for_double_bond(i) == False)]
+        selected_carbons = [i for i in range(self.n_atoms) if (self.elements[i] == "C") and (len(self.graph[i])== 3) and (self.atom_in_ring_for_double_bond(i) == False)]
 
         filtered_graph = [self.graph[i] for i in selected_carbons]
 
@@ -293,7 +334,7 @@ class Molecule:
 
         G = 0
 
-        print(self.geometry, self.elements)
+        #print(self.geometry)
 
         for i in range(self.n_atoms):
 
@@ -304,8 +345,6 @@ class Molecule:
                     for l in range(self.n_atoms):  
 
                         if (i != j) and (k != l) and (i != l) and (j != k):
-
-                            print(self.elements[i],self.elements[j],self.elements[l],self.elements[k] )
 
                             u_ij = Vector(self.geometry[i], self.geometry[j]).unit_vector()
 
@@ -323,19 +362,19 @@ class Molecule:
 
                             G += atomic_masses[self.elements[i]]*atomic_masses[self.elements[j]]*atomic_masses[self.elements[k]]*atomic_masses[self.elements[l]]*u_ijklil*u_ijjk*u_jkkl
 
-        print(G)
-
         if integer == False:
 
             return G    
 
         else:
 
-            if round(G) > 0:
+            print(G)
+
+            if G > 0.1:
 
                 return 1
 
-            elif round(G) < 0:
+            elif G < -0.1:
 
                 return -1
 
@@ -376,11 +415,10 @@ class Molecule:
 
                                     G += np.dot(np.cross(self.geometry[i], self.geometry[j]), self.geometry[k])
 
-        if round(G) > 0:
-
+        if G > 0.01:
             return 1
 
-        elif round(G) < 0:
+        elif G <  -0.01:
 
             return -1
 
