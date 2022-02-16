@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.stats import rankdata
 
 class Rank:
     """
@@ -46,7 +47,7 @@ class Rank:
 
         rank = np.array(values, dtype)
 
-        sorted_index = np.argsort(rank, order=keys, axis=0)
+        sorted_index = np.argsort(rank, order=keys, axis=0,kind='mergesort')
 
         rank_without_duplicates = [np.where(sorted_index == molecule)[0][0] for molecule in range(len(sorted_index))]
 
@@ -63,6 +64,7 @@ class Rank:
                 duplicate_index = np.where(rank_without_duplicates == (rank_for_duplicates+i))[0][0]
 
                 final_rank[duplicate_index] = rank_for_duplicates
+    
 
         return np.array(final_rank)+1
     
