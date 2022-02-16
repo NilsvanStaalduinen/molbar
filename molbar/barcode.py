@@ -8,6 +8,10 @@ from barcodes.double_bond_barcode import DB_Barcode
 from molecules.molecule import Molecule
 from molecules.xyz_file import XYZ
 import timeit
+import sys
+import time
+from itertools import count
+from multiprocessing import Process
 
 class Barcode:
     """
@@ -63,14 +67,27 @@ class Barcode:
         self.barcode = " ".join([str(x) for x in self.connectivity]) + " | " + " ".join([str(x) for x in self.stereocenter]) + " | " + " ".join([str(x) for x in self.cistrans_ring]) + " | " + " ".join([str(x) for x in self.cistrans_double_bond])
 
 
+def print_barcode():
+    print(Barcode(sys.argv[1]).barcode)
+
 if __name__ == '__main__':
 
-    import sys
+    # counter is an infinite iterator
+    counter = count(0)
+    p1 = Process(target=print_barcode, name='Barcode')
+    p1.start()
+    p1.join(timeout=10)
+    p1.terminate()
+
+
+    if p1.exitcode is None:
+
+        print(f'timeout')
 
     #path = os.path.join(os.path.dirname(__file__), '..', 'data', "stereocenter", "r_alanine.xyz")
 
     #path = "/Users/nilsvanstaalduinen/molbar/data/misc/pdb7m53.xyz"
 
-    print(Barcode(sys.argv[1]).barcode)
+    #print(Barcode(sys.argv[1]).barcode)
 
     #print(Barcode(path).barcode)
