@@ -194,8 +194,8 @@ class Molecule:
             list:  list of list containing indices of carbon atoms that are part of a C=C double bond
         """
 
-        selected_carbons = [i for i in range(self.n_atoms) if (self.elements[i] == "C") and (len(self.graph[i])== 3) and (self.atom_in_ring_for_double_bond(i) == False)]
-
+        selected_carbons = [i for i in range(self.n_atoms) if (self.elements[i] == "C") and (len(self.graph[i])== 3)]
+    
         filtered_graph = [self.graph[i] for i in selected_carbons]
 
         double_bonds = []
@@ -205,8 +205,10 @@ class Molecule:
             for bonded_to_ith_atom in filtered_graph[i]:
 
                 if bonded_to_ith_atom in selected_carbons:
+
+                    if (self.atom_in_ring_for_double_bond(selected_carbons[i]) == False) or (self.atom_in_ring_for_double_bond(bonded_to_ith_atom) == False):
                     
-                    double_bonds.append(sorted((selected_carbons[i], bonded_to_ith_atom)))
+                        double_bonds.append(sorted((selected_carbons[i], bonded_to_ith_atom)))
         
         double_bonds = [list(x) for x in set(tuple(x) for x in double_bonds)]
 
