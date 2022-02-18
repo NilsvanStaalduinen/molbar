@@ -51,23 +51,23 @@ class CisTransDoubleBond(Chirality):
 
         j = double_bond[1]
        
-        if (self._chiral_molecule.atom_in_ring_for_double_bond(i) == False) or (self._chiral_molecule.atom_in_ring_for_double_bond(j) == False):
+        #if (self._chiral_molecule.atom_in_ring_for_double_bond(i) == False) or (self._chiral_molecule.atom_in_ring_for_double_bond(j) == False):
 
-            bonded_to_ith = [x for x in self._chiral_molecule.graph[i] if (x != j)]
+        bonded_to_ith = [x for x in self._chiral_molecule.graph[i] if (x != j)]
 
-            bonded_to_jth = [x for x in self._chiral_molecule.graph[j] if (x != i)]
+        bonded_to_jth = [x for x in self._chiral_molecule.graph[j] if (x != i)]
 
-            if (all(np.array([self._chiral_molecule.elements[x] for x in bonded_to_ith]) == "O") == False) and all(np.array([self._chiral_molecule.elements[x] for x in bonded_to_jth]) == "O") == False:
+        if (all(np.array([self._chiral_molecule.elements[x] for x in bonded_to_ith]) == "O") == False) and all(np.array([self._chiral_molecule.elements[x] for x in bonded_to_jth]) == "O") == False:
 
-                index = self.detect_cis_trans(double_bond, bonded_to_ith, bonded_to_jth)
+            index = self.detect_cis_trans(double_bond, bonded_to_ith, bonded_to_jth)
 
-            else:
-                return 0
-      
+            return index[0]
+
         else:
             return 0
+      
 
-        return index[0]
+        
 
 
 

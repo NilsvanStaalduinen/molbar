@@ -206,9 +206,9 @@ class Molecule:
 
                 if bonded_to_ith_atom in selected_carbons:
 
-                    if (self.atom_in_ring_for_double_bond(selected_carbons[i]) == False) or (self.atom_in_ring_for_double_bond(bonded_to_ith_atom) == False):
+                    #if (self.atom_in_ring_for_double_bond(selected_carbons[i]) == False) or (self.atom_in_ring_for_double_bond(bonded_to_ith_atom) == False):
                     
-                        double_bonds.append(sorted((selected_carbons[i], bonded_to_ith_atom)))
+                    double_bonds.append(sorted((selected_carbons[i], bonded_to_ith_atom)))
         
         double_bonds = [list(x) for x in set(tuple(x) for x in double_bonds)]
 
