@@ -6,7 +6,7 @@ source $MOLBAR_DIR/molbar/venv/bin/activate
 
 touch barcode.csv
 
-echo "Molecule,Molecular Barcode" >> barcode.csv
+echo "Molecule,MolBar" >> barcode.csv
 
 barcode () {
   file=$(echo $n | sed "s/\.xyz//g")
@@ -14,7 +14,7 @@ barcode () {
   echo "$file, $barcode" >> barcode.csv
 }
 
-N=8
+N=16
 for n in *.xyz ; do
     ((i=i%N)); ((i++==0)) && wait
     echo $n
