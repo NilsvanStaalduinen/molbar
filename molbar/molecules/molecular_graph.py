@@ -1,10 +1,5 @@
-from turtle import clear
 import numpy as np
 from queue import Queue
-import networkx as nx
-from collections import defaultdict
-import networkx 
-from networkx.algorithms.components.connected import connected_components
 
 
 
