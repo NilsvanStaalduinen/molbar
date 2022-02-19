@@ -9,6 +9,7 @@ from geometrical_object.xyz import Geometry_in_XYZ
 from geometrical_object.zmatrix import Geometry_in_ZMatrix
 from molecules.molecular_graph import MolecularGraph
 import timeit
+import networkx as nx
 
 atomic_charges_in_pse = {
 
@@ -101,6 +102,8 @@ class Molecule:
 
         self.graph = self.as_graph()
 
+        a = [[1  if j in self.graph[i] else 0 for j in range(self.n_atoms)] for i in range(self.n_atoms)]
+
         if Ring == True:
 
             self.rings = self.detect_rings()
@@ -184,9 +187,52 @@ class Molecule:
 
         Returns:
             list: list of list, representing a ring and the atoms in that ring with their indices. 
+
         """        
 
-        return MolecularGraph(self.graph).detect_unique_cycle()
+        
+        G = nx.Graph()
+
+        G.add_nodes_from(np.arange(self.n_atoms))
+
+        edges = []
+
+        for i in range(self.n_atoms):
+
+            for j in self.graph[i]:
+
+                edges.append((i,j))
+
+        G.add_edges_from(edges)
+
+        l = nx.cycle_basis(G)
+
+        cleaned_cycles = []
+        while len(l)>0:
+            first, *rest = l
+            first = set(first)
+
+            lf = -1
+            while len(first)>lf:
+                lf = len(first)
+
+                rest2 = []
+                for r in rest:
+                    if len(first.intersection(set(r)))>0:
+                        first |= set(r)
+                    else:
+                        rest2.append(r)     
+                rest = rest2
+
+            cleaned_cycles.append(first)
+
+            l = rest
+
+        return [list(x) for x in cleaned_cycles]
+
+        #G.add_nodes_from()
+
+        #print(MolecularGraph(self.graph).detect_unique_cycle())
 
         #return MolecularGraph(self.graph).detect_cycle(0, self.graph[0][0])
 
