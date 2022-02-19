@@ -1,6 +1,11 @@
 from turtle import clear
 import numpy as np
 from queue import Queue
+import networkx as nx
+from collections import defaultdict
+import networkx 
+from networkx.algorithms.components.connected import connected_components
+
 
 
 class MolecularGraph:
@@ -145,48 +150,38 @@ class MolecularGraph:
 
             if len(self._graph[i]) > 0:
 
-                duplicate_cycles.append(self.detect_cycle(i, self._graph[i][0]))
+                multiple_cycles = self.detect_cycle(i, self._graph[i][0])
 
-        cycles = []
+                for m_cycle in multiple_cycles:
 
-        for iteration in duplicate_cycles:
+                    duplicate_cycles.append(m_cycle)
+        
+        m_cycles = set(tuple(i) for i in duplicate_cycles)
 
-            for cycle in iteration:
+        l = [list(x) for x in m_cycles]
+        
+        cleaned_cycles = []
+        while len(l)>0:
+            first, *rest = l
+            first = set(first)
 
-                cycles.append(cycle)
+            lf = -1
+            while len(first)>lf:
+                lf = len(first)
 
-        cycles = [list(item) for item in set(tuple(row) for row in cycles)]
+                rest2 = []
+                for r in rest:
+                    if len(first.intersection(set(r)))>0:
+                        first |= set(r)
+                    else:
+                        rest2.append(r)     
+                rest = rest2
 
-        cycles.sort(key=len)
+            cleaned_cycles.append(first)
 
-        for i in range(len(cycles)):
+            l = rest
 
-            for j in range(len(cycles)):
-
-                if any(vertex in cycles[j] for vertex in cycles[i]):
-
-                    cycles.append(list(set(np.concatenate((cycles[i], cycles[j])))))
-
-        cycles = [list(item) for item in set(tuple(row) for row in cycles)]
-
-        cycles.sort(key=len)
-
-        subcycle = [False]*len(cycles)
-
-        for i in range(len(cycles)):
-
-            for j in range(len(cycles)):
-
-                if (len(cycles[i]) < len(cycles[j])):
-
-                    subcycle[i] = all(vertex in cycles[j] for vertex in cycles[i])
-
-                if subcycle[i] == True:
-                    break
-         
-        cleared_cycles =  [cycles[i] for i in range(len(subcycle)) if subcycle[i] == False]
-
-        return [list(item) for item in set(tuple(cycle) for cycle in cleared_cycles)]
+        return [list(x) for x in cleaned_cycles]
 
     def detect_cycle(self, starting_vertex: int, parent_vertex: int) -> list:
         """

@@ -40,7 +40,6 @@ class CisTransRing(Chirality):
 
         self.info = (isomer_indices.sum(axis=0), index_of_atoms_1d)
 
-
     def calculate_cistrans_ring_chirality(self, ring) -> list:
         """
         Assigns ring atoms to two groups according to whether their highest-priority substituent is above or below the ring plane.
@@ -48,7 +47,7 @@ class CisTransRing(Chirality):
 
         Returns:
             list: indices for assigned groups (1 or -1), (n_atoms,) list
-        """       
+        """     
 
         for i in ring:
 
@@ -134,7 +133,7 @@ class CisTransRing(Chirality):
                         for key in group1:
 
                                 new_indices[key] = -1
-                                
+
                 return new_indices
 
         return np.zeros(self._chiral_molecule.n_atoms)

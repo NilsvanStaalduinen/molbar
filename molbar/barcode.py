@@ -49,7 +49,7 @@ class Barcode:
 
         starttime = timeit.default_timer()
             
-        self.molecule = Molecule(geometry, elements, n_atoms, Detect_Rings_and_Double_Bonds=True)
+        self.molecule = Molecule(geometry, elements, n_atoms, Ring=True, Double_Bond=True)
 
         #print("Calculating molecule properties takes:", timeit.default_timer() - starttime)
 

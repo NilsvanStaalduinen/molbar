@@ -79,7 +79,7 @@ class Molecule:
 
     """
 
-    def __init__(self, geometry: np.ndarray , elements: np.ndarray, n_atoms: int, Detect_Rings_and_Double_Bonds = False) -> None :
+    def __init__(self, geometry: np.ndarray , elements: np.ndarray, n_atoms: int, Ring = False, Double_Bond = False) -> None:
         """
         Constructs all the necassary attributes for the molecule object. 
 
@@ -101,7 +101,11 @@ class Molecule:
 
         self.graph = self.as_graph()
 
-        if Detect_Rings_and_Double_Bonds == True:
+        if Ring == True:
+
+            self.rings = self.detect_rings()
+
+        if Double_Bond == True:
 
             starttime = timeit.default_timer()
 
@@ -137,8 +141,7 @@ class Molecule:
 
             self.bond_order = average_bond_order
             
-            self.rings = self.detect_rings()
-
+            
             self.double_bonds = self.detect_double_bonds()
 
 
