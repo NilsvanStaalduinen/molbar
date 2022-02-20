@@ -94,8 +94,9 @@ class Chirality:
             distances = mass_sphere_graph.calc_graph_distance(j)
 
             atomic_spheres = [[key for key in distances if distances[key] == value]
+
                 for value in set(distances.values()) if value != 9999999]
-            
+
             mass_spheres = []
 
             for i in range(len(atomic_spheres)):
@@ -116,23 +117,25 @@ class Chirality:
 
                         previous_atomic_sphere = set(atomic_spheres[i-1])
 
-                        bonding_partner_in_previous_atomic_sphere = list(k_bonded_to.intersection(previous_atomic_sphere))[0]
+                        bonding_partner_in_previous_atomic_sphere = list(k_bonded_to.intersection(previous_atomic_sphere))
 
-                        bond_order_previous = self._chiral_molecule.bond_order[bonding_partner_in_previous_atomic_sphere]
+                        for partner in bonding_partner_in_previous_atomic_sphere:
 
-                        bond_order = self._chiral_molecule.bond_order[k]
+                            bond_order_previous = self._chiral_molecule.bond_order[partner]
 
-                        average_bond_order = 0.5*(bond_order+bond_order_previous)+0.01
-                        
-                        if average_bond_order > 1.3 and average_bond_order < 1.5:
+                            bond_order = self._chiral_molecule.bond_order[k]
 
-                            average_bond_order += 0.2
+                            average_bond_order = 0.5*(bond_order+bond_order_previous)+0.01
+                            
+                            if average_bond_order > 1.3 and average_bond_order < 1.5:
 
-                        atomic_mass = atomic_masses[self._chiral_molecule.elements[k]]
+                                average_bond_order += 0.2
 
-                        for _ in range(int(round(average_bond_order))):
+                            atomic_mass = atomic_masses[self._chiral_molecule.elements[k]]
 
-                            mass_sphere.append(atomic_mass)
+                            for _ in range(int(round(average_bond_order))):
+
+                                mass_sphere.append(atomic_mass)
                                                                
                 mass_spheres.append(sorted(mass_sphere, reverse=True))
             

@@ -81,8 +81,6 @@ class DB_Barcode:
         self._chirality = Chirality(self._chiral_molecule)
 
         self._graph_distance_matrix = MolecularGraph(self._chiral_molecule.graph).calc_graph_distance_matrix()
-        
-
 
     def calc_barcode(self, indices: np.ndarray, atoms: np.ndarray) -> list:
         """
