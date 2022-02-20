@@ -1,6 +1,7 @@
 import numpy as np
 from stereoisomerism.chirality import Chirality
 from molecules.molecule import Molecule
+from geometrical_object.xyz import Geometry_in_XYZ
 
 
 atomic_charges_in_pse = {
@@ -87,17 +88,22 @@ class Stereocenter(Chirality):
                     return local_molecule.calc_spat_product(rank)
                     #return local_molecule.calculate_chirality_index()
                     
-                elif best_geometry_fit != "square_planar":
+                elif best_geometry_fit == "tetrahedral":
 
                     ideal_geometry = local_molecule.idealize_geometry(best_geometry_fit, rank)
                         
                     local_molecule.geometry = ideal_geometry[1:]
-
-                    #local_molecule.geometry = local_molecule.geometry[1:]
                 
                     local_molecule.n_atoms += -1
 
-                    return local_molecule.calc_spat_product(rank)
+                    G =  local_molecule.calc_spat_product(rank)
+
+                    if i == 7:
+
+                        print(G)
+
+                
+                    return G
                     #return local_molecule.calculate_chirality_index()
                 else:
                     return 0
