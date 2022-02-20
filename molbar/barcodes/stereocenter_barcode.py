@@ -97,11 +97,6 @@ class Stereocenter(Chirality):
                     local_molecule.n_atoms += -1
 
                     G =  local_molecule.calc_spat_product(rank)
-
-                    if i == 7:
-
-                        print(G)
-
                 
                     return G
                     #return local_molecule.calculate_chirality_index()
