@@ -48,6 +48,7 @@ class CisTransRing(Chirality):
         Returns:
             list: indices for assigned groups (1 or -1), (n_atoms,) list
         """
+
         for i in ring:
 
             indices = np.zeros(self._chiral_molecule.n_atoms)
