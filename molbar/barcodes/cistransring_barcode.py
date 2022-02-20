@@ -49,6 +49,8 @@ class CisTransRing(Chirality):
             list: indices for assigned groups (1 or -1), (n_atoms,) list
         """
 
+        print(ring)
+
         for i in ring:
 
             indices = np.zeros(self._chiral_molecule.n_atoms)
@@ -77,6 +79,8 @@ class CisTransRing(Chirality):
                 group2 = [j for j in range(len(indices)) if indices[j] == -1]
 
                 groups = np.concatenate((group1, group2))
+
+                print("g",groups)
 
                 mass_spheres = self.get_mass_spheres(MolecularGraph(self._chiral_molecule.graph), groups)
 

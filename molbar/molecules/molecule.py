@@ -207,26 +207,26 @@ class Molecule:
 
         l = nx.cycle_basis(G)
 
-        #cleaned_cycles = []
-        #while len(l)>0:
-        #    first, *rest = l
-        #    first = set(first)
+        cleaned_cycles = []
+        while len(l)>0:
+            first, *rest = l
+            first = set(first)
 
-        #    lf = -1
-        #    while len(first)>lf:
-        #        lf = len(first)
+            lf = -1
+            while len(first)>lf:
+                lf = len(first)
 
-        #        rest2 = []
-        #        for r in rest:
-        #            if len(first.intersection(set(r)))>0:
-        #                first |= set(r)
-        #            else:
-        #                rest2.append(r)     
-        #        rest = rest2
+                rest2 = []
+                for r in rest:
+                    if len(first.intersection(set(r)))>0:
+                        first |= set(r)
+                    else:
+                        rest2.append(r)     
+                rest = rest2
 
-        #    cleaned_cycles.append(first)
+            cleaned_cycles.append(first)
 
-        #    l = rest
+            l = rest
 
         return l
 
