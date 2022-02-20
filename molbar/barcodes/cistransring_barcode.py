@@ -76,7 +76,9 @@ class CisTransRing(Chirality):
 
                 group2 = [j for j in range(len(indices)) if indices[j] == -1]
 
-                mass_spheres = self.get_mass_spheres(MolecularGraph(self._chiral_molecule.graph), ring)
+                groups = np.concatenate((group1, group2))
+
+                mass_spheres = self.get_mass_spheres(MolecularGraph(self._chiral_molecule.graph), groups)
 
                 rank = self.prioritise_mass_spheres(mass_spheres)
 
@@ -86,7 +88,7 @@ class CisTransRing(Chirality):
 
                 for number in sorted(unique_rank, reverse=True):
 
-                    rank_indices = [i for i in range(len(rank)) if rank[i] == number]
+                    rank_indices = [groups[i] for i in range(len(rank)) if rank[i] == number]
 
                     if(all(idx in group1 for idx in rank_indices)):
                         
