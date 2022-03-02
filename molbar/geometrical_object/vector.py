@@ -1,9 +1,10 @@
 import numpy as np
 
-class Vector :
+
+class Vector:
     """
     A class to represent a set of vectors.
-    
+
     Args:
         _i (np.ndarray): first vector
         _j (np.ndarray): second vector
@@ -16,9 +17,9 @@ class Vector :
         calculate_distance(): Calculates distance between two vectors i and j.
         calculate_angle(): Calculates the angle between three vectors i, j and k.
         calculate_dihedral(): Calculates the dihedral between four vectors i, j, k and l.
-    """    
+    """
 
-    def __init__(self, i: np.ndarray, j: np.ndarray, k = None,l = None) -> None:
+    def __init__(self, i: np.ndarray, j: np.ndarray, k=None, l=None) -> None:
         """
         Constructs all the necassary attributes for the Vector object. 
 
@@ -29,9 +30,9 @@ class Vector :
             l (np.ndarray, optional): fourth vector. Defaults to None.
 
         """
-        
+
         self._i = i
-        
+
         self._j = j
 
         self._k = k
@@ -48,8 +49,8 @@ class Vector :
         """
 
         v = self._i - self._j
-        
-        return v 
+
+        return v
 
     def unit_vector(self) -> np.ndarray:
         """
@@ -61,7 +62,7 @@ class Vector :
         """
 
         v = self._i - self._j
-        
+
         return v / np.linalg.norm(v)
 
     def calculate_distance(self) -> float:
@@ -70,19 +71,19 @@ class Vector :
 
         Returns:
             float:  distance between the i and j vector
-        """        
+        """
 
         v = self._i - self._j
-        
+
         return np.linalg.norm(v)
-        
+
     def calculate_angle(self) -> float:
         """
         Calculates the angle between three vectors i, j and k.  
 
         Returns:
             float: angle between i, j and k vector
-        """ 
+        """
 
         r_ij = self._i - self._j
 
@@ -91,7 +92,7 @@ class Vector :
         cos_theta = np.dot(r_ij, r_kj)
 
         sin_theta = np.linalg.norm(np.cross(r_ij, r_kj))
-        
+
         theta = np.arctan2(sin_theta, cos_theta)
 
         return 180.0 * theta / np.pi
@@ -102,7 +103,7 @@ class Vector :
 
         Returns:
             float: dihedral between i, j, k and l vector
-        """        
+        """
 
         r_ji = self._j - self._i
 
@@ -142,18 +143,4 @@ class Vector :
 
             phi = phi + 360.0
 
-        return phi 
-
-
-
-if __name__ == "__main__":
-
-    a = np.array([1,2,3])
-
-    b = np.array([5,6,7])
-
-    c = np.array([0,0,1])
-
-    d = np.array([0,0,5])
-
-    print(Vector(a,b, c, d).calculate_dihedral())
+        return phi

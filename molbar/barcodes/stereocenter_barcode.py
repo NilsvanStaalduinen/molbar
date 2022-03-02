@@ -48,7 +48,7 @@ class Stereocenter(Chirality):
         Returns:
             int: stereocenter index, 0 (achiral), 1 or -1 (chiral)
         """        
-        
+
         bonded_to_ith_atom = self._chiral_molecule.graph[i]
         
         filtered_atomic_indices = np.append([i], bonded_to_ith_atom)
@@ -86,20 +86,18 @@ class Stereocenter(Chirality):
                     local_molecule.geometry = ideal_geometry
 
                     return local_molecule.calc_spat_product(rank)
-                    #return local_molecule.calculate_chirality_index()
+
                     
                 elif best_geometry_fit == "tetrahedral":
 
                     ideal_geometry = local_molecule.idealize_geometry(best_geometry_fit, rank)
-                        
+                            
                     local_molecule.geometry = ideal_geometry[1:]
-                
+
                     local_molecule.n_atoms += -1
 
-                    G =  local_molecule.calc_spat_product(rank)
-                
-                    return G
-                    #return local_molecule.calculate_chirality_index()
+                    return local_molecule.calc_spat_product(rank)
+
                 else:
                     return 0
             else:

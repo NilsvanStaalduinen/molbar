@@ -1,6 +1,3 @@
-from operator import index
-from tkinter import DoubleVar
-from matplotlib.cbook import index_of
 import numpy as np
 from stereoisomerism.chirality import Chirality
 from molecules.molecule import Molecule

@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
 
 import numpy as np
-import os
 from barcodes.connectivity_barcode import Connectivity
 from barcodes.chirality_barcode import Chirality_Barcode
 from barcodes.double_bond_barcode import DB_Barcode
 from molecules.molecule import Molecule
 from molecules.xyz_file import XYZ
-import timeit
 import sys
-import time
 from itertools import count
 from multiprocessing import Process
 
+
 class Barcode:
     """
-    Class to calculate the barcode of a given molecule.
+    Class to generate MolBar for a given molecule.
 
     Args:
         _path_to_file (str): path to .xyz file. Defaults to "coord.xyz"
@@ -26,7 +24,8 @@ class Barcode:
         cistrans_double_bond (list): cis/trans barcode for double bonds
         barcode (list): concatenated barcodes
     """
-    def __init__(self, path="coord.xyz", geometry = None, elements = None) -> None:
+
+    def __init__(self, path="coord.xyz", geometry=None, elements=None) -> None:
         """
         Constructs all the necassary attributes for the Barcode object.
         Either path to .xyz file or geometry and elements as np.ndarray must be given.
@@ -35,7 +34,7 @@ class Barcode:
             path (str, optional): path to .xyz file. Defaults to "coord.xyz".
             geometry (np.ndarray, optional): cartesian coordinates of molecule. Defaults to None.
             elements (np.ndarray, optional): elements of atoms in molecule . Defaults to None.
-        """        
+        """
 
         self._path_to_file = path
 
@@ -47,11 +46,8 @@ class Barcode:
 
             n_atoms = len(elements)
 
-        starttime = timeit.default_timer()
-            
-        self.molecule = Molecule(geometry, elements, n_atoms, Ring=True, Double_Bond=True)
-
-        #print("Calculating molecule properties takes:", timeit.default_timer() - starttime)
+        self.molecule = Molecule(
+            geometry, elements, n_atoms, Ring=True, Double_Bond=True)
 
         self.connectivity = Connectivity(self.molecule).calculate_barcode()
 
@@ -61,33 +57,40 @@ class Barcode:
 
         self.cistrans_ring = chirality.cistrans_ring_barcode
 
-        self.cistrans_double_bond = DB_Barcode(self.molecule).cistrans_double_bond_barcode
-        #self.cistrans_double_bond = []
+        self.cistrans_double_bond = DB_Barcode(
+            self.molecule).cistrans_double_bond_barcode
 
-        self.barcode = " ".join([str(x) for x in self.connectivity]) + " | " + " ".join([str(x) for x in self.stereocenter]) + " | " + " ".join([str(x) for x in self.cistrans_ring]) + " | " + " ".join([str(x) for x in self.cistrans_double_bond])
+        self.barcode = " ".join([str(x) for x in self.connectivity]) + " | " + " ".join([str(x) for x in self.stereocenter]) + \
+            " | " + " ".join([str(x) for x in self.cistrans_ring]) + \
+            " | " + " ".join([str(x) for x in self.cistrans_double_bond])
 
 
 def print_barcode():
+    """
+    Prints the total MolBar representation.
+
+    Args:
+        None
+    
+    Returns:
+        None
+
+    """
     print(Barcode(sys.argv[1]).barcode)
+
 
 if __name__ == '__main__':
 
-    # counter is an infinite iterator
     counter = count(0)
-    p1 = Process(target=print_barcode, name='Barcode')
-    p1.start()
-    p1.join(timeout=10)
-    p1.terminate()
 
+    p1 = Process(target=print_barcode, name='Barcode')
+
+    p1.start()
+
+    p1.join(timeout=60)
+
+    p1.terminate()
 
     if p1.exitcode is None:
 
-        print(f'timeout')
-
-    #path = os.path.join(os.path.dirname(__file__), '..', 'data', "stereocenter", "r_alanine.xyz")
-
-    #path = "/Users/nilsvanstaalduinen/molbar/data/misc/pdb7m53.xyz"
-
-    #print(Barcode(sys.argv[1]).barcode)
-
-    #print(Barcode(path).barcode)
+        print(f'TimeOut: MolBar Generation has exceeded 60 sec.')
