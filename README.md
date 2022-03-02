@@ -1,7 +1,7 @@
 
 # MolBar
 
-This package provides an implementation of a molecular barcode as a unique representation and identifier for a specific molecule in cartesian coordinates.
+This package provides an implementation of a MolBar as a biunique molecular representation based on the spectrum of Hückel-motivated adjacency matrix.
 
 ## First time setup
 
@@ -19,28 +19,16 @@ This package provides an implementation of a molecular barcode as a unique repre
     Now your you are using the Python Virtual Environment.
 
  
-1.  Install the `MolecularBarcode` dependencies.
+1.  Install the `MolBar` dependencies.
 
     ```bash
     pip3 install -r requirements.txt
     ```
 
-1.  Edit .bashrc/.zshrc in your home directory and add the following lines:
+1.  Edit .bashrc/.zshrc in your home directory and add the following lines (Don't forget to source afterwards):
 
     ```bash
     export PATH="/path/to/dir/molbar/molbar:$PATH"
-    ```
-
-    For sourcing, type
-
-    ```bash
-    source ~/.bashrc
-    ```
-
-    or
-    
-    ```bash
-    source ~/.zshrc
     ```
 1.  For your virtual enviroment, add those lines also to the /path/to/venv/bin/activate file
    
@@ -75,21 +63,6 @@ The barcode is streamed to the stdout.
 -34 -14 -11 -3 1 2 2 2 16 24 43 53 85 | 1 |  |
 ```
 
-### Usage as python module
-
-To calculate the barcode in any python script:
-
-```bash
-from molbar import Barcode
-
-#Returns MolecularBarcode as a str
-Barcode(path/to/file).barcode
-
-#Returns part of barcode as a np.array, either one of: connectivity, stereocenter, cistrans_double_bond, cistrans_ring
-
-Barcode(path/to/file).dummy_part_of_barcode
-
-```
 
 ## Acknowledgements
 
@@ -99,6 +72,7 @@ and packages:
 *   [ASE](https://wiki.fysik.dtu.dk/ase/ase/atoms.html)
 *   [DScribe](https://singroup.github.io/dscribe/latest/)
 *   [matplotlib](https://matplotlib.org/)
+*   [networkx](https://networkx.org/)
 *   [NumPy](https://numpy.org)
 *   [pandas](https://pandas.pydata.org/)
 *   [SciPy](https://scipy.org)
