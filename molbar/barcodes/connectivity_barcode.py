@@ -1,6 +1,7 @@
 import numpy as np
 from molecules.molecule import Molecule
 
+
 class Connectivity:
     """
     Class that represents the connectivity of atoms in the molecule.
@@ -17,11 +18,11 @@ class Connectivity:
     def __init__(self, connected_atoms: Molecule) -> None:
         """
         Constructs all the necassary attributes for the Connectivity object. 
-        
+
         Args:
             connected_atoms (Molecule): molecule to calculate the connectivity barcode for.
-        """        
-        
+        """
+
         connected_atoms.get_atomic_charges()
 
         connected_atoms.calculate_coordination_numbers()
@@ -34,22 +35,24 @@ class Connectivity:
 
         Returns:
             list: connectivity barcode
-        """         
+        """
 
         matrix_diagonal = self.calculate_matrix_diagonal()
 
         diagonal_barcode_matrix = np.diag(matrix_diagonal)
 
-        non_diag_barcode_matrix = np.zeros((self._connected_atoms.n_atoms, self._connected_atoms.n_atoms))
+        non_diag_barcode_matrix = np.zeros(
+            (self._connected_atoms.n_atoms, self._connected_atoms.n_atoms))
 
         non_diag_barcode_matrix[:, :] = matrix_diagonal
 
-        non_diag_barcode_matrix = 0.5*(non_diag_barcode_matrix + non_diag_barcode_matrix.transpose())
+        non_diag_barcode_matrix = 0.5 * \
+            (non_diag_barcode_matrix + non_diag_barcode_matrix.transpose())
 
-        barcode_matrix = non_diag_barcode_matrix*self._connected_atoms.cn_matrix+diagonal_barcode_matrix
+        barcode_matrix = non_diag_barcode_matrix * \
+            self._connected_atoms.cn_matrix+diagonal_barcode_matrix
 
         return np.array([int(np.round(x)) for x in np.linalg.eigh(barcode_matrix)[0]])
-
 
     def calculate_matrix_diagonal(self) -> list:
         """
@@ -57,7 +60,7 @@ class Connectivity:
 
         Returns:
             list: diagonal of connectivity of barcode matrix
-        """        
+        """
 
         cn = self._connected_atoms.coordination_numbers
 

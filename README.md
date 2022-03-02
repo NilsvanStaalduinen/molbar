@@ -45,17 +45,17 @@ This package provides an implementation of a MolBar as a biunique molecular repr
 
 ### Commandline Usage
 
-Below are two examples on how to use the MolecularBarcode.
+Below is one example on how to use the MolBar.
 
-The aminoacid L-alanine is given as cartesian coordinates in the file coord.xyz.
+The aminoacid L-alanine is given as .xyz-file format.
 For calculating the barcode for L-alanine, simply type
 
 ```bash
 molbar coord.xyz 
 ```
 
-molbar is a bash script (located in /path/to/dir/molbar/bin) automatically activating your virtual enviroment 
-and then running the molbar.py script within the virtual enviroment.
+MolBar uses a bash script (located in /path/to/dir/molbar/bin) automatically activating your virtual enviroment 
+and then running the barcode.py script within the virtual enviroment.
 
 The barcode is streamed to the stdout.
 

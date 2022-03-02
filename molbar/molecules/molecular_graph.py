@@ -1,8 +1,6 @@
 import numpy as np
 from queue import Queue
 
-
-
 class MolecularGraph:
     """
     A class to represent the molecule as a graph.

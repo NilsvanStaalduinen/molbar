@@ -4,9 +4,6 @@ from .local_chiral_geometry import LocalChiralGeometry
 from molecules.molecular_graph import MolecularGraph
 from molecules.molecule import Molecule
 from geometrical_object.rank import Rank
-from geometrical_object.zmatrix import Geometry_in_ZMatrix
-from geometrical_object.xyz import Geometry_in_XYZ
-import itertools
 
 
 atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 'Li': 6.941, 'Be': 9.012,
@@ -35,20 +32,20 @@ atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 'Li': 6.941, 'Be':
 
 
 ideal_angles = {
-        "linear_cn1": {"angles": [], "dihedral": []},
-        "linear_cn2": {"angles": [180.0], "dihedral": []},
-        "bent": {"angles": [120.0], "dihedral": []},
-        "octahedral": {"angles": [90.0], "dihedral": [90.0, -90.0, 180]},
-        "seesaw": {"angles": [90.0], "dihedral": [120.0, -120.0, 180.0]},
-        "square_planar": {"angles": [90.0, 180.0, -90.0], "dihedral": []},
-        "square_pyramidal": {"angles": [90.], "dihedral": [90.0, -90.0, 180.0]},
-        "t_shaped": {"angles": [90.], "dihedral": [90.0, -90.0]},
-        "t_shaped": {"angles": [90.], "dihedral": [90.0, -90.0]},
-        "tetrahedral": {"angles": [109.47], "dihedral": [120.0, -120.0]},
-        "trigonal_bipyramidal": {"angles": [90.0, 120.0], "dihedral": [120.0, -120.0, 90.0, -90.0]},
-        "trigonal_planar": {"angles": [120.0], "dihedral": [180.0]},
-        "trigonal_pyramidal": {"angles": [109.47], "dihedral": [-120.0, 120.0]},
-    }
+    "linear_cn1": {"angles": [], "dihedral": []},
+    "linear_cn2": {"angles": [180.0], "dihedral": []},
+    "bent": {"angles": [120.0], "dihedral": []},
+    "octahedral": {"angles": [90.0], "dihedral": [90.0, -90.0, 180]},
+    "seesaw": {"angles": [90.0], "dihedral": [120.0, -120.0, 180.0]},
+    "square_planar": {"angles": [90.0, 180.0, -90.0], "dihedral": []},
+    "square_pyramidal": {"angles": [90.], "dihedral": [90.0, -90.0, 180.0]},
+    "t_shaped": {"angles": [90.], "dihedral": [90.0, -90.0]},
+    "t_shaped": {"angles": [90.], "dihedral": [90.0, -90.0]},
+    "tetrahedral": {"angles": [109.47], "dihedral": [120.0, -120.0]},
+    "trigonal_bipyramidal": {"angles": [90.0, 120.0], "dihedral": [120.0, -120.0, 90.0, -90.0]},
+    "trigonal_planar": {"angles": [120.0], "dihedral": [180.0]},
+    "trigonal_pyramidal": {"angles": [109.47], "dihedral": [-120.0, 120.0]},
+}
 
 
 class Chirality:
@@ -95,7 +92,7 @@ class Chirality:
 
             atomic_spheres = [[key for key in distances if distances[key] == value]
 
-                for value in set(distances.values()) if value != 9999999]
+                              for value in set(distances.values()) if value != 9999999]
 
             mass_spheres = []
 
@@ -112,12 +109,13 @@ class Chirality:
                         mass_sphere.append(atomic_mass)
 
                     else:
-            
+
                         k_bonded_to = set(self._chiral_molecule.graph[k])
 
                         previous_atomic_sphere = set(atomic_spheres[i-1])
 
-                        bonding_partner_in_previous_atomic_sphere = list(k_bonded_to.intersection(previous_atomic_sphere))
+                        bonding_partner_in_previous_atomic_sphere = list(
+                            k_bonded_to.intersection(previous_atomic_sphere))
 
                         for partner in bonding_partner_in_previous_atomic_sphere:
 
@@ -125,8 +123,9 @@ class Chirality:
 
                             bond_order = self._chiral_molecule.bond_order[k]
 
-                            average_bond_order = 0.5*(bond_order+bond_order_previous)+0.01
-                            
+                            average_bond_order = 0.5 * \
+                                (bond_order+bond_order_previous)+0.01
+
                             if average_bond_order > 1.3 and average_bond_order < 1.5:
 
                                 average_bond_order += 0.2
@@ -136,9 +135,9 @@ class Chirality:
                             for _ in range(int(round(average_bond_order))):
 
                                 mass_sphere.append(atomic_mass)
-                                                               
+
                 mass_spheres.append(sorted(mass_sphere, reverse=True))
-            
+
             mass_spheres_of_bonded_atoms.append(mass_spheres)
 
         max_number_of_spheres = 0
@@ -157,21 +156,23 @@ class Chirality:
 
             for j in range(len(bonded_atoms)):
 
-                 max_number_of_sphere_atoms = max(max_number_of_sphere_atoms, len(mass_spheres_of_bonded_atoms[j][n]))
+                max_number_of_sphere_atoms = max(
+                    max_number_of_sphere_atoms, len(mass_spheres_of_bonded_atoms[j][n]))
 
             for j in range(len(bonded_atoms)):
 
-                new_sphere = mass_spheres_of_bonded_atoms[j][n] + [0] * (max_number_of_sphere_atoms - len(mass_spheres_of_bonded_atoms[j][n]))
+                new_sphere = mass_spheres_of_bonded_atoms[j][n] + [0] * (
+                    max_number_of_sphere_atoms - len(mass_spheres_of_bonded_atoms[j][n]))
 
                 mass_spheres_of_bonded_atoms[j][n] = new_sphere
-
 
         final_mass_spheres = []
 
         for j in range(len(bonded_atoms)):
 
-            final_mass_spheres.append([atom for sphere in mass_spheres_of_bonded_atoms[j] for atom in sphere])
-             
+            final_mass_spheres.append(
+                [atom for sphere in mass_spheres_of_bonded_atoms[j] for atom in sphere])
+
         return final_mass_spheres
 
     def rank_bonded_groups(self, center_atoms: list, bonded_to_center_atoms: list) -> list:
@@ -185,18 +186,19 @@ class Chirality:
 
         Returns:
             list: rank indices of the groups bonded to the center atoms.
-        """        
+        """
 
-        filtered_graph = MolecularGraph(self._chiral_molecule.graph).without_certain_atoms(center_atoms)
-        
+        filtered_graph = MolecularGraph(
+            self._chiral_molecule.graph).without_certain_atoms(center_atoms)
+
         graph_for_mass_spheres = MolecularGraph(filtered_graph)
 
-        mass_spheres = self.get_mass_spheres(graph_for_mass_spheres, bonded_to_center_atoms)
+        mass_spheres = self.get_mass_spheres(
+            graph_for_mass_spheres, bonded_to_center_atoms)
 
         final_rank = self.prioritise_mass_spheres(mass_spheres)
 
         return final_rank
-
 
     def prioritise_mass_spheres(self, summed_mass_spheres: list) -> list:
         """
@@ -209,14 +211,14 @@ class Chirality:
            list: final ranks of groups bonded to center atoms
         """
 
-        ranks_of_spheres = np.array(rankdata(summed_mass_spheres, method="min", axis=0))
- 
+        ranks_of_spheres = np.array(
+            rankdata(summed_mass_spheres, method="min", axis=0))
+
         final_rank = Rank(ranks_of_spheres).rank
 
         return final_rank
 
-        
-    def detect_cis_trans(self, partner: list, bonding_to_ith_atom: list, bonding_to_jth_atom: list, Return_Rank = False) -> list:
+    def detect_cis_trans(self, partner: list, bonding_to_ith_atom: list, bonding_to_jth_atom: list, Return_Rank=False) -> list:
         """
         Calculates cis/trans index for two atoms. 
 
@@ -228,11 +230,12 @@ class Chirality:
 
         Returns:
             list: list of chirality index an final rank, if Return_Rank is True. 
-        """        
+        """
 
         indices = np.concatenate((bonding_to_ith_atom, bonding_to_jth_atom))
 
-        local_geometry = self._chiral_molecule.geometry[np.concatenate((partner, indices))]
+        local_geometry = self._chiral_molecule.geometry[np.concatenate(
+            (partner, indices))]
 
         self.rank = self.rank_bonded_groups(partner, indices)
 
@@ -240,14 +243,15 @@ class Chirality:
 
         if (len(set(self.rank[:2])) == 2) and (len(set(self.rank[2:])) == 2):
 
-            mapped_rank = LocalChiralGeometry(local_geometry, self.rank).get_mapped_rank()
+            mapped_rank = LocalChiralGeometry(
+                local_geometry, self.rank).get_mapped_rank()
 
             if mapped_rank[1] > mapped_rank[3]:
 
                 return_values.append(-1)
 
             else:
-                
+
                 return_values.append(1)
 
         else:
@@ -259,8 +263,3 @@ class Chirality:
             return_values.append(self.rank)
 
         return return_values
-
-if __name__ == "__main__":
-
-    pass
-
