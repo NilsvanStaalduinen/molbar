@@ -5,10 +5,8 @@ from barcodes.connectivity_barcode import Connectivity
 from barcodes.chirality_barcode import Chirality_Barcode
 from barcodes.double_bond_barcode import DB_Barcode
 from molecules.molecule import Molecule
-from molecules.xyz_file import XYZ
+from molecules.xyzfile import XYZ
 import sys
-from itertools import count
-from multiprocessing import Process
 
 
 class Barcode:
@@ -17,9 +15,9 @@ class Barcode:
 
     Args:
         _path_to_file (str): path to .xyz file. Defaults to "coord.xyz"
-        molecule (Molecule): molecule as Molecule object to calculate barcode for.
-        connectivity (list): connectivity barcode
-        stereocenter (list): stereocenter barcode
+        molecule (Molecule): molecule as Molecule object to calculate MolBar for.
+        topology (list): Topology barcode
+        topography_stereocenter (list): stereocenter barcode
         cistrans_ring (list): cis/trans barcode for rings
         cistrans_double_bond (list): cis/trans barcode for double bonds
         barcode (list): concatenated barcodes
@@ -28,7 +26,7 @@ class Barcode:
     def __init__(self, path="coord.xyz", geometry=None, elements=None) -> None:
         """
         Constructs all the necassary attributes for the Barcode object.
-        Either path to .xyz file or geometry and elements as np.ndarray must be given.
+        Either the path to the .xyz file or the geometry and elements as np.ndarray must be specified.
 
         Args:
             path (str, optional): path to .xyz file. Defaults to "coord.xyz".
@@ -43,54 +41,30 @@ class Barcode:
             n_atoms, geometry, elements = XYZ(self._path_to_file).read_file()
 
         else:
-
             n_atoms = len(elements)
 
         self.molecule = Molecule(
             geometry, elements, n_atoms, Ring=True, Double_Bond=True)
 
-        self.connectivity = Connectivity(self.molecule).calculate_barcode()
+        self.topology = Connectivity(self.molecule).calculate_barcode()
 
-        chirality = Chirality_Barcode(self.molecule)
+        topography = Chirality_Barcode(self.molecule)
 
-        self.stereocenter = chirality.stereocenter_barcode
+        self.topography_stereocenter = topography.stereocenter_barcode
 
-        self.cistrans_ring = chirality.cistrans_ring_barcode
+        self.topography_ring = topography.cistrans_ring_barcode
 
-        self.cistrans_double_bond = DB_Barcode(
+        self.topography_double_bond = DB_Barcode(
             self.molecule).cistrans_double_bond_barcode
 
-        self.barcode = " ".join([str(x) for x in self.connectivity]) + " | " + " ".join([str(x) for x in self.stereocenter]) + \
-            " | " + " ".join([str(x) for x in self.cistrans_ring]) + \
-            " | " + " ".join([str(x) for x in self.cistrans_double_bond])
-
-
-def print_barcode():
-    """
-    Prints the total MolBar representation.
-
-    Args:
-        None
-    
-    Returns:
-        None
-
-    """
-    print(Barcode(sys.argv[1]).barcode)
+        self.barcode = " ".join([str(digit) for digit in self.topology]) + " | " + " ".join([str(digit) for digit in self.topography_stereocenter]) + \
+            " | " + " ".join([str(digit) for digit in self.topography_ring]) + \
+            " | " + " ".join([str(digit) for digit in self.topography_double_bond])
 
 
 if __name__ == '__main__':
 
-    counter = count(0)
-
-    p1 = Process(target=print_barcode, name='Barcode')
-
-    p1.start()
-
-    p1.join(timeout=60)
-
-    p1.terminate()
-
-    if p1.exitcode is None:
-
-        print(f'TimeOut: MolBar Generation has exceeded 60 sec.')
+    try:
+        print(Barcode(sys.argv[1]).barcode)
+    except:
+        print(Barcode().barcode)

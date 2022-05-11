@@ -25,17 +25,21 @@ class XYZ:
         self._path = path
 
     def read_file(self) -> tuple:
+
         """
-        Reads number of atoms in the molecule and geometry from .xyz file.
+
+        Reads number of atoms in the molecule, cartesian coordinates and present atoms from .xyz file.
 
         Returns:
-            int: number of atoms in molecule
-            np.ndarray: cartesian coordinates of molecule
-            np.ndarray: elements of atoms in molecule
 
+            _type_: number of atoms in the molecule (int), cartesian coordinates (np.ndarray) and present atoms (np.ndarray).
+        
         Raises:
+
             OSError: File does not exist.
+
             ValueError: Input Geometry is not in .xyz format.
+
         """        
 
         try:
@@ -57,16 +61,14 @@ class XYZ:
 
         try:
 
-            elements = np.array([line[0] for line in lines_with_cartesian_coordinates])
+            atoms = np.array([line[0] for line in lines_with_cartesian_coordinates])
 
             geometry = np.array([[float(xyz) for xyz in line[1:]] for line in lines_with_cartesian_coordinates])
 
         except ValueError:
 
-            msg = "Input geometry is not in xyz format."
-
-            print(msg)
+            print("Input geometry is not in .xyz format.")
 
             sys.exit()
 
-        return n, geometry, elements
+        return n, geometry, atoms

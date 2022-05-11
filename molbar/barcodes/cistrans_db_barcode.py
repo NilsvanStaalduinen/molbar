@@ -57,7 +57,7 @@ class CisTransDoubleBond(Chirality):
 
             index = self.detect_cis_trans(
                 double_bond, bonded_to_ith, bonded_to_jth)
-
+                
             return index[0]
 
         else:

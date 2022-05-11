@@ -14,7 +14,7 @@ barcode () {
   echo "$file, $barcode" >> barcode.csv
 }
 
-N=16
+N=7
 for n in *.xyz  ; do
     ((i=i%N)); ((i++==0)) && wait
     echo $n

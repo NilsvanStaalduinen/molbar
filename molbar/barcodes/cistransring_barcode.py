@@ -38,6 +38,10 @@ class CisTransRing(Chirality):
             [i for i in range(len(ring)) if ring[i] != 0] for ring in isomer_indices]
 
         index_of_atoms_1d = [i for row in index_of_atoms for i in row]
+        
+        for i in index_of_atoms_1d:
+            print(i,isomer_indices.sum(axis=0)[i])
+    
 
         self.info = (isomer_indices.sum(axis=0), index_of_atoms_1d)
 

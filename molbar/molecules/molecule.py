@@ -9,14 +9,30 @@ from geometrical_object.xyz import Geometry_in_XYZ
 from geometrical_object.zmatrix import Geometry_in_ZMatrix
 import networkx as nx
 
-atomic_charges_in_pse = {
+#Nuclear charge Z for each element
+Z = {  'X': 0, 'H': 1, 'D': 1, 'He': 2, 
+        'Li': 3, 'Be': 4, 'B': 5, 'C': 6, 'N': 7, 'O': 8, 'F': 9, 'Ne': 10,
+        'Na': 11, 'Mg': 12, 'Al': 13, 'Si': 14, 'P': 15, 'S': 16, 'Cl': 17, 'Ar': 18,
+        'K': 19, 'Ca': 20, 'Sc': 21, 'Ti': 22, 'V': 23, 'Cr': 24, 'Mn': 25, 'Fe': 26, 'Co': 27, 'Ni': 28, 'Cu': 29, 'Zn': 30, 'Ga': 31, 'Ge': 32, 'As': 33, 'Se': 34, 'Br': 35, 'Kr': 36,
+        'Rb': 37, 'Sr': 38, 'Y': 39, 'Zr': 40, 'Nb': 41, 'Mo': 42, 'Tc': 43, 'Ru': 44, 'Rh': 45, 'Pd': 46, 'Ag': 47, 'Cd': 48, 'In': 49, 'Sn': 50, 'Sb': 51, 'Te': 52, 'I':  53, 'Xe': 54,
+        'Cs': 55, 'Ba': 56, 
+        'La': 57, 'Ce': 58, 'Pr': 59, 'Nd': 60, 'Pm': 61, 'Sm': 62, 'Eu': 63, 'Gd': 64,'Tb': 65, 'Dy': 66, 'Ho': 67, 'Er': 68, 'Tm': 69, 'Yb': 70, 'Lu': 71, 
+        'Hf': 72, 'Ta': 73, 'W': 74, 'Re': 75, 'Os': 76, 'Ir': 77, 'Pt': 78, 'Au': 79, 'Hg': 80, 'Tl': 81, 'Pb': 82, 'Bi': 83, 'Po': 84, 'At': 85, 'Rn': 86, 
+        'Fr': 87, 'Ra': 88, 
+        'Ac': 89, 'Th': 90, 'Pa': 91, 'U': 92, 'Np': 93, 'Pu': 94, 'Am': 95, 'Cm': 96, 'Bk': 97, 'Cf': 98, 'Es': 99, 'Fm': 100, 'Md': 101, 'No': 102, 'Lr': 103,
+        'Rf': 104, 'Db': 105, 'Sg': 106, 'Bh': 107, 'Hs': 108, 'Mt': 109, 'Ds': 110, 'Rg': 110, 'Cn': 111, 'Nh': 112, 'Fl': 113, 'Mc': 114, 'Lv': 115, 'Ts': 116, 'Og': 117}
 
-    "X": 0, "H": 1, "D": 1, "He": 2,
-    "Li": 3, "Be": 4, "B": 5, "C": 6, "N": 7, "O": 8, "F": 9, "Ne": 10,
-    "Na": 11, "Mg": 12, "Al": 13, "Si": 14, "P": 15, "S": 16, "Cl": 17, "Ar": 18,
-    "K": 19, "Ca": 20, "Br": 35, "I": 53
+atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 
+                'Li': 6.941, 'Be': 9.012, 'B': 10.811, 'C': 12.011, 'N': 14.007, 'O': 15.999,'F': 18.998, 'Ne': 20.180,
+                'Na': 22.990, 'Mg': 24.305, 'Al': 26.982, 'Si': 28.086, 'P': 30.974, 'S': 32.066, 'Cl': 35.453, 'Ar': 39.948,
+                'K': 39.098, 'Ca': 40.078, 'Sc': 44.956, 'Ti': 47.867, 'V': 50.942, 'Cr': 51.996, 'Mn': 54.938, 'Fe': 55.845, 'Co': 58.933, 'Ni': 58.693, 'Cu': 63.546, 'Zn': 65.38, 'Ga': 69.723, 'Ge': 72.631, 'As': 74.922, 'Se': 78.971, 'Br': 79.904, 'Kr': 84.798,
+                'Rb': 84.468, 'Sr': 87.62, 'Y': 88.906, 'Zr': 91.224, 'Nb': 92.906, 'Mo': 95.95, 'Tc': 98.907, 'Ru': 101.07, 'Rh': 102.906, 'Pd': 106.42, 'Ag': 107.868, 'Cd': 112.414, 'In': 114.818, 'Sn': 118.711, 'Sb': 121.760, 'Te': 126.7, 'I': 126.904, 'Xe': 131.294,
+                'Cs': 132.905, 'Ba': 137.328, 
+                'La': 138.905, 'Ce': 140.116, 'Pr': 140.908, 'Nd': 144.243, 'Pm': 144.913, 'Sm': 150.36, 'Eu': 151.964, 'Gd': 157.25, 'Tb': 158.925, 'Dy': 162.500, 'Ho': 164.930, 'Er': 167.259, 'Tm': 168.934, 'Yb': 173.055, 'Lu': 174.967,
+                'Hf': 178.49, 'Ta': 180.948, 'W': 183.84, 'Re': 186.207, 'Os': 190.23, 'Ir': 192.217, 'Pt': 195.085, 'Au': 196.967, 'Hg': 200.592, 'Tl': 204.383, 'Pb': 207.2, 'Bi': 208.980, 'Po': 208.982, 'At': 209.987, 'Rn': 222.081, 
+                'Fr': 223.020, 'Ra': 226.025, 
+                'Ac': 227.028, 'Th': 232.038, 'Pa': 231.036, 'U': 238.029 }
 
-}
 
 atomic_valences = {
 
@@ -26,31 +42,6 @@ atomic_valences = {
     "K": [1], "Ca": [2], "Br": [1], "I": [1]
 
 }
-
-
-atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 'Li': 6.941, 'Be': 9.012,
-                 'B': 10.811, 'C': 12.011, 'N': 14.007, 'O': 15.999,
-                 'F': 18.998, 'Ne': 20.180, 'Na': 22.990, 'Mg': 24.305,
-                 'Al': 26.982, 'Si': 28.086, 'P': 30.974, 'S': 32.066,
-                 'Cl': 35.453, 'Ar': 39.948, 'K': 39.098, 'Ca': 40.078,
-                 'Sc': 44.956, 'Ti': 47.867, 'V': 50.942, 'Cr': 51.996,
-                 'Mn': 54.938, 'Fe': 55.845, 'Co': 58.933, 'Ni': 58.693,
-                 'Cu': 63.546, 'Zn': 65.38, 'Ga': 69.723, 'Ge': 72.631,
-                 'As': 74.922, 'Se': 78.971, 'Br': 79.904, 'Kr': 84.798,
-                 'Rb': 84.468, 'Sr': 87.62, 'Y': 88.906, 'Zr': 91.224,
-                 'Nb': 92.906, 'Mo': 95.95, 'Tc': 98.907, 'Ru': 101.07,
-                 'Rh': 102.906, 'Pd': 106.42, 'Ag': 107.868, 'Cd': 112.414,
-                 'In': 114.818, 'Sn': 118.711, 'Sb': 121.760, 'Te': 126.7,
-                 'I': 126.904, 'Xe': 131.294, 'Cs': 132.905, 'Ba': 137.328,
-                 'La': 138.905, 'Ce': 140.116, 'Pr': 140.908, 'Nd': 144.243,
-                 'Pm': 144.913, 'Sm': 150.36, 'Eu': 151.964, 'Gd': 157.25,
-                 'Tb': 158.925, 'Dy': 162.500, 'Ho': 164.930, 'Er': 167.259,
-                 'Tm': 168.934, 'Yb': 173.055, 'Lu': 174.967, 'Hf': 178.49,
-                 'Ta': 180.948, 'W': 183.84, 'Re': 186.207, 'Os': 190.23,
-                 'Ir': 192.217, 'Pt': 195.085, 'Au': 196.967, 'Hg': 200.592,
-                 'Tl': 204.383, 'Pb': 207.2, 'Bi': 208.980, 'Po': 208.982,
-                 'At': 209.987, 'Rn': 222.081, 'Fr': 223.020, 'Ra': 226.025,
-                 'Ac': 227.028, 'Th': 232.038, 'Pa': 231.036, 'U': 238.029, }
 
 
 class Molecule:
@@ -79,7 +70,7 @@ class Molecule:
 
     """
 
-    def __init__(self, geometry: np.ndarray, elements: np.ndarray, n_atoms: int, Ring=False, Double_Bond=False) -> None:
+    def __init__(self, geometry: np.ndarray, atoms: np.ndarray, n_atoms: int, Ring=False, Double_Bond=False) -> None:
         """
         Constructs all the necassary attributes for the molecule object. 
 
@@ -91,19 +82,16 @@ class Molecule:
         """
         self.geometry = geometry
 
-        self.elements = elements
+        self.atoms = atoms
 
-        self.masses = [atomic_masses[element] for element in elements]
+        self.masses = [atomic_masses[atom] for atom in atoms]
 
         self.n_atoms = n_atoms
 
         self.cn_matrix = Coordination(
-            self.geometry, self.elements).calculate_coordination_number_matrix()
+            self.geometry, self.atoms).calculate_coordination_number_matrix()
 
         self.graph = self.as_graph()
-
-        a = [[1 if j in self.graph[i] else 0 for j in range(
-            self.n_atoms)] for i in range(self.n_atoms)]
 
         if Ring == True:
 
@@ -121,7 +109,7 @@ class Molecule:
 
                 j = 0
 
-                valences = atomic_valences[self.elements[i]]
+                valences = atomic_valences[self.atoms[i]]
 
                 while cn > vn:
 
@@ -162,8 +150,8 @@ class Molecule:
         Gets nuclei charges for each atom in molecule as list.
         """
 
-        charges = np.array([atomic_charges_in_pse[element]
-                           for element in self.elements])
+        charges = np.array([Z[element]
+                           for element in self.atoms])
 
         self.atomic_charges = charges
 
@@ -205,6 +193,7 @@ class Molecule:
         cleaned_cycles = []
 
         if len(l) > 1:
+
             while len(l) > 0:
                 first, *rest = l
                 first = set(first)
@@ -224,16 +213,9 @@ class Molecule:
                 cleaned_cycles.append(first)
 
                 l = rest
-        
-        return l
 
-        # return [list(x) for x in cleaned_cycles]
+        return cleaned_cycles
 
-        # G.add_nodes_from()
-
-        # print(MolecularGraph(self.graph).detect_unique_cycle())
-
-        # return MolecularGraph(self.graph).detect_cycle(0, self.graph[0][0])
 
     def detect_double_bonds(self) -> list:
         """
@@ -243,7 +225,7 @@ class Molecule:
         """
 
         selected_carbons = [i for i in range(self.n_atoms) if (
-            self.elements[i] == "C") and (len(self.graph[i]) == 3)]
+            self.atoms[i] == "C") and (len(self.graph[i]) == 3)]
 
         filtered_graph = [self.graph[i] for i in selected_carbons]
 
@@ -332,7 +314,7 @@ class Molecule:
             ideal_soap = json.load(json_file)
 
         rescaled_geometry = Geometry_in_XYZ(
-            self.geometry, self.elements).rescale_bonds()
+            self.geometry, self.atoms).rescale_bonds()
 
         element_dummies = ["H"] * self.n_atoms
 
@@ -363,7 +345,7 @@ class Molecule:
         """
 
         _, distance_idx, actual_angles, angles_idx, actual_dihedrals, dihedrals_idx = Geometry_in_XYZ(
-            self.geometry, self.elements).write_zmatrix()
+            self.geometry, self.atoms).write_zmatrix()
 
         with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'ideal_geometries.json')) as json_file:
 
@@ -375,7 +357,7 @@ class Molecule:
         ideal_dihedral_angle = [min(ideal_geometries[best_fit]["dihedral"], key=lambda x:abs(
             x-angle)) for angle in actual_dihedrals]
 
-        idealized_geometry = Geometry_in_ZMatrix(self.elements, distance_idx, new_distances_based_on_rank,
+        idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, new_distances_based_on_rank,
                                                  angles_idx, ideal_angles, dihedrals_idx, ideal_dihedral_angle).write_xyz()
 
         return idealized_geometry
@@ -391,8 +373,6 @@ class Molecule:
         """
 
         G = 0
-
-        # print(self.geometry)
 
         for i in range(self.n_atoms):
 
@@ -422,9 +402,9 @@ class Molecule:
 
                             u_jkkl = np.dot(u_jk, u_kl)
 
-                            G += atomic_masses[self.elements[i]]*atomic_masses[self.elements[j]] * \
-                                atomic_masses[self.elements[k]] * \
-                                atomic_masses[self.elements[l]] * \
+                            G += atomic_masses[self.atoms[i]]*atomic_masses[self.atoms[j]] * \
+                                atomic_masses[self.atoms[k]] * \
+                                atomic_masses[self.atoms[l]] * \
                                 u_ijklil*u_ijjk*u_jkkl
 
         if integer == False:
@@ -445,7 +425,7 @@ class Molecule:
 
                 return 0
 
-    def calc_spat_product(self, rank: list):
+    def calc_spat_product_four(self, rank: list):
         """
         Calculates the chirality index for a given atom in a molecule based on the spat product.
         Args:
@@ -460,7 +440,7 @@ class Molecule:
         sorted_rank = sorted(rank)
 
         masses_rank = {value: [i for i in range(
-            len(rank)) if rank[i] == value] for value in sorted(set(rank))}
+            len(rank)) if rank[i] == value] for value in sorted(set(rank))}  
 
         for l in masses_rank[sorted_rank[0]]:
 
@@ -476,10 +456,42 @@ class Molecule:
 
                                 if k != j and k != i and k != l:
 
-                                    G += np.dot(np.cross(self.geometry[i], self.geometry[j]), self.geometry[k])/np.abs(
-                                        np.dot(np.cross(self.geometry[i], self.geometry[j]), self.geometry[k]))
-
+                                    G += np.dot(np.cross(self.geometry[i], self.geometry[j]), self.geometry[k])/np.abs(np.dot(np.cross(self.geometry[i], self.geometry[j]), self.geometry[k]))
+   
         return G
+
+    def calc_spat_product_three(self, rank: list):
+        """
+        Calculates the chirality index for a given atom in a molecule based on the spat product.
+        Args:
+            rank (list, optional): rank indices for substituents
+
+        Returns:
+            int: chirality index, 0 (achiral), 1 or -1 (chiral)
+        """
+
+        G = 0
+
+        sorted_rank = sorted(rank)
+
+        masses_rank = {value: [i for i in range(
+            len(rank)) if rank[i] == value] for value in sorted(set(rank))}  
+
+        for i in masses_rank[sorted_rank[-1]]:
+
+            for j in masses_rank[sorted_rank[-2]]:
+
+                if j != i:
+
+                    for k in masses_rank[sorted_rank[-3]]:
+
+                        if k != j and k != i:
+
+                            det =  np.linalg.det(np.array([self.geometry[i], self.geometry[j], self.geometry[k]]))
+
+                            G += det/np.abs(det)               
+        return G
+
 
     def calc_volume(self):
 
