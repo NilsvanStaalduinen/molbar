@@ -13,9 +13,7 @@ class CisTransRing(Chirality):
         _ring (list): atomic indices that form a ring.
         _n_atoms_in_ring: number of atoms in ring.
         _indices (list): indices for cis/trans of double bond.
-
-
-
+        
     """
 
     def __init__(self, molecule_containing_a_ring: Molecule) -> None:
@@ -39,10 +37,6 @@ class CisTransRing(Chirality):
 
         index_of_atoms_1d = [i for row in index_of_atoms for i in row]
         
-        for i in index_of_atoms_1d:
-            print(i,isomer_indices.sum(axis=0)[i])
-    
-
         self.info = (isomer_indices.sum(axis=0), index_of_atoms_1d)
 
     def calculate_cistrans_ring_chirality(self, ring) -> list:
@@ -59,14 +53,14 @@ class CisTransRing(Chirality):
             indices = np.zeros(self._chiral_molecule.n_atoms)
 
             bonded_to_ith = [x for x in self._chiral_molecule.graph[i] if (
-                self._chiral_molecule.atom_in_ring(i, x) == False)]
+                self._chiral_molecule.atom_in_specific_ring(i, x) == False)]
 
             for j in ring:
 
                 if j != i:
 
                     bonded_to_jth = [x for x in self._chiral_molecule.graph[j] if (
-                        self._chiral_molecule.atom_in_ring(j, x) == False)]
+                        self._chiral_molecule.atom_in_specific_ring(j, x) == False)]
 
                     if len(bonded_to_ith) == 2 and len(bonded_to_jth) == 2:
 

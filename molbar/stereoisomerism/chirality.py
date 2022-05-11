@@ -104,7 +104,7 @@ class Chirality:
 
                     if i == 0:
 
-                        atomic_mass = atomic_masses[self._chiral_molecule.elements[k]]
+                        atomic_mass = atomic_masses[self._chiral_molecule.atoms[k]]
 
                         mass_sphere.append(atomic_mass)
 
@@ -130,7 +130,7 @@ class Chirality:
 
                                 average_bond_order += 0.2
 
-                            atomic_mass = atomic_masses[self._chiral_molecule.elements[k]]
+                            atomic_mass = atomic_masses[self._chiral_molecule.atoms[k]]
 
                             for _ in range(int(round(average_bond_order))):
 

@@ -43,6 +43,7 @@ class XYZ:
         """        
 
         try:
+            
             file = open(self._path, 'r')
 
         except OSError:

@@ -38,13 +38,13 @@ class Barcode:
 
         if isinstance(geometry, np.ndarray) == False and isinstance(elements, np.ndarray) == False:
 
-            n_atoms, geometry, elements = XYZ(self._path_to_file).read_file()
+            n_atoms, geometry, atoms = XYZ(self._path_to_file).read_file()
 
         else:
             n_atoms = len(elements)
 
         self.molecule = Molecule(
-            geometry, elements, n_atoms, Ring=True, Double_Bond=True)
+            geometry, atoms, n_atoms, Ring=True, Double_Bond=True)
 
         self.topology = Connectivity(self.molecule).calculate_barcode()
 
@@ -61,10 +61,9 @@ class Barcode:
             " | " + " ".join([str(digit) for digit in self.topography_ring]) + \
             " | " + " ".join([str(digit) for digit in self.topography_double_bond])
 
-
 if __name__ == '__main__':
 
-    try:
-        print(Barcode(sys.argv[1]).barcode)
-    except:
-        print(Barcode().barcode)
+    #try:
+    print(Barcode(sys.argv[1]).barcode)
+    #except:
+    #    print(Barcode().barcode)

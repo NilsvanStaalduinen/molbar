@@ -61,14 +61,14 @@ class Stereocenter(Chirality):
         try:
             local_geometry = self._chiral_molecule.geometry[filtered_atomic_indices]
 
-            local_elements = self._chiral_molecule.elements[filtered_atomic_indices]
+            local_elements = self._chiral_molecule.atoms[filtered_atomic_indices]
 
         except:
 
             return
 
-        if ((self._chiral_molecule.atom_in_ring_for_double_bond(i) == True) & (self._chiral_molecule.atom_in_ring_for_double_bond(i) <= 10) & (len(bonded_to_ith_atom) == 3)) | ((Z[self._chiral_molecule.elements[i]] <= 10) & (len(bonded_to_ith_atom) == 4)) | (Z[self._chiral_molecule.elements[i]] > 10):
-
+        if ((self._chiral_molecule.atom_in_rings(i) == True) & (self._chiral_molecule.atom_in_rings(i) <= 10) & (len(bonded_to_ith_atom) == 3)) | ((Z[self._chiral_molecule.atoms[i]] <= 10) & (len(bonded_to_ith_atom) == 4)) | (Z[self._chiral_molecule.atoms[i]] > 10):
+            
             local_natoms = len(local_elements)
 
             rank = self.rank_bonded_groups([i], bonded_to_ith_atom)

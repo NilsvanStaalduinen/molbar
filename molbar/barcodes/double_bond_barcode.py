@@ -71,7 +71,7 @@ class DB_Barcode:
         new_geometry = np.concatenate(
             (molecule.geometry, np.array(geometry_art_atom)), axis=0)
 
-        new_elements = np.concatenate((molecule.elements, elements_art_atom))
+        new_elements = np.concatenate((molecule.atoms, elements_art_atom))
 
         self._chiral_molecule = Molecule(
             new_geometry, new_elements, len(new_elements), Double_Bond=True)
