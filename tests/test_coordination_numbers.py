@@ -1,0 +1,78 @@
+import os
+from molbar.molecules.coordination_numbers import Coordination
+from molbar.molecules.xyzfile import XYZ
+import numpy as np
+
+def test_do_nothing():
+    pass
+
+def test_h2_coordination():
+
+    file = os.path.join(os.getcwd(),"tests/molecules/coordination_number/h2.xyz")
+
+    _, coordinates, atoms = XYZ(file).read_file()
+
+    for r in [0.2, 0.5, 0.7, 0.74, 0.9, 1.0, 3.0, 4.0]:
+
+        coordinates[1,2] = r
+
+        if r < 0.75:
+
+            assert Coordination(coordinates, atoms).coordination(0,1) == 1, "Faulty coordination detection in varying bond length in H-H." 
+
+        else: 
+            
+            assert Coordination(coordinates, atoms).coordination(0,1) == 0, "Faulty coordination detection in varying bond length in H-H." 
+
+def test_c2_coordination():
+
+    file = os.path.join(os.getcwd(),"tests/molecules/coordination_number/c2.xyz")
+
+    _, coordinates, atoms = XYZ(file).read_file()
+
+    for r in [0.2, 0.5, 0.7, 0.9, 1.0, 1.3, 1.5, 1.6,1.7,1.8,1.9,3.0, 4.0]:
+
+        coordinates[1,2] = r
+
+        if r < 1.85:
+
+            assert Coordination(coordinates, atoms).coordination(0,1) == 1, "Faulty coordination detection in varying bond length in C-H." 
+
+        else: 
+            
+            assert Coordination(coordinates, atoms).coordination(0,1) == 0, "Faulty coordination detection in varying bond length in C-H." 
+
+def test_cp_coordination():
+
+    file = os.path.join(os.getcwd(),"tests/molecules/coordination_number/cp.xyz")
+
+    _, coordinates, atoms = XYZ(file).read_file()
+
+    for r in [0.2, 0.5, 0.7, 0.9, 1.0, 1.3, 1.5, 1.6,1.7,1.8,1.9, 1.95, 3.0, 4.0]:
+
+        coordinates[1,2] = r
+
+        if r < 2:
+
+            assert Coordination(coordinates, atoms).coordination(0,1) == 1, "Faulty coordination detection in varying bond length in C-P." 
+
+        else: 
+            
+            assert Coordination(coordinates, atoms).coordination(0,1) == 0, "Faulty coordination detection in varying bond length in C-P." 
+
+
+def test_cn_matrix():
+
+    with open(os.path.join(os.getcwd(),f"tests/molecules/coordination_number/cn_matrix.npy"), 'rb') as f:
+        cn_matrix = np.load(f)
+
+    for i in range(0,1):
+
+        file = os.path.join(os.getcwd(),f"tests/molecules/coordination_number/{i:03}.xyz")
+
+        _, coordinates, atoms = XYZ(file).read_file()
+
+        np.testing.assert_array_equal(Coordination(coordinates, atoms).calculate_coordination_number_matrix(), cn_matrix, f"Change in coordination number matrix in {file}.")
+        
+
+

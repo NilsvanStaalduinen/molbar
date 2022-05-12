@@ -6,6 +6,7 @@ from barcodes.chirality_barcode import Chirality_Barcode
 from barcodes.double_bond_barcode import DB_Barcode
 from molecules.molecule import Molecule
 from molecules.xyzfile import XYZ
+from error import MolBarGenerationError
 import sys
 
 
@@ -43,27 +44,33 @@ class Barcode:
         else:
             n_atoms = len(elements)
 
-        self.molecule = Molecule(
-            geometry, atoms, n_atoms, Ring=True, Double_Bond=True)
+        try:
 
-        self.topology = Connectivity(self.molecule).calculate_barcode()
+            self.molecule = Molecule(
+                geometry, atoms, n_atoms, Ring=True, Double_Bond=True)
 
-        topography = Chirality_Barcode(self.molecule)
+            self.topology = Connectivity(self.molecule).calculate_barcode()
 
-        self.topography_stereocenter = topography.stereocenter_barcode
+            topography = Chirality_Barcode(self.molecule)
 
-        self.topography_ring = topography.cistrans_ring_barcode
+            self.topography_stereocenter = topography.stereocenter_barcode
 
-        self.topography_double_bond = DB_Barcode(
-            self.molecule).cistrans_double_bond_barcode
+            self.topography_ring = topography.cistrans_ring_barcode
 
-        self.barcode = " ".join([str(digit) for digit in self.topology]) + " | " + " ".join([str(digit) for digit in self.topography_stereocenter]) + \
-            " | " + " ".join([str(digit) for digit in self.topography_ring]) + \
-            " | " + " ".join([str(digit) for digit in self.topography_double_bond])
+            self.topography_double_bond = DB_Barcode(
+                self.molecule).cistrans_double_bond_barcode
+
+            self.barcode = " ".join([str(digit) for digit in self.topology]) + " | " + " ".join([str(digit) for digit in self.topography_stereocenter]) + \
+                " | " + " ".join([str(digit) for digit in self.topography_ring]) + \
+                " | " + " ".join([str(digit) for digit in self.topography_double_bond])
+
+        except:
+            raise MolBarGenerationError(self._path_to_file)
 
 if __name__ == '__main__':
 
-    #try:
-    print(Barcode(sys.argv[1]).barcode)
-    #except:
-    #    print(Barcode().barcode)
+
+    if len(sys.argv) == 1:
+        print(Barcode().barcode)
+    else:
+        print(Barcode(sys.argv[1]).barcode)

@@ -1,6 +1,5 @@
 import numpy as np
 
-
 class Vector:
     """
     A class to represent a set of vectors.
@@ -44,7 +43,7 @@ class Vector:
         Calculates distance vector between two vectors. 
 
         Returns:
-            np.ndarray: unit vector between the i and j vector
+            distance vector (np.ndarray):  distance vector between the i and j vector
 
         """
 
@@ -57,7 +56,8 @@ class Vector:
         Calculates unit vector between two vectors. 
 
         Returns:
-            np.ndarray: unit vector between the i and j vector
+            unit vector (np.ndarray):  unit vector between the i and j vector
+
 
         """
 
@@ -70,7 +70,8 @@ class Vector:
         Calculates distance between two vectors i and j.  
 
         Returns:
-            float:  distance between the i and j vector
+            distance (float): distance between the i and j vector
+
         """
 
         v = self._i - self._j
@@ -82,7 +83,7 @@ class Vector:
         Calculates the angle between three vectors i, j and k.  
 
         Returns:
-            float: angle between i, j and k vector
+            distance (float): angle between the i,j and k vector
         """
 
         r_ij = self._i - self._j

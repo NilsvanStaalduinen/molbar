@@ -3,7 +3,6 @@ import numpy as np
 import json
 from ase import Atoms
 from dscribe.descriptors import SOAP
-from torch import cdist
 from molecules.coordination_numbers import Coordination
 from geometrical_object.vector import Vector
 from geometrical_object.xyz import Geometry_in_XYZ
@@ -46,6 +45,7 @@ atomic_valences = {
 
 
 class Molecule:
+    
     """
     A class to represent molecule containing all important attributes of a molecule like geometry, 
     atoms or its represenation as a graph, for example.
@@ -60,15 +60,18 @@ class Molecule:
             double_bonds: list of list containing indices of carbon atoms that are part of a C=C double bond
 
     Methods:
-            as_graph(): Calculates the molecular graph for a given geometry and elements in a given molecule.
-            get_atomic_charges():  Gets nuclei charges for each atom in molecule as list.
-            calculate_coordination_numbers(): Calculates coordination number for each atom in input geometry.
-            detect_rings(): Detects atomic rings in molecular graph.
-            atom_in_ring(i: int): Checks if ith atom is part of same ring system of the molecule.
-            detect_geometry(): Identifies one the ideal geometries that is most similiar input geomtry with first atom in geometry is the center atom.
-            idealize_geometry(): Transforms the input geometry to a geometry with ideal angles and dihedrals.
-            calculate_chirality_index(integer: bool): Calculates the chirality index for a given atom in a molecule. 
-
+            as_graph(): Calculates the molecular graph for a given geometry and atoms in a given molecule. -> dict
+            get_atomic_charges():  receives nucleus charges for each atom in molecule as list. -> None
+            calculate_coordination_numbers(): Calculates coordination number for each atom in input geometry. -> None
+            detect_rings(): Detects atomic rings in molecular graph. -> list
+            detect_double_bonds(): Detects double bonds in the moleculear graph. -> list
+            atom_in_ring(i: int): Checks if ith atom is part of a ring system in the molecule. -> bool
+            atom_in_specific_ring(other_ring_atom: int,atom: int): Checks if atom is part of same ring system as the other_ring_atom. -> bool
+            detect_geometry(): Identifies one the ideal geometries that is most similiar input geomtry with first atom in geometry is the center atom. -> str
+            idealize_geometry(self, best_fit: str, new_distances_based_on_rank: list): Transforms the input geometry to a geometry with ideal angles and dihedrals based on best_fit (keyword as in ideal geometries of VSEPR-model) and bond length set to values in new_distances_based_on_rank. -> np.ndarray()
+            osipov_pickup_dunmur_idx(self, integer=True): OLD VERSION of Chirality index, Calculates the chirality index for a given atom in a molecule based on the Osipov-Pickup-Dunmur-Index. 
+            chirality_idx4(self, rank: list): Calculates the chirality index based on the rank of four substiutents. -> int
+            chirality_idx3(self, rank: list): Calculates the chirality index based on the rank of three substiutents. -> int
     """
 
     def __init__(self, geometry: np.ndarray, atoms: np.ndarray, n_atoms: int, Ring=False, Double_Bond=False) -> None:
@@ -89,8 +92,7 @@ class Molecule:
 
         self.n_atoms = n_atoms
 
-        self.cn_matrix = Coordination(
-            self.geometry, self.atoms).calculate_coordination_number_matrix()
+        self.cn_matrix = Coordination(self.geometry, self.atoms).calculate_coordination_number_matrix()
 
         self.graph = self.as_graph()
 
@@ -137,10 +139,11 @@ class Molecule:
         Calculates the molecular graph for a given geometry and elements in a given molecule.
 
         Returns:
-            dict: graph representing the atoms that form a bond, key atom forms a bond with the atom 
-            representated as indices in the corresponding list
-        """
+            molecule_graph (dict): graph representing the atoms that coordinate, key atom forms a bond with the atom 
+            representated as indices in the corresponding
 
+        """
+        
         molecule_graph = {i: [x[0] for x in np.argwhere(
             self.cn_matrix[i] == 1)] for i in range(self.n_atoms)}
 
@@ -237,8 +240,6 @@ class Molecule:
 
                 if bonded_to_ith_atom in selected_carbons:
 
-                    # if (self.atom_in_ring_for_double_bond(selected_carbons[i]) == False) or (self.atom_in_ring_for_double_bond(bonded_to_ith_atom) == False):
-
                     double_bonds.append(
                         sorted((selected_carbons[i], bonded_to_ith_atom)))
 
@@ -246,7 +247,7 @@ class Molecule:
 
         return double_bonds
 
-    def atom_in_rings(self,  atom: int) -> bool:
+    def atom_in_ring(self,  atom: int) -> bool:
         """
         Checks if atom is part of same ring system  as the other_ring_atom.
 
@@ -362,9 +363,9 @@ class Molecule:
 
         return idealized_geometry
 
-    def calculate_chirality_index(self, integer=True) -> float:
+    def osipov_pickup_dunmur_idx(self, integer=True) -> float:
         """
-        Calculates the chirality index for a given atom in a molecule.
+        OLD VERSION of Chirality index, Calculates the chirality index for a given atom in a molecule based on the Osipov-Pickup-Dunmur-Index.
         Args:
             integer (bool, optional): [description]. Defaults to True.
 
@@ -425,9 +426,9 @@ class Molecule:
 
                 return 0
 
-    def calc_spat_product_four(self, rank: list):
+    def chirality_idx4(self, rank: list):
         """
-        Calculates the chirality index for a given atom in a molecule based on the spat product.
+        Calculates the chirality index based on the rank of four substiutents.
         Args:
             rank (list, optional): rank indices for substituents
 
@@ -456,14 +457,15 @@ class Molecule:
 
                                 if k != j and k != i and k != l:
 
-                                    G += np.dot(np.cross(self.geometry[i], self.geometry[j]), self.geometry[k])/np.abs(
-                                        np.dot(np.cross(self.geometry[i], self.geometry[j]), self.geometry[k]))
+                                    det = np.linalg.det(np.array([self.geometry[i], self.geometry[j], self.geometry[k]]))
 
-        return G
+                                    G += det/np.abs(det)
 
-    def calc_spat_product_three(self, rank: list):
+        return int(G)
+
+    def chirality_idx3(self, rank: list):
         """
-        Calculates the chirality index for a given atom in a molecule based on the spat product.
+        Calculates the chirality index based on the rank of three substiutents.
         Args:
             rank (list, optional): rank indices for substituents
 
@@ -492,16 +494,5 @@ class Molecule:
                                 np.array([self.geometry[i], self.geometry[j], self.geometry[k]]))
 
                             G += det/np.abs(det)
-        return G
+        return int(G)
 
-    def calc_volume(self):
-
-        matrix = []
-
-        for i in range(1, self.n_atoms):
-
-            u_i0 = Vector(self.geometry[i], self.geometry[0]).distance_vector()
-
-            matrix.append(u_i0)
-
-        return np.linalg.det(matrix)

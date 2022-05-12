@@ -7,7 +7,7 @@ def test_do_nothing():
 
 def test_read_file():
 
-    file = os.path.join(os.getcwd(),"tests/test_molecules/h2.xyz")
+    file = os.path.join(os.getcwd(),"tests/molecules/h2.xyz")
 
     n_atoms, coordinates, atoms = XYZ(file).read_file()
 

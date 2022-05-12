@@ -67,7 +67,7 @@ class Stereocenter(Chirality):
 
             return
 
-        if ((self._chiral_molecule.atom_in_rings(i) == True) & (self._chiral_molecule.atom_in_rings(i) <= 10) & (len(bonded_to_ith_atom) == 3)) | ((Z[self._chiral_molecule.atoms[i]] <= 10) & (len(bonded_to_ith_atom) == 4)) | (Z[self._chiral_molecule.atoms[i]] > 10):
+        if ((self._chiral_molecule.atom_in_ring(i) == True) & (self._chiral_molecule.atom_in_ring(i) <= 10) & (len(bonded_to_ith_atom) == 3)) | ((Z[self._chiral_molecule.atoms[i]] <= 10) & (len(bonded_to_ith_atom) == 4)) | (Z[self._chiral_molecule.atoms[i]] > 10):
             
             local_natoms = len(local_elements)
 
@@ -87,7 +87,7 @@ class Stereocenter(Chirality):
 
                     local_molecule.geometry = ideal_geometry[1:]
 
-                    return local_molecule.calc_spat_product_three(rank)
+                    return local_molecule.chirality_idx3(rank)
 
                 elif best_geometry_fit == "tetrahedral":
 
@@ -96,7 +96,7 @@ class Stereocenter(Chirality):
 
                     local_molecule.geometry = ideal_geometry[1:]
 
-                    return local_molecule.calc_spat_product_four(rank)
+                    return local_molecule.chirality_idx4(rank)
 
                 else:
                     return 0
