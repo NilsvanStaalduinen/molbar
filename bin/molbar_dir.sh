@@ -3,21 +3,20 @@
 MOLBAR_DIR=$(builtin cd $dir; pwd)
 
 source $MOLBAR_DIR/molbar/venv/bin/activate
-
-touch barcode.csv
-
-echo "Molecule,MolBar" >> barcode.csv
-
+touch molbar.log
 barcode () {
   file=$(echo $n | sed "s/\.xyz//g")
   barcode=$(barcode.py $n)
-  echo "$file, $barcode" >> barcode.csv
+  echo -e $barcode > $file.mb 2>>molbar.log
 }
 
-N=7
+total=$(ls | wc -l)
+
+N=8
+j=0
 for n in *.xyz  ; do
     ((i=i%N)); ((i++==0)) && wait
-    echo $n
-    barcode &
+    barcode & 
+    j=$((j+1))
+    echo -ne "Progress: $[ ($j+1)*100/$total]%\r";
 done
-

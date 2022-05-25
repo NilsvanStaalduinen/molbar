@@ -45,43 +45,47 @@ class Double_Bond:
 
         j = bond[1]
 
-        ith_adjacent_atoms = self._isomer.graph[i].copy()
+        if (self._isomer.geometry_classes[i] != "linear_cn1") and (self._isomer.geometry_classes[j] != "linear_cn1") and (self._isomer.geometry_classes[i] != "linear_cn2") and (self._isomer.geometry_classes[j] != "linear_cn2"):
+        
+            ith_adjacent_atoms = self._isomer.graph[i].copy()
 
-        ith_adjacent_atoms.remove(j)
+            ith_adjacent_atoms.remove(j)
 
-        if len(ith_adjacent_atoms) > 0:
+            if len(ith_adjacent_atoms) > 0:
 
-            ith_rank = MassSpheres(self._isomer, bond, ith_adjacent_atoms).rank
+                ith_rank = MassSpheres(self._isomer, bond, ith_adjacent_atoms).rank
 
-        else:
+            else:
 
-            return 0
+                return 0
 
-        jth_adjacent_atoms = self._isomer.graph[j].copy()
+            jth_adjacent_atoms = self._isomer.graph[j].copy()
 
-        jth_adjacent_atoms.remove(i)
+            jth_adjacent_atoms.remove(i)
 
-        if len(jth_adjacent_atoms) > 0:
+            if len(jth_adjacent_atoms) > 0:
 
-            jth_rank = MassSpheres(self._isomer, bond, jth_adjacent_atoms).rank
+                jth_rank = MassSpheres(self._isomer, bond, jth_adjacent_atoms).rank
 
-        else:
+            else:
 
-            return 0
+                return 0
 
-        ith_substituent = ith_adjacent_atoms[np.argmax(ith_rank)]
+            ith_substituent = ith_adjacent_atoms[np.argmax(ith_rank)]
 
-        jth_substituent = jth_adjacent_atoms[np.argmax(jth_rank)]
+            jth_substituent = jth_adjacent_atoms[np.argmax(jth_rank)]
 
-        dihedral_angle = np.abs(Vector(self._isomer.geometry[ith_substituent], self._isomer.geometry[i], self._isomer.geometry[j], self._isomer.geometry[jth_substituent]).calculate_dihedral())
+            dihedral_angle = np.abs(Vector(self._isomer.geometry[ith_substituent], self._isomer.geometry[i], self._isomer.geometry[j], self._isomer.geometry[jth_substituent]).calculate_dihedral())
 
-        if dihedral_angle < 45:
+            if dihedral_angle < 45:
 
-            return 1
+                return 1
 
-        elif (dihedral_angle > 135) and (dihedral_angle < 225):
+            elif (dihedral_angle > 135) and (dihedral_angle < 225):
 
-            return -1
+                return -1
 
+            else:
+                return 0
         else:
             return 0
