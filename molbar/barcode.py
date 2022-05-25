@@ -47,30 +47,53 @@ class Barcode:
 
         try:
 
-            start = time.time()
+            #start = time.time()
+
             self.molecule = Molecule(
                 geometry, atoms, n_atoms)
-            end = time.time()
-            print("Molecule", end - start)
-            start = time.time()
+
+            #end = time.time()
+
+            #print("Molecule", end - start)
+
+            #start = time.time()
+
             self.topology = Topology(self.molecule)
-            end = time.time()
-            print("Topology", end - start)
+
+            #end = time.time()
+
+            #print("Topology", end - start)
+
             self.topology_barcode = self.topology.barcode
-            start = time.time()    
+
+            #start = time.time()  
+
             self.atomic_center = Topography(self.molecule, type="stereocenter")
-            end = time.time()
-            print("Atomic Center", end - start) 
+
+            #end = time.time()
+
+            #print("Atomic Center", end - start) 
+
             self.atomic_center_barcode = self.atomic_center.barcode
-            start = time.time()
+
+            #start = time.time()
+
             self.double_bond = Topography(self.molecule, type="double_bond")
-            end = time.time()
-            print("Double Bond", end - start)
+
+            #end = time.time()
+
+            #print("Double Bond", end - start)
+
             self.double_bond_barcode = self.double_bond.barcode
-            start = time.time()  
+
+            #start = time.time()  
+
             self.ring = Topography(self.molecule, type="ring")
-            end = time.time()
-            print("Ring", end - start)
+
+            #end = time.time()
+
+            #print("Ring", end - start)
+
             self.ring_barcode = self.ring.barcode
 
             self.barcode = np.concatenate((self.topology.spectrum, self.atomic_center.spectrum, self.double_bond.spectrum, self.ring.spectrum))
