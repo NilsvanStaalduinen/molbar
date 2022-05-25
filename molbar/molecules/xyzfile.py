@@ -56,7 +56,6 @@ class XYZ:
 
             lines = [[element for element in re.sub('\s+',' ',line).split(" ") if element != ""] for line in file.readlines()]
                 
-            
         try:
             n = int(lines[0][0])
 

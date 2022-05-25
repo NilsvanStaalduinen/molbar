@@ -29,7 +29,7 @@ inchi () {
 
 total=$(ls | wc -l)
 
-N=8
+N=16
 j=0
 for n in *.xyz ; do
     ((i=i%N)); ((i++==0)) && wait
