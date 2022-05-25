@@ -1,250 +1,139 @@
+from dis import dis
+from itertools import cycle
+from multiprocessing.sharedctypes import Value
 import numpy as np
-from queue import Queue
+import networkx as nx
 
 class MolecularGraph:
     """
     A class to represent the molecule as a graph.
 
     Args:
-        _graph (dict): graph represanting the molecule
         _n_atoms (int): number of atoms in graph
-        _number_of_cycle: number of found cycles in graph, is only non zero after using detect_cycle method.
-        _visited: visited vertices in dfs algorithm
-        _parent: parent indices for dfs algorithm
-        _cycle: cycle marker
-
-    Methods: 
-        without_certain_atoms(centers: list): Removes center atoms and any connection to the center atoms in graph.
-        calc_graph_distance_matrix(): Calculating the graph distances between two nodes in the graph represented
-                                    as a matrix with entries as distances between ith and jth node.
-        calc_graph_distance(self, j: int): Calculating the graph distances from the jth atom to all other atoms in graph.
-        detect_unique_cycle(self): Detecting all unique cycles in molecular graph.
-        detect_cycle(starting_vertex: int, parent_vertex: int): Detecting cycles in molecular graph.
-        dfs(vertex: int, parent: int): Using Depth-First-Search (DFS) algorithm for detecting cycles in graph/molecule.
-    """    
-
-    def __init__(self, graph: dict) -> None:
+        graph (dict): graph represanting the molecule
+        _nx_graph (nx.Graph): Networkx Graph object
+        distance_matrix (np.ndarray): distance matrix representing the graph distance between two atoms, distance_matrix_ij == n , if graph distance between i and j is equal to n.
+    
+    Methods:
+        detect_rings(): Detects atomic rings in molecular graph. -> list
+        without_certain_atoms(centers: list): Removes center atoms and any connection to the center atoms in graph. -> dict
+    """
+    def __init__(self, cn_matrix: np.ndarray) -> None:
         """
         Constructs all the necassary attributes for the MolecularGraph object. 
 
         Args:
-            graph (dict): graph represanting the molecule
-        """        
+            cn_matrix (np.ndarray): matrix representing the bonded atoms, cn_matrix_ij == 1 , if bond between i and j 
+        """
+
+        self._n_atoms = len(cn_matrix)        
         
-        self._graph = graph
+        self.graph = {i: [x[0] for x in np.argwhere(cn_matrix[i] == 1)] for i in range(self._n_atoms)}
 
-        self._n_atoms = len(graph)
+        self._nx_graph = nx.Graph()
 
-        self._number_of_cycle = 0
+        self._nx_graph.add_nodes_from(np.arange(self._n_atoms))
 
-        self._visited = [0] * self._n_atoms
-
-        self._parents = [0] * self._n_atoms
-
-        self._cycle = [0] * self._n_atoms
-
-
-    def without_certain_atoms(self, centers: list) -> dict:
-        """
-        Removes center atoms and any connection to the center atoms in graph. 
-
-        Args:
-            centers (list): atomic indices of center atoms, that should be removed. 
-
-        Returns:
-            dict: graph representing the atoms that are connected without any 
-            connection to the center atoms
-        """        
-
-        return {j: [x for x in self._graph[j] if x not in centers] if (j not in centers) else [] for j in range(self._n_atoms)}
-
-
-    def calc_graph_distance_matrix(self) -> np.ndarray:
-        """
-        Calculating the graph distances between two nodes in the graph represented
-        as a matrix with entries as distances between ith and jth node.
-
-        Returns:
-            np.ndarray: calculated gaph distances as a matrix
-        """        
-
-        matrix = np.zeros((self._n_atoms, self._n_atoms))
-
-        for j in range(self._n_atoms):
-
-            distance_to_j = self.calc_graph_distance(j)
-
-            for i in range(self._n_atoms):
-
-                if i > j:
-
-                    dist_ij = distance_to_j[i]
-
-                    matrix[i, j] = dist_ij
-
-                    matrix[j, i] = dist_ij
-
-        return matrix
-
-    def calc_graph_distance(self, j: int) -> dict:
-        """
-        Calculating the graph distances from the jth atom to all other atoms in graph.
-
-        Args:
-            j (int): atomic index of jth atom
-
-        Returns:
-            dict: calculated distances in graph
-        """  
-
-        Q = Queue()
-
-        distance = {k: 9999999 for k in self._graph.keys()}
-
-        vistited_atoms = set()
-
-        Q.put(j)
-
-        vistited_atoms.update({j})
-
-        while not Q.empty():
-
-            atom = Q.get()
-
-            if atom == j:
-
-                distance[atom] = 0
-
-            for u in self._graph[atom]:
-
-                if u not in vistited_atoms:
-
-                    if distance[u] > distance[atom] + 1:
-
-                        distance[u] = distance[atom] + 1
-                        
-                    Q.put(u)
-
-                    vistited_atoms.update({u})
-
-        return distance
-
-    def detect_unique_cycle(self) -> list:
-        """
-        Detecting all unique cycles in molecular graph.
-
-        Returns:
-            list: list of list of indices, each list represents one cycle
-        """ 
-
-        duplicate_cycles = []
+        edges = []
 
         for i in range(self._n_atoms):
 
-            if len(self._graph[i]) > 0:
+            for j in self.graph[i]:
 
-                multiple_cycles = self.detect_cycle(i, self._graph[i][0])
+                if j > i: 
 
-                for m_cycle in multiple_cycles:
+                    edges.append((i, j))
 
-                    duplicate_cycles.append(m_cycle)
+        self._nx_graph.add_edges_from(edges)
+
+        distances_dict = dict(nx.all_pairs_shortest_path_length(self._nx_graph))
+
+        distance_matrix = []
+
+        for _, distances in distances_dict.items():
+
+            distances_row = []
+
+            for i in range(self._n_atoms):
+
+                try:
+
+                    distances_row.append(distances[i])
+
+                except KeyError:
+
+                    distances_row.append(9999999)
+
+            distance_matrix.append(distances_row)
         
-        m_cycles = set(tuple(i) for i in duplicate_cycles)
+        self.distance_matrix = np.array(distance_matrix)
 
-        l = [list(x) for x in m_cycles]
-        
-        cleaned_cycles = []
-        while len(l)>0:
-            first, *rest = l
-            first = set(first)
-
-            lf = -1
-            while len(first)>lf:
-                lf = len(first)
-
-                rest2 = []
-                for r in rest:
-                    if len(first.intersection(set(r)))>0:
-                        first |= set(r)
-                    else:
-                        rest2.append(r)     
-                rest = rest2
-
-            cleaned_cycles.append(first)
-
-            l = rest
-
-        return [list(x) for x in cleaned_cycles]
-
-    def detect_cycle(self, starting_vertex: int, parent_vertex: int) -> list:
+    def detect_rings(self) -> list:
         """
-        Detecting cycles in molecular graph.
-        Args:
-            starting_vertex (int): atomic index for atom where the algorithm starts
-            parent_vertex (int): tomic index that is connected to starting_vertex
+        Detects atomic rings in molecular graph. 
 
         Returns:
-            list: list of markers for different cycles 
-        """        
-
-        self.__init__(self._graph)
-
-        self.dfs(starting_vertex, parent_vertex)
-
-        return [[i for i in range(len(self._cycle)) if self._cycle[i] == marker] for marker in set(self._cycle) if marker != 0]
-
-
-    def dfs(self, vertex: int, parent: int) -> None:
+            list: list of list, representing a ring and the atoms in that ring with their indices. 
         """
-        Using Depth-First-Search (DFS) algorithm for detecting cycles in graph/molecule.
+        cycle_basis = nx.cycle_basis(self._nx_graph)
 
-        Args:
-            vertex (int): atomic index for atom where the algorithm starts
-            parent (int): atomic index that is connected to starting_vertex
-        """         
+        all_ring_atoms = set([atom for cycle in cycle_basis for atom in cycle])
 
-        if self._visited[vertex] == 2:
+        cycles = []
 
-            return
+        not_yet_visited_ring_atoms = list(all_ring_atoms.copy())
 
-        if self._visited[vertex] == 1:
+        while len(not_yet_visited_ring_atoms) > 0:
 
-            self._number_of_cycle += 1
+            atom = not_yet_visited_ring_atoms[0]
 
-            current_vertex = parent
+            for adjacent_atom in self.graph[atom]:
 
-            self._cycle[current_vertex] = self._number_of_cycle
+                if (adjacent_atom in all_ring_atoms):
 
-            while current_vertex != vertex:
+                    cut_graph = self._nx_graph.copy()
 
-                current_vertex = self._parents[current_vertex]
+                    cut_graph.remove_edge(atom, adjacent_atom)
 
-                self._cycle[current_vertex] = self._number_of_cycle
+                    try:
 
-            return
+                        shorter_cycle = nx.shortest_path(cut_graph, source=adjacent_atom, target=atom)
 
-        self._parents[vertex] = parent
+                        cycles.append(shorter_cycle)
 
-        self._visited[vertex] = 1
+                        for visited_atom in shorter_cycle:
 
+                            try:
 
-        for v in self._graph[vertex]:
+                                not_yet_visited_ring_atoms.remove(visited_atom)
 
-            if v == self._parents[vertex]:
+                            except ValueError:
+
+                                pass
+
+                    except nx.NetworkXNoPath:
+
+                        pass
+
+        shortest_cycle_basis = []
+
+        for cycle in cycles:
+
+            new_cycle = True
+
+            for shortest_cycle in shortest_cycle_basis:
+
+                if sorted(cycle) == sorted(shortest_cycle):
+
+                    new_cycle = False
+
+                    break
+
+            if new_cycle == False:
 
                 continue
 
-            self.dfs(v, vertex)
+            else:
+                shortest_cycle_basis.append(cycle)
 
-
-        self._visited[vertex] = 2 
-
-
-if __name__ == "__main__":
-
-    
-    graph = [[1,5],[0,2], [1,3,6], [2,4,9], [3,5], [0,4], [2,7],[6, 8], [7,9], [3,8]]
-
-    graph_dict = {i: graph[i] for i in range(len(graph))}
-
-    MolecularGraph(graph_dict).detect_cycle(0,1)
+        return shortest_cycle_basis

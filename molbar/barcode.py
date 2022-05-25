@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 
 import numpy as np
-from barcodes.connectivity_barcode import Connectivity
-from barcodes.chirality_barcode import Chirality_Barcode
-from barcodes.double_bond_barcode import DB_Barcode
+from barcodes.topology import Topology
+from barcodes.topography import Topography
+from barcodes.types.ring import Ring
 from molecules.molecule import Molecule
 from molecules.xyzfile import XYZ
-from error import MolBarGenerationError
+from exceptions.error import MolBarGenerationError
 import sys
 
 
@@ -47,22 +47,27 @@ class Barcode:
         try:
 
             self.molecule = Molecule(
-                geometry, atoms, n_atoms, Ring=True, Double_Bond=True)
+                geometry, atoms, n_atoms)
 
-            self.topology = Connectivity(self.molecule).calculate_barcode()
+            self.topology = Topology(self.molecule)
 
-            topography = Chirality_Barcode(self.molecule)
+            self.topology_barcode = self.topology.barcode
+            
+            self.atomic_center = Topography(self.molecule, type="stereocenter")
 
-            self.topography_stereocenter = topography.stereocenter_barcode
+            self.atomic_center_barcode = self.atomic_center.barcode
 
-            self.topography_ring = topography.cistrans_ring_barcode
+            self.double_bond = Topography(self.molecule, type="double_bond")
 
-            self.topography_double_bond = DB_Barcode(
-                self.molecule).cistrans_double_bond_barcode
+            self.double_bond_barcode = self.double_bond.barcode
 
-            self.barcode = " ".join([str(digit) for digit in self.topology]) + " | " + " ".join([str(digit) for digit in self.topography_stereocenter]) + \
-                " | " + " ".join([str(digit) for digit in self.topography_ring]) + \
-                " | " + " ".join([str(digit) for digit in self.topography_double_bond])
+            self.ring = Topography(self.molecule, type="ring")
+
+            self.ring_barcode = self.ring.barcode
+
+            self.barcode = np.concatenate((self.topology.spectrum, self.atomic_center.spectrum, self.double_bond.spectrum, self.ring.spectrum))
+
+            print(f"{self.topology_barcode} | {self.atomic_center_barcode} | {self.double_bond_barcode} | {self.ring_barcode}")
 
         except:
             raise MolBarGenerationError(self._path_to_file)
@@ -71,6 +76,6 @@ if __name__ == '__main__':
 
 
     if len(sys.argv) == 1:
-        print(Barcode().barcode)
+        Barcode()
     else:
-        print(Barcode(sys.argv[1]).barcode)
+        Barcode(sys.argv[1])
