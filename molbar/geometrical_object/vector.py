@@ -1,4 +1,5 @@
 import numpy as np
+import sys
 
 class Vector:
     """
@@ -118,7 +119,7 @@ class Vector:
             v1 = v1 / np.linalg.norm(v1)
 
         except RuntimeWarning:
-
+            print(sys.argv[1])
             return np.nan
 
         v2 = np.cross(r_lk, r_kj)
