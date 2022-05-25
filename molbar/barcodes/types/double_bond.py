@@ -1,9 +1,7 @@
-from re import I
 from molecules.molecule import Molecule
 from barcodes.prioritisation.mass_spheres import MassSpheres
 import numpy as np
 from geometrical_object.vector import Vector
-import time
 
 # Nuclear charge Z for each element
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,

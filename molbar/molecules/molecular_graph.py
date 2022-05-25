@@ -18,7 +18,7 @@ class MolecularGraph:
         detect_rings(): Detects atomic rings in molecular graph. -> list
         without_certain_atoms(centers: list): Removes center atoms and any connection to the center atoms in graph. -> dict
     """
-    def __init__(self, cn_matrix: np.ndarray) -> None:
+    def __init__(self, cn_matrix: np.ndarray, bond_orders=[]) -> None:
         """
         Constructs all the necassary attributes for the MolecularGraph object. 
 
