@@ -130,6 +130,8 @@ class Bonds:
 
         double_bonds = []
 
+        terminal_double_bonds = []
+
         for i, bonded_atoms in self.graph.items():
 
             for j in bonded_atoms:
@@ -139,7 +141,23 @@ class Bonds:
                     if (self.bond_order[i] in db_average_bond_orders[self._atoms[i]]) & (self.bond_order[j] in db_average_bond_orders[self._atoms[j]]):
 
                         double_bonds.append([i,j])
-    
+
+                        if (self.summed_coordination_number[i] == 1):
+
+                            terminal_double_bonds.append([j,i])
+
+                        elif (self.summed_coordination_number[j] == 1):
+
+                            terminal_double_bonds.append([i,j])
+
+        for terminal_double_bond in terminal_double_bonds:
+
+            for double_bond in double_bonds:
+
+                if (terminal_double_bond[0] in double_bond) & np.array(sorted(terminal_double_bond) != double_bond).all():
+
+                    double_bonds.remove(double_bond)
+
         return np.array(double_bonds)
 
 
