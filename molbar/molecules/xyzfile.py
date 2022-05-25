@@ -56,11 +56,11 @@ class XYZ:
 
             lines = [[element for element in re.sub('\s+',' ',line).split(" ") if element != ""] for line in file.readlines()]
                 
-            n = int(lines[0][0])
-        
-        lines_with_cartesian_coordinates = lines[2:]
-
+            
         try:
+            n = int(lines[0][0])
+
+            lines_with_cartesian_coordinates = lines[2:]
 
             atoms = np.array([line[0] for line in lines_with_cartesian_coordinates])
 

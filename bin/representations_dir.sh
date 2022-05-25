@@ -10,8 +10,8 @@ touch inchi.log
 
 barcode () {
   file=$(echo $n | sed "s/\.xyz//g")
-  barcode=$(barcode.py $n)
-  echo -e $barcode > $file.mb 2>>molbar.log
+  barcode=$(barcode.py $n 2>>molbar.log)
+  echo -e $barcode > $file.mb 
 }
 
 smiles () {
