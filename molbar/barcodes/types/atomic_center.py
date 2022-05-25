@@ -40,7 +40,7 @@ class Atomic_Center:
 
         adjacent_atoms = self._isomer.graph[i]
 
-        if self._isomer.geometry_classes[i] in ["tetrahedral", "trigonal_pyramidal"]:
+        if self._isomer.geometry_classes[i] in ["tetrahedral", "trigonal_pyramidal", "epoxide"]:
 
             rank = MassSpheres(self._isomer, [i], adjacent_atoms).rank
             
@@ -56,7 +56,13 @@ class Atomic_Center:
 
                     local_natoms = len(local_geometry)
 
-                    return  Local_Molecule(local_natoms, local_atoms, local_geometry, self._isomer.geometry_classes[i], rank).chirality_index
+                    if self._isomer.geometry_classes[i] == "epoxide":
+
+                        return  Local_Molecule(local_natoms, local_atoms, local_geometry, "tetrahedral", rank).chirality_index
+                        
+                    else:
+
+                        return  Local_Molecule(local_natoms, local_atoms, local_geometry, self._isomer.geometry_classes[i], rank).chirality_index
 
                 else:
 

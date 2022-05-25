@@ -3,6 +3,7 @@ from molecules.molecule import Molecule
 from barcodes.prioritisation.mass_spheres import MassSpheres
 import numpy as np
 from geometrical_object.vector import Vector
+import time
 
 # Nuclear charge Z for each element
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -29,11 +30,13 @@ class Double_Bond:
 
         for double_bond in self._isomer.double_bonds:
 
-            G = self.cis_trans_isomer(double_bond)
+            if self._isomer.atom_in_ring(double_bond[0]) == False | self._isomer.atom_in_ring(double_bond[1]) == False:
 
-            if G != 0:
+                G = self.cis_trans_isomer(double_bond)
 
-                chirality_indices.append([double_bond, G])
+                if G != 0:
+
+                    chirality_indices.append([double_bond, G])
 
         self.chirality_indices = chirality_indices
 

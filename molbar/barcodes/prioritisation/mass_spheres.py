@@ -68,35 +68,31 @@ class MassSpheres:
         spheres = [[i for i in range(self._molecule.n_atoms) if distances[i] == value]
                               for value in np.unique(distances) if value != 9999999]
 
-        final_spheres = [spheres[0]]
-        
-        for k in range(1, len(spheres)):
+        for i in range(len(spheres)-1):
 
-            kth_sphere = spheres[k].copy()
+            for double_bond in self._molecule.double_bonds:
 
-            kth_minus1_sphere = spheres[k-1]
+                if ((double_bond[0] in spheres[i]) & (double_bond[1] in spheres[i+1])):
 
-            final_sphere = kth_sphere.copy()
-            
-            for atom_kth_sphere in kth_sphere:
+                    spheres[i+1].append(double_bond[1])
+                    
+                if ((double_bond[1] in spheres[i]) & (double_bond[0] in spheres[i+1])):
 
-                atom_bonded_to = self._molecule.graph[atom_kth_sphere]
-                
-                for bonding_partner in np.intersect1d(atom_bonded_to, kth_minus1_sphere):
+                    spheres[i+1].append(double_bond[0])
 
-                    if np.array([(sorted([atom_kth_sphere, bonding_partner]) == db).all() for db in self._molecule.double_bonds]).any():
+            for triple_bond in self._molecule.triple_bonds:
 
-                        final_sphere.append(atom_kth_sphere)
+                if ((triple_bond[0] in spheres[i]) & (triple_bond[1] in spheres[i+1])):
 
-                    elif np.array([(sorted([atom_kth_sphere, bonding_partner]) == tb).all() for tb in self._molecule.triple_bonds]).any():
+                    spheres[i+1] += 2 * [triple_bond[1]]
+                    
+                if ((triple_bond[1] in spheres[i]) & (triple_bond[0] in spheres[i+1])):
 
-                        final_sphere.append(atom_kth_sphere)
+                    spheres[i+1] += 2 * [triple_bond[0]]
+                              
+        return spheres
 
-                        final_sphere.append(atom_kth_sphere)
-    
-            final_spheres.append(final_sphere)
 
-        return final_spheres
 
     def same_size_mass_spheres(self, mass_spheres_of_bonded_atoms):
 

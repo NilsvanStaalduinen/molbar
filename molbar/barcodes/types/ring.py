@@ -36,6 +36,7 @@ class Ring:
         self.chirality_indices = chirality_indices
 
 
+
     def identify_potential_ring_atoms(self, ring):
 
         potential_atoms = []

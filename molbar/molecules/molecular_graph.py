@@ -68,6 +68,7 @@ class MolecularGraph:
         
         self.distance_matrix = np.array(distance_matrix)
 
+
     def detect_rings(self) -> list:
         """
         Detects atomic rings in molecular graph. 
