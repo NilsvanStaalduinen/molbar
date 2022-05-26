@@ -26,6 +26,8 @@ for f in [f for f in os.listdir(abs_path) if os.path.isfile(os.path.join(abs_pat
 
               geometry = np.array(geometry)-np.array(geometry[0])
 
+              print(geometry)
+
               molecule = Atoms("".join(elements), geometry)
 
               soap[f] = {"geometry": list(geometry.reshape(-1)), "soap":list(soap_desc.create(molecule, positions=[0])[0])}

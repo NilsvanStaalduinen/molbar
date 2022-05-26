@@ -36,6 +36,7 @@ class Atomic_Center:
 
         self.chirality_indices = chirality_indices
 
+
     def stereocentral_chirality(self, i: int) -> int:
 
         adjacent_atoms = self._isomer.graph[i]
