@@ -38,7 +38,7 @@ class Double_Bond:
 
         self.chirality_indices = chirality_indices
 
-        
+   
     def cis_trans_isomer(self, bond: np.ndarray) -> int:
 
         i = bond[0]
@@ -68,6 +68,10 @@ class Double_Bond:
                 jth_rank = MassSpheres(self._isomer, bond, jth_adjacent_atoms).rank
 
             else:
+
+                return 0
+
+            if (len(ith_rank) != len(set(ith_rank))) | (len(jth_rank) != len(set(jth_rank))):
 
                 return 0
 
