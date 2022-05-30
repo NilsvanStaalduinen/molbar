@@ -1,7 +1,9 @@
+
 from molecules.molecule import Molecule
 from barcodes.prioritisation.mass_spheres import MassSpheres
 import numpy as np
-from geometrical_object.vector import Vector
+from molecules.local_molecule import Local_Molecule
+from exceptions.error import AtomNotAdjacent
 
 # Nuclear charge Z for each element
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -36,155 +38,79 @@ class Ring:
         self.chirality_indices = chirality_indices
 
 
-    def identify_potential_ring_atoms(self, ring):
 
-        potential_atoms = []
+    def determine_relative_configuration(self, i, ring):
 
-        for i in ring:
+        ith_adjacent_atoms = [atom for atom in self._isomer.graph[i] if self._isomer.atom_in_specific_ring(atom, ring) == False]
 
-            ith_adjacent_atoms = [atom for atom in self._isomer.graph[i] if self._isomer.atom_in_specific_ring(atom, ring) == False]
-
-            if len(ith_adjacent_atoms) == 2:
-
-                ith_rank = MassSpheres(self._isomer, [i], ith_adjacent_atoms).rank
-
-                if (len(ith_rank) == len(set(ith_rank))):
-
-                    potential_atoms.append([i, ith_adjacent_atoms, ith_rank])
-
-        return potential_atoms
-
-    def determine_relative_configuration(self, ith_ring_atom, jth_ring_atom):
-
-            i = ith_ring_atom[0]
-
-            ith_adjacent_atoms = ith_ring_atom[1]
-
-            ith_rank = ith_ring_atom[2]
-
-            j = jth_ring_atom[0]
-
-            jth_adjacent_atoms = jth_ring_atom[1]
-
-            jth_rank = jth_ring_atom[2]
-
-            higher_ith_substituent = ith_adjacent_atoms[np.argmax(ith_rank)]
-
-            lower_ith_substituent = ith_adjacent_atoms[np.argmin(ith_rank)]
-
-            higher_jth_substituent = jth_adjacent_atoms[np.argmax(jth_rank)]
-
-            lower_jth_substituent = jth_adjacent_atoms[np.argmin(jth_rank)]
-
-            dihedral_angle_hh = Vector(self._isomer.geometry[higher_ith_substituent], self._isomer.geometry[i], self._isomer.geometry[j], self._isomer.geometry[higher_jth_substituent]).calculate_dihedral()
-
-            dihedral_angle_hl = Vector(self._isomer.geometry[higher_ith_substituent], self._isomer.geometry[i], self._isomer.geometry[j], self._isomer.geometry[lower_jth_substituent]).calculate_dihedral()
+        if len(ith_adjacent_atoms) != 2:
             
-            dihedral_angle_lh = Vector(self._isomer.geometry[lower_ith_substituent], self._isomer.geometry[i], self._isomer.geometry[j], self._isomer.geometry[higher_jth_substituent]).calculate_dihedral()
+            return 0
 
-            dihedral_angle_ll = Vector(self._isomer.geometry[lower_ith_substituent], self._isomer.geometry[i], self._isomer.geometry[j], self._isomer.geometry[lower_jth_substituent]).calculate_dihedral()
+        ith_rank = MassSpheres(self._isomer, [i], ith_adjacent_atoms).rank
 
-            deviations = 180-np.abs([dihedral_angle_hh, dihedral_angle_hl, dihedral_angle_lh, dihedral_angle_ll])
+        higher_ith_substituent = ith_adjacent_atoms[np.argmax(ith_rank)]
 
-            argmin_deviations = np.argmin(deviations)
+        lower_ith_substituent = ith_adjacent_atoms[np.argmin(ith_rank)]
 
-            if argmin_deviations == 0:
+        ith_idx = ring.index(i)
 
-                return -1
+        ith_minus_1 = ring[ith_idx-1]
 
-            if argmin_deviations == 1:
+        ith_local_geometry = self._isomer.geometry[[i,ith_minus_1, higher_ith_substituent,lower_ith_substituent]]
+            
+        ith_local_atoms = self._isomer.atoms[[i,ith_minus_1, higher_ith_substituent,lower_ith_substituent]]
 
-                return 1
+        if ith_minus_1 not in self._isomer.graph[i]:
 
-            if argmin_deviations == 2:
-                
-                return 1
+            raise AtomNotAdjacent(i, ith_minus_1, ring)
 
-            if argmin_deviations == 3:
+        if (len(ith_rank) == len(set(ith_rank))):
 
-                return -1
+            return Local_Molecule(4, ith_local_atoms, ith_local_geometry, "trigonal_pyramidal", [1,3,2]).chirality_index
+
+        else:
+
+            return 0
 
 
     def cis_trans_isomer(self, ring: np.ndarray) -> int:
 
-        G = np.zeros(len(ring))
+        G = np.array([self.determine_relative_configuration(i, ring) for i in ring])
 
-        potential_ring_atoms = self.identify_potential_ring_atoms(ring)
-
-        if len(potential_ring_atoms) > 1:
-
-            i = potential_ring_atoms[0][0]
-
-            G[ring.index(i)] = 1
-
-            while len(potential_ring_atoms) > 1:
-
-                i = potential_ring_atoms[0][0]
-
-                j = potential_ring_atoms[1][0]
-
-                configuration = self.determine_relative_configuration(potential_ring_atoms[0], potential_ring_atoms[1])
-
-                if configuration == 1:
-
-                    if G[ring.index(i)] == 1:
-
-                        G[ring.index(j)] = 1
-
-                    if G[ring.index(i)] == -1:
-
-                        G[ring.index(j)] = -1
-
-                else:
-
-                    if G[ring.index(i)] == 1:
-
-                        G[ring.index(j)] = -1
-
-                    if G[ring.index(i)] == -1:
-
-                        G[ring.index(j)] = 1
-
-                potential_ring_atoms.pop(0)
-
-
-            if len(np.where(G == 1)[0]) < len(np.where(G == -1)[0]):
-
-                return -G
-
-            elif len(np.where(G == 1)[0]) == len(np.where(G == -1)[0]):
-
-                priorities = MassSpheres(self._isomer, [], ring).rank
-
-                values, arg, counts = np.unique(priorities, return_counts=True, return_index=True)
-
-                for _ in range(len(values)):
-
-                    argmax = np.argmax(values)
-
-                    if counts[argmax] == 1:
-
-                        if G[arg[argmax]] == -1:
-
-                            return -G
-
-                        elif G[arg[argmax]] == 1:
-
-                            return G
-
-                        else:
-                            values[argmax] = -1
-
-                    else:
-
-                        values[argmax] = -1
-
-                return G
+        if len(np.where(G == 1)[0]) > len(np.where(G == -1)[0]):
 
             return G
 
-        return G
+        elif len(np.where(G == 1)[0]) < len(np.where(G == -1)[0]):
 
+            return -G
 
+        elif len(np.where(G == 1)[0]) == len(np.where(G == -1)[0]):
 
-        
+            priorities = MassSpheres(self._isomer, [], ring).rank
+
+            values, arg, counts = np.unique(priorities, return_counts=True, return_index=True)
+
+            for _ in range(len(values)):
+
+                argmax = np.argmax(values)
+
+                if counts[argmax] == 1:
+
+                    if G[arg[argmax]] == -1:
+
+                        return -G
+
+                    elif G[arg[argmax]] == 1:
+
+                        return G
+
+                    else:
+                        values[argmax] = -1
+
+                else:
+
+                    values[argmax] = -1
+
+            return G

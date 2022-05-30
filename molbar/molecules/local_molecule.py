@@ -18,7 +18,7 @@ class Local_Molecule:
     """   
 
 
-    def __init__(self, n_atoms: int, atoms: np.ndarray, geometry: np.ndarray, geometry_class: str, rank: list) -> None:
+    def __init__(self, n_atoms: int, atoms: np.ndarray, geometry: np.ndarray, geometry_class: str, rank: list, replace=True) -> None:
         """
         Constructs all the necassary attributes for the local molecular object that is a conglomerate of neighbouring atoms around a central atom. 
 
@@ -36,7 +36,8 @@ class Local_Molecule:
 
         self.geometry = self.idealize_geometry(geometry, geometry_class, rank)
 
-        self.geometry = self.geometry[1:]
+        if replace == True:
+            self.geometry = self.geometry[1:]
 
         if self.n_atoms == 5:
 

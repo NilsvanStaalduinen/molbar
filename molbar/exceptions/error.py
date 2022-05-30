@@ -39,4 +39,24 @@ class UnusualValence(Exception):
 
     def __str__(self):
 
-            return f'Warning: Unsual valence excepted for atom {self._i} ({self._atom}): valence of {self._valence} '
+        return f'Warning: Unsual valence excepted for atom {self._i} ({self._atom}): valence of {self._valence} '
+
+class AtomNotAdjacent(Exception):
+    """
+    AtomNotAdjacent, Exception, when jth atom determining direction of path in ring is not adjacent to ith atom in cis/trans determination.
+
+    Args:
+        i(int): atomic index
+        atom(str): element
+        valence(int): valence of ith atom
+    """    
+
+    def __init__ (self, i: int, j: int, ring: list, *args):
+        
+        self._i = i
+        self._j = j
+        self._ring = ring
+
+    def __str__(self):
+
+        return f'Warning: Atom {self._j} is not adjacent to {self._i} in ring ({" ".join(self._ring)}): Might cause a false cis/trans determination for atom {self._i}.'
