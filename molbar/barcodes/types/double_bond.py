@@ -28,7 +28,7 @@ class Double_Bond:
 
         for double_bond in self._isomer.double_bonds:
 
-            if self._isomer.atom_in_ring(double_bond[0]) == False | self._isomer.atom_in_ring(double_bond[1]) == False:
+            if (self._isomer.atom_in_ring(double_bond[0]) == False) | (self._isomer.atom_in_ring(double_bond[1]) == False):
    
                 G = self.cis_trans_isomer(double_bond)
 
