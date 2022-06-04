@@ -62,7 +62,7 @@ class UnusualValence(Exception):
 
     def __str__(self):
 
-        return f'Warning for molecule {sys.argv[1]}:: Unsual valence excepted for atom {self._i} ({self._atom}): valence of {self._valence} '
+        return f'Warning for molecule {sys.argv[1]}: Unsual valence excepted for atom {self._i} ({self._atom}): valence of {self._valence} '
 
 class AtomNotAdjacent(Exception):
     """
