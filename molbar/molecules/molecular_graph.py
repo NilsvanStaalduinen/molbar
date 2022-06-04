@@ -1,8 +1,12 @@
 from dis import dis
 from itertools import cycle
 from multiprocessing.sharedctypes import Value
+from operator import index
+from turtle import hideturtle
+from xml.dom.expatbuilder import FragmentBuilderNS
 import numpy as np
 import networkx as nx
+import sys
 
 class MolecularGraph:
     """
@@ -46,6 +50,12 @@ class MolecularGraph:
 
         self._nx_graph.add_edges_from(edges)
 
+        self.distance_matrix = self.calculate_distance_matrix()
+
+
+
+    def calculate_distance_matrix(self):
+
         distances_dict = dict(nx.all_pairs_shortest_path_length(self._nx_graph))
 
         distance_matrix = []
@@ -65,8 +75,8 @@ class MolecularGraph:
                     distances_row.append(9999999)
 
             distance_matrix.append(distances_row)
-        
-        self.distance_matrix = np.array(distance_matrix)
+
+        return np.array(distance_matrix)
 
 
     def detect_rings(self) -> list:
@@ -76,65 +86,107 @@ class MolecularGraph:
         Returns:
             list: list of list, representing a ring and the atoms in that ring with their indices. 
         """
-        cycle_basis = nx.cycle_basis(self._nx_graph)
+        
+        shorter_ring_basis  = []
 
-        all_ring_atoms = set([atom for cycle in cycle_basis for atom in cycle])
+        self.cycle_basis = nx.cycle_basis(self._nx_graph)
 
-        cycles = []
+        ring_atoms = list(set([atom for cycle in self.cycle_basis for atom in cycle]))
 
-        not_yet_visited_ring_atoms = list(all_ring_atoms.copy())
+        atoms_smallest_ring_length = self.minimum_ring_length_per_atom(ring_atoms)
 
-        while len(not_yet_visited_ring_atoms) > 0:
+        for atom in ring_atoms:
 
-            atom = not_yet_visited_ring_atoms[0]
+            atoms_queue = self.set_up_queue(atom, ring_atoms)
 
-            for adjacent_atom in self.graph[atom]:
+            while len(atoms_queue) > 0:
 
-                if (adjacent_atom in all_ring_atoms):
+                current_ring = atoms_queue[-1].copy()
 
-                    cut_graph = self._nx_graph.copy()
+                latest_atom = current_ring[-1]
 
-                    cut_graph.remove_edge(atom, adjacent_atom)
+                del atoms_queue[-1]
 
-                    try:
+                for adjacent_atom in self.graph[latest_atom]:
 
-                        shorter_cycle = nx.shortest_path(cut_graph, source=adjacent_atom, target=atom)
+                    if adjacent_atom not in ring_atoms:
 
-                        cycles.append(shorter_cycle)
+                        continue
 
-                        for visited_atom in shorter_cycle:
+                    elif (adjacent_atom == atom) & (len(current_ring) > 2):
 
-                            try:
+                        for new_ring_atom in current_ring:
 
-                                not_yet_visited_ring_atoms.remove(visited_atom)
+                            if atoms_smallest_ring_length[new_ring_atom] > len(current_ring):
 
-                            except ValueError:
+                                atoms_smallest_ring_length[new_ring_atom] = len(current_ring)
 
-                                pass
+                        shorter_ring_basis.append(current_ring)
 
-                    except nx.NetworkXNoPath:
+                    elif adjacent_atom in current_ring:
 
-                        pass
+                        continue
 
-        shortest_cycle_basis = []
+                    if (len(current_ring) > atoms_smallest_ring_length[atom]):
 
-        for cycle in cycles:
+                        continue
+                    
+                    expanded_ring = list(np.concatenate((current_ring, [adjacent_atom])))
 
-            new_cycle = True
+                    if (sorted(expanded_ring) not in [sorted(x) for x in shorter_ring_basis]):
 
-            for shortest_cycle in shortest_cycle_basis:
+                        atoms_queue.append(expanded_ring)
 
-                if sorted(cycle) == sorted(shortest_cycle):
+        return self.ring_basis_refinement(shorter_ring_basis, atoms_smallest_ring_length)
 
-                    new_cycle = False
 
-                    break
+    def minimum_ring_length_per_atom(self, all_ring_atoms):
 
-            if new_cycle == False:
+        dict = {key: 999999 for key in all_ring_atoms}
 
-                continue
+        for atom in all_ring_atoms:
 
-            else:
-                shortest_cycle_basis.append(cycle)
+            for ring in self.cycle_basis:
 
-        return shortest_cycle_basis
+                if (atom in ring) & (len(ring) < dict[atom]):
+
+                    dict[atom] = len(ring)
+
+        return dict
+
+
+    def set_up_queue(self, i, all_ring_atoms):
+
+        queue = []
+
+        for adjacent_atom_start in self.graph[i]:
+
+            if adjacent_atom_start in all_ring_atoms:
+
+                queue.append([i, adjacent_atom_start])
+
+        return queue
+
+    def ring_basis_refinement(self, basis, ring_len_dict):
+
+        final_ring_basis = basis.copy()
+
+        for ring in basis:
+
+            should_be_removed = []
+
+            for key in ring:
+
+                if (len(ring) > ring_len_dict[key]):
+
+                    should_be_removed.append(True)
+                
+                else:
+
+                    should_be_removed.append(False)
+
+            if np.array(should_be_removed).all() == True:
+
+                final_ring_basis.remove(ring)
+
+        return final_ring_basis

@@ -83,7 +83,7 @@ class MassSpheres:
                 if ((triple_bond[1] in spheres[i]) & (triple_bond[0] in spheres[i+1])):
 
                     spheres[i+1] += 2 * [triple_bond[0]]
-                              
+                
         return spheres
 
 
@@ -122,6 +122,7 @@ class MassSpheres:
 
             final_mass_spheres.append(
                 [atom for sphere in mass_spheres_of_bonded_atoms[j] for atom in sphere])
+ 
 
         return final_mass_spheres
 
@@ -136,6 +137,13 @@ class MassSpheres:
             mass_spheres_unsorted = [[atomic_masses[self._molecule.atoms[k]] for k in sphere] for sphere in atomic_spheres]
 
             mass_spheres = [sorted(sphere, reverse=True) for sphere in mass_spheres_unsorted]
+
+            #if j == 21:
+            #    print(j, "____________")
+            #    print(mass_spheres)
+            #if j == 9:
+            #    print(j, "________")
+            #    print(mass_spheres)  
 
             all_mass_spheres.append(mass_spheres)
 

@@ -150,15 +150,20 @@ class Bonds:
 
                             terminal_double_bonds.append([i,j])
 
-        for terminal_double_bond in terminal_double_bonds:
+        final_double_bonds = []
 
-            for double_bond in double_bonds:
+        for double_bond in double_bonds:
+
+            for terminal_double_bond in terminal_double_bonds:
 
                 if (terminal_double_bond[0] in double_bond) & np.array(sorted(terminal_double_bond) != double_bond).all():
 
-                    double_bonds.remove(double_bond)
+                    continue
+                else:
 
-        return np.array(double_bonds)
+                    final_double_bonds.append(double_bond)
+
+        return np.array(final_double_bonds)
 
 
     def detect_triple_bonds(self) -> np.ndarray:

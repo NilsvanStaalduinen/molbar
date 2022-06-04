@@ -36,12 +36,11 @@ class Atomic_Center:
 
         self.chirality_indices = chirality_indices
 
-
     def stereocentral_chirality(self, i: int) -> int:
 
         adjacent_atoms = self._isomer.graph[i]
 
-        if self._isomer.geometry_classes[i] in ["tetrahedral", "trigonal_pyramidal", "epoxide"]:
+        if self._isomer.geometry_classes[i] in ["tetrahedral", "trigonal_pyramidal", "epoxide", "seesaw"]:
 
             rank = MassSpheres(self._isomer, [i], adjacent_atoms).rank
             

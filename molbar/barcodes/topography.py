@@ -89,7 +89,7 @@ class Topography:
 
             else:
 
-                priorities = MassSpheres(self._stereoisomer, [], self._atomic_indices).rank 
+                priorities = MassSpheres(self._stereoisomer, [], self._atomic_indices).rank
 
                 distances = self._stereoisomer.distances[np.ix_(self._atomic_indices, self._atomic_indices)]
 

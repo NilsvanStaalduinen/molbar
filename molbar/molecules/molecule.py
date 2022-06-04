@@ -8,6 +8,7 @@ from geometrical_object.vector import Vector
 from geometrical_object.xyz import Geometry_in_XYZ
 from molecules.molecular_graph import MolecularGraph
 from molecules.bonds import Bonds
+import pickle
 
 # Nuclear charge Z for each element
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -97,6 +98,8 @@ class Molecule:
         self.average_bond_order = Bonds_in_Molecule.bond_order
 
         self.double_bonds = Bonds_in_Molecule.double_bonds
+
+        #[print(np.array(db)+1) for db in self.rings]
 
         self.triple_bonds = Bonds_in_Molecule.triple_bonds
 

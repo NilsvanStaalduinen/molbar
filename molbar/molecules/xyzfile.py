@@ -1,6 +1,7 @@
 import sys
 import re
 import numpy as np
+from exceptions.error import NotXYZFormat
 
 class XYZ:
     """
@@ -67,8 +68,8 @@ class XYZ:
 
         except ValueError:
 
-            print("Input geometry is not in .xyz format.")
+            raise NotXYZFormat(self._path)
 
-            sys.exit()
+    
 
         return n, geometry, atoms

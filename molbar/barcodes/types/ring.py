@@ -34,9 +34,8 @@ class Ring:
                 if G != 0:
 
                     chirality_indices.append([ring_atom, int(G)])
-
+                    
         self.chirality_indices = chirality_indices
-
 
 
     def determine_relative_configuration(self, i, ring):
