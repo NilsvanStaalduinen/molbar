@@ -105,7 +105,7 @@ class Topography:
 
             barcode_matrix = np.multiply(non_diag_barcode_matrix, distances)+diagonal_barcode_matrix
 
-            spectrum = np.array([int(np.round(x)) for x in np.linalg.eigh(barcode_matrix)[0]])
+            spectrum = [int(np.round(np.round(eps,2))) for eps in np.linalg.eigh(barcode_matrix)[0]]
 
             self.spectrum = spectrum
 

@@ -4,6 +4,7 @@ from barcodes.prioritisation.mass_spheres import MassSpheres
 import numpy as np
 from molecules.local_molecule import Local_Molecule
 from exceptions.error import AtomNotAdjacent
+import sys
 
 # Nuclear charge Z for each element
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -33,6 +34,8 @@ class Ring:
 
                 if G != 0:
 
+                    #print(ring_atom+1, int(G))
+
                     chirality_indices.append([ring_atom, int(G)])
                     
         self.chirality_indices = chirality_indices
@@ -61,8 +64,8 @@ class Ring:
         ith_local_atoms = self._isomer.atoms[[i,ith_minus_1, higher_ith_substituent,lower_ith_substituent]]
 
         if ith_minus_1 not in self._isomer.graph[i]:
-
-            raise AtomNotAdjacent(i, ith_minus_1, ring)
+            
+            print(AtomNotAdjacent(i, ith_minus_1, ring), file=sys.stderr)
 
         if (len(ith_rank) == len(set(ith_rank))):
 
@@ -77,6 +80,8 @@ class Ring:
 
         G = np.array([self.determine_relative_configuration(i, ring) for i in ring])
 
+        #print(np.array(ring)+1, G)
+
         if len(np.where(G == 1)[0]) > len(np.where(G == -1)[0]):
 
             return G
@@ -89,27 +94,23 @@ class Ring:
 
             priorities = MassSpheres(self._isomer, [], ring).rank
 
-            values, arg, counts = np.unique(priorities, return_counts=True, return_index=True)
+            values = np.unique(priorities)
 
             for _ in range(len(values)):
 
                 argmax = np.argmax(values)
 
-                if counts[argmax] == 1:
+                idx_with_same_max_value = np.where(priorities == values[argmax])
 
-                    if G[arg[argmax]] == -1:
+                if np.all(G[idx_with_same_max_value] == 1):
 
-                        return -G
+                    return G
 
-                    elif G[arg[argmax]] == 1:
+                elif np.all(G[idx_with_same_max_value] == -1):
 
-                        return G
-
-                    else:
-                        values[argmax] = -1
+                    return -G
 
                 else:
-
                     values[argmax] = -1
-
+                    
             return G

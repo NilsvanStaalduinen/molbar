@@ -1,3 +1,4 @@
+import sys
 
 class MolBarGenerationError(Exception):
     """
@@ -55,13 +56,13 @@ class UnusualValence(Exception):
 
     def __init__ (self, i: int, atom: str, valence: int, *args):
         
-        self._i = i
+        self._i = i + 1
         self._atom = atom
         self._valence = valence
 
     def __str__(self):
 
-        return f'Warning: Unsual valence excepted for atom {self._i} ({self._atom}): valence of {self._valence} '
+        return f'Warning for molecule {sys.argv[1]}:: Unsual valence excepted for atom {self._i} ({self._atom}): valence of {self._valence} '
 
 class AtomNotAdjacent(Exception):
     """
@@ -75,10 +76,10 @@ class AtomNotAdjacent(Exception):
 
     def __init__ (self, i: int, j: int, ring: list, *args):
         
-        self._i = i
-        self._j = j
-        self._ring = ring
+        self._i = i+1
+        self._j = j+1
+        self._ring = [str(x+1) for x in ring]
 
     def __str__(self):
 
-        return f'Warning: Atom {self._j} is not adjacent to {self._i} in ring ({" ".join(self._ring)}): Might cause a false cis/trans determination for atom {self._i}.'
+        return f'Warning for molecule {sys.argv[1]}: Atom {self._j} is not adjacent to {self._i} in ring ({" ".join(self._ring)}): Might cause a false cis/trans determination for atom {self._i}.'

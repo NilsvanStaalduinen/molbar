@@ -1,5 +1,6 @@
 import numpy as np
 from exceptions.error import UnusualValence
+import sys
 
 db_average_bond_orders = {'X': [], 'H': [], 'D': [], 'He': [],
      'Li': [], 'Be': [], 'B': [1.50], 'C': [1.33, 2.00], 'N': [1.50], 'O': [2.00], 'F': [], 'Ne': [],
@@ -113,7 +114,7 @@ class Bonds:
 
                     if valency_i == summed_cn_i:
 
-                        print(UnusualValence(i, self._atoms[i], valency_i))
+                        print(UnusualValence(i, self._atoms[i], valency_i), file=sys.stderr)
 
             bo.append(round(valency_i/summed_cn_i,2))
 
