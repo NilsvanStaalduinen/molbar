@@ -22,21 +22,19 @@ Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
  
 class Ring:
 
-    def __init__(self, isomer: Molecule) -> None:
+    def __init__(self, isomer: Molecule, ring: list) -> None:
 
         self._isomer = isomer
         
         chirality_indices = []
 
-        for ring in self._isomer.rings:
+        #for ring in self._isomer.rings:
 
-            for ring_atom, G in zip(ring, self.cis_trans_isomer(ring)):
+        for ring_atom, G in zip(ring, self.cis_trans_isomer(ring)):
 
-                if G != 0:
+            if G != 0:
 
-                    #print(ring_atom+1, int(G))
-
-                    chirality_indices.append([ring_atom, int(G)])
+                chirality_indices.append([ring_atom, int(G)])
                     
         self.chirality_indices = chirality_indices
 
@@ -82,6 +80,10 @@ class Ring:
 
         #print(np.array(ring)+1, G)
 
+        if len(np.where(G == 1)[0]) + len(np.where(G == -1)[0]) == 1:
+
+            return [0]
+
         if len(np.where(G == 1)[0]) > len(np.where(G == -1)[0]):
 
             return G
@@ -112,5 +114,5 @@ class Ring:
 
                 else:
                     values[argmax] = -1
-                    
+        
             return G

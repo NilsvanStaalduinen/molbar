@@ -34,25 +34,43 @@ class Topography:
 
         self.type = type
 
-        if self.type == "stereocenter":
+        if (self.type == "stereocenter") |  (self.type == "double_bond"):
+        
+            if (self.type == "stereocenter"):
 
-            isomeric_type = Atomic_Center(stereoisomer)
+                isomeric_type = Atomic_Center(stereoisomer)
 
-        if self.type == "double_bond":
+            if self.type == "double_bond":
 
-            isomeric_type = Double_Bond(self._stereoisomer)
+                isomeric_type = Double_Bond(self._stereoisomer)
 
-        if self.type == "ring":
+            self._chirality_indices = np.array([idx[1] for idx in isomeric_type.chirality_indices])
 
-            isomeric_type = Ring(self._stereoisomer)
+            self._atomic_indices = np.array([idx[0] for idx in isomeric_type.chirality_indices])
 
-        self._chirality_indices = np.array([idx[1] for idx in isomeric_type.chirality_indices])
+            self.n_atomic_center = len(self._chirality_indices)
 
-        self._atomic_indices = np.array([idx[0] for idx in isomeric_type.chirality_indices])
+            self.spectrum = self.calc_barcode()
 
-        self.n_atomic_center = len(self._chirality_indices)
+        elif self.type == "ring":
 
-        self.barcode = self.calc_barcode()
+            spectra = []
+
+            for ring in self._stereoisomer.rings:
+
+                isomeric_type = Ring(self._stereoisomer, ring)
+
+                self._chirality_indices = np.array([idx[1] for idx in isomeric_type.chirality_indices])
+
+                self._atomic_indices = np.array([idx[0] for idx in isomeric_type.chirality_indices])
+
+                self.n_atomic_center = len(self._chirality_indices)
+
+                spectra.append(self.calc_barcode())
+
+            self.spectrum = sorted([eps for ring_spectrum in spectra for eps in ring_spectrum])
+
+        self.barcode = " ".join([str(eps) for eps in self.spectrum])
 
         
     def calc_barcode(self) -> list:
@@ -95,6 +113,8 @@ class Topography:
 
             diagonal = self._chirality_indices*priorities
 
+            #print(self._atomic_indices+1, diagonal)
+
             diagonal_barcode_matrix = np.diag(diagonal)
 
             non_diag_barcode_matrix = np.zeros((self.n_atomic_center, self.n_atomic_center))
@@ -107,13 +127,11 @@ class Topography:
 
             spectrum = [int(np.round(np.round(eps,2))) for eps in np.linalg.eigh(barcode_matrix)[0]]
 
-            self.spectrum = spectrum
-
-            return " ".join([str(eps) for eps in spectrum])
+            return spectrum
 
         else:
-            self.spectrum = []
-            return " "
+
+            return []
 
 
 

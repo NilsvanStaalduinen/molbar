@@ -1,3 +1,4 @@
+from geometrical_object.xyz import Geometry_in_XYZ
 from molecules.molecule import Molecule
 from molecules.local_molecule import Local_Molecule
 from barcodes.prioritisation.mass_spheres import MassSpheres
@@ -18,7 +19,6 @@ Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
 
  
 class Atomic_Center:
-
 
     def __init__(self, isomer: Molecule) -> None:
 
@@ -43,7 +43,7 @@ class Atomic_Center:
         if self._isomer.geometry_classes[i] in ["tetrahedral", "trigonal_pyramidal", "epoxide", "seesaw"]:
 
             rank = MassSpheres(self._isomer, [i], adjacent_atoms).rank
-            
+
             if len(rank) == len(set(rank)):
 
                 if (self._isomer.all_atoms_in_same_ring(np.concatenate((adjacent_atoms, [i]))) & (len(adjacent_atoms) == 3)) | ((Z[self._isomer.atoms[i]] <= 10) & (len(adjacent_atoms) == 4)) | (Z[self._isomer.atoms[i]] > 10):
@@ -56,13 +56,7 @@ class Atomic_Center:
 
                     local_natoms = len(local_geometry)
 
-                    if self._isomer.geometry_classes[i] == "epoxide":
-
-                        return  Local_Molecule(local_natoms, local_atoms, local_geometry, "tetrahedral", rank).chirality_index
-                        
-                    else:
-
-                        return  Local_Molecule(local_natoms, local_atoms, local_geometry, self._isomer.geometry_classes[i], rank).chirality_index
+                    return  Local_Molecule(local_natoms, local_atoms, local_geometry, self._isomer.geometry_classes[i], rank).chirality_index
 
                 else:
 

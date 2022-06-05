@@ -37,6 +37,7 @@ class Local_Molecule:
         self.geometry = self.idealize_geometry(geometry, geometry_class, rank)
 
         if replace == True:
+
             self.geometry = self.geometry[1:]
 
         if self.n_atoms == 5:
@@ -72,14 +73,22 @@ class Local_Molecule:
 
             ideal_geometries = json.load(json_file)
 
+        if geom_class == "seesaw":
+            
+            actual_dihedrals[np.argmax(actual_dihedrals)] += 20
+
+            actual_dihedrals[np.argmin(actual_dihedrals)] += -20
+
         ideal_angles = [min(ideal_geometries[geom_class]["angles"], key=lambda x:abs(
             x-angle)) for angle in actual_angles]
 
-        ideal_dihedral_angle = [min(ideal_geometries[geom_class]["dihedral"], key=lambda x:abs(
+        ideal_dihedrals = [min(ideal_geometries[geom_class]["dihedral"], key=lambda x:abs(
             x-angle)) for angle in actual_dihedrals]
 
         idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, rank_of_local_atoms,
-                                                 angles_idx, ideal_angles, dihedrals_idx, ideal_dihedral_angle).write_xyz()
+                                                angles_idx, ideal_angles, dihedrals_idx, ideal_dihedrals).write_xyz()
+        if geom_class == "epoxide":
+            print(idealized_geometry)
 
         return idealized_geometry
 
@@ -177,6 +186,7 @@ class Local_Molecule:
                                     det = np.linalg.det(np.array([self.geometry[i], self.geometry[j], self.geometry[k]]))
 
                                     G += det/np.abs(det)
+
         try:
             return int(G)
 
