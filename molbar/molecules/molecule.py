@@ -166,35 +166,40 @@ class Molecule:
 
         neighbours = self.graph[i]
 
-        local_atoms = np.concatenate(([i], neighbours))
+        if len(neighbours) != 0: 
 
-        local_geometry = self.geometry[local_atoms]
+            local_atoms = np.concatenate(([i], neighbours))
 
-        local_atoms = self.atoms[local_atoms]
+            local_geometry = self.geometry[local_atoms]
 
-        soap_desc = SOAP(species=["C", "H"], rcut=2,
-                         nmax=5, lmax=4, crossover=False)
+            local_atoms = self.atoms[local_atoms]
 
-        with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'soap_ideal_geometry.json')) as json_file:
+            soap_desc = SOAP(species=["C", "H"], rcut=2,
+                            nmax=5, lmax=4, crossover=False)
 
-            ideal_soap = json.load(json_file)
+            with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'soap_ideal_geometry.json')) as json_file:
 
-        rescaled_geometry = Geometry_in_XYZ(
-            local_geometry, local_atoms).rescale_bonds()
+                ideal_soap = json.load(json_file)
 
-        element_dummies = ["H"] * len(local_atoms)
+            rescaled_geometry = Geometry_in_XYZ(
+                local_geometry, local_atoms).rescale_bonds()
 
-        element_dummies[0] = "C"
+            element_dummies = ["H"] * len(local_atoms)
 
-        molecule = Atoms("".join(element_dummies), rescaled_geometry)
+            element_dummies[0] = "C"
 
-        soap = soap_desc.create(molecule, positions=[0])[0]
+            molecule = Atoms("".join(element_dummies), rescaled_geometry)
 
-        comparison_to_soaps = {key: Vector(soap, ideal_soap[key]["soap"]).calculate_distance(
-        ) for key in ideal_soap if int(len(ideal_soap[key]["geometry"])/3) == len(local_atoms)}
+            soap = soap_desc.create(molecule, positions=[0])[0]
 
-        best_fit = min(comparison_to_soaps, key=comparison_to_soaps.get)
+            comparison_to_soaps = {key: Vector(soap, ideal_soap[key]["soap"]).calculate_distance(
+            ) for key in ideal_soap if int(len(ideal_soap[key]["geometry"])/3) == len(local_atoms)}
 
-        return best_fit.replace(".xyz", "")
+            best_fit = min(comparison_to_soaps, key=comparison_to_soaps.get)
+
+            return best_fit.replace(".xyz", "")
+
+        else:
+            return "atom"
 
     

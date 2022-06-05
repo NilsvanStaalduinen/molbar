@@ -116,7 +116,14 @@ class Bonds:
 
                         print(UnusualValence(i, self._atoms[i], valency_i), file=sys.stderr)
 
-            bo.append(round(valency_i/summed_cn_i,2))
+            if summed_cn_i != 0:
+                
+                bo.append(round(valency_i/summed_cn_i,2))
+
+            else:
+
+                bo.append(0)
+
 
         
         return np.array(bo)
