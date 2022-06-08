@@ -91,6 +91,8 @@ class Molecule:
 
         self.rings = MolGraph.detect_rings()
 
+        #print(self.rings)
+
         self.distances = MolGraph.distance_matrix
 
         Bonds_in_Molecule = Bonds(self.n_atoms, self.atoms, self.graph, self.summed_coordination_number)
@@ -200,6 +202,6 @@ class Molecule:
             return best_fit.replace(".xyz", "")
 
         else:
-            return "atom"
+            return "dot"
 
     

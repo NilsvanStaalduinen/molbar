@@ -62,7 +62,7 @@ class Barcode:
 
             #end = time.time()
 
-            #print("Topology", end - start)
+           # print("Topology", end - start)
 
             self.topology_barcode = self.topology.barcode
 

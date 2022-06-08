@@ -73,11 +73,6 @@ class Local_Molecule:
 
             ideal_geometries = json.load(json_file)
 
-        if geom_class == "seesaw":
-            
-            actual_dihedrals[np.argmax(actual_dihedrals)] += 20
-
-            actual_dihedrals[np.argmin(actual_dihedrals)] += -20
 
         ideal_angles = [min(ideal_geometries[geom_class]["angles"], key=lambda x:abs(
             x-angle)) for angle in actual_angles]
@@ -85,11 +80,11 @@ class Local_Molecule:
         ideal_dihedrals = [min(ideal_geometries[geom_class]["dihedral"], key=lambda x:abs(
             x-angle)) for angle in actual_dihedrals]
 
+        #print(actual_angles, ideal_angles, actual_dihedrals, ideal_dihedrals)
+
         idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, rank_of_local_atoms,
                                                 angles_idx, ideal_angles, dihedrals_idx, ideal_dihedrals).write_xyz()
-        if geom_class == "epoxide":
-            print(idealized_geometry)
-
+   
         return idealized_geometry
 
     def osipov_pickup_dunmur_idx(self, integer=True) -> float:

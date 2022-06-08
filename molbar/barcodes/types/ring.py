@@ -34,6 +34,8 @@ class Ring:
 
             if G != 0:
 
+                #print(ring, ring_atom+1, int(G))
+
                 chirality_indices.append([ring_atom, int(G)])
                     
         self.chirality_indices = chirality_indices
@@ -51,15 +53,26 @@ class Ring:
 
         higher_ith_substituent = ith_adjacent_atoms[np.argmax(ith_rank)]
 
-        lower_ith_substituent = ith_adjacent_atoms[np.argmin(ith_rank)]
+        #lower_ith_substituent = ith_adjacent_atoms[np.argmin(ith_rank)]
 
         ith_idx = ring.index(i)
 
         ith_minus_1 = ring[ith_idx-1]
 
-        ith_local_geometry = self._isomer.geometry[[i,ith_minus_1, higher_ith_substituent,lower_ith_substituent]]
+        if  (ith_idx+1) < len(ring):
+
+            ith_plus_1 = ring[ith_idx+1]
+
+        else:
+
+            ith_plus_1 = ring[0]
+
+        ith_local_geometry = self._isomer.geometry[[i,ith_minus_1, higher_ith_substituent,ith_plus_1]]
             
-        ith_local_atoms = self._isomer.atoms[[i,ith_minus_1, higher_ith_substituent,lower_ith_substituent]]
+        ith_local_atoms = self._isomer.atoms[[i,ith_minus_1, higher_ith_substituent,ith_plus_1]]
+
+        #print("_____________________")
+        #print(i+1,ith_minus_1+1, higher_ith_substituent+1,lower_ith_substituent+1)
 
         if ith_minus_1 not in self._isomer.graph[i]:
             
