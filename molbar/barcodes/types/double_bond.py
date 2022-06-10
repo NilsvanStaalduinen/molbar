@@ -51,6 +51,10 @@ class Double_Bond:
 
             ith_adjacent_atoms.remove(j)
 
+            if np.in1d(self._isomer.atoms[ith_adjacent_atoms], ["N", "O", "F"]).all():
+
+                return 0
+
             if len(ith_adjacent_atoms) > 0:
 
                 ith_rank = MassSpheres(self._isomer, bond, ith_adjacent_atoms).rank
@@ -62,6 +66,10 @@ class Double_Bond:
             jth_adjacent_atoms = self._isomer.graph[j].copy()
 
             jth_adjacent_atoms.remove(i)
+
+            if np.in1d(self._isomer.atoms[jth_adjacent_atoms], ["N", "O", "F"]).all():
+
+                return 0
 
             if len(jth_adjacent_atoms) > 0:
 
