@@ -69,7 +69,7 @@ class Bonds:
         self.bond_order = self.average_bond_order()
 
         self.double_bonds = self.detect_double_bonds()
-        
+
         self.triple_bonds = self.detect_triple_bonds()
     
     def average_bond_order(self) -> np.ndarray:
@@ -124,8 +124,6 @@ class Bonds:
 
                 bo.append(0)
 
-
-        
         return np.array(bo)
 
     def detect_double_bonds(self) -> np.ndarray:
@@ -162,14 +160,19 @@ class Bonds:
 
         for double_bond in double_bonds:
 
+            valid_double_bond = True
+
             for terminal_double_bond in terminal_double_bonds:
 
                 if (terminal_double_bond[0] in double_bond) & np.array(sorted(terminal_double_bond) != double_bond).all():
 
-                    continue
-                else:
+                    valid_double_bond = False
 
-                    final_double_bonds.append(double_bond)
+                    break
+
+            if valid_double_bond:
+
+                final_double_bonds.append(double_bond)
 
         return np.array(final_double_bonds)
 

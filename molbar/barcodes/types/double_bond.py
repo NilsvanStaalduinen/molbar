@@ -34,6 +34,8 @@ class Double_Bond:
 
                 if G != 0:
 
+                    #print(np.array(double_bond)+1, G)
+
                     chirality_indices.append([double_bond, G])
 
         self.chirality_indices = chirality_indices
@@ -51,7 +53,7 @@ class Double_Bond:
 
             ith_adjacent_atoms.remove(j)
 
-            if np.in1d(self._isomer.atoms[ith_adjacent_atoms], ["N", "O", "F"]).all():
+            if (self._isomer.atoms[i] == "C") & (np.in1d(self._isomer.atoms[ith_adjacent_atoms], ["N", "O", "F"]).all()):
 
                 return 0
 
@@ -67,7 +69,7 @@ class Double_Bond:
 
             jth_adjacent_atoms.remove(i)
 
-            if np.in1d(self._isomer.atoms[jth_adjacent_atoms], ["N", "O", "F"]).all():
+            if (self._isomer.atoms[j] == "C") & (np.in1d(self._isomer.atoms[jth_adjacent_atoms], ["N", "O", "F"]).all()):
 
                 return 0
 

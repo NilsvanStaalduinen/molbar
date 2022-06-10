@@ -34,7 +34,7 @@ class Ring:
 
             if G != 0:
 
-                #print(ring, ring_atom+1, int(G))
+                #print(np.array(ring)+1, ring_atom+1, int(G))
 
                 chirality_indices.append([ring_atom, int(G)])
                     
