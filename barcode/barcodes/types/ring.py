@@ -22,19 +22,21 @@ Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
  
 class Ring:
 
-    def __init__(self, isomer: Molecule, ring: list) -> None:
+    def __init__(self, isomer: Molecule, ring: list, verbose = False) -> None:
 
         self._isomer = isomer
+
+        self.verbose = verbose
+        
+        if self.verbose:
+
+            self.debug = {}
         
         chirality_indices = []
-
-        #for ring in self._isomer.rings:
 
         for ring_atom, G in zip(ring, self.cis_trans_isomer(ring)):
 
             if G != 0:
-
-                #print(np.array(ring)+1, ring_atom+1, int(G))
 
                 chirality_indices.append([ring_atom, int(G)])
                     
@@ -53,8 +55,6 @@ class Ring:
 
         higher_ith_substituent = ith_adjacent_atoms[np.argmax(ith_rank)]
 
-        #lower_ith_substituent = ith_adjacent_atoms[np.argmin(ith_rank)]
-
         ith_idx = ring.index(i)
 
         ith_minus_1 = ring[ith_idx-1]
@@ -71,16 +71,19 @@ class Ring:
             
         ith_local_atoms = self._isomer.atoms[[i,ith_minus_1, higher_ith_substituent,ith_plus_1]]
 
-        #print("_____________________")
-        #print(i+1,ith_minus_1+1, higher_ith_substituent+1,lower_ith_substituent+1)
-
         if ith_minus_1 not in self._isomer.graph[i]:
             
             print(AtomNotAdjacent(i, ith_minus_1, ring), file=sys.stderr)
 
         if (len(ith_rank) == len(set(ith_rank))):
 
-            return Local_Molecule(4, ith_local_atoms, ith_local_geometry, "trigonal_pyramidal", [1,3,2]).chirality_index
+            index =  Local_Molecule(4, ith_local_atoms, ith_local_geometry, "trigonal_pyramidal", [1,3,2]).chirality_index
+
+            if self.verbose:
+
+                self.debug[str(i+1)] = { "back, highest, forward": str(ith_minus_1+1) + " , " + str(higher_ith_substituent+1) + " , " +str(ith_plus_1+1), "index": str(index)}
+    
+            return index 
 
         else:
 
@@ -90,8 +93,6 @@ class Ring:
     def cis_trans_isomer(self, ring: np.ndarray) -> int:
 
         G = np.array([self.determine_relative_configuration(i, ring) for i in ring])
-
-        #print(np.array(ring)+1, G)
 
         if len(np.where(G == 1)[0]) + len(np.where(G == -1)[0]) == 1:
 

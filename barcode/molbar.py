@@ -25,7 +25,7 @@ class Barcode:
         barcode (list): concatenated barcodes
     """
 
-    def __init__(self, path="coord.xyz", geometry=None, elements=None) -> None:
+    def __init__(self, path="coord.xyz", geometry=None, elements=None, verbose = False) -> None:
         """
         Constructs all the necassary attributes for the Barcode object.
         Either the path to the .xyz file or the geometry and elements as np.ndarray must be specified.
@@ -47,64 +47,44 @@ class Barcode:
 
         try:
 
-            #start = time.time()
-
             self.molecule = Molecule(
-                geometry, atoms, n_atoms)
+                    geometry, atoms, n_atoms, verbose)
 
-            #end = time.time()
-
-            #print("Molecule", end - start)
-
-            #start = time.time()
-
-            self.topology = Topology(self.molecule)
-
-            #end = time.time()
-
-           # print("Topology", end - start)
+            self.topology = Topology(self.molecule)   
 
             self.topology_barcode = self.topology.barcode
 
-            #start = time.time()  
-
-            self.atomic_center = Topography(self.molecule, type="stereocenter")
-
-            #end = time.time()
-
-            #print("Atomic Center", end - start) 
+            self.atomic_center = Topography(self.molecule, type="stereocenter", verbose=verbose)
 
             self.atomic_center_barcode = self.atomic_center.barcode
 
-            #start = time.time()
-
-            self.double_bond = Topography(self.molecule, type="double_bond")
-
-            #end = time.time()
-
-            #print("Double Bond", end - start)
+            self.double_bond = Topography(self.molecule, type="double_bond", verbose=verbose)
 
             self.double_bond_barcode = self.double_bond.barcode
 
-            #start = time.time()  
-
-            self.ring = Topography(self.molecule, type="ring")
-
-            #end = time.time()
-
-            #print("Ring", end - start)
+            self.ring = Topography(self.molecule, type="ring", verbose=verbose)
 
             self.ring_barcode = self.ring.barcode
 
-            self.barcode = np.concatenate((self.topology.spectrum, self.atomic_center.spectrum, self.double_bond.spectrum, self.ring.spectrum))
+            self.spectrum = np.concatenate((self.topology.spectrum, self.atomic_center.spectrum, self.double_bond.spectrum, self.ring.spectrum))
 
-            print(f"{self.topology_barcode} | {self.atomic_center_barcode} | {self.double_bond_barcode} | {self.ring_barcode}")
+            self.barcode = f"{self.topology_barcode} | {self.atomic_center_barcode} | {self.double_bond_barcode} | {self.ring_barcode}"
+
+            if verbose:
+
+                self.debug = self.molecule.debug
+
+                self.debug["atomic_center"] = self.atomic_center.debug
+
+                self.debug["planar"] = self.double_bond.debug
+
+                self.debug["ring"] = self.ring.debug
 
         except:
+
             raise MolBarGenerationError(self._path_to_file)
 
 if __name__ == '__main__':
-
 
     if len(sys.argv) == 1:
         Barcode()

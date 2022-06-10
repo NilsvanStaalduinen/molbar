@@ -1,4 +1,4 @@
-from geometrical_object.xyz import Geometry_in_XYZ
+from coordinates.xyz import Geometry_in_XYZ
 from molecules.molecule import Molecule
 from molecules.local_molecule import Local_Molecule
 from barcodes.prioritisation.mass_spheres import MassSpheres
@@ -20,7 +20,13 @@ Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
  
 class Atomic_Center:
 
-    def __init__(self, isomer: Molecule) -> None:
+    def __init__(self, isomer: Molecule, verbose=False) -> None:
+
+        self.verbose = verbose
+
+        if self.verbose:
+
+            self.debug = {}
 
         self._isomer = isomer
         
@@ -40,35 +46,37 @@ class Atomic_Center:
 
         adjacent_atoms = self._isomer.graph[i]
 
-        if self._isomer.geometry_classes[i] in ["tetrahedral", "trigonal_pyramidal", "epoxide", "seesaw"]:
+        if self._isomer.geometry_classes[i]  not in ["tetrahedral", "trigonal_pyramidal", "epoxide", "seesaw"]:
 
-            rank = MassSpheres(self._isomer, [i], adjacent_atoms).rank
+            return 0
 
-            if len(rank) == len(set(rank)):
+        rank = MassSpheres(self._isomer, [i], adjacent_atoms).rank
 
-                if (self._isomer.all_atoms_in_same_ring(np.concatenate((adjacent_atoms, [i]))) & (len(adjacent_atoms) == 3)) | ((Z[self._isomer.atoms[i]] <= 10) & (len(adjacent_atoms) == 4)) | (Z[self._isomer.atoms[i]] > 10):
+        if len(rank) != len(set(rank)):
+
+            return 0
+
+        if (self._isomer.all_atoms_in_same_ring(np.concatenate((adjacent_atoms, [i]))) & (len(adjacent_atoms) == 3)) | ((Z[self._isomer.atoms[i]] <= 10) & (len(adjacent_atoms) == 4)) | (Z[self._isomer.atoms[i]] > 10):
                     
-                    local_atomic_idx = np.append([i], adjacent_atoms)
+            local_atomic_idx = np.append([i], adjacent_atoms)
 
-                    local_geometry = self._isomer.geometry[local_atomic_idx]
+            local_geometry = self._isomer.geometry[local_atomic_idx]
 
-                    local_atoms = self._isomer.atoms[local_atomic_idx]
+            local_atoms = self._isomer.atoms[local_atomic_idx]
 
-                    local_natoms = len(local_geometry)
+            local_natoms = len(local_geometry)
 
-                    return  Local_Molecule(local_natoms, local_atoms, local_geometry, self._isomer.geometry_classes[i], rank).chirality_index
+            chirality_index = Local_Molecule(local_natoms, local_atoms, local_geometry, self._isomer.geometry_classes[i], rank).chirality_index
 
-                else:
+            if self.verbose:
 
-                    return 0
+                self.debug[i+1] = {"adjacent_atoms": ",".join([str(atom+1) for atom in adjacent_atoms]), "rank": ",".join([str(atom) for atom in rank]), "chirality_index": chirality_index }
 
-            else:
-
-                return 0
+            return chirality_index
 
         else:
 
             return 0
 
-            
+
 

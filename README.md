@@ -17,6 +17,7 @@ This package provides an implementation of a MolBar as a biunique molecular repr
     source /path/to/dir/molbar/venv/bin/activate
     ```
     Now your you are using the Python Virtual Environment.
+    You might need to update the shebang line in the molbar/molbar file. 
 
  
 1.  Install the `MolBar` dependencies.
@@ -28,13 +29,13 @@ This package provides an implementation of a MolBar as a biunique molecular repr
 1.  Edit .bashrc/.zshrc in your home directory and add the following lines (Don't forget to source afterwards):
 
     ```bash
-    export PATH="/path/to/dir/molbar/molbar:$PATH"
+    export PATH="/path/to/dir/molbar:$PATH"
     ```
 1.  For your virtual enviroment, add those lines also to the /path/to/venv/bin/activate file
    
     ```bash
-    export PATH="/path/to/dir/molbar/molbar:$PATH"
-    export PYTHONPATH="/path/to/dir/molbar/molbar:$PYTHONPATH"
+    export PATH="/path/to/dir/molbar:$PATH"
+    export PYTHONPATH="/path/to/dir/molbar/barcode:$PYTHONPATH"
     ```
 
 1.  To deactivate the virtual enviroment and use your system's Python enviroment again.

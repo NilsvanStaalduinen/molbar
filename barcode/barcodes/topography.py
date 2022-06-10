@@ -23,7 +23,7 @@ class Topography:
 
     """    
 
-    def __init__(self, stereoisomer: Molecule, type="stereocenter") -> None:
+    def __init__(self, stereoisomer: Molecule, type="stereocenter", verbose=False) -> None:
         """
         Constructs all the necassary attributes for the Chirality_Barcode object.
 
@@ -34,15 +34,17 @@ class Topography:
 
         self.type = type
 
+        self.verbose = verbose
+
         if (self.type == "stereocenter") |  (self.type == "double_bond"):
         
             if (self.type == "stereocenter"):
 
-                isomeric_type = Atomic_Center(stereoisomer)
+                isomeric_type = Atomic_Center(stereoisomer, verbose)
 
             if self.type == "double_bond":
 
-                isomeric_type = Double_Bond(self._stereoisomer)
+                isomeric_type = Double_Bond(self._stereoisomer, verbose)
 
             self._chirality_indices = np.array([idx[1] for idx in isomeric_type.chirality_indices])
 
@@ -52,13 +54,23 @@ class Topography:
 
             self.spectrum = self.calc_barcode()
 
+            if self.verbose:
+
+                isomeric_type.debug["diagonal"] = {str(self._atomic_indices[i]+1): str(self.diagonal[i]) for i in range(len(self._atomic_indices))}
+
+                self.debug = isomeric_type.debug
+
         elif self.type == "ring":
 
             spectra = []
 
+            if verbose:
+
+                self.debug = {}
+
             for ring in self._stereoisomer.rings:
 
-                isomeric_type = Ring(self._stereoisomer, ring)
+                isomeric_type = Ring(self._stereoisomer, ring, verbose)
 
                 self._chirality_indices = np.array([idx[1] for idx in isomeric_type.chirality_indices])
 
@@ -68,11 +80,17 @@ class Topography:
 
                 spectra.append(self.calc_barcode())
 
+                if verbose:
+                    
+                    isomeric_type.debug["diagonal"] = {str(self._atomic_indices[i]+1): str(self.diagonal[i]) for i in range(len(self._atomic_indices))}
+
+                    self.debug[", ".join([str(atom+1) for atom in ring])] = isomeric_type.debug
+
+
             self.spectrum = sorted([eps for ring_spectrum in spectra for eps in ring_spectrum])
 
         self.barcode = " ".join([str(eps) for eps in self.spectrum])
 
-        
     def calc_barcode(self) -> list:
         """
         Constructs the matrix for the chirality barcode and calculates the eigenvalues.
@@ -112,8 +130,8 @@ class Topography:
                 distances = self._stereoisomer.distances[np.ix_(self._atomic_indices, self._atomic_indices)]
 
             diagonal = self._chirality_indices*priorities
-
-            #print(self._atomic_indices+1, diagonal)
+            
+            self.diagonal = diagonal
 
             diagonal_barcode_matrix = np.diag(diagonal)
 

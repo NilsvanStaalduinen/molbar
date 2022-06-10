@@ -4,8 +4,8 @@ import json
 from ase import Atoms
 from dscribe.descriptors import SOAP
 from molecules.coordination_numbers import Coordination
-from geometrical_object.vector import Vector
-from geometrical_object.xyz import Geometry_in_XYZ
+from coordinates.vector import Vector
+from coordinates.xyz import Geometry_in_XYZ
 from molecules.molecular_graph import MolecularGraph
 from molecules.bonds import Bonds
 import pickle
@@ -61,7 +61,7 @@ class Molecule:
           
     """
 
-    def __init__(self, geometry: np.ndarray, atoms: np.ndarray, n_atoms: int) -> None:
+    def __init__(self, geometry: np.ndarray, atoms: np.ndarray, n_atoms: int, verbose: False) -> None:
         """
         Constructs all the necassary attributes for the molecule object. 
 
@@ -91,8 +91,6 @@ class Molecule:
 
         self.rings = MolGraph.detect_rings()
 
-        #print(self.rings)
-
         self.distances = MolGraph.distance_matrix
 
         Bonds_in_Molecule = Bonds(self.n_atoms, self.atoms, self.graph, self.summed_coordination_number)
@@ -101,11 +99,21 @@ class Molecule:
 
         self.double_bonds = Bonds_in_Molecule.double_bonds
 
-        #[print(np.array(db)+1) for db in self.rings]
-
         self.triple_bonds = Bonds_in_Molecule.triple_bonds
 
         self.geometry_classes = [self.detect_geometry(i) for i in range(self.n_atoms)]
+
+        if verbose:
+
+            debug_double_bonds = {i+1: ",".join([str(atom+1) for atom in self.double_bonds[i]]) for i in range(len(self.double_bonds))}
+
+            debug_triple_bonds = {i+1: ",".join([str(atom+1) for atom in self.triple_bonds[i]]) for i in range(len(self.triple_bonds))}
+
+            debug_rings = {i+1: ",".join([str(atom+1) for atom in self.rings[i]]) for i in range(len(self.rings))}
+
+            debug_graph = {i+1: ",".join([str(atom+1) for atom in self.graph[i]]) for i in range(self.n_atoms)}
+        
+            self.debug = {"graph": debug_graph, "double_bonds": debug_double_bonds, "triple_bonds": debug_triple_bonds, "rings": debug_rings}
 
     def atom_in_ring(self,  atom: int) -> bool:
         """

@@ -1,5 +1,5 @@
 import numpy as np
-from geometrical_object.vector import Vector
+from coordinates.vector import Vector
 
 #Covalent radius r0 for each element
 r0 = {  'X': 0.4, 'H': 0.32, 'D': 0.32, 'He': 0.46, 

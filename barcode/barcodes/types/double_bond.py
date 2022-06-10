@@ -1,7 +1,7 @@
 from molecules.molecule import Molecule
 from barcodes.prioritisation.mass_spheres import MassSpheres
 import numpy as np
-from geometrical_object.vector import Vector
+from coordinates.vector import Vector
 
 # Nuclear charge Z for each element
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -20,21 +20,27 @@ Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
 class Double_Bond:
 
 
-    def __init__(self, isomer: Molecule) -> None:
+    def __init__(self, isomer: Molecule, verbose) -> None:
 
         self._isomer = isomer
+
+        self.verbose = verbose
+
+        if self.verbose:
+
+            self.debug = {}
         
         chirality_indices = []
 
         for double_bond in self._isomer.double_bonds:
 
             if (self._isomer.atom_in_ring(double_bond[0]) == False) | (self._isomer.atom_in_ring(double_bond[1]) == False):
-   
+
+            #if self._isomer.all_atoms_in_same_ring(double_bond) == False:
+
                 G = self.cis_trans_isomer(double_bond)
 
                 if G != 0:
-
-                    #print(np.array(double_bond)+1, G)
 
                     chirality_indices.append([double_bond, G])
 
@@ -91,15 +97,24 @@ class Double_Bond:
 
             dihedral_angle = np.abs(Vector(self._isomer.geometry[ith_substituent], self._isomer.geometry[i], self._isomer.geometry[j], self._isomer.geometry[jth_substituent]).calculate_dihedral())
 
+
             if dihedral_angle < 45:
 
-                return 1
+                index = 1
 
             elif (dihedral_angle > 135) and (dihedral_angle < 225):
 
-                return -1
+                index = -1
 
             else:
-                return 0
+
+                index = 0
+
+            if self.verbose:
+
+                self.debug[", ".join([str(atom+1) for atom in bond])] = {"first_substituent": str(ith_substituent+1), "second_substituent": str(jth_substituent+1), "dihedral_angle": str(dihedral_angle), "index": str(index)}
+
+            return index
+
         else:
             return 0
