@@ -77,11 +77,11 @@ def main():
         
             if args.threads:
 
-                Parallel(n_jobs=args.threads)(delayed(get_molbar)(file, args) for file in tqdm(args.files))
+                Parallel(n_jobs=args.threads)(delayed(get_molbar)(file, args) for file in tqdm(args.files, file=sys.stdout))
 
             else:
 
-                Parallel(n_jobs=4)(delayed(get_molbar)(file, args) for file in tqdm(args.files))
+                Parallel(n_jobs=4)(delayed(get_molbar)(file, args) for file in tqdm(args.files, file=sys.stdout))
 
         else:
 

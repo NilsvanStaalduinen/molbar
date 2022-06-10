@@ -8,7 +8,6 @@ from molecules.molecule import Molecule
 from molecules.xyzfile import XYZ
 from exceptions.error import MolBarGenerationError
 import sys
-import time
 
 
 class Barcode:
