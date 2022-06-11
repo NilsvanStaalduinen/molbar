@@ -13,12 +13,14 @@ This package provides an implementation of a MolBar as a biunique molecular repr
     python3 -m venv /path/to/dir/molbar/venv
     ```
     To activate the Python Virtual Environment, type
-    ```bash
+    ```
     source /path/to/dir/molbar/venv/bin/activate
     ```
     Now your you are using the Python Virtual Environment.
-    You might need to update the shebang line in the molbar/molbar file. 
-
+    Important: You  need to update the shebang in the molbar file. 
+    ```bash
+    #!/path/to/dir/molbar/venv/bin/python
+    ```
  
 1.  Install the `MolBar` dependencies.
 
@@ -53,17 +55,20 @@ For calculating the barcode for L-alanine, simply type
 
 ```bash
 molbar coord.xyz 
-```
 
-MolBar uses a bash script (located in /path/to/dir/molbar/bin) automatically activating your virtual enviroment 
-and then running the barcode.py script within the virtual enviroment.
-
-The barcode is streamed to the stdout.
-
-```bash
 -34 -14 -11 -3 1 2 2 2 16 24 43 53 85 | 1 |  |
-```
 
+```
+positional arguments:
+  files                 .xyz-file(s)
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -d, --debug           Increase output verbosity for debugging
+  -T THREADS, --threads THREADS
+                        set number of threads
+  -omb, --omb           saving MolBar to .mb file
+  -t, --time            print out timings.
 
 ## Acknowledgements
 
