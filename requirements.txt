@@ -3,6 +3,6 @@ ase
 numba
 dscribe
 geometry
-network
+networkx
 numpy
 scipy
