@@ -1,7 +1,6 @@
 #!/Users/nilsvanstaalduinen//molbar/venv/bin/python3.9
 # -*- coding: utf-8 -*-
 
-from ast import arg
 import sys
 from joblib import Parallel, delayed
 from barcode.molbar import Barcode
@@ -59,13 +58,13 @@ def main():
 
     parser = argparse.ArgumentParser()
 
-    parser.add_argument("files", type=str,  nargs='+', help="input file")
+    parser.add_argument("files", type=str,  nargs='+', help=".xyz-file(s)")
 
-    parser.add_argument("-d", "--debug", action="store_true", help="increase output verbosity for debugging")
+    parser.add_argument("-d", "--debug", action="store_true", help="Increase output verbosity for debugging")
 
-    parser.add_argument("-T", "--threads", type=int, help="number of threads")
+    parser.add_argument("-T", "--threads", type=int, help="set number of threads")
 
-    parser.add_argument("-omb", "--omb", action="store_true", help="saving MolBar in .mb file")
+    parser.add_argument("-omb", "--omb", action="store_true", help="saving MolBar to .mb file")
 
     parser.add_argument("-t", "--time", action="store_true", help="print out timings.")
 
