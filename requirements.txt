@@ -1,4 +1,3 @@
-wheel
 ase
 numba
 dscribe
@@ -6,3 +5,4 @@ geometry
 networkx
 numpy
 scipy
+tqdm

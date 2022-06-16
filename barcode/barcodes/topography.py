@@ -3,7 +3,6 @@ from barcodes.types.double_bond import Double_Bond
 from barcodes.types.ring import Ring
 from molecules.molecule import Molecule
 from barcodes.types.atomic_center import Atomic_Center
-from barcodes.prioritisation.mass_spheres import MassSpheres
 from scipy.stats import rankdata
 
 class Topography:

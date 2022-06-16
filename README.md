@@ -1,7 +1,7 @@
 
 # MolBar
 
-This package provides an implementation of a MolBar as a biunique molecular representation based on the spectrum of Hückel-motivated adjacency matrix.
+This package provides an implementation of a MolBar as a biunique molecular representation based on the spectrum of a Hückel-motivated adjacency matrix.
 
 ## First time setup
 1.  xTB must be installed on your machine. Please visit [this website](https://xtb-docs.readthedocs.io/en/latest/setup.html) for instructions.
@@ -36,7 +36,6 @@ This package provides an implementation of a MolBar as a biunique molecular repr
 1.  For your virtual enviroment, add those lines also to the /path/to/venv/bin/activate file
    
     ```bash
-    export PATH="/path/to/dir/molbar:$PATH"
     export PYTHONPATH="/path/to/dir/molbar/barcode:$PYTHONPATH"
     ```
 

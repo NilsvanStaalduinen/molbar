@@ -1,7 +1,5 @@
-from coordinates.xyz import Geometry_in_XYZ
 from molecules.molecule import Molecule
 from molecules.local_molecule import Local_Molecule
-from barcodes.prioritisation.mass_spheres import MassSpheres
 from scipy.stats import rankdata
 import numpy as np
 

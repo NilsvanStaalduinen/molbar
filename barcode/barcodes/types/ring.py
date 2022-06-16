@@ -1,6 +1,5 @@
 
 from molecules.molecule import Molecule
-from barcodes.prioritisation.mass_spheres import MassSpheres
 import numpy as np
 from molecules.local_molecule import Local_Molecule
 from exceptions.error import AtomNotAdjacent
@@ -94,7 +93,7 @@ class Ring:
 
 
     def cis_trans_isomer(self, ring: np.ndarray) -> int:
-        
+
         G = np.array([self.determine_relative_configuration(i, ring) for i in ring])
 
         if len(np.where(G == 1)[0]) + len(np.where(G == -1)[0]) == 1:
