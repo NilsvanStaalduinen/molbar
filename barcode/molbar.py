@@ -24,7 +24,7 @@ class Barcode:
         barcode (list): concatenated barcodes
     """
 
-    def __init__(self, path="coord.xyz", geometry=None, elements=None, verbose = False) -> None:
+    def __init__(self, path="coord.xyz", geometry=None, elements=None, gfn_version = 0, verbose = False) -> None:
         """
         Constructs all the necassary attributes for the Barcode object.
         Either the path to the .xyz file or the geometry and elements as np.ndarray must be specified.
@@ -46,8 +46,8 @@ class Barcode:
 
         try:
 
-            self.molecule = Molecule(
-                    geometry, atoms, n_atoms, verbose)
+            self.molecule = Molecule(self._path_to_file,
+                    geometry, atoms, n_atoms, gfn_version, verbose)
 
             self.topology = Topology(self.molecule)   
 

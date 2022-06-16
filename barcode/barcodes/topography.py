@@ -107,12 +107,12 @@ class Topography:
 
             if self.type == "double_bond":
 
-                pre_priorities = MassSpheres(self._stereoisomer, [], self._atomic_indices.flatten()).rank
-                
-                mean_priorities = np.mean(pre_priorities.reshape((-1,2)), axis=1)
+                pre_rank = self._stereoisomer.priorities[self._atomic_indices.flatten()]
 
-                priorities = rankdata(mean_priorities, method="min")
-                
+                max_priorities = np.mean(pre_rank.reshape((-1,2)), axis=1)
+
+                priorities = rankdata(max_priorities, method="min", axis=0)
+
                 pre_distances = self._stereoisomer.distances[np.ix_(self._atomic_indices.flatten(), self._atomic_indices.flatten())]
 
                 block_matrices = pre_distances.reshape(pre_distances.shape[0]//2, 2, pre_distances.shape[1]//2, 2).swapaxes(1, 2).reshape(-1, 2, 2)
@@ -125,7 +125,13 @@ class Topography:
 
             else:
 
-                priorities = MassSpheres(self._stereoisomer, [], self._atomic_indices).rank
+                pre_rank = self._stereoisomer.priorities[self._atomic_indices]
+
+                priorities = rankdata(pre_rank, method="min", axis=0)
+
+                #priorities = self._stereoisomer.priorities[self._atomic_indices]
+
+                #priorities = MassSpheres(self._stereoisomer, [], self._atomic_indices).rank
 
                 distances = self._stereoisomer.distances[np.ix_(self._atomic_indices, self._atomic_indices)]
 

@@ -1,6 +1,7 @@
 import sys
 import re
 import numpy as np
+from barcode.exceptions.error import XYZNotFound
 from exceptions.error import NotXYZFormat
 
 class XYZ:
@@ -49,9 +50,7 @@ class XYZ:
 
         except OSError:
 
-            print(f"File {self._path} does not exist!")
-
-            sys.exit()
+            raise XYZNotFound(self._path)
             
         with file:
 

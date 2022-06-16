@@ -73,7 +73,6 @@ class Local_Molecule:
 
             ideal_geometries = json.load(json_file)
 
-
         ideal_angles = [min(ideal_geometries[geom_class]["angles"], key=lambda x:abs(
             x-angle)) for angle in actual_angles]
 

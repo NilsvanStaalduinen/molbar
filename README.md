@@ -4,7 +4,7 @@
 This package provides an implementation of a MolBar as a biunique molecular representation based on the spectrum of Hückel-motivated adjacency matrix.
 
 ## First time setup
-
+1.  xTB must be installed on your machine. Please visit [this website](https://xtb-docs.readthedocs.io/en/latest/setup.html) for instructions.
 1.  You may want to create a [Python Virtual Environment](https://docs.python.org/3/tutorial/venv.html)
     to prevent conflicts with your system's Python environment.
 
@@ -83,6 +83,7 @@ and packages:
 *   [pandas](https://pandas.pydata.org/)
 *   [SciPy](https://scipy.org)
 *   [tqdm](https://github.com/tqdm/tqdm)
+*   [xTB](https://xtb-docs.readthedocs.io/)
 
 Thank you!
 

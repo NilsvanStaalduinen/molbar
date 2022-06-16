@@ -140,7 +140,7 @@ class Coordination:
             float: sigmoid function between two atoms based on dispersion correction function, int or float
         """
 
-        scaling = 0.9
+        scaling = 0.85
 
         r_cov_i = r0[self._coordination_elements[i]]
 

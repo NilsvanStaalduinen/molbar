@@ -4,6 +4,7 @@ from barcodes.prioritisation.mass_spheres import MassSpheres
 import numpy as np
 from molecules.local_molecule import Local_Molecule
 from exceptions.error import AtomNotAdjacent
+from scipy.stats import rankdata
 import sys
 
 # Nuclear charge Z for each element
@@ -23,7 +24,7 @@ Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
 class Ring:
 
     def __init__(self, isomer: Molecule, ring: list, verbose = False) -> None:
-
+        
         self._isomer = isomer
 
         self.verbose = verbose
@@ -51,7 +52,9 @@ class Ring:
             
             return 0
 
-        ith_rank = MassSpheres(self._isomer, [i], ith_adjacent_atoms).rank
+        ith_pre_rank = self._isomer.priorities[ith_adjacent_atoms]
+
+        ith_rank = rankdata(ith_pre_rank, method="min", axis=0)
 
         higher_ith_substituent = ith_adjacent_atoms[np.argmax(ith_rank)]
 
@@ -73,7 +76,7 @@ class Ring:
 
         if ith_minus_1 not in self._isomer.graph[i]:
             
-            print(AtomNotAdjacent(i, ith_minus_1, ring), file=sys.stderr)
+            print(AtomNotAdjacent( i, ith_minus_1, ring), file=sys.stderr)
 
         if (len(ith_rank) == len(set(ith_rank))):
 
@@ -91,7 +94,7 @@ class Ring:
 
 
     def cis_trans_isomer(self, ring: np.ndarray) -> int:
-
+        
         G = np.array([self.determine_relative_configuration(i, ring) for i in ring])
 
         if len(np.where(G == 1)[0]) + len(np.where(G == -1)[0]) == 1:
@@ -108,7 +111,9 @@ class Ring:
 
         elif len(np.where(G == 1)[0]) == len(np.where(G == -1)[0]):
 
-            priorities = MassSpheres(self._isomer, [], ring).rank
+            pre_rank = self._isomer.priorities[ring]
+
+            priorities = rankdata(pre_rank, method="min", axis=0)
 
             values = np.unique(priorities)
 

@@ -2,6 +2,7 @@ from coordinates.xyz import Geometry_in_XYZ
 from molecules.molecule import Molecule
 from molecules.local_molecule import Local_Molecule
 from barcodes.prioritisation.mass_spheres import MassSpheres
+from scipy.stats import rankdata
 import numpy as np
 
 # Nuclear charge Z for each element
@@ -50,7 +51,11 @@ class Atomic_Center:
 
             return 0
 
-        rank = MassSpheres(self._isomer, [i], adjacent_atoms).rank
+        pre_rank = self._isomer.priorities[adjacent_atoms]
+
+        rank = rankdata(pre_rank, method="min", axis=0)
+
+        #rank = MassSpheres(self._isomer, [i], adjacent_atoms).rank
 
         if len(rank) != len(set(rank)):
 

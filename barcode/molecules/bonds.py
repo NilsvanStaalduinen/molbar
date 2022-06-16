@@ -1,6 +1,10 @@
 import numpy as np
 from exceptions.error import UnusualValence
 import sys
+import os
+import subprocess
+import shutil
+from exceptions.error import FailedGFNCalculation
 
 db_average_bond_orders = {'X': [], 'H': [], 'D': [], 'He': [],
      'Li': [], 'Be': [], 'B': [1.50], 'C': [1.33, 2.00], 'N': [1.50], 'O': [2.00], 'F': [], 'Ne': [],
@@ -38,6 +42,7 @@ atomic_valences = {'X': [2], 'H': [1], 'D': [1], 'He': [],
      'Ac': [], 'Th': [], 'Pa': [], 'U': [], 'Np': [], 'Pu': [], 'Am': [], 'Cm': [], 'Bk': [], 'Cf': [], 'Es': [], 'Fm': [], 'Md': [], 'No': [], 'Lr': [],
      'Rf': [], 'Db': [], 'Sg': [], 'Bh': [], 'Hs': [], 'Mt': [], 'Ds': [], 'Rg': [], 'Cn': [], 'Nh': [], 'Fl': [], 'Mc': [], 'Lv': [], 'Ts': [], 'Og': []}
 
+typical_bond_orders = np.array([0, 1, 1.5, 2, 3, 4])
 
 class Bonds:
     """
@@ -56,7 +61,9 @@ class Bonds:
         Detects double bonds in the moleculear graph based on the average bond orders. 
     """    
 
-    def __init__(self, n_atoms, atoms, graph, summed_coordination_number) -> None:
+    def __init__(self,path, n_atoms, atoms, graph, summed_coordination_number, gfn_version=0) -> None:
+        
+        self.file_path = path
 
         self._n_atoms = n_atoms
 
@@ -66,12 +73,96 @@ class Bonds:
 
         self.summed_coordination_number = summed_coordination_number
 
-        self.bond_order = self.average_bond_order()
+        self.gfn = gfn_version
 
-        self.double_bonds = self.detect_double_bonds()
+        xtb_success = self.xtb_bond_orders()
 
-        self.triple_bonds = self.detect_triple_bonds()
-    
+        if xtb_success == False:
+
+            self.bond_order = self.average_bond_order()
+
+            self.double_bonds = self.detect_double_bonds()
+
+            self.triple_bonds = self.detect_triple_bonds()
+
+
+    def xtb_bond_orders(self):
+
+        tmp_dir = ".tmp."+self.file_path.replace(".xyz","")
+
+        cur_dir = os.getcwd()
+
+        path_tmp_dir = os.path.join(cur_dir, tmp_dir)
+
+        if os.path.isdir(path_tmp_dir):
+
+            shutil.rmtree(path_tmp_dir)
+ 
+        os.mkdir(path_tmp_dir)
+
+        os.chdir(path_tmp_dir)
+        
+        proc = subprocess.Popen(["xtb", os.path.join(cur_dir, self.file_path), f"--gfn{self.gfn}", "--wbo"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+        try:
+
+            proc.communicate(timeout=60)
+
+        except subprocess.TimeoutExpired:
+
+            proc.kill()
+
+            proc.communicate()
+
+        os.chdir(cur_dir)
+
+        if proc.returncode != 0:
+
+            print(FailedGFNCalculation(self.file_path))
+
+            shutil.rmtree(path_tmp_dir)
+
+            return False
+
+        try:
+
+            with open(os.path.join(path_tmp_dir, "wbo"), "r") as file:
+
+                wbo_file = file.readlines()
+
+        except FileNotFoundError:
+
+            return False
+
+        pre_wbo = [[x for x in line.replace("\n","").split(" ") if x != ""] for line in wbo_file]
+
+        double_bonds = []
+
+        triple_bonds = []
+
+        for bond in pre_wbo:
+
+            i = (np.abs(typical_bond_orders - float(bond[2]))).argmin()
+
+            bond_order = typical_bond_orders[i]
+
+            if (bond_order == 1.5) | (bond_order == 2.0) :
+
+                double_bonds.append([int(bond[0])-1,int(bond[1])-1])
+
+            if (bond_order == 3.0):
+
+                triple_bonds.append([int(bond[0])-1, int(bond[1])-1])
+
+        self.double_bonds = double_bonds
+
+        self.triple_bonds = triple_bonds
+
+        shutil.rmtree(path_tmp_dir)
+
+        return True
+
+
     def average_bond_order(self) -> np.ndarray:
         """
         Calculates average bond order for each atom based on valence and coordination number.
@@ -114,7 +205,7 @@ class Bonds:
 
                     if valency_i == summed_cn_i:
 
-                        print(UnusualValence(i, self._atoms[i], valency_i), file=sys.stderr)
+                        print(UnusualValence(self.file_path, i, self._atoms[i], valency_i), file=sys.stderr)
 
             if summed_cn_i != 0:
                 

@@ -8,7 +8,7 @@ from coordinates.vector import Vector
 from coordinates.xyz import Geometry_in_XYZ
 from molecules.molecular_graph import MolecularGraph
 from molecules.bonds import Bonds
-import pickle
+from barcodes.prioritisation.mass_spheres import MassSpheres
 
 # Nuclear charge Z for each element
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -61,7 +61,7 @@ class Molecule:
           
     """
 
-    def __init__(self, geometry: np.ndarray, atoms: np.ndarray, n_atoms: int, verbose: False) -> None:
+    def __init__(self, path: str, geometry: np.ndarray, atoms: np.ndarray, n_atoms: int, gfn_version:int, verbose: False) -> None:
         """
         Constructs all the necassary attributes for the molecule object. 
 
@@ -71,6 +71,9 @@ class Molecule:
             n_atoms (int): number of atoms in the molecule
             Detect_Rings_and_Double_Bonds (bool, optional): If true, ring and double bonds in molecule are automatically detected. Defaults to False.
         """
+
+        self.file_path = path
+
         self.geometry = geometry
 
         self.atoms = atoms
@@ -90,18 +93,18 @@ class Molecule:
         self.graph = MolGraph.graph
 
         self.rings = MolGraph.detect_rings()
-
+        
         self.distances = MolGraph.distance_matrix
 
-        Bonds_in_Molecule = Bonds(self.n_atoms, self.atoms, self.graph, self.summed_coordination_number)
-
-        self.average_bond_order = Bonds_in_Molecule.bond_order
+        Bonds_in_Molecule = Bonds(self.file_path, self.n_atoms, self.atoms, self.graph, self.summed_coordination_number, gfn_version)
 
         self.double_bonds = Bonds_in_Molecule.double_bonds
 
         self.triple_bonds = Bonds_in_Molecule.triple_bonds
 
         self.geometry_classes = [self.detect_geometry(i) for i in range(self.n_atoms)]
+
+        self.priorities = MassSpheres(atoms, n_atoms, self.cn_matrix, self.distances, self.double_bonds, self.triple_bonds).rank
 
         if verbose:
 

@@ -1,5 +1,3 @@
-from molecules.molecule import Molecule
-from molecules.molecular_graph import MolecularGraph
 from scipy.stats import rankdata
 from barcodes.prioritisation.rank import Rank
 import numpy as np
@@ -30,23 +28,19 @@ atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 'Li': 6.941, 'Be':
 
 class MassSpheres:
 
-    def __init__(self, molecule: Molecule, center_atoms: list, adjacent_atoms: list):
+    def __init__(self, atoms, n_atoms, cn_matrix,distance_matrix, double_bonds, triple_bonds):
 
-        self._molecule = molecule
+        self.atoms = atoms
 
-        self._center_atoms = center_atoms
+        self.n_atoms = n_atoms
 
-        self._adjacent_atoms = adjacent_atoms
+        self.cn_matrix = cn_matrix
 
-        cn_matrix_wo_center_atoms = self._molecule.cn_matrix.copy()
+        self.distance_matrix = distance_matrix
 
-        for i in center_atoms:
+        self.double_bonds = double_bonds
 
-            cn_matrix_wo_center_atoms[i] = 0
-
-            cn_matrix_wo_center_atoms[:,i] = 0
-
-        self._distance_matrix = MolecularGraph(cn_matrix_wo_center_atoms).distance_matrix
+        self.triple_bonds = triple_bonds
 
         self.mass_spheres = self.mass_spheres()
 
@@ -57,14 +51,14 @@ class MassSpheres:
 
     def atomic_spheres(self, j:int):
 
-        distances = self._distance_matrix[j]
+        distances = self.distance_matrix[j]
 
-        spheres = [[i for i in range(self._molecule.n_atoms) if distances[i] == value]
+        spheres = [[i for i in range(self.n_atoms) if distances[i] == value]
                               for value in np.unique(distances) if value != 9999999]
 
         for i in range(len(spheres)-1):
 
-            for double_bond in self._molecule.double_bonds:
+            for double_bond in self.double_bonds:
 
                 if ((double_bond[0] in spheres[i]) & (double_bond[1] in spheres[i+1])):
 
@@ -74,7 +68,7 @@ class MassSpheres:
 
                     spheres[i+1].append(double_bond[0])
 
-            for triple_bond in self._molecule.triple_bonds:
+            for triple_bond in self.triple_bonds:
 
                 if ((triple_bond[0] in spheres[i]) & (triple_bond[1] in spheres[i+1])):
 
@@ -104,12 +98,12 @@ class MassSpheres:
 
             max_number_of_sphere_atoms = 0
 
-            for j in range(len(self._adjacent_atoms)):
+            for j in range(self.n_atoms):
 
                 max_number_of_sphere_atoms = max(
                     max_number_of_sphere_atoms, len(mass_spheres_of_bonded_atoms[j][n]))
 
-            for j in range(len(self._adjacent_atoms)):
+            for j in range(self.n_atoms):
 
                 new_sphere = mass_spheres_of_bonded_atoms[j][n] + [0] * (
                     max_number_of_sphere_atoms - len(mass_spheres_of_bonded_atoms[j][n]))
@@ -118,7 +112,7 @@ class MassSpheres:
 
         final_mass_spheres = []
 
-        for j in range(len(self._adjacent_atoms)):
+        for j in range(self.n_atoms):
 
             final_mass_spheres.append(
                 [atom for sphere in mass_spheres_of_bonded_atoms[j] for atom in sphere])
@@ -130,11 +124,11 @@ class MassSpheres:
 
         all_mass_spheres = []
 
-        for j in self._adjacent_atoms:
+        for j in range(self.n_atoms):
 
             atomic_spheres = self.atomic_spheres(j)
 
-            mass_spheres_unsorted = [[atomic_masses[self._molecule.atoms[k]] for k in sphere] for sphere in atomic_spheres]
+            mass_spheres_unsorted = [[atomic_masses[self.atoms[k]] for k in sphere] for sphere in atomic_spheres]
 
             mass_spheres = [sorted(sphere, reverse=True) for sphere in mass_spheres_unsorted]
 

@@ -2,6 +2,7 @@ from molecules.molecule import Molecule
 from barcodes.prioritisation.mass_spheres import MassSpheres
 import numpy as np
 from coordinates.vector import Vector
+from scipy.stats import rankdata
 
 # Nuclear charge Z for each element
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -36,8 +37,6 @@ class Double_Bond:
 
             if (self._isomer.atom_in_ring(double_bond[0]) == False) | (self._isomer.atom_in_ring(double_bond[1]) == False):
 
-            #if self._isomer.all_atoms_in_same_ring(double_bond) == False:
-
                 G = self.cis_trans_isomer(double_bond)
 
                 if G != 0:
@@ -65,8 +64,11 @@ class Double_Bond:
 
             if len(ith_adjacent_atoms) > 0:
 
-                ith_rank = MassSpheres(self._isomer, bond, ith_adjacent_atoms).rank
+                ith_pre_rank = self._isomer.priorities[ith_adjacent_atoms]
 
+                ith_rank = rankdata(ith_pre_rank, method="min", axis=0)
+
+        
             else:
 
                 return 0
@@ -81,7 +83,9 @@ class Double_Bond:
 
             if len(jth_adjacent_atoms) > 0:
 
-                jth_rank = MassSpheres(self._isomer, bond, jth_adjacent_atoms).rank
+                jth_pre_rank = self._isomer.priorities[jth_adjacent_atoms]
+
+                jth_rank = rankdata(jth_pre_rank, method="min", axis=0)
 
             else:
 

@@ -1,4 +1,4 @@
-#!/Users/nilsvanstaalduinen//molbar/venv/bin/python3.9
+#!/Users/nilsvanstaalduinen/molbar/venv/bin/python3
 # -*- coding: utf-8 -*-
 
 import sys
@@ -15,14 +15,20 @@ def get_molbar(coord, arguments):
     if arguments.time | arguments.debug:
 
         start = time.time()
+
+    if arguments.gfn:
  
-    barcode =  Barcode(coord, verbose=arguments.debug)
-    
+        barcode =  Barcode(coord, gfn_version=arguments.gfn, verbose=arguments.debug)
+
+    else:
+
+        barcode =  Barcode(coord, verbose=arguments.debug)
+
     molbar = barcode.barcode
 
     if (arguments.time == True) | (arguments.debug == True):
 
-        end = time.time()
+        end = time.time() 
 
         duration = round(end-start,4)
 
@@ -68,6 +74,8 @@ def main():
 
     parser.add_argument("-t", "--time", action="store_true", help="print out timings.")
 
+    parser.add_argument("-g", "--gfn", type=int, help="Used gfn version for bond order calculation")
+
     args = parser.parse_args()
 
     if len(args.files) > 2:
@@ -95,7 +103,6 @@ def main():
     elif len(args.files) == 1:
         
         get_molbar(args.files[0], args)
-
 
 
 if __name__ == '__main__':
