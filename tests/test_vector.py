@@ -1,5 +1,4 @@
-import os
-from molbar.geometrical_object.vector import Vector
+from molbar.coordinates.vector import Vector
 import numpy as np
 
 def test_do_nothing():

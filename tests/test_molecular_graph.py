@@ -13,7 +13,7 @@ def test_atom_in_ring():
 
     n_atoms, coordinates, atoms = XYZ(file).read_file()
 
-    Mol = Molecule(coordinates, atoms, n_atoms)
+    Mol = Molecule(file, coordinates, atoms, n_atoms)
 
     Graph = MolecularGraph(Mol.cn_matrix)
 
@@ -21,14 +21,14 @@ def test_atom_in_ring():
 
     assert len(rings) == 2, " Rings are incorrectly identified."
 
-    file = os.path.join(os.getcwd(),"tests/molecules/chirality/troeger.xyz")
+    file = os.path.join(os.getcwd(),"tests/molecules/troeger.xyz")
 
     n_atoms, coordinates, atoms = XYZ(file).read_file()
 
-    Mol2 = Molecule(coordinates, atoms, n_atoms)
+    Mol2 = Molecule(file, coordinates, atoms, n_atoms)
 
     Graph2 = MolecularGraph(Mol2.cn_matrix)
 
     rings2 = Graph2.detect_rings()
 
-    assert len(rings2) == 1, " Ring is incorrectly identified."
+    assert len(rings2) == 4, " Ring is incorrectly identified."

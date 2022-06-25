@@ -1,0 +1,147 @@
+from scipy.stats import rankdata
+from molbar.barcodes.prioritisation.rank import Rank
+import numpy as np
+
+atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 'Li': 6.941, 'Be': 9.012,
+                 'B': 10.811, 'C': 12.011, 'N': 14.007, 'O': 15.999,
+                 'F': 18.998, 'Ne': 20.180, 'Na': 22.990, 'Mg': 24.305,
+                 'Al': 26.982, 'Si': 28.086, 'P': 30.974, 'S': 32.066,
+                 'Cl': 35.453, 'Ar': 39.948, 'K': 39.098, 'Ca': 40.078,
+                 'Sc': 44.956, 'Ti': 47.867, 'V': 50.942, 'Cr': 51.996,
+                 'Mn': 54.938, 'Fe': 55.845, 'Co': 58.933, 'Ni': 58.693,
+                 'Cu': 63.546, 'Zn': 65.38, 'Ga': 69.723, 'Ge': 72.631,
+                 'As': 74.922, 'Se': 78.971, 'Br': 79.904, 'Kr': 84.798,
+                 'Rb': 84.468, 'Sr': 87.62, 'Y': 88.906, 'Zr': 91.224,
+                 'Nb': 92.906, 'Mo': 95.95, 'Tc': 98.907, 'Ru': 101.07,
+                 'Rh': 102.906, 'Pd': 106.42, 'Ag': 107.868, 'Cd': 112.414,
+                 'In': 114.818, 'Sn': 118.711, 'Sb': 121.760, 'Te': 126.7,
+                 'I': 126.904, 'Xe': 131.294, 'Cs': 132.905, 'Ba': 137.328,
+                 'La': 138.905, 'Ce': 140.116, 'Pr': 140.908, 'Nd': 144.243,
+                 'Pm': 144.913, 'Sm': 150.36, 'Eu': 151.964, 'Gd': 157.25,
+                 'Tb': 158.925, 'Dy': 162.500, 'Ho': 164.930, 'Er': 167.259,
+                 'Tm': 168.934, 'Yb': 173.055, 'Lu': 174.967, 'Hf': 178.49,
+                 'Ta': 180.948, 'W': 183.84, 'Re': 186.207, 'Os': 190.23,
+                 'Ir': 192.217, 'Pt': 195.085, 'Au': 196.967, 'Hg': 200.592,
+                 'Tl': 204.383, 'Pb': 207.2, 'Bi': 208.980, 'Po': 208.982,
+                 'At': 209.987, 'Rn': 222.081, 'Fr': 223.020, 'Ra': 226.025,
+                 'Ac': 227.028, 'Th': 232.038, 'Pa': 231.036, 'U': 238.029, }
+
+class MassSpheres:
+
+    def __init__(self, atoms, n_atoms, cn_matrix,distance_matrix, double_bonds, triple_bonds):
+
+        self.atoms = atoms
+
+        self.n_atoms = n_atoms
+
+        self.cn_matrix = cn_matrix
+
+        self.distance_matrix = distance_matrix
+
+        self.double_bonds = double_bonds
+
+        self.triple_bonds = triple_bonds
+
+        self.mass_spheres = self.mass_spheres()
+
+        ranks_of_spheres = np.array(
+            rankdata(self.mass_spheres, method="min", axis=0))
+
+        self.rank = Rank(ranks_of_spheres).rank
+
+    def atomic_spheres(self, j:int):
+
+        distances = self.distance_matrix[j]
+
+        spheres = [[i for i in range(self.n_atoms) if distances[i] == value]
+                              for value in np.unique(distances) if value != 9999999]
+
+        for i in range(len(spheres)-1):
+
+            for double_bond in self.double_bonds:
+
+                if ((double_bond[0] in spheres[i]) & (double_bond[1] in spheres[i+1])):
+
+                    spheres[i+1].append(double_bond[1])
+                    
+                if ((double_bond[1] in spheres[i]) & (double_bond[0] in spheres[i+1])):
+
+                    spheres[i+1].append(double_bond[0])
+
+            for triple_bond in self.triple_bonds:
+
+                if ((triple_bond[0] in spheres[i]) & (triple_bond[1] in spheres[i+1])):
+
+                    spheres[i+1] += 2 * [triple_bond[1]]
+                    
+                if ((triple_bond[1] in spheres[i]) & (triple_bond[0] in spheres[i+1])):
+
+                    spheres[i+1] += 2 * [triple_bond[0]]
+                
+        return spheres
+
+
+
+    def same_size_mass_spheres(self, mass_spheres_of_bonded_atoms):
+
+        max_number_of_spheres = 0
+
+        for spheres in mass_spheres_of_bonded_atoms:
+
+            max_number_of_spheres = max(max_number_of_spheres, len(spheres))
+
+        for spheres in mass_spheres_of_bonded_atoms:
+
+            spheres += [[0]] * (max_number_of_spheres - len(spheres))
+
+        for n in range(max_number_of_spheres):
+
+            max_number_of_sphere_atoms = 0
+
+            for j in range(self.n_atoms):
+
+                max_number_of_sphere_atoms = max(
+                    max_number_of_sphere_atoms, len(mass_spheres_of_bonded_atoms[j][n]))
+
+            for j in range(self.n_atoms):
+
+                new_sphere = mass_spheres_of_bonded_atoms[j][n] + [0] * (
+                    max_number_of_sphere_atoms - len(mass_spheres_of_bonded_atoms[j][n]))
+
+                mass_spheres_of_bonded_atoms[j][n] = new_sphere
+
+        final_mass_spheres = []
+
+        for j in range(self.n_atoms):
+
+            final_mass_spheres.append(
+                [atom for sphere in mass_spheres_of_bonded_atoms[j] for atom in sphere])
+ 
+
+        return final_mass_spheres
+
+    def mass_spheres(self) -> np.ndarray:
+
+        all_mass_spheres = []
+
+        for j in range(self.n_atoms):
+
+            atomic_spheres = self.atomic_spheres(j)
+
+            mass_spheres_unsorted = [[atomic_masses[self.atoms[k]] for k in sphere] for sphere in atomic_spheres]
+
+            mass_spheres = [sorted(sphere, reverse=True) for sphere in mass_spheres_unsorted]
+
+            #if j == 21:
+            #    print(j, "____________")
+            #    print(mass_spheres)
+            #if j == 9:
+            #    print(j, "________")
+            #    print(mass_spheres)  
+
+            all_mass_spheres.append(mass_spheres)
+
+        return self.same_size_mass_spheres(all_mass_spheres)
+
+
+

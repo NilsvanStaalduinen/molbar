@@ -12,7 +12,7 @@ def test_atom_in_ring():
 
     n_atoms, coordinates, atoms = XYZ(file).read_file()
 
-    Mol = Molecule(coordinates, atoms, n_atoms)
+    Mol = Molecule(file, coordinates, atoms, n_atoms)
 
     for i in range(n_atoms):
 
@@ -30,15 +30,11 @@ def test_atom_in_specific_ring():
 
     n_atoms, coordinates, atoms = XYZ(file).read_file()
 
-    Mol = Molecule(coordinates, atoms, n_atoms)
+    Mol = Molecule(file, coordinates, atoms, n_atoms)
 
-    for i in [3, 4]:
-
-        assert Mol.atom_in_specific_ring(8, i) == True, f"{8} of imidacloprid.xyz is incorrectly not recognised as part of the same ring as {i}."
+    assert Mol.atom_in_specific_ring(8, [3, 11, 4, 9, 8]) == True, f"{8} of imidacloprid.xyz is incorrectly not recognised as part of the same ring as [3, 11, 4, 9, 8]."
     
-    for i in [13, 14]:
-
-        assert Mol.atom_in_specific_ring(8, i) == False, f"{8} of imidacloprid.xyz is incorrectly recognised as part of the same ring as {i}."
+    assert Mol.atom_in_specific_ring(8, [6, 16, 15, 13, 12, 14]) == False, f"{8} of imidacloprid.xyz is incorrectly recognised as part of the same ring as [6, 16, 15, 13, 12, 14]."
     
 
 def test_detect_geometry():
@@ -47,7 +43,7 @@ def test_detect_geometry():
 
     n_atoms, coordinates, atoms = XYZ(file).read_file()
 
-    Mol = Molecule(coordinates, atoms, n_atoms)
+    Mol = Molecule(file, coordinates, atoms, n_atoms)
 
     classes = ['linear_cn1', 'linear_cn1', 'linear_cn1', 'trigonal_planar', 'trigonal_planar', 'bent', 'bent', 'trigonal_planar', 'tetrahedral', 'tetrahedral', 'tetrahedral', 'trigonal_planar', 'trigonal_planar', 'trigonal_planar', 'trigonal_planar', 'trigonal_planar', 'trigonal_planar', 'linear_cn1', 'linear_cn1', 'linear_cn1', 'linear_cn1', 'linear_cn1', 'linear_cn1', 'linear_cn1', 'linear_cn1', 'linear_cn1', 'linear_cn1']
     

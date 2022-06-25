@@ -1,14 +1,16 @@
+import glob
 import os
 from molbar.molecules.coordination_numbers import Coordination
 from molbar.molecules.xyzfile import XYZ
 import numpy as np
+from molbar.barcode import Barcode
 
 def test_do_nothing():
     pass
 
 def test_h2_coordination():
 
-    file = os.path.join(os.getcwd(),"tests/molecules/coordination_number/h2.xyz")
+    file = os.path.join(os.getcwd(),"tests/molecules/h2.xyz")
 
     _, coordinates, atoms = XYZ(file).read_file()
 
@@ -18,15 +20,15 @@ def test_h2_coordination():
 
         if r < 0.75:
 
-            assert Coordination(coordinates, atoms).coordination(0,1) == 1, "Faulty coordination detection in varying bond length in H-H." 
+            assert Coordination(coordinates, atoms).coordination(0,1) == 1, f"Faulty coordination detection in varying bond length in H-H. (Incorrectly found no bond at r={r})" 
 
         else: 
             
-            assert Coordination(coordinates, atoms).coordination(0,1) == 0, "Faulty coordination detection in varying bond length in H-H." 
+            assert Coordination(coordinates, atoms).coordination(0,1) == 0, f"Faulty coordination detection in varying bond length in H-H. (Incorrectly found bond at r={r})" 
 
 def test_c2_coordination():
 
-    file = os.path.join(os.getcwd(),"tests/molecules/coordination_number/c2.xyz")
+    file = os.path.join(os.getcwd(),"tests/molecules/c2.xyz")
 
     _, coordinates, atoms = XYZ(file).read_file()
 
@@ -44,7 +46,7 @@ def test_c2_coordination():
 
 def test_cp_coordination():
 
-    file = os.path.join(os.getcwd(),"tests/molecules/coordination_number/cp.xyz")
+    file = os.path.join(os.getcwd(),"tests/molecules/cp.xyz")
 
     _, coordinates, atoms = XYZ(file).read_file()
 
@@ -63,12 +65,12 @@ def test_cp_coordination():
 
 def test_cn_matrix():
 
-    with open(os.path.join(os.getcwd(),f"tests/molecules/coordination_number/cn_matrix.npy"), 'rb') as f:
+    with open(os.path.join(os.getcwd(),f"tests/molecules/cn_matrix.npy"), 'rb') as f:
         cn_matrix = np.load(f)
 
-    for i in range(0,1):
+    for i in range(600,601):
 
-        file = os.path.join(os.getcwd(),f"tests/molecules/coordination_number/{i:03}.xyz")
+        file = os.path.join(os.getcwd(),f"tests/molecules/conformer_space/{i:03}.xyz")
 
         _, coordinates, atoms = XYZ(file).read_file()
 
@@ -76,3 +78,12 @@ def test_cn_matrix():
         
 
 
+def test_md_simulation():
+
+    path_to_files = os.path.join(os.getcwd(),f"tests/molecules/conformer_space")
+
+    reference = Barcode(path=os.path.join(path_to_files, "000.xyz"), gfn_version=1).molbar()
+
+    #for file in glob.glob(os.path.join(path_to_files, "*.xyz")):
+
+        #assert Barcode(path=file,gfn_version=1).molbar() == reference, f"Change of MolBar in conformational space for file {file}."
