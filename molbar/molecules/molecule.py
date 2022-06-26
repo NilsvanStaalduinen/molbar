@@ -36,29 +36,33 @@ atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003,
 
 
 class Molecule:
-    
+
     """
-    A class to represent molecule containing all important attributes of a molecule like geometry, 
+    A class to represent a molecule containing all important molecular attributes like geometry, 
     atoms or its represenation as a graph, for example.
 
     Args:
+            file_path (str): path to file containing cartesian coordinates (.xyz file type)
             geometry (np.ndarray): cartesian coordinates of the molecule
             atoms (np.ndarray): chemical elements of the atoms in the molecule
             n_atoms (int): number of atoms in the molecule
             masses (np.ndarray): atomic masses in order of atoms
             atomic_charges (np.ndarray): atomic charges in order of atoms
-            cn_matrix (np.ndarray): matrix representing the bonded atoms, cn_matrix_ij == 1 , if bond between i and j 
-            summed_coordination_number (np.ndarray): summed coordination number for one atom in order of atoms
+            cn_matrix (np.ndarray): adjacency matrix representing bonded atoms, cn_matrix_ij == 1 , if bond between i and j, else 0
+            summed_coordination_number (np.ndarray): summed coordination number for each atom in order of atoms
             graph (dict): graph representing the molecule
-            ring (list): list of list, representing a ring and the atoms in that ring with their indices.
+            rings (list): list of list, representing a ring and the atoms in that ring with their indices.
             distances (np.ndarray): distance matrix representing the graph distance between two atoms, distance_matrix_ij == n , if graph distance between i and j is equal to n.
-            bond_order (np.ndarray): averages bond order for one atom in order of atoms
-            double_bonds (np.ndarray): np.ndarray of list containing indices of double bond atoms. 
+            double_bonds (np.ndarray): list of lists containing atomic indices that form a double bond.
+            triple_bonds (np.ndarray): list of lists containing atomic indices that form a triple bond.
+            geometry_classes (list): list containing the local ideal geometry class of each atom in order of atoms. Determined via SOAP kernel.  
+            priorities (list): atomic priorities for each atom. 
+
     Methods:
-            atom_in_ring(i: int): Checks if ith atom is part of a ring system in the molecule. -> bool
-            atom_in_specific_ring(other_ring_atom: int,atom: int): Checks if atom is part of same ring system as the other_ring_atom. -> bool
-            detect_geometry(): Identifies one the ideal geometries that is most similiar input geomtry with first atom in geometry is the center atom. -> str
-          
+            atom_in_ring(i: int): Checks if ith atom is part of a molecular ring. -> bool
+            atom_in_specific_ring(atom: int, ring: list): Checks if atom is part a specific ring. -> bool
+            detect_geometry(atom: int): Identifies the most resembling ideal local geometry class for one atom. -> str (geometry_class)
+
     """
 
     def __init__(self, path: str, geometry: np.ndarray, atoms: np.ndarray, n_atoms: int, gfn_version=0, verbose=False) -> None:
@@ -84,7 +88,8 @@ class Molecule:
 
         self.atomic_charges = np.array([Z[element] for element in self.atoms])
 
-        self.cn_matrix = Coordination(self.geometry, self.atoms).calculate_coordination_number_matrix()
+        self.cn_matrix = Coordination(
+            self.geometry, self.atoms).calculate_coordination_number_matrix()
 
         self.summed_coordination_number = np.sum(self.cn_matrix, axis=1)
 
@@ -93,41 +98,48 @@ class Molecule:
         self.graph = MolGraph.graph
 
         self.rings = MolGraph.detect_rings()
-        
+
         self.distances = MolGraph.distance_matrix
 
-        Bonds_in_Molecule = Bonds(self.file_path, self.n_atoms, self.atoms, self.graph, self.summed_coordination_number, gfn_version)
+        Bonds_in_Molecule = Bonds(self.file_path, self.n_atoms, self.atoms,
+                                  self.graph, self.summed_coordination_number, gfn_version)
 
         self.double_bonds = Bonds_in_Molecule.double_bonds
 
         self.triple_bonds = Bonds_in_Molecule.triple_bonds
 
-        self.geometry_classes = [self.detect_geometry(i) for i in range(self.n_atoms)]
+        self.geometry_classes = [self.detect_geometry(
+            i) for i in range(self.n_atoms)]
 
-        self.priorities = MassSpheres(atoms, n_atoms, self.cn_matrix, self.distances, self.double_bonds, self.triple_bonds).rank
+        self.priorities = MassSpheres(
+            atoms, n_atoms, self.cn_matrix, self.distances, self.double_bonds, self.triple_bonds).rank
 
         if verbose:
 
-            debug_double_bonds = {i+1: ",".join([str(atom+1) for atom in self.double_bonds[i]]) for i in range(len(self.double_bonds))}
+            debug_double_bonds = {
+                i+1: ",".join([str(atom+1) for atom in self.double_bonds[i]]) for i in range(len(self.double_bonds))}
 
-            debug_triple_bonds = {i+1: ",".join([str(atom+1) for atom in self.triple_bonds[i]]) for i in range(len(self.triple_bonds))}
+            debug_triple_bonds = {
+                i+1: ",".join([str(atom+1) for atom in self.triple_bonds[i]]) for i in range(len(self.triple_bonds))}
 
-            debug_rings = {i+1: ",".join([str(atom+1) for atom in self.rings[i]]) for i in range(len(self.rings))}
+            debug_rings = {i+1: ",".join([str(atom+1) for atom in self.rings[i]])
+                           for i in range(len(self.rings))}
 
-            debug_graph = {i+1: ",".join([str(atom+1) for atom in self.graph[i]]) for i in range(self.n_atoms)}
-        
-            self.debug = {"graph": debug_graph, "double_bonds": debug_double_bonds, "triple_bonds": debug_triple_bonds, "rings": debug_rings}
+            debug_graph = {
+                i+1: ",".join([str(atom+1) for atom in self.graph[i]]) for i in range(self.n_atoms)}
+
+            self.debug = {"graph": debug_graph, "double_bonds": debug_double_bonds,
+                          "triple_bonds": debug_triple_bonds, "rings": debug_rings}
 
     def atom_in_ring(self,  atom: int) -> bool:
         """
-        Checks if atom is part of same ring system  as the other_ring_atom.
+        Checks if ith atom is part of a molecular ring
 
         Args:
-            other_ring_atom (int): atomic index of atom that is in ring
-            i (int): atomic indices
+            atom (int): atomic index.
 
         Returns:
-            bool:  if atom part of ring system function returns True else False, bool
+            bool: if atom part of a ring, returns True else False, bool
         """
 
         for ring in self.rings:
@@ -138,23 +150,23 @@ class Molecule:
 
         return False
 
-    def atom_in_specific_ring(self, atom: int, ring: int) -> bool:
+    def atom_in_specific_ring(self, atom: int, ring: list) -> bool:
         """
-        Checks if atom is part of same ring system  as the other_ring_atom.
+        Checks if atom is part of a specific ring system.
 
         Args:
-            other_ring_atom (int): atomic index of atom that is in ring
-            i (int): atomic indices
+            atom (int): atomic index 
+            ring (list): list of atomic indices forming a ring
 
         Returns:
-            bool:  if atom part of ring system function returns True else False, bool
+            bool:  if atom part of this specific ring, returns True else False, bool
 
         """
 
         if atom in ring:
 
             return True
-        
+
         else:
 
             return False
@@ -169,26 +181,26 @@ class Molecule:
 
         return False
 
-    def detect_geometry(self, i) -> str:
+    def detect_geometry(self, atom:int) -> str:
         """
-        Identifies one the ideal geometry classes that is most similiar input geomtry with first atom in geometry is the center atom.
+         Identifies the most resembling ideal local geometry class for one atom.
 
         Returns:
-            str: name for the best fitted geometry
+            str: most resembling ideal local geometry class
         """
 
-        neighbours = self.graph[i]
+        neighbours = self.graph[atom]
 
-        if len(neighbours) != 0: 
+        if len(neighbours) != 0:
 
-            local_atoms = np.concatenate(([i], neighbours))
+            local_atoms = np.concatenate(([atom], neighbours))
 
             local_geometry = self.geometry[local_atoms]
 
             local_atoms = self.atoms[local_atoms]
 
             soap_desc = SOAP(species=["C", "H"], rcut=2,
-                            nmax=5, lmax=4, crossover=False)
+                             nmax=5, lmax=4, crossover=False)
 
             with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'soap_ideal_geometry.json')) as json_file:
 
@@ -214,5 +226,3 @@ class Molecule:
 
         else:
             return "dot"
-
-    
