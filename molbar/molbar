@@ -3,38 +3,47 @@
 
 import sys
 from joblib import Parallel, delayed
-from barcode import Barcode
 import sys
 import time
 import json
 import argparse
 from tqdm import tqdm
+from barcode import Barcode
 
-def get_molbar(coord, arguments):
+
+def molbar(file_path: str, arguments: argparse.Namespace) -> None:
+    """
+    Collects and processes arguments for MolBar generation. Calls MolBar. 
+
+    Args:
+        file_path (str): path to file containing cartesian coordinates for the molecule (.xyz file-type)
+        arguments (argparse.Namespace): parsed command-line arguments 
+    """    
 
     if arguments.time | arguments.debug:
 
         start = time.time()
 
     if arguments.gfn:
- 
-        barcode =  Barcode(coord, gfn_version=arguments.gfn, verbose=arguments.debug)
+
+        barcode = Barcode(file_path, gfn_version=arguments.gfn,
+                          verbose=arguments.debug)
 
     else:
 
-        barcode =  Barcode(coord, verbose=arguments.debug)
+        barcode = Barcode(file_path, verbose=arguments.debug)
 
     molbar = barcode.molbar()
 
-    if (arguments.time == True) | (arguments.debug == True):
+    if arguments.time | arguments.debug:
 
-        end = time.time() 
+        end = time.time()
 
-        duration = round(end-start,4)
+        duration = round(end-start, 4)
 
     if arguments.debug:
 
-        debug_json = coord.replace(".xyz", ".debug.json")
+        debug_json = file_path.replace(".xyz", ".debug.json")
 
         debug = barcode.debug
 
@@ -44,13 +53,13 @@ def get_molbar(coord, arguments):
 
             json.dump(debug, debug_file, indent=8)
 
-    if (arguments.time == True) & (arguments.debug == False):
+    if (arguments.time) & (arguments.debug == False):
 
         print("Timing [s]: " + str(duration), file=sys.stderr)
 
     if arguments.omb:
 
-        output = coord.replace(".xyz", ".mb")
+        output = file_path.replace(".xyz", ".mb")
 
         with open(output, 'w') as output_file:
 
@@ -66,43 +75,46 @@ def main():
 
     parser.add_argument("files", type=str,  nargs='+', help=".xyz-file(s)")
 
-    parser.add_argument("-d", "--debug", action="store_true", help="Increase output verbosity for debugging")
+    parser.add_argument("-d", "--debug", action="store_true",
+                        help="Increase output verbosity for debugging")
 
-    parser.add_argument("-T", "--threads", type=int, help="set number of threads")
+    parser.add_argument("-T", "--threads", type=int,
+                        help="set number of threads")
 
-    parser.add_argument("-omb", "--omb", action="store_true", help="saving MolBar to .mb file")
+    parser.add_argument("-omb", "--omb", action="store_true",
+                        help="saving MolBar to .mb file")
 
-    parser.add_argument("-t", "--time", action="store_true", help="print out timings.")
+    parser.add_argument("-t", "--time", action="store_true",
+                        help="print out timings.")
 
-    parser.add_argument("-g", "--gfn", type=int, help="Used gfn version for bond order calculation")
+    parser.add_argument("-g", "--gfn", type=int,
+                        help="Used gfn version for bond order calculation")
 
     args = parser.parse_args()
+
+    if args.threads:
+
+        threads = args.threads
+
+    else:
+
+        threads = 4
 
     if len(args.files) > 2:
 
         if args.omb:
-        
-            if args.threads:
 
-                Parallel(n_jobs=args.threads)(delayed(get_molbar)(file, args) for file in tqdm(args.files, file=sys.stdout))
-
-            else:
-
-                Parallel(n_jobs=4)(delayed(get_molbar)(file, args) for file in tqdm(args.files, file=sys.stdout))
+            Parallel(n_jobs=threads)(delayed(molbar)(file, args)
+                                     for file in tqdm(args.files, file=sys.stdout))
 
         else:
 
-            if args.threads:
-
-                Parallel(n_jobs=args.threads)(delayed(get_molbar)(file, args) for file in args.files)
-
-            else:
-
-                Parallel(n_jobs=4)(delayed(get_molbar)(file, args) for file in args.files)
+            Parallel(n_jobs=threads)(delayed(molbar)(file, args)
+                                     for file in args.files)
 
     elif len(args.files) == 1:
-        
-        get_molbar(args.files[0], args)
+
+        molbar(args.files[0], args)
 
 
 if __name__ == '__main__':
