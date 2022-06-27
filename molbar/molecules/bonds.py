@@ -64,6 +64,8 @@ class Bonds:
     """    
 
     def __init__(self,path, n_atoms, atoms, graph, summed_coordination_number, gfn_version=0) -> None:
+
+        xtb_success = False
         
         self.file_path = path
 
