@@ -1,10 +1,10 @@
 import numpy as np
-from exceptions.error import UnusualValence
+from molbar.exceptions.error import UnusualValence
 import sys
 import os
 import subprocess
 import shutil
-from exceptions.error import FailedGFNCalculation
+from molbar.exceptions.error import FailedGFNCalculation
 
 db_average_bond_orders = {'X': [], 'H': [], 'D': [], 'He': [],
      'Li': [], 'Be': [], 'B': [1.50], 'C': [1.33, 2.00], 'N': [1.50], 'O': [2.00], 'F': [], 'Ne': [],

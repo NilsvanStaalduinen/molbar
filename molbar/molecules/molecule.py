@@ -3,12 +3,12 @@ import numpy as np
 import json
 from ase import Atoms
 from dscribe.descriptors import SOAP
-from molecules.coordination_numbers import Coordination
-from coordinates.vector import Vector
-from coordinates.xyz import Geometry_in_XYZ
-from molecules.molecular_graph import MolecularGraph
-from molecules.bonds import Bonds
-from barcodes.prioritisation.mass_spheres import MassSpheres
+from molbar.molecules.coordination_numbers import Coordination
+from molbar.coordinates.vector import Vector
+from molbar.coordinates.xyz import Geometry_in_XYZ
+from molbar.molecules.molecular_graph import MolecularGraph
+from molbar.molecules.bonds import Bonds
+from molbar.barcodes.prioritisation.mass_spheres import MassSpheres
 
 # Nuclear charge Z for each element
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,

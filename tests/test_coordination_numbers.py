@@ -1,9 +1,10 @@
-import glob
 import os
 from molbar.molecules.coordination_numbers import Coordination
 from molbar.molecules.xyzfile import XYZ
 import numpy as np
 from molbar.barcode import Barcode
+import glob
+from joblib import Parallel, delayed
 
 def test_do_nothing():
     pass
@@ -77,6 +78,12 @@ def test_cn_matrix():
         np.testing.assert_array_equal(Coordination(coordinates, atoms).calculate_coordination_number_matrix(), cn_matrix, f"Change in coordination number matrix in {file}.")
         
 
+def get_molbar(path_to_file, ref):
+
+    barcode = Barcode(path_to_file, gfn_version=1).molbar()
+
+    assert barcode == ref, f"Change of MolBar in conformational space for file {path_to_file}."
+
 
 def test_md_simulation():
 
@@ -84,6 +91,6 @@ def test_md_simulation():
 
     reference = Barcode(path=os.path.join(path_to_files, "000.xyz"), gfn_version=1).molbar()
 
-    #for file in glob.glob(os.path.join(path_to_files, "*.xyz")):
+    Parallel(n_jobs=4)(delayed(get_molbar)(file, reference)
+                                     for file in glob.glob(os.path.join(path_to_files, "*.xyz")))
 
-        #assert Barcode(path=file,gfn_version=1).molbar() == reference, f"Change of MolBar in conformational space for file {file}."

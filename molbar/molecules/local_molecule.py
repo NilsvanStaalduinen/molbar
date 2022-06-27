@@ -1,9 +1,9 @@
 import os
 import json
 import numpy as np
-from coordinates.zmatrix import Geometry_in_ZMatrix
-from coordinates.xyz import Geometry_in_XYZ
-from coordinates.vector import Vector
+from molbar.coordinates.zmatrix import Geometry_in_ZMatrix
+from molbar.coordinates.xyz import Geometry_in_XYZ
+from molbar.coordinates.vector import Vector
 
 class Local_Molecule:
     """

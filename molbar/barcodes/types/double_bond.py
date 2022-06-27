@@ -1,7 +1,6 @@
-from molecules.molecule import Molecule
-from barcodes.prioritisation.mass_spheres import MassSpheres
+from molbar.molecules.molecule import Molecule
 import numpy as np
-from coordinates.vector import Vector
+from molbar.coordinates.vector import Vector
 from scipy.stats import rankdata
 
 # Nuclear charge Z for each element
