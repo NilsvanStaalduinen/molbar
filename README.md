@@ -43,7 +43,11 @@ This package provides an implementation of a MolBar as a biunique molecular repr
     ```bash
     deactivate
     ```
+1. To check wether molbar was installed succesfully, run the following command in the molbar directory. 
 
+    ```bash
+    pytest
+    ```
 ### Commandline Usage
 
 Below is one example on how to use the MolBar.

@@ -6,3 +6,4 @@ networkx
 numpy
 scipy
 tqdm
+pytest
