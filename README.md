@@ -10,16 +10,16 @@ This package provides an implementation of a MolBar as a biunique molecular repr
 
     Create Python Virtual Environment in molbar diectory.
     ```bash
-    python3 -m venv /path/to/dir/molbar/venv
+    python3 -m venv venv_molbar
     ```
     To activate the Python Virtual Environment, type
     ```
-    source /path/to/dir/molbar/venv/bin/activate
+    source venv_molbar/bin/activate
     ```
     Now your you are using the Python Virtual Environment.
     Important: You  need to update the shebang in the molbar file. 
     ```bash
-    #!/path/to/dir/molbar/venv/bin/python
+    #!/path/to/dir/molbar/venv_molbar/bin/python
     ```
  
 1.  Install the `MolBar` dependencies.
@@ -31,12 +31,7 @@ This package provides an implementation of a MolBar as a biunique molecular repr
 1.  Edit .bashrc/.zshrc in your home directory and add the following lines (Don't forget to source afterwards):
 
     ```bash
-    export PATH="/path/to/dir/molbar:$PATH"
-    ```
-1.  For your virtual enviroment, add those lines also to the /path/to/venv/bin/activate file
-   
-    ```bash
-    export PYTHONPATH="/path/to/dir/molbar/barcode:$PYTHONPATH"
+    export PATH="/path/to/dir/molbar/molbar:$PATH"
     ```
 
 1.  To deactivate the virtual enviroment and use your system's Python enviroment again.
@@ -53,7 +48,7 @@ The aminoacid L-alanine is given as .xyz-file format.
 For calculating the barcode for L-alanine, simply type
 
 ```bash
-molbar coord.xyz 
+molbar coord.xyz
 
 -34 -14 -11 -3 1 2 2 2 16 24 43 53 85 | 1 |  |
 
