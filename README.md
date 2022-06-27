@@ -12,6 +12,11 @@ This package provides an implementation of a MolBar as a biunique molecular repr
     ```bash
     python3 -m venv venv_molbar
     ```
+    Edit venv_molbar/bin/activate and add the following line:
+
+    ```bash
+    export PYTHONPATH="/path/to/dir/molbar/:$PYTHONPATH"
+    ```
     To activate the Python Virtual Environment, type
     ```
     source venv_molbar/bin/activate
@@ -27,7 +32,6 @@ This package provides an implementation of a MolBar as a biunique molecular repr
     ```bash
     pip3 install -r requirements.txt
     ```
-
 1.  Edit .bashrc/.zshrc in your home directory and add the following lines (Don't forget to source afterwards):
 
     ```bash
