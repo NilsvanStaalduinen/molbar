@@ -1,6 +1,6 @@
-from molbar.molecules.molecule import Molecule
+from molecules.molecule import Molecule
 import numpy as np
-from molbar.coordinates.vector import Vector
+from coordinates.vector import Vector
 from scipy.stats import rankdata
 
 # Nuclear charge Z for each element

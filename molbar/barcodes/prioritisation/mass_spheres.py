@@ -1,5 +1,5 @@
 from scipy.stats import rankdata
-from molbar.barcodes.prioritisation.rank import Rank
+from barcodes.prioritisation.rank import Rank
 import numpy as np
 
 atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 'Li': 6.941, 'Be': 9.012,

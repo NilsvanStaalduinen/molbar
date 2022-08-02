@@ -1,8 +1,8 @@
 
-from molbar.molecules.molecule import Molecule
+from molecules.molecule import Molecule
 import numpy as np
-from molbar.molecules.local_molecule import Local_Molecule
-from molbar.exceptions.error import AtomNotAdjacent
+from molecules.local_molecule import Local_Molecule
+from exceptions.error import AtomNotAdjacent
 from scipy.stats import rankdata
 import sys
 

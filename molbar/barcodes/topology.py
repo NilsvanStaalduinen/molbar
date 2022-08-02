@@ -1,5 +1,5 @@
 import numpy as np
-from molbar.molecules.molecule import Molecule
+from molecules.molecule import Molecule
 
 
 class Topology:
