@@ -58,7 +58,7 @@ class XYZ:
         try:
             n = int(lines[0][0])
 
-            lines_with_cartesian_coordinates = lines[2:]
+            lines_with_cartesian_coordinates = lines[2:n+2]
 
             atoms = np.array([line[0] for line in lines_with_cartesian_coordinates])
 

@@ -220,9 +220,14 @@ class Molecule:
             comparison_to_soaps = {key: Vector(soap, ideal_soap[key]["soap"]).calculate_distance(
             ) for key in ideal_soap if int(len(ideal_soap[key]["geometry"])/3) == len(local_atoms)}
 
-            best_fit = min(comparison_to_soaps, key=comparison_to_soaps.get)
+            if len(comparison_to_soaps) > 0:
 
-            return best_fit.replace(".xyz", "")
+                best_fit = min(comparison_to_soaps, key=comparison_to_soaps.get)
+
+                return best_fit.replace(".xyz", "")
+            
+            else:
+                return "None"
 
         else:
             return "dot"
