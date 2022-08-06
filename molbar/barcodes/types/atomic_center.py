@@ -45,7 +45,7 @@ class Atomic_Center:
 
         adjacent_atoms = self._isomer.graph[i]
 
-        if self._isomer.geometry_classes[i]  not in ["tetrahedral", "trigonal_pyramidal", "epoxide", "seesaw"]:
+        if self._isomer.geometry_classes[i]  not in [ "square_planar", "tetrahedral", "trigonal_pyramidal", "epoxide", "seesaw"]:
 
             return 0
 
@@ -55,9 +55,9 @@ class Atomic_Center:
 
         #rank = MassSpheres(self._isomer, [i], adjacent_atoms).rank
 
-        if len(rank) != len(set(rank)):
+        #if len(rank) != len(set(rank)):
 
-            return 0
+        #    return 0
 
         if (self._isomer.all_atoms_in_same_ring(np.concatenate((adjacent_atoms, [i]))) & (len(adjacent_atoms) == 3)) | ((Z[self._isomer.atoms[i]] <= 10) & (len(adjacent_atoms) == 4)) | (Z[self._isomer.atoms[i]] > 10):
                     

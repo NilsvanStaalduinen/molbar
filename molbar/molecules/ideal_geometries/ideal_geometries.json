@@ -50,9 +50,16 @@
     "angles": [
       90.0,
       180.0,
+      -180,
       -90.0
     ],
-    "dihedral": []
+    "dihedral": [
+      90.0,
+      180.0,
+      0,
+      -180,
+      -90.0
+    ]
   },
   "square_pyramidal": {
     "angles": [

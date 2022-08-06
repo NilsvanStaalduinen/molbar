@@ -4,6 +4,7 @@ import numpy as np
 from coordinates.zmatrix import Geometry_in_ZMatrix
 from coordinates.xyz import Geometry_in_XYZ
 from coordinates.vector import Vector
+from molecules.xyzfile import XYZ
 
 class Local_Molecule:
     """
@@ -34,23 +35,29 @@ class Local_Molecule:
 
         self.atoms = atoms
 
-        self.geometry = self.idealize_geometry(geometry, geometry_class, rank)
+        self.ideal_geometry = self.idealize_geometry(geometry, geometry_class, rank)
 
-        if replace == True:
+        if geometry_class == "square_planar":
 
-            self.geometry = self.geometry[1:]
-
-        if self.n_atoms == 5:
-
-            self.chirality_index = self.chirality_idx4(rank)
-
-        elif self.n_atoms == 4:
-
-            self.chirality_index = self.chirality_idx3(rank)
+            self.chirality_index = self.cis_trans(rank)
 
         else:
-            
-            self.chirality_index = self.osipov_pickup_dunmur_idx()
+
+            if replace == True:
+
+                self.ideal_geometry = self.ideal_geometry[1:]
+
+            if self.n_atoms == 5:
+
+                    self.chirality_index = self.chirality_idx4(rank)
+
+            elif self.n_atoms == 4:
+
+                self.chirality_index = self.chirality_idx3(rank)
+
+            else:
+                
+                self.chirality_index = self.osipov_pickup_dunmur_idx()
 
     
     def idealize_geometry(self, geometry: list, geom_class: str, rank_of_local_atoms: list) -> np.ndarray:
@@ -79,11 +86,9 @@ class Local_Molecule:
         ideal_dihedrals = [min(ideal_geometries[geom_class]["dihedral"], key=lambda x:abs(
             x-angle)) for angle in actual_dihedrals]
 
-        #print(actual_angles, ideal_angles, actual_dihedrals, ideal_dihedrals)
-
         idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, rank_of_local_atoms,
                                                 angles_idx, ideal_angles, dihedrals_idx, ideal_dihedrals).write_xyz()
-   
+
         return idealized_geometry
 
     def osipov_pickup_dunmur_idx(self, integer=True) -> float:
@@ -109,16 +114,16 @@ class Local_Molecule:
                         if (i != j) and (k != l) and (i != l) and (j != k):
 
                             u_ij = Vector(
-                                self.geometry[i], self.geometry[j]).unit_vector()
+                                self.ideal_geometry[i], self.ideal_geometry[j]).unit_vector()
 
                             u_kl = Vector(
-                                self.geometry[k], self.geometry[l]).unit_vector()
+                                self.ideal_geometry[k], self.ideal_geometry[l]).unit_vector()
 
                             u_il = Vector(
-                                self.geometry[i], self.geometry[l]).unit_vector()
+                                self.ideal_geometry[i], self.ideal_geometry[l]).unit_vector()
 
                             u_jk = Vector(
-                                self.geometry[j], self.geometry[k]).unit_vector()
+                                self.ideal_geometry[j], self.ideal_geometry[k]).unit_vector()
 
                             u_ijklil = np.dot(np.cross(u_ij, u_kl), u_il)
 
@@ -177,7 +182,7 @@ class Local_Molecule:
 
                                 if k != j and k != i and k != l:
 
-                                    det = np.linalg.det(np.array([self.geometry[i], self.geometry[j], self.geometry[k]]))
+                                    det = np.linalg.det(np.array([self.ideal_geometry[i], self.ideal_geometry[j], self.ideal_geometry[k]]))
 
                                     G += det/np.abs(det)
 
@@ -216,7 +221,7 @@ class Local_Molecule:
                         if k != j and k != i:
 
                             det = np.linalg.det(
-                                np.array([self.geometry[i], self.geometry[j], self.geometry[k]]))
+                                np.array([self.ideal_geometry[i], self.ideal_geometry[j], self.ideal_geometry[k]]))
 
                             G += det/np.abs(det)
         try:
@@ -227,3 +232,33 @@ class Local_Molecule:
 
             return 0
 
+    def cis_trans(self, rank):
+
+        rank_dict = {}
+
+        for i, value in zip(range(len(rank)), rank):
+
+            if value not in rank_dict.keys():
+
+                rank_dict[value] = [i]
+
+            else:
+
+                rank_dict[value].append(i)
+
+        if len(rank_dict[np.max(list(rank_dict.keys()))]) == 2:
+
+            indices = rank_dict[np.max(list(rank_dict.keys()))]
+
+            ith_atom = indices[0]
+
+            jth_atom = indices[1]
+        
+            angle = np.abs(Vector(self.ideal_geometry[ith_atom+1], self.ideal_geometry[0], self.ideal_geometry[jth_atom+1]).calculate_angle())
+            
+            if angle > 135 and angle < 225: 
+
+                return -1
+            
+            else:
+                return 1
