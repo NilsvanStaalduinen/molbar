@@ -6,6 +6,7 @@ from coordinates.xyz import Geometry_in_XYZ
 from coordinates.vector import Vector
 from molecules.xyzfile import XYZ
 
+
 class Local_Molecule:
     """
     A class to represent molecule containing all important attributes of a local molecular object that is a conglomerate of neighbouring atoms around a central atom. 
@@ -16,8 +17,7 @@ class Local_Molecule:
     osipov_pickup_dunmur_idx(self, integer=True): Calculates the chirality index for a given atom in a molecule based on the Osipov-Pickup-Dunmur-Index. 
     chirality_idx4(self, rank: list): Calculates the chirality index based on the rank of four substiutents. -> int
     chirality_idx3(self, rank: list): Calculates the chirality index based on the rank of three substiutents. -> int
-    """   
-
+    """
 
     def __init__(self, n_atoms: int, atoms: np.ndarray, geometry: np.ndarray, geometry_class: str, rank: list, replace=True) -> None:
         """
@@ -35,7 +35,8 @@ class Local_Molecule:
 
         self.atoms = atoms
 
-        self.ideal_geometry = self.idealize_geometry(geometry, geometry_class, rank)
+        self.ideal_geometry = self.idealize_geometry(
+            geometry, geometry_class, rank)
 
         if geometry_class == "square_planar":
 
@@ -49,17 +50,16 @@ class Local_Molecule:
 
             if self.n_atoms == 5:
 
-                    self.chirality_index = self.chirality_idx4(rank)
+                self.chirality_index = self.chirality_idx4(rank)
 
             elif self.n_atoms == 4:
 
                 self.chirality_index = self.chirality_idx3(rank)
 
             else:
-                
+
                 self.chirality_index = self.osipov_pickup_dunmur_idx()
 
-    
     def idealize_geometry(self, geometry: list, geom_class: str, rank_of_local_atoms: list) -> np.ndarray:
         """
         Transforms the input geometry to a geometry with ideal angles and dihedrals.
@@ -87,7 +87,7 @@ class Local_Molecule:
             x-angle)) for angle in actual_dihedrals]
 
         idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, rank_of_local_atoms,
-                                                angles_idx, ideal_angles, dihedrals_idx, ideal_dihedrals).write_xyz()
+                                                 angles_idx, ideal_angles, dihedrals_idx, ideal_dihedrals).write_xyz()
 
         return idealized_geometry
 
@@ -131,7 +131,7 @@ class Local_Molecule:
 
                             u_jkkl = np.dot(u_jk, u_kl)
 
-                            G +=  u_ijklil*u_ijjk*u_jkkl
+                            G += u_ijklil*u_ijjk*u_jkkl
 
         if integer == False:
 
@@ -182,7 +182,8 @@ class Local_Molecule:
 
                                 if k != j and k != i and k != l:
 
-                                    det = np.linalg.det(np.array([self.ideal_geometry[i], self.ideal_geometry[j], self.ideal_geometry[k]]))
+                                    det = np.linalg.det(np.array(
+                                        [self.ideal_geometry[i], self.ideal_geometry[j], self.ideal_geometry[k]]))
 
                                     G += det/np.abs(det)
 
@@ -225,7 +226,7 @@ class Local_Molecule:
 
                             G += det/np.abs(det)
         try:
-            
+
             return int(G)
 
         except ValueError:
@@ -246,19 +247,90 @@ class Local_Molecule:
 
                 rank_dict[value].append(i)
 
-        if len(rank_dict[np.max(list(rank_dict.keys()))]) == 2:
+        if len(set(rank)) == 4:
+
+            max_key = np.max(list(rank_dict.keys()))
+
+            index = rank_dict[max_key]
+
+            ith_atom = index[0]
+
+            angles = {}
+
+            for jth_atom in range(len(rank)):
+
+                if ith_atom != jth_atom:
+
+                    rank_jth_atom = rank[jth_atom]
+
+                    angles[rank_jth_atom] = np.abs(Vector(
+                        self.ideal_geometry[ith_atom+1], self.ideal_geometry[0], self.ideal_geometry[jth_atom+1]).calculate_angle())
+
+            rank_opposite_atom = max(angles, key=angles.get)
+
+            if rank_opposite_atom == 3:
+
+                return 1
+
+            elif rank_opposite_atom == 2:
+
+                return 0
+
+            elif rank_opposite_atom == 1:
+
+                return -1
+
+            else:
+
+                return 0
+
+        elif len(set(rank)) == 3:
+
+            for _ in range(len(rank_dict.keys())):
+
+                max_key = np.max(list(rank_dict.keys()))
+
+                indices = rank_dict[max_key]
+
+                if len(indices) != 2:
+
+                    rank_dict.pop(max_key, None)
+
+                    continue
+
+            ith_atom = indices[0]
+
+            jth_atom = indices[1]
+
+            angle = np.abs(Vector(
+                self.ideal_geometry[ith_atom+1], self.ideal_geometry[0], self.ideal_geometry[jth_atom+1]).calculate_angle())
+
+
+            if angle > 135 and angle < 225:
+
+                return -1
+
+            else:
+                return 1
+
+        elif (len(set(rank)) == 2) and (np.max([len(v) for k, v in rank_dict.items()]) < 3):
 
             indices = rank_dict[np.max(list(rank_dict.keys()))]
 
             ith_atom = indices[0]
 
             jth_atom = indices[1]
-        
-            angle = np.abs(Vector(self.ideal_geometry[ith_atom+1], self.ideal_geometry[0], self.ideal_geometry[jth_atom+1]).calculate_angle())
-            
-            if angle > 135 and angle < 225: 
+
+            angle = np.abs(Vector(
+                self.ideal_geometry[ith_atom+1], self.ideal_geometry[0], self.ideal_geometry[jth_atom+1]).calculate_angle())
+
+            if angle > 135 and angle < 225:
 
                 return -1
-            
+
             else:
                 return 1
+
+        else:
+
+            return 0

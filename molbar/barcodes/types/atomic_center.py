@@ -45,7 +45,7 @@ class Atomic_Center:
 
         adjacent_atoms = self._isomer.graph[i]
 
-        if self._isomer.geometry_classes[i]  not in [ "square_planar", "tetrahedral", "trigonal_pyramidal", "epoxide", "seesaw"]:
+        if self._isomer.geometry_classes[i] not in [ "square_planar", "tetrahedral", "trigonal_pyramidal", "epoxide", "seesaw"]:
 
             return 0
 
