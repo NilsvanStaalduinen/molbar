@@ -62,9 +62,21 @@ class Vector:
 
         """
 
+
+
         v = self._i - self._j
 
-        return v / np.linalg.norm(v)
+        norm = np.linalg.norm(v)
+
+        if norm > 0:
+
+            return v / norm
+            
+        else:
+
+            return np.zeros(3)
+
+
 
     def calculate_distance(self) -> float:
         """
@@ -115,23 +127,40 @@ class Vector:
 
         v1 = np.cross(r_ji, r_kj)
 
-        try:
-            v1 = v1 / np.linalg.norm(v1)
+        norm_v1 = np.linalg.norm(v1)
 
-        except RuntimeWarning:
-            print(sys.argv[1])
-            return np.nan
+        if norm_v1 > 0:
+
+            v1 = v1 / norm_v1
+
+        else:
+
+            v1 = np.zeros(3)
 
         v2 = np.cross(r_lk, r_kj)
 
-        try:
-            v2 = v2 / np.linalg.norm(v2)
+        norm_v2 = np.linalg.norm(v2)
 
-        except RuntimeWarning:
+        if norm_v2 > 0:
 
-            return np.nan
+            v2 = v2 / norm_v2
 
-        v3 = np.cross(v1, r_kj) / np.linalg.norm(r_kj)
+        else:
+
+            v2 = np.zeros(3)
+
+
+        v3 = np.cross(v1, r_kj)
+
+        norm_v3 = np.linalg.norm(r_kj)
+
+        if norm_v3 > 0:
+
+            v3 = v3 / norm_v3
+
+        else:
+
+            v3 = np.zeros(3)
 
         v4 = np.dot(v1, v2)
 
