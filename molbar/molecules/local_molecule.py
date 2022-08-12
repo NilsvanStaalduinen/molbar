@@ -14,7 +14,8 @@ class Local_Molecule:
     Methods:
     idealize_geometry(self, best_fit: str, new_distances_based_on_rank: list): Transforms the input geometry to a geometry with ideal angles and dihedrals 
         based on best_fit (keyword as in ideal geometries of VSEPR-model) and bond length set to values in new_distances_based_on_rank. -> np.ndarray()        
-    osipov_pickup_dunmur_idx(self, integer=True): Calculates the chirality index for a given atom in a molecule based on the Osipov-Pickup-Dunmur-Index. 
+    osipov_pickup_dunmur_idx(self, integer=True): Calculates the chirality index for a given atom in a molecule based on the Osipov-Pickup-Dunmur-Index.
+
     chirality_idx4(self, rank: list): Calculates the chirality index based on the rank of four substiutents. -> int
     chirality_idx3(self, rank: list): Calculates the chirality index based on the rank of three substiutents. -> int
     """
@@ -38,27 +39,21 @@ class Local_Molecule:
         self.ideal_geometry = self.idealize_geometry(
             geometry, geometry_class, rank)
 
-        if geometry_class == "square_planar":
+        if replace == True:
 
-            self.chirality_index = self.cis_trans(rank)
+            self.ideal_geometry = self.ideal_geometry[1:]
+
+        if geometry_class == "tetrahedral":
+
+            self.chirality_index = self.chirality_idx4(rank)
+
+        if geometry_class == "trigonal_pyramidal":
+
+            self.chirality_index = self.chirality_idx3(rank)
 
         else:
-
-            if replace == True:
-
-                self.ideal_geometry = self.ideal_geometry[1:]
-
-            if self.n_atoms == 5:
-
-                self.chirality_index = self.chirality_idx4(rank)
-
-            elif self.n_atoms == 4:
-
-                self.chirality_index = self.chirality_idx3(rank)
-
-            else:
-
-                self.chirality_index = self.osipov_pickup_dunmur_idx()
+            self.chirality_index = self.center_of_priority()
+            #self.chirality_index = self.osipov_pickup_dunmur_idx()
 
     def idealize_geometry(self, geometry: list, geom_class: str, rank_of_local_atoms: list) -> np.ndarray:
         """
@@ -72,9 +67,11 @@ class Local_Molecule:
         Returns:
             np.ndarray: idealized geometry as cartesian coordinates
         """
+        ordered_geometry, ordered_rank = self.order_geometry(
+            geometry, geom_class, rank_of_local_atoms)
 
         _, distance_idx, actual_angles, angles_idx, actual_dihedrals, dihedrals_idx = Geometry_in_XYZ(
-            geometry, self.atoms).write_zmatrix()
+            ordered_geometry, self.atoms).write_zmatrix()
 
         with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'ideal_geometries.json')) as json_file:
 
@@ -86,10 +83,70 @@ class Local_Molecule:
         ideal_dihedrals = [min(ideal_geometries[geom_class]["dihedral"], key=lambda x:abs(
             x-angle)) for angle in actual_dihedrals]
 
-        idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, rank_of_local_atoms,
+        idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, ordered_rank,
                                                  angles_idx, ideal_angles, dihedrals_idx, ideal_dihedrals).write_xyz()
-
+ 
         return idealized_geometry
+
+    def order_geometry(self, geometry: list, geometry_class: str, rank: list):
+
+        """ Reordering the geometry input so that following vectors are linearly independent. Reordering list of priorities in the same order. 
+
+        Returns:
+            ordered_geometry (np.ndarray): ordered geometry
+            ordered_rank (list): ordered rank
+        """        
+
+        with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'ideal_geometries.json')) as json_file:
+
+            ideal_geometries = json.load(json_file)
+
+        ideal_angles = ideal_geometries[geometry_class]["angles"]
+
+        orthogonal = []
+
+        for i in range(1, len(geometry)):
+
+            for j in range(1, len(geometry)):
+
+                if j > i:
+
+                    angle = Vector(
+                        geometry[i], geometry[0], geometry[j]).calculate_angle()
+
+                    ideal_angle = min(ideal_angles, key=lambda x: abs(x-angle))
+
+                    if ideal_angle == 180.0:
+
+                        orthogonal.append([i, j])
+
+        orthogonal = np.array(orthogonal)
+
+        new_indices = np.concatenate(([0], orthogonal[:, 0], orthogonal[:, 1]))
+
+        ordered_geometry = geometry[new_indices]
+        
+        ordered_rank = rank[np.array(new_indices[1:])-1]
+
+        return ordered_geometry, ordered_rank
+
+    def center_of_priority(self):
+        """
+        Isomeric index based on the norm of summed priority vectors.
+
+        Returns:
+            _type_: _description_
+        """        
+
+        center_of_priority = np.array([0, 0, 0])
+
+        for vector in self.ideal_geometry:
+
+            center_of_priority = np.add(center_of_priority, vector)
+
+        index = round(np.linalg.norm(center_of_priority))
+
+        return int(index)
 
     def osipov_pickup_dunmur_idx(self, integer=True) -> float:
         """
@@ -304,7 +361,6 @@ class Local_Molecule:
 
             angle = np.abs(Vector(
                 self.ideal_geometry[ith_atom+1], self.ideal_geometry[0], self.ideal_geometry[jth_atom+1]).calculate_angle())
-
 
             if angle > 135 and angle < 225:
 
