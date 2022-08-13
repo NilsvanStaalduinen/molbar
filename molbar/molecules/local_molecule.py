@@ -90,7 +90,7 @@ class Local_Molecule:
 
     def order_geometry(self, geometry: list, geometry_class: str, rank: list):
 
-        """ Reordering the geometry input so that following vectors are linearly independent. Reordering list of priorities in the same order. 
+        """ Reordering the geometry input so that subsequent vectors are linearly independent. Reordering list of priorities in the same order. 
 
         Returns:
             ordered_geometry (np.ndarray): ordered geometry
@@ -142,9 +142,9 @@ class Local_Molecule:
 
         for vector in self.ideal_geometry:
 
-            center_of_priority = np.add(center_of_priority, vector)
+            center_of_priority = np.add(center_of_priority, np.linalg.norm(vector)*vector)
 
-        index = round(np.linalg.norm(center_of_priority))
+        index = round(np.linalg.norm(center_of_priority)*10)
 
         return int(index)
 
