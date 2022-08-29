@@ -1,5 +1,6 @@
 import os
 import json
+from re import X
 import numpy as np
 from coordinates.zmatrix import Geometry_in_ZMatrix
 from coordinates.xyz import Geometry_in_XYZ
@@ -36,8 +37,15 @@ class Local_Molecule:
 
         self.atoms = atoms
 
-        self.ideal_geometry = self.idealize_geometry(
-            geometry, geometry_class, rank)
+        self.geometry_class = geometry_class
+
+        self.ordered_geometry, self.ordered_atoms, self.ordered_rank = self.order_geometry(
+            geometry, atoms, rank)
+
+        self.ideal_geometry = self.idealize_geometry()
+
+        if atoms[0] == "Ru":
+            Geometry_in_XYZ(self.ideal_geometry, self.ordered_atoms).write_xyz_file("/Users/nilsvanstaalduinen/datamolbar/from_Anne/1/test.xyz")
 
         if replace == True:
 
@@ -47,63 +55,69 @@ class Local_Molecule:
 
             self.chirality_index = self.chirality_idx4(rank)
 
-        if geometry_class == "trigonal_pyramidal":
+        elif geometry_class == "trigonal_pyramidal":
 
             self.chirality_index = self.chirality_idx3(rank)
 
         else:
             self.chirality_index = self.center_of_priority()
+
             #self.chirality_index = self.osipov_pickup_dunmur_idx()
 
-    def idealize_geometry(self, geometry: list, geom_class: str, rank_of_local_atoms: list) -> np.ndarray:
+    def idealize_geometry(self) -> np.ndarray:
         """
         Transforms the input geometry to a geometry with ideal angles and dihedrals.
 
         Args:
-            geom_class (str): ideal geometry, one of: linear_cn1, linear_cn2, bent, trigonal_planar, tetrahedral, trigonal_pyramidal, 
-                trigonal_bipyramidal, octahedral, seesaw, t_shaped, trigonal_planar, square_pyramidal, square_planar
+            geometry (np.ndarray): cartesian coordinates of local molecule.
             rank_of_local_atoms (list): rank for the groups around center atom.
 
         Returns:
             np.ndarray: idealized geometry as cartesian coordinates
         """
-        ordered_geometry, ordered_rank = self.order_geometry(
-            geometry, geom_class, rank_of_local_atoms)
 
         _, distance_idx, actual_angles, angles_idx, actual_dihedrals, dihedrals_idx = Geometry_in_XYZ(
-            ordered_geometry, self.atoms).write_zmatrix()
+            self.ordered_geometry, self.atoms).write_zmatrix()
 
         with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'ideal_geometries.json')) as json_file:
 
             ideal_geometries = json.load(json_file)
 
-        ideal_angles = [min(ideal_geometries[geom_class]["angles"], key=lambda x:abs(
+        ideal_angles = [min(ideal_geometries[self.geometry_class]["angles"], key=lambda x:abs(
             x-angle)) for angle in actual_angles]
 
-        ideal_dihedrals = [min(ideal_geometries[geom_class]["dihedral"], key=lambda x:abs(
+        ideal_dihedrals = [min(ideal_geometries[self.geometry_class]["dihedral"], key=lambda x:abs(
             x-angle)) for angle in actual_dihedrals]
 
-        idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, ordered_rank,
+        if self.atoms[0] == "Ru":
+            print(actual_angles, actual_dihedrals)
+            print(ideal_angles, ideal_dihedrals)
+
+        idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.ordered_rank,
                                                  angles_idx, ideal_angles, dihedrals_idx, ideal_dihedrals).write_xyz()
- 
+
+        # Geometry_in_XYZ(
+        #    idealized_geometry, self.atoms).write_xyz_file("/Users/nilsvanstaalduinen/datamolbar/trigonal_bipyramidal/36/ideal.xyz")
+
         return idealized_geometry
 
-    def order_geometry(self, geometry: list, geometry_class: str, rank: list):
-
+    def order_geometry(self, geometry: list, elements:list, rank: list):
         """ Reordering the geometry input so that subsequent vectors are linearly independent. Reordering list of priorities in the same order. 
 
         Returns:
             ordered_geometry (np.ndarray): ordered geometry
             ordered_rank (list): ordered rank
-        """        
+        """
 
         with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'ideal_geometries.json')) as json_file:
 
             ideal_geometries = json.load(json_file)
 
-        ideal_angles = ideal_geometries[geometry_class]["angles"]
+        ideal_angles = ideal_geometries[self.geometry_class]["angles"]
 
-        orthogonal = []
+        lin_dependent_pairs = []
+
+        lin_dependent_vectors = []
 
         for i in range(1, len(geometry)):
 
@@ -118,17 +132,62 @@ class Local_Molecule:
 
                     if ideal_angle == 180.0:
 
-                        orthogonal.append([i, j])
+                        lin_dependent_pairs.append([i, j])
 
-        orthogonal = np.array(orthogonal)
+                        lin_dependent_vectors.append(i)
 
-        new_indices = np.concatenate(([0], orthogonal[:, 0], orthogonal[:, 1]))
+                        lin_dependent_vectors.append(j)
 
-        ordered_geometry = geometry[new_indices]
-        
-        ordered_rank = rank[np.array(new_indices[1:])-1]
+        if len(lin_dependent_pairs) > 0:
 
-        return ordered_geometry, ordered_rank
+            lin_dependent_pairs = np.array(lin_dependent_pairs)
+
+            non_lin_dependent_indices = list(
+                set(range(1, len(geometry))) - set(lin_dependent_vectors))
+
+            new_indices = np.concatenate(
+                ([0], lin_dependent_pairs[:, 0], non_lin_dependent_indices, lin_dependent_pairs[:, 1])).astype(int)
+
+            ordered_geometry = geometry[new_indices]
+
+            ordered_rank = rank[np.array(new_indices[1:])-1]
+
+            ordered_atoms = elements[new_indices]
+
+            return ordered_geometry,ordered_atoms, ordered_rank
+
+        else:
+
+            return geometry, elements, rank
+
+    def inertia_tensor_index(self):
+
+        x_i = self.ordered_geometry[1:, 0]
+
+        y_i = self.ordered_geometry[1:, 1]
+
+        z_i = self.ordered_geometry[1:, 2]
+
+        I_xx = np.sum(self.ordered_rank*(y_i**2+z_i**2))
+
+        I_yy = np.sum(self.ordered_rank*(z_i**2+x_i**2))
+
+        I_zz = np.sum(self.ordered_rank*(x_i**2+y_i**2))
+
+        I_xy = - np.sum(self.ordered_rank*x_i*y_i)
+
+        I_xz = - np.sum(self.ordered_rank*x_i*z_i)
+
+        I_yz = - np.sum(self.ordered_rank*y_i*z_i)
+
+        tensor = np.array([[I_xx, I_xy, I_xz],
+                          [I_xy, I_yy, I_yz],
+                          [I_xz, I_yz, I_zz]])
+
+        eigenvalue, eigenvector = np.linalg.eigh(tensor)
+
+
+        return int(round(np.linalg.det(eigenvalue*eigenvector)))
 
     def center_of_priority(self):
         """
@@ -136,13 +195,20 @@ class Local_Molecule:
 
         Returns:
             _type_: _description_
-        """        
+        """
+
+        #index = self.inertia_tensor()
 
         center_of_priority = np.array([0, 0, 0])
 
         for vector in self.ideal_geometry:
 
-            center_of_priority = np.add(center_of_priority, np.linalg.norm(vector)*vector)
+            center_of_priority = np.add(
+                center_of_priority, np.linalg.norm(vector)*vector)
+
+        #angle = Vector(axes_of_inertia[-1], [0,0,0], center_of_priority).calculate_angle()/180*np.pi
+
+        #index = round(np.sin(angle)*np.linalg.norm(center_of_priority)*10)
 
         index = round(np.linalg.norm(center_of_priority)*10)
 

@@ -88,8 +88,9 @@ class Molecule:
 
         self.atomic_charges = np.array([Z[element] for element in self.atoms])
 
-        self.cn_matrix = Coordination(
-            self.geometry, self.atoms).calculate_coordination_number_matrix()
+        Bonding = Bonds(self.file_path, self.n_atoms, self.atoms)
+
+        self.cn_matrix = Bonding.cn_matrix
 
         self.summed_coordination_number = np.sum(self.cn_matrix, axis=1)
 
@@ -101,12 +102,9 @@ class Molecule:
 
         self.distances = MolGraph.distance_matrix
 
-        Bonds_in_Molecule = Bonds(self.file_path, self.n_atoms, self.atoms,
-                                  self.graph, self.summed_coordination_number, gfn_version)
+        self.double_bonds = Bonding.double_bonds
 
-        self.double_bonds = Bonds_in_Molecule.double_bonds
-
-        self.triple_bonds = Bonds_in_Molecule.triple_bonds
+        self.triple_bonds = Bonding.triple_bonds
 
         self.geometry_classes = [self.detect_geometry(
             i) for i in range(self.n_atoms)]
