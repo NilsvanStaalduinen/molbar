@@ -2,38 +2,23 @@ import os
 import numpy as np
 from molbar.molecules.xyzfile import XYZ
 from molbar.molecules.bonds import Bonds
-from molbar.molecules.molecule import Molecule
-from molbar.molecules.xyzfile import XYZ
 
 def test_do_nothing():
     pass
 
-def test_average_bond_order():
 
-    file = os.path.join(os.getcwd(),"tests/molecules/imidacloprid.xyz")
+def test_bond_detection():
 
-    n_atoms, coordinates, atoms = XYZ(file).read_file()
+    file = os.path.join(os.getcwd(),"tests/molecules/remdesivir.xyz")
 
-    Mol = Molecule(file, coordinates, atoms, n_atoms)
+    n_atoms, _, atoms = XYZ(file).read_file()
 
-    bonds = Bonds(file, n_atoms, atoms, Mol.graph, Mol.summed_coordination_number)
+    Bonding = Bonds(file, n_atoms, atoms)
     
-    bo = [1, 2, 2, 1, 1, 1.5, 1.5, 1, 1, 1, 1, 1.33, 1.33, 1.33, 1.33,1.33,1.33,1,1,1,1,1,1,1,1,1,1]
+    double_bond = [[8, 32], [12,21], [15, 21], [19, 22], [23, 24], [23, 25], [34, 37], [34, 38], [37, 39], [38, 40], [39, 41], [40, 41]]
 
-    np.testing.assert_array_equal(bo, bonds.bond_order, "Calulated average bond orders are wrong.")
+    triple_bond = []
 
-def test_double_bonds():
+    np.testing.assert_array_equal(double_bond, Bonding.double_bonds, f"Incorrect determination of the double bonds")
 
-    file = os.path.join(os.getcwd(),"tests/molecules/imidacloprid.xyz")
-
-    n_atoms, coordinates, atoms = XYZ(file).read_file()
-
-    Mol = Molecule(file, coordinates, atoms, n_atoms)
-
-    bonds = Bonds(file, n_atoms, atoms, Mol.graph, Mol.summed_coordination_number)
-    
-    double_bond = [[5,11], [6,14], [6, 16], [12, 13], [12,14], [13,15], [15,16]]
-
-    np.testing.assert_array_equal(double_bond, bonds.double_bonds, "Calulated average bond orders are wrong.")
-
-        
+    np.testing.assert_array_equal(triple_bond, Bonding.triple_bonds, f"Incorrect determination of the triple bonds")

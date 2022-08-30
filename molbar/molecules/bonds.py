@@ -17,13 +17,14 @@ class Bonds:
     """
     A class to represent bonds including their bond order and the bond type.
 
-    Args: 
+    Args:
+        _file_path (str): path to .xyz-file 
         _n_atoms (int): number of atoms in the molecule
         _atoms (np.ndarray): chemical elements of the atoms in the molecule
-        _graph (dict): graph representing the molecule
-        summed_coordination_number (np.ndarray): summed coordination number for one atom in order of atoms
-        bond_order (np.ndarray): averages bond order for one atom in order of atoms
-        double_bonds (np.ndarray): np.ndarray of list containing indices of double bond atoms. 
+        wbo_matrix (np.ndarray): WBO between ith and jth atom based on MINAO orbital guess from PySCF.
+        cn_matrix (np.ndarray): Coordination Matrix, if coordination between ith and jth atom, then entry equals 1, else 0.
+        double_bonds (np.ndarray): np.ndarray of list containing indices of double bond atoms.
+        triple_bonds (np.ndarray): np.ndarray of list containing indices of triple bond atoms. 
 
     Methods:
         average_bond_order(): Calculates average bond order for each atom based on valence and coordination number. -> np.ndarray
@@ -34,9 +35,9 @@ class Bonds:
 
         self.file_path = path
 
-        self.natoms = natoms
+        self._n_atoms = natoms
 
-        self.atoms = atoms
+        self._atoms = atoms
 
         self.wbo_matrix = self.pyscf_bond_orders()
 
@@ -44,8 +45,13 @@ class Bonds:
 
         self.double_bonds, self.triple_bonds = self.integer_bond_orders()
 
-    
     def pyscf_bond_orders(self):
+        """
+        Calculates WBO between ith and jth atom based on MINAO orbital guess from PySCF.
+
+        Returns:
+            np.ndarray: WBO matrix with entries as WBO between ith and jth atom based on MINAO orbital guess from PySCF.
+        """
 
         cur_dir = os.getcwd()
 
@@ -73,19 +79,23 @@ class Bonds:
 
             bsf_per_atom[aufpunkt].append(i)
 
-        rhf = scf.RHF(mol)
+        mf = scf.HF(mol)
 
-        D = rhf.init_guess_by_minao()
+        #mf.kernel(max_cycle=1)
 
-        S = rhf.get_ovlp()
+        #D = mf.make_rdm1()
+
+        D = mf.init_guess_by_minao()
+
+        S = mf.get_ovlp()
 
         DS = np.matmul(D, S)
 
         bonds = []
 
-        for a in range(self.natoms):
+        for a in range(self._n_atoms):
 
-            for b in range(self.natoms):
+            for b in range(self._n_atoms):
 
                 if b > a:
 
@@ -107,11 +117,17 @@ class Bonds:
 
                     bonds.append(0.0)
 
-        bo_matrix = np.array(np.reshape(bonds, (self.natoms, -1)))
+        bo_matrix = np.array(np.reshape(bonds, (self._n_atoms, -1)))
             
         return bo_matrix
     
     def coordination_matrix(self):
+        """
+        Calculates coordination matrix based on WBO matrix, if coordination between ith and jth atom, then entry equals 1, else 0.
+
+        Returns:
+            _type_: _description_
+        """        
 
         cn_matrix = np.where(self.wbo_matrix >= 0.5, 1, 0)
 
@@ -119,17 +135,24 @@ class Bonds:
 
     
     def integer_bond_orders(self):
+        """
+        Classifies WBO between atoms as single, double and triple bonds and returns a list of double or triple bonded atoms.
+
+        Returns:
+            np.ndarray: np.ndarray of list containing indices of double bond atoms.
+            np.ndarray: np.ndarray of list containing indices of triple bond atoms.
+        """ 
 
         double_bonds = []
 
         triple_bonds = []
         
-        for a in range(self.natoms):
-            for b in range(self.natoms):
+        for a in range(self._n_atoms):
+            for b in range(self._n_atoms):
 
                 if b > a:
 
-                    if (self.atoms[a] == "C") & (self.atoms[b] == "C"):
+                    if (self._atoms[a] == "C") & (self._atoms[b] == "C"):
 
                         bo_index = (np.abs(cc_typical_bond_orders - self.wbo_matrix[a,b])).argmin()
 

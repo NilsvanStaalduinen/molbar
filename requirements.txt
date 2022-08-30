@@ -6,4 +6,5 @@ networkx
 numpy
 scipy
 tqdm
+pyscf
 pytest
