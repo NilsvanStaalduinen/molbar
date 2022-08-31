@@ -44,14 +44,11 @@ class Local_Molecule:
 
         self.ideal_geometry = self.idealize_geometry()
 
-        if atoms[0] == "Ru":
-            Geometry_in_XYZ(self.ideal_geometry, self.ordered_atoms).write_xyz_file("/Users/nilsvanstaalduinen/datamolbar/from_Anne/1/test.xyz")
-
         if replace == True:
 
             self.ideal_geometry = self.ideal_geometry[1:]
 
-        if geometry_class == "tetrahedral":
+        if (geometry_class == "tetrahedral") | (geometry_class == "epoxide"):
 
             self.chirality_index = self.chirality_idx4(rank)
 
@@ -88,10 +85,6 @@ class Local_Molecule:
 
         ideal_dihedrals = [min(ideal_geometries[self.geometry_class]["dihedral"], key=lambda x:abs(
             x-angle)) for angle in actual_dihedrals]
-
-        if self.atoms[0] == "Ru":
-            print(actual_angles, actual_dihedrals)
-            print(ideal_angles, ideal_dihedrals)
 
         idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.ordered_rank,
                                                  angles_idx, ideal_angles, dihedrals_idx, ideal_dihedrals).write_xyz()

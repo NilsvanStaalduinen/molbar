@@ -109,9 +109,9 @@ class AtomNotAdjacent(Exception):
 
         return f'Warning for molecule {sys.argv[1]}: Atom {self._j} is not adjacent to {self._i} in ring ({" ".join(self._ring)}): Might cause a false cis/trans determination for atom {self._i}.'
 
-class FailedGFNCalculation(Exception):
+class FailedGFN2Calculation(Exception):
     """
-    FailedXTBCalculation, Exception, when xTB calculation for bond order determination was not carried out successfully.
+    FailedXTBCalculation, Exception, when GFN2-xTB calculation for bond order determination was not carried out successfully.
 
     Args:
         i(int): atomic index
@@ -125,4 +125,22 @@ class FailedGFNCalculation(Exception):
 
     def __str__(self):
 
-        return f'Warning for molecule {self.path}:  Failed xTB calculation, bond order detection using a shaky algorithm instead...'
+        return f'Warning for molecule {self.path}:  Failed xTB calculation, bond order detection using a shaky method instead...'
+
+class FailedGFN0Calculation(Exception):
+    """
+    FailedXTBCalculation, Exception, when GFN0-xTB calculation for bond order determination was not carried out successfully.
+
+    Args:
+        i(int): atomic index
+        atom(str): element
+        valence(int): valence of ith atom
+    """    
+
+    def __init__ (self, path):
+        
+        self.path = path
+
+    def __str__(self):
+
+        return f'Warning for molecule {self.path}:  Failed GFN0-xTB calculation, trying bond order detection using GFN2-xTB insted...'

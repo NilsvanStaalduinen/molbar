@@ -2,6 +2,9 @@ import numpy as np
 import os
 from pyscf import gto
 from pyscf import scf
+import subprocess
+import shutil
+import warnings
 
 metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
                    "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
@@ -39,11 +42,111 @@ class Bonds:
 
         self._atoms = atoms
 
-        self.wbo_matrix = self.pyscf_bond_orders()
+        self.wbo_matrix = self.xtb_bond_orders()
+
+        #self.wbo_matrix = self.pyscf_bond_orders()
 
         self.cn_matrix = self.coordination_matrix()
 
         self.double_bonds, self.triple_bonds = self.integer_bond_orders()
+
+    def xtb_bond_orders(self):
+        """
+        Calculates WBO between ith and jth atom based GFNn-xTB methods.
+
+        Returns:
+            np.ndarray: WBO matrix with entries as WBO between ith and jth atom based on MINAO orbital guess from PySCF.
+        """
+
+        tmp_dir = self.file_path.replace(".xyz",".tmp")
+
+        cur_dir = os.getcwd()
+
+        path_tmp_dir = os.path.join(cur_dir, tmp_dir)
+
+        if os.path.isdir(path_tmp_dir):
+
+            shutil.rmtree(path_tmp_dir)
+ 
+        os.mkdir(path_tmp_dir)
+
+        os.chdir(path_tmp_dir)
+        
+        proc = subprocess.Popen(["xtb", os.path.join(cur_dir, self.file_path), f"--gfn 0", "--wbo"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+        try:
+
+            proc.communicate(timeout=60)
+
+        except subprocess.TimeoutExpired:
+
+            proc.kill()
+
+            proc.communicate()
+
+        
+        if proc.returncode != 0:
+
+            warnings.warn(f"Warning for molecule {self.file_path}:  Failed GFN0-xTB calculation, trying bond order detection by GFN2-xTB instead...", RuntimeWarning)
+
+            proc = subprocess.Popen(["xtb", os.path.join(cur_dir, self.file_path), f"--gfn 2", "--wbo"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+            try:
+
+                proc.communicate(timeout=60)
+
+            except subprocess.TimeoutExpired:
+
+                proc.kill()
+
+                proc.communicate()
+
+            if proc.returncode != 0:
+
+                warnings.warn(f"Warning for molecule {self.file_path}:  Failed GFN2-xTB calculation, bond order detection using a shaky method (denisty guess by MINAO) instead...", RuntimeWarning)
+
+                os.chdir(cur_dir)
+
+                shutil.rmtree(path_tmp_dir)
+
+                return self.pyscf_bond_orders()
+
+        os.chdir(cur_dir)
+
+        try:
+
+            with open(os.path.join(path_tmp_dir, "wbo"), "r") as file:
+
+                wbo_file = file.readlines()
+
+        except FileNotFoundError:
+
+            shutil.rmtree(path_tmp_dir)
+
+            warnings.warn(f"Warning for molecule {self.file_path}:  Bond orders could not calculated by any GFNn-xTB method, bond order detection using a shaky method (denisty guess by MINAO) instead...", RuntimeWarning)
+
+            return self.pyscf_bond_orders()
+
+        shutil.rmtree(path_tmp_dir)
+
+        wbo_line = [[x for x in line.replace("\n","").split(" ") if x != ""] for line in wbo_file]
+
+        bo_matrix = np.zeros((self._n_atoms, self._n_atoms))
+
+        for bond in wbo_line:
+
+            a = int(bond[0])-1
+            b = int(bond[1])-1
+            wbo = float(bond[2])
+
+            if ((self._atoms[a] in metall_elements) or (self._atoms[b] in metall_elements)) and (wbo > 0.15):
+
+                bo_matrix[a, b] = 0.5
+            
+            else:
+                bo_matrix[a, b] = wbo
+
+        return bo_matrix
 
     def pyscf_bond_orders(self):
         """
@@ -80,10 +183,6 @@ class Bonds:
             bsf_per_atom[aufpunkt].append(i)
 
         mf = scf.HF(mol)
-
-        #mf.kernel(max_cycle=1)
-
-        #D = mf.make_rdm1()
 
         D = mf.init_guess_by_minao()
 

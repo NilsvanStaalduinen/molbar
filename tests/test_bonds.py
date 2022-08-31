@@ -15,9 +15,9 @@ def test_bond_detection():
 
     Bonding = Bonds(file, n_atoms, atoms)
     
-    double_bond = [[8, 32], [12,21], [15, 21], [19, 22], [23, 24], [23, 25], [34, 37], [34, 38], [37, 39], [38, 40], [39, 41], [40, 41]]
+    double_bond = [[0, 6], [8, 32], [10, 27], [19, 22], [22, 24], [23, 24], [34, 37], [34, 38], [37, 39], [38, 40], [39, 41], [40, 41]]
 
-    triple_bond = []
+    triple_bond = [[12,21]]
 
     np.testing.assert_array_equal(double_bond, Bonding.double_bonds, f"Incorrect determination of the double bonds")
 
