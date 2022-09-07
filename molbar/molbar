@@ -8,7 +8,7 @@ import time
 import json
 import argparse
 from tqdm import tqdm
-from barcode import Barcode
+from molbar.barcode import Barcode
 
 
 def molbar(file_path: str, arguments: argparse.Namespace) -> None:
@@ -70,6 +70,8 @@ def molbar(file_path: str, arguments: argparse.Namespace) -> None:
 
 
 def main():
+
+    print(sys.path)
 
     parser = argparse.ArgumentParser()
 

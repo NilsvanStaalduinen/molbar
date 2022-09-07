@@ -1,5 +1,5 @@
 import numpy as np
-from molecules.molecule import Molecule
+from molbar.molecules.molecule import Molecule
 
 
 class Topology:
@@ -50,7 +50,7 @@ class Topology:
         barcode_matrix = off_diagonal_barcode_matrix * \
             self._connected_atoms.cn_matrix+diagonal_barcode_matrix
 
-        spectrum = np.array([int(np.round(x)) for x in np.linalg.eigh(barcode_matrix)[0]])
+        spectrum = np.array([int(np.round(x,1)*10) for x in np.linalg.eigh(barcode_matrix)[0]])
 
         self.spectrum = spectrum
 

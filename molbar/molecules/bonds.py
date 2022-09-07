@@ -141,7 +141,7 @@ class Bonds:
 
             if ((self._atoms[a] in metall_elements) or (self._atoms[b] in metall_elements)) and (wbo > 0.15):
 
-                bo_matrix[a, b] = 0.5
+                bo_matrix[a, b] = 0.75
             
             else:
                 bo_matrix[a, b] = wbo
@@ -228,7 +228,7 @@ class Bonds:
             _type_: _description_
         """        
 
-        cn_matrix = np.where(self.wbo_matrix >= 0.5, 1, 0)
+        cn_matrix = np.where(self.wbo_matrix >= 0.75, 1, 0)
 
         return np.maximum( cn_matrix, cn_matrix.transpose() )
 

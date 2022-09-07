@@ -2,7 +2,6 @@
 import numpy as np
 from molbar.coordinates.vector import Vector
 
-
 class Geometry_in_XYZ:
 
     """

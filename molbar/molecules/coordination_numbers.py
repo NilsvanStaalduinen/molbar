@@ -2,8 +2,8 @@ from ast import Break
 import numpy as np
 import os
 import json
-from coordinates.vector import Vector
-from coordinates.xyz import Geometry_in_XYZ
+from molbar.coordinates.vector import Vector
+from molbar.coordinates.xyz import Geometry_in_XYZ
 from ase import Atoms
 from dscribe.descriptors import SOAP
 

@@ -36,35 +36,45 @@
     ]
   },
   "pentagonal_bipyramidal": {
-    "angles": [
+    "ideal_angles_orthogonal": [
       72.0,
+      144.0
+    ],
+    "ideal_angles_parallel": [
       90.0,
-      144.0,
       180.0
     ],
-    "dihedral": [
-      -144.0,
-      -90.0,
-      -72.0,
-      0.0,
-      72.0,
+    "ideal_dihedral_orthogonal": [
       90.0,
-      144.0,
-      180.0
+      -90.0,
+      0.0,
+      180.0,
+      -180.0
+    ],
+    "ideal_dihedral_parallel": [
+      90.0,
+      -90.0,
+      0.0,
+      180.0,
+      -180.0
     ]
   },
   "seesaw": {
-    "angles": [
+    "ideal_angles_orthogonal": [
+      120.0
+    ],
+    "ideal_angles_parallel": [
       90.0,
-      120.0,
       180.0
     ],
-    "dihedral": [
-      -120.0,
+    "ideal_dihedral_orthogonal": [
+      180.0
+    ],
+    "ideal_dihedral_parallel": [
       -90.0,
       90.0,
-      120.0,
-      180.0
+      -120.0,
+      120.0
     ]
   },
   "square_planar": {
@@ -88,11 +98,13 @@
     ]
   },
   "t_shaped": {
-    "angles": [
+    "ideal_angles_orthogonal": [],
+    "ideal_angles_parallel": [
       90.0,
       180.0
     ],
-    "dihedral": [
+    "ideal_dihedral_orthogonal": [],
+    "ideal_dihedral_parallel": [
       180.0
     ]
   },
@@ -103,20 +115,6 @@
     "dihedral": [
       -120.0,
       120.0
-    ]
-  },
-  "trigonal_bipyramidal": {
-    "angles": [
-      90.0,
-      120.0,
-      180.0
-    ],
-    "dihedral": [
-      -120.0,
-      -90.0,
-      90.0,
-      120.0,
-      180.0
     ]
   },
   "trigonal_planar": {
@@ -132,6 +130,24 @@
       109.0
     ],
     "dihedral": [
+      -120.0,
+      120.0
+    ]
+  },
+  "trigonal_bipyramidal": {
+    "ideal_angles_orthogonal": [
+      120.0
+    ],
+    "ideal_angles_parallel": [
+      90.0,
+      180.0
+    ],
+    "ideal_dihedral_orthogonal": [
+      180.0
+    ],
+    "ideal_dihedral_parallel": [
+      -90.0,
+      90.0,
       -120.0,
       120.0
     ]

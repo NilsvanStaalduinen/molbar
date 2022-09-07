@@ -1,11 +1,6 @@
-import os
-import json
-from re import X
 import numpy as np
-from coordinates.zmatrix import Geometry_in_ZMatrix
-from coordinates.xyz import Geometry_in_XYZ
-from coordinates.vector import Vector
-from molecules.ideal_molecule import Ideal_Molecule
+from molbar.coordinates.vector import Vector
+from molbar.molecules.ideal_molecule import Ideal_Molecule
 
 
 class Local_Molecule:
@@ -39,12 +34,13 @@ class Local_Molecule:
 
         self.ideal_geometry = ideal_molecule.ideal_geometry
 
-        self.ordered_atoms = ideal_molecule.atoms
+        self.ordered_atoms = ideal_molecule.final_atoms
 
-        self.ordered_rank = ideal_molecule.rank
+        self.ordered_rank = ideal_molecule.final_rank
 
         self.geometry_class = geometry_class
 
+        #Geometry_in_XYZ(self.ideal_geometry, self.ordered_atoms).write_xyz_file("/Users/nilsvanstaalduinen/misc/isomeric_index/trigonal_bipyramidal/7770/ideal.xyz")
 
         if replace == True:
 
@@ -60,7 +56,7 @@ class Local_Molecule:
 
         else:
 
-            self.chirality_index = self.center_of_priority()
+            self.chirality_index = self.inertia_tensor_index()
 
             #self.chirality_index = self.osipov_pickup_dunmur_idx()
 
@@ -68,11 +64,15 @@ class Local_Molecule:
       
     def inertia_tensor_index(self):
 
-        x_i = self.ordered_geometry[1:, 0]
+        center = (self.ideal_geometry.T*self.ordered_rank).sum(axis=1)/sum(self.ordered_rank)
 
-        y_i = self.ordered_geometry[1:, 1]
+        centred_geometry = self.ideal_geometry - center
 
-        z_i = self.ordered_geometry[1:, 2]
+        x_i = centred_geometry[:, 0]
+
+        y_i = centred_geometry[:, 1]
+
+        z_i = centred_geometry[:, 2]
 
         I_xx = np.sum(self.ordered_rank*(y_i**2+z_i**2))
 
@@ -90,35 +90,10 @@ class Local_Molecule:
                           [I_xy, I_yy, I_yz],
                           [I_xz, I_yz, I_zz]])
 
-        eigenvalue, eigenvector = np.linalg.eigh(tensor)
+        eigenvalue = np.linalg.eigvalsh(tensor)
 
+        return int(np.round(np.std(eigenvalue)*100))
 
-        return int(round(np.linalg.det(eigenvalue*eigenvector)))
-
-    def center_of_priority(self):
-        """
-        Isomeric index based on the norm of summed priority vectors.
-
-        Returns:
-            _type_: _description_
-        """
-
-        #index = self.inertia_tensor()
-
-        center_of_priority = np.array([0, 0, 0])
-
-        for vector in self.ideal_geometry:
-
-            center_of_priority = np.add(
-                center_of_priority, np.linalg.norm(vector)*vector)
-
-        #angle = Vector(axes_of_inertia[-1], [0,0,0], center_of_priority).calculate_angle()/180*np.pi
-
-        #index = round(np.sin(angle)*np.linalg.norm(center_of_priority)*10)
-
-        index = round(np.linalg.norm(center_of_priority)*10)
-
-        return int(index)
 
     def osipov_pickup_dunmur_idx(self, integer=True) -> float:
         """

@@ -1,8 +1,8 @@
 import numpy as np
-from barcodes.types.double_bond import Double_Bond
-from barcodes.types.ring import Ring
-from molecules.molecule import Molecule
-from barcodes.types.atomic_center import Atomic_Center
+from molbar.barcodes.types.double_bond import Double_Bond
+from molbar.barcodes.types.ring import Ring
+from molbar.molecules.molecule import Molecule
+from molbar.barcodes.types.atomic_center import Atomic_Center
 from scipy.stats import rankdata
 
 class Topography:

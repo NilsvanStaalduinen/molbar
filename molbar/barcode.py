@@ -1,9 +1,9 @@
 import numpy as np
-from barcodes.topology import Topology
-from barcodes.topography import Topography
-from molecules.molecule import Molecule
-from molecules.xyzfile import XYZ
-from exceptions.error import MolBarGenerationError
+from molbar.barcodes.topology import Topology
+from molbar.barcodes.topography import Topography
+from molbar.molecules.molecule import Molecule
+from molbar.molecules.xyzfile import XYZ
+from molbar.exceptions.error import MolBarGenerationError
 
 class Barcode:
     """ Class to generate MolBar for a given molecule.

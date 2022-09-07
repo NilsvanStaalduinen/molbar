@@ -1,5 +1,5 @@
-from molecules.molecule import Molecule
-from molecules.local_molecule import Local_Molecule
+from molbar.molecules.molecule import Molecule
+from molbar.molecules.local_molecule import Local_Molecule
 from scipy.stats import rankdata
 import numpy as np
 
