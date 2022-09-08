@@ -168,7 +168,7 @@ class Ideal_Molecule:
 
         order = np.concatenate([orthogonal_atoms, parallel_atoms])
 
-        with open("/Users/nilsvanstaalduinen/molbar/molbar/molecules/ideal_geometries/ideal_geometries.json") as json_file:
+        with open(os.path.join(os.path.dirname(__file__), 'ideal_geometries', 'ideal_geometries.json')) as json_file:
 
             ideal_geometries = json.load(json_file)
 
