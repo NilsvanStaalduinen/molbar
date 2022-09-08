@@ -16,6 +16,11 @@ Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
      'Ac': 89, 'Th': 90, 'Pa': 91, 'U': 92, 'Np': 93, 'Pu': 94, 'Am': 95, 'Cm': 96, 'Bk': 97, 'Cf': 98, 'Es': 99, 'Fm': 100, 'Md': 101, 'No': 102, 'Lr': 103,
      'Rf': 104, 'Db': 105, 'Sg': 106, 'Bh': 107, 'Hs': 108, 'Mt': 109, 'Ds': 110, 'Rg': 110, 'Cn': 111, 'Nh': 112, 'Fl': 113, 'Mc': 114, 'Lv': 115, 'Ts': 116, 'Og': 117}
 
+metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
+                   "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
+                   "Pm", "Sm", "Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg",
+                   "Tl", "PB","Bi","Po","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf",
+                   "Db", "Sg","Bh","Hs","Mt","Ds","Rg","Cn","Uut","Fl","Lv"}
  
 class Double_Bond:
 
@@ -34,8 +39,8 @@ class Double_Bond:
 
         for double_bond in self._isomer.double_bonds:
 
-            if (self._isomer.atom_in_ring(double_bond[0]) == False) | (self._isomer.atom_in_ring(double_bond[1]) == False):
-
+            if (self._isomer.atom_in_ring(double_bond[0]) == False) | (self._isomer.atom_in_ring(double_bond[1]) == False) :
+                    
                 G = self.cis_trans_isomer(double_bond)
 
                 if G != 0:
@@ -96,10 +101,30 @@ class Double_Bond:
 
             ith_substituent = ith_adjacent_atoms[np.argmax(ith_rank)]
 
+            if (self._isomer.atoms[ith_substituent] in metall_elements) & len(ith_adjacent_atoms) > 1:
+
+                ith_substituent = ith_adjacent_atoms[np.argmin(ith_rank)]
+
+            else:
+
+                index = 0
+
+                return index
+
+
             jth_substituent = jth_adjacent_atoms[np.argmax(jth_rank)]
 
-            dihedral_angle = np.abs(Vector(self._isomer.geometry[ith_substituent], self._isomer.geometry[i], self._isomer.geometry[j], self._isomer.geometry[jth_substituent]).calculate_dihedral())
+            if (self._isomer.atoms[jth_substituent] in metall_elements) & len(jth_adjacent_atoms) > 1:
 
+                jth_substituent = jth_adjacent_atoms[np.argmin(jth_rank)]
+
+            else:
+
+                index = 0
+
+                return index
+
+            dihedral_angle = np.abs(Vector(self._isomer.geometry[ith_substituent], self._isomer.geometry[i], self._isomer.geometry[j], self._isomer.geometry[jth_substituent]).calculate_dihedral())
 
             if dihedral_angle < 45:
 
