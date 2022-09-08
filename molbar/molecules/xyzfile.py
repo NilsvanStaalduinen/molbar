@@ -1,7 +1,7 @@
 import re
 import numpy as np
-from exceptions.error import XYZNotFound
-from exceptions.error import NotXYZFormat
+from molbar.exceptions.error import XYZNotFound
+from molbar.exceptions.error import NotXYZFormat
 
 class XYZ:
     """

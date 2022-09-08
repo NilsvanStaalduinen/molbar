@@ -115,7 +115,7 @@ class Double_Bond:
 
             if self.verbose:
 
-                self.debug[", ".join([str(atom+1) for atom in bond])] = {"first_substituent": str(ith_substituent+1), "second_substituent": str(jth_substituent+1), "dihedral_angle": str(dihedral_angle), "index": str(index)}
+                self.debug[",".join([str(atom+1) for atom in bond])] = {"first_substituent": str(ith_substituent+1), "second_substituent": str(jth_substituent+1), "dihedral_angle": str(dihedral_angle), "index": str(index)}
 
             return index
 

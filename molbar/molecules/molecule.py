@@ -93,7 +93,7 @@ class Molecule:
 
         self.summed_coordination_number = np.sum(self.cn_matrix, axis=1)
 
-        MolGraph = MolecularGraph(self.cn_matrix)
+        MolGraph = MolecularGraph(self.cn_matrix, self.atoms)
 
         self.graph = MolGraph.graph
 

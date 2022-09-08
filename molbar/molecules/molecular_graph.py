@@ -1,6 +1,12 @@
 import numpy as np
 import networkx as nx
 
+metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
+                   "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
+                   "Pm", "Sm", "Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg",
+                   "Tl", "PB","Bi","Po","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf",
+                   "Db", "Sg","Bh","Hs","Mt","Ds","Rg","Cn","Uut","Fl","Lv"}
+
 class MolecularGraph:
     """
     A class to represent the molecule as a graph.
@@ -15,7 +21,7 @@ class MolecularGraph:
         detect_rings(): Detects atomic rings in molecular graph. -> list
         without_certain_atoms(centers: list): Removes center atoms and any connection to the center atoms in graph. -> dict
     """
-    def __init__(self, cn_matrix: np.ndarray, bond_orders=[]) -> None:
+    def __init__(self, cn_matrix: np.ndarray, atoms: np.ndarray) -> None:
         """
         Constructs all the necassary attributes for the MolecularGraph object. 
 
@@ -23,7 +29,9 @@ class MolecularGraph:
             cn_matrix (np.ndarray): matrix representing the bonded atoms, cn_matrix_ij == 1 , if bond between i and j 
         """
 
-        self._n_atoms = len(cn_matrix)        
+        self._n_atoms = len(cn_matrix) 
+
+        self.atoms = atoms       
         
         self.graph = {i: [x[0] for x in np.argwhere(cn_matrix[i] == 1)] for i in range(self._n_atoms)}
 
@@ -84,7 +92,7 @@ class MolecularGraph:
 
         self.cycle_basis = nx.cycle_basis(self._nx_graph)
 
-        ring_atoms = list(set([atom for cycle in self.cycle_basis for atom in cycle]))
+        ring_atoms = list(set([atom for cycle in self.cycle_basis for atom in cycle if self.atoms[atom] not in metall_elements]))
 
         atoms_smallest_ring_length = self.minimum_ring_length_per_atom(ring_atoms)
 
@@ -102,10 +110,10 @@ class MolecularGraph:
 
                 for adjacent_atom in self.graph[latest_atom]:
 
-                    if adjacent_atom not in ring_atoms:
+                    if (adjacent_atom not in ring_atoms):
 
                         continue
-
+                    
                     elif (adjacent_atom == atom) & (len(current_ring) > 2):
 
                         for new_ring_atom in current_ring:
@@ -130,6 +138,7 @@ class MolecularGraph:
 
                         atoms_queue.append(expanded_ring)
 
+        
         return self.ring_basis_refinement(shorter_ring_basis, atoms_smallest_ring_length)
 
 

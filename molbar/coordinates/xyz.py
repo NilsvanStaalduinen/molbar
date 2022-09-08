@@ -30,6 +30,7 @@ class Geometry_in_XYZ:
             elements (np.ndarray): chemical elements of the atoms in the molecule
             n_atoms (int): number of atoms in the molecule
         """
+    
         self._geometry = geometry
 
         self._elements = elements
@@ -70,7 +71,6 @@ class Geometry_in_XYZ:
             list: angles to atoms in dihedral index
             list: atomic index to calculate the dihedral for
         """
-
         distances = []
         distance_index = []
         angles = []
@@ -89,16 +89,16 @@ class Geometry_in_XYZ:
             if i >= 2:
 
                 angles.append(Vector(
-                    self._geometry[i], self._geometry[0], self._geometry[i-1]).calculate_angle())
+                    self._geometry[i], self._geometry[0], self._geometry[1]).calculate_angle())
 
-                angles_index.append(i)
+                angles_index.append(2)
 
                 if i >= 3:
 
                     dihedral_angle.append(Vector(
-                        self._geometry[i], self._geometry[0], self._geometry[i-1], self._geometry[i-2]).calculate_dihedral())
+                        self._geometry[i], self._geometry[0], self._geometry[1], self._geometry[2]).calculate_dihedral())
 
-                    dihedral_angle_index.append(i-1)
+                    dihedral_angle_index.append(3)
 
         return distances, distance_index, angles, angles_index, dihedral_angle, dihedral_angle_index
 
