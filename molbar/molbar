@@ -71,8 +71,6 @@ def molbar(file_path: str, arguments: argparse.Namespace) -> None:
 
 def main():
 
-    print(sys.path)
-
     parser = argparse.ArgumentParser()
 
     parser.add_argument("files", type=str,  nargs='+', help=".xyz-file(s)")
