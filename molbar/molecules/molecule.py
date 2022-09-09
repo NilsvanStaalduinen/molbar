@@ -131,7 +131,10 @@ class Molecule:
             debug_graph = {
                 i+1: ",".join([str(atom+1) for atom in self.graph[i]]) for i in range(self.n_atoms)}
 
-            self.debug = {"graph": debug_graph, "double_bonds": debug_double_bonds,
+            debug_geometry_class = {
+                i+1: self.geometry_classes[i] for i in range(self.n_atoms)}
+
+            self.debug = {"graph": debug_graph, "geometry_class": debug_geometry_class, "double_bonds": debug_double_bonds,
                           "triple_bonds": debug_triple_bonds, "rings": debug_rings}
 
     def atom_in_ring(self,  atom: int) -> bool:
