@@ -51,6 +51,10 @@ class Barcode:
 
             self.topology_barcode = self.topology.barcode
 
+            self.isomeric_center = Topography(self.molecule, type="isomeric_center", verbose=verbose)
+
+            self.isomeric_center_barcode = self.isomeric_center.barcode
+
             self.atomic_center = Topography(self.molecule, type="stereocenter", verbose=verbose)
 
             self.atomic_center_barcode = self.atomic_center.barcode
@@ -66,6 +70,8 @@ class Barcode:
             if verbose:
 
                 self.debug = self.molecule.debug
+
+                self.debug["isomeric_center"] = self.isomeric_center.debug
 
                 self.debug["atomic_center"] = self.atomic_center.debug
 
@@ -86,7 +92,7 @@ class Barcode:
             np.ndarray: concatenated spectra of , encoding the molecular topology and topography.
         """        
 
-        return np.concatenate((self.topology.spectrum, self.atomic_center.spectrum, self.double_bond.spectrum, self.ring.spectrum))
+        return np.concatenate((self.topology.spectrum, self.isomeric_center.spectrum, self.atomic_center.spectrum, self.double_bond.spectrum, self.ring.spectrum))
 
 
     def molbar(self) -> str : 
@@ -97,4 +103,4 @@ class Barcode:
             str: MolBar, encoding the molecular topology and topography.
         """        
        
-        return f"{self.topology_barcode} | {self.atomic_center_barcode} | {self.double_bond_barcode} | {self.ring_barcode}"
+        return f"{self.topology_barcode} | {self.isomeric_center_barcode} | {self.atomic_center_barcode} | {self.double_bond_barcode} | {self.ring_barcode}"

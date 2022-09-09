@@ -16,7 +16,7 @@ class Local_Molecule:
     chirality_idx3(self, rank: list): Calculates the chirality index based on the rank of three substiutents. -> int
     """
 
-    def __init__(self, n_atoms: int, atoms: np.ndarray, geometry: np.ndarray, geometry_class: str, rank: list, replace=True) -> None:
+    def __init__(self, n_atoms: int, atoms: np.ndarray, geometry: np.ndarray, geometry_class: str, rank: list, kind="") -> None:
         """
         Constructs all the necassary attributes for the local molecular object that is a conglomerate of neighbouring atoms around a central atom. 
 
@@ -42,21 +42,21 @@ class Local_Molecule:
 
         #Geometry_in_XYZ(self.ideal_geometry, self.ordered_atoms).write_xyz_file("/Users/nilsvanstaalduinen/misc/isomeric_index/trigonal_bipyramidal/7770/ideal.xyz")
 
-        if replace == True:
+        self.ideal_geometry = self.ideal_geometry[1:]
 
-            self.ideal_geometry = self.ideal_geometry[1:]
+        if (kind == "stereocenter") | (kind == "ring"):
 
-        if (geometry_class == "tetrahedral") | (geometry_class == "epoxide"):
+            if (geometry_class == "tetrahedral") | (geometry_class == "epoxide"):
 
-            self.chirality_index = self.chirality_idx4(rank)
+                self.index = self.chirality_idx4(rank)
 
-        elif geometry_class == "trigonal_pyramidal":
+            elif geometry_class == "trigonal_pyramidal":
 
-            self.chirality_index = self.chirality_idx3(rank)
+                self.index = self.chirality_idx3(rank)
 
-        else:
+        elif kind == "isomeric_center":
 
-            self.chirality_index = self.inertia_tensor_index()
+            self.index = self.inertia_tensor_index()
 
             #self.chirality_index = self.osipov_pickup_dunmur_idx()
 

@@ -2,7 +2,8 @@ import numpy as np
 from molbar.barcodes.types.double_bond import Double_Bond
 from molbar.barcodes.types.ring import Ring
 from molbar.molecules.molecule import Molecule
-from molbar.barcodes.types.atomic_center import Atomic_Center
+from molbar.barcodes.types.stereocenter import Stereocenter
+from molbar.barcodes.types.isomeric_center import Isomeric_Center
 from scipy.stats import rankdata
 
 class Topography:
@@ -35,15 +36,19 @@ class Topography:
 
         self.verbose = verbose
 
-        if (self.type == "stereocenter") |  (self.type == "double_bond"):
+        if (self.type == "stereocenter") |  (self.type == "double_bond") | (self.type == "isomeric_center"):
         
             if (self.type == "stereocenter"):
 
-                isomeric_type = Atomic_Center(stereoisomer, verbose)
+                isomeric_type = Stereocenter(stereoisomer, verbose)
 
             if self.type == "double_bond":
 
                 isomeric_type = Double_Bond(self._stereoisomer, verbose)
+
+            if self.type == "isomeric_center":
+
+                isomeric_type = Isomeric_Center(self._stereoisomer, verbose)
 
             self._chirality_indices = np.array([idx[1] for idx in isomeric_type.chirality_indices])
 

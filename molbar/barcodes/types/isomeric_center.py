@@ -22,7 +22,7 @@ metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn
                    "Tl", "PB","Bi","Po","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf",
                    "Db", "Sg","Bh","Hs","Mt","Ds","Rg","Cn","Uut","Fl","Lv"}
  
-class Atomic_Center:
+class Isomeric_Center:
 
     def __init__(self, isomer: Molecule, verbose=False) -> None:
 
@@ -38,19 +38,19 @@ class Atomic_Center:
 
         for i in range(self._isomer.n_atoms):
 
-            G = self.stereocentral_chirality(i)
+            omega = self.isomerism(i)
 
-            if G != 0:
+            if omega != 0:
 
-                chirality_indices.append([i, G])
+                chirality_indices.append([i, omega])
 
         self.chirality_indices = chirality_indices
 
-    def stereocentral_chirality(self, i: int) -> int:
+    def isomerism(self, i: int) -> int:
 
         adjacent_atoms = [atom for atom in self._isomer.graph[i] if self._isomer.atoms[atom] not in metall_elements]
 
-        if self._isomer.geometry_classes[i] not in [ "square_planar", "tetrahedral", "trigonal_pyramidal", "epoxide", "seesaw", "trigonal_bipyramidal", "octahedral", "pentagonal_bipyramidal"]:
+        if self._isomer.geometry_classes[i] not in ["square_planar", "trigonal_pyramidal",  "seesaw", "trigonal_bipyramidal", "octahedral", "pentagonal_bipyramidal"]:
 
             return 0
 
@@ -61,28 +61,26 @@ class Atomic_Center:
         if len(rank) != len(set(rank)):
 
             return 0
+        
+       #print(i+1, np.array(adjacent_atoms)+1)
 
-        if (self._isomer.all_atoms_in_same_ring(np.concatenate((adjacent_atoms, [i]))) & (len(adjacent_atoms) == 3)) | ((Z[self._isomer.atoms[i]] <= 10) & (len(adjacent_atoms) == 4)) | (Z[self._isomer.atoms[i]] > 10):
+        local_atomic_idx = np.append([i], adjacent_atoms)
 
-            local_atomic_idx = np.append([i], adjacent_atoms)
+        local_geometry = self._isomer.geometry[local_atomic_idx]
 
-            local_geometry = self._isomer.geometry[local_atomic_idx]
+        local_atoms = self._isomer.atoms[local_atomic_idx]
 
-            local_atoms = self._isomer.atoms[local_atomic_idx]
+        local_natoms = len(local_geometry)
 
-            local_natoms = len(local_geometry)
+        chirality_index = Local_Molecule(local_natoms, local_atoms, local_geometry, self._isomer.geometry_classes[i], rank, kind="isomeric_center").index
 
-            chirality_index = Local_Molecule(local_natoms, local_atoms, local_geometry, self._isomer.geometry_classes[i], rank).chirality_index
+        if self.verbose:
 
-            if self.verbose:
+            self.debug[i+1] = {"adjacent_atoms": ",".join([str(atom+1) for atom in adjacent_atoms]), "rank": ",".join([str(atom) for atom in rank]), "isomeric_index": chirality_index }
 
-                self.debug[i+1] = {"adjacent_atoms": ",".join([str(atom+1) for atom in adjacent_atoms]), "rank": ",".join([str(atom) for atom in rank]), "chirality_index": chirality_index }
+        return chirality_index
 
-            return chirality_index
 
-        else:
-
-            return 0
 
 
 

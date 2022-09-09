@@ -79,7 +79,7 @@ class Ring:
 
         if (len(ith_rank) == len(set(ith_rank))):
 
-            index =  Local_Molecule(4, ith_local_atoms, ith_local_geometry, "trigonal_pyramidal", [1,3,2]).chirality_index
+            index =  Local_Molecule(4, ith_local_atoms, ith_local_geometry, "trigonal_pyramidal", [1,3,2], kind="ring").index
 
             if self.verbose:
 
