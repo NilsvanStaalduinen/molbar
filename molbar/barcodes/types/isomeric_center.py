@@ -50,7 +50,7 @@ class Isomeric_Center:
 
         adjacent_atoms = [atom for atom in self._isomer.graph[i] if self._isomer.atoms[atom] not in metall_elements]
 
-        if self._isomer.geometry_classes[i] not in ["square_planar", "trigonal_pyramidal",  "seesaw", "trigonal_bipyramidal", "octahedral", "pentagonal_bipyramidal"]:
+        if self._isomer.geometry_classes[i] not in ["square_planar",  "seesaw", "trigonal_bipyramidal", "octahedral", "pentagonal_bipyramidal"]:
 
             return 0
 

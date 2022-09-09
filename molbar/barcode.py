@@ -73,7 +73,7 @@ class Barcode:
 
                 self.debug["isomeric_center"] = self.isomeric_center.debug
 
-                self.debug["atomic_center"] = self.atomic_center.debug
+                self.debug["stereocenter"] = self.atomic_center.debug
 
                 self.debug["planar"] = self.double_bond.debug
 

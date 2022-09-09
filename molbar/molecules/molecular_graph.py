@@ -1,3 +1,4 @@
+from curses import meta
 import numpy as np
 import networkx as nx
 
@@ -51,9 +52,23 @@ class MolecularGraph:
 
         self._nx_graph.add_edges_from(edges)
 
+        self._nx_graph_wo_metall = nx.Graph()
+
+        self._nx_graph_wo_metall.add_nodes_from(np.arange(self._n_atoms))
+
+        edges = []
+
+        for i in range(self._n_atoms):
+
+            for j in self.graph[i]:
+
+                if (j > i) & (self.atoms[i] not in metall_elements) & (self.atoms[j] not in metall_elements): 
+
+                    edges.append((i, j))
+
+        self._nx_graph_wo_metall.add_edges_from(edges)
+
         self.distance_matrix = self.calculate_distance_matrix()
-
-
 
     def calculate_distance_matrix(self):
 
@@ -90,9 +105,9 @@ class MolecularGraph:
         
         shorter_ring_basis  = []
 
-        self.cycle_basis = nx.cycle_basis(self._nx_graph)
+        self.cycle_basis = nx.cycle_basis(self._nx_graph_wo_metall)
 
-        ring_atoms = list(set([atom for cycle in self.cycle_basis for atom in cycle if self.atoms[atom] not in metall_elements]))
+        ring_atoms = list(set([atom for cycle in self.cycle_basis for atom in cycle]))
 
         atoms_smallest_ring_length = self.minimum_ring_length_per_atom(ring_atoms)
 
@@ -103,7 +118,7 @@ class MolecularGraph:
             while len(atoms_queue) > 0:
 
                 current_ring = atoms_queue[-1].copy()
-
+                
                 latest_atom = current_ring[-1]
 
                 del atoms_queue[-1]
@@ -138,7 +153,6 @@ class MolecularGraph:
 
                         atoms_queue.append(expanded_ring)
 
-        
         return self.ring_basis_refinement(shorter_ring_basis, atoms_smallest_ring_length)
 
 
@@ -179,6 +193,7 @@ class MolecularGraph:
 
             for key in ring:
 
+                
                 if (len(ring) > ring_len_dict[key]):
 
                     should_be_removed.append(True)
@@ -187,7 +202,7 @@ class MolecularGraph:
 
                     should_be_removed.append(False)
 
-            if np.array(should_be_removed).all() == True:
+            if (np.array(should_be_removed).all() == True):
 
                 final_ring_basis.remove(ring)
 
