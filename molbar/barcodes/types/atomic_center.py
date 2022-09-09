@@ -16,6 +16,11 @@ Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
      'Ac': 89, 'Th': 90, 'Pa': 91, 'U': 92, 'Np': 93, 'Pu': 94, 'Am': 95, 'Cm': 96, 'Bk': 97, 'Cf': 98, 'Es': 99, 'Fm': 100, 'Md': 101, 'No': 102, 'Lr': 103,
      'Rf': 104, 'Db': 105, 'Sg': 106, 'Bh': 107, 'Hs': 108, 'Mt': 109, 'Ds': 110, 'Rg': 110, 'Cn': 111, 'Nh': 112, 'Fl': 113, 'Mc': 114, 'Lv': 115, 'Ts': 116, 'Og': 117}
 
+metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
+                   "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
+                   "Pm", "Sm", "Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg",
+                   "Tl", "PB","Bi","Po","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf",
+                   "Db", "Sg","Bh","Hs","Mt","Ds","Rg","Cn","Uut","Fl","Lv"}
  
 class Atomic_Center:
 
@@ -43,7 +48,7 @@ class Atomic_Center:
 
     def stereocentral_chirality(self, i: int) -> int:
 
-        adjacent_atoms = self._isomer.graph[i]
+        adjacent_atoms = [atom for atom in self._isomer.graph[i] if self._isomer.atoms[atom] not in metall_elements]
 
         if self._isomer.geometry_classes[i] not in [ "square_planar", "tetrahedral", "trigonal_pyramidal", "epoxide", "seesaw", "trigonal_bipyramidal", "octahedral", "pentagonal_bipyramidal"]:
 
@@ -53,15 +58,12 @@ class Atomic_Center:
 
         rank = rankdata(pre_rank, method="min", axis=0)
 
-        #rank = MassSpheres(self._isomer, [i], adjacent_atoms).rank
+        if len(rank) != len(set(rank)):
 
-        #if len(rank) != len(set(rank)):
-
-        #    return 0
+            return 0
 
         if (self._isomer.all_atoms_in_same_ring(np.concatenate((adjacent_atoms, [i]))) & (len(adjacent_atoms) == 3)) | ((Z[self._isomer.atoms[i]] <= 10) & (len(adjacent_atoms) == 4)) | (Z[self._isomer.atoms[i]] > 10):
 
-                    
             local_atomic_idx = np.append([i], adjacent_atoms)
 
             local_geometry = self._isomer.geometry[local_atomic_idx]
