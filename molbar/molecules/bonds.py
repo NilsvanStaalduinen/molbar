@@ -139,7 +139,7 @@ class Bonds:
             b = int(bond[1])-1
             wbo = float(bond[2])
 
-            if ((self._atoms[a] in metall_elements) or (self._atoms[b] in metall_elements)) and (wbo > 0.15):
+            if ((self._atoms[a] in metall_elements) or (self._atoms[b] in metall_elements)) and (wbo > 0.25):
 
                 bo_matrix[a, b] = 0.75
             
