@@ -85,6 +85,7 @@ class Bonds:
 
             proc.communicate()
 
+        """
         if proc.returncode != 0:
 
             warnings.warn(f"Warning for molecule {self.file_path}:  Failed GFN0-xTB calculation, trying bond order detection by GFN2-xTB instead...", RuntimeWarning)
@@ -110,7 +111,7 @@ class Bonds:
                 shutil.rmtree(path_tmp_dir)
 
                 return self.pyscf_bond_orders()
-
+        """
         os.chdir(cur_dir)
 
         try:
