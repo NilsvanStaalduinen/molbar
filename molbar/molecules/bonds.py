@@ -73,7 +73,7 @@ class Bonds:
 
         os.chdir(path_tmp_dir)
 
-        os.system(f"xtb {os.path.join(cur_dir, self.file_path)} --gfn 2 --wbo --json > xtb.out 2> xtb.err") 
+        os.system(f"xtb {os.path.join(cur_dir, self.file_path)} --gfn 0 --wbo --json > xtb.out 2> xtb.err") 
     
         try:
 
