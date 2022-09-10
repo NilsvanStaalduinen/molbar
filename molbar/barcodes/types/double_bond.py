@@ -40,7 +40,7 @@ class Double_Bond:
         for double_bond in self._isomer.double_bonds:
 
             if (self._isomer.atom_in_ring(double_bond[0]) == False) | (self._isomer.atom_in_ring(double_bond[1]) == False) :
-                    
+                
                 G = self.cis_trans_isomer(double_bond)
 
                 if G != 0:
@@ -57,7 +57,7 @@ class Double_Bond:
         j = bond[1]
 
         if (self._isomer.geometry_classes[i] != "linear_cn1") and (self._isomer.geometry_classes[j] != "linear_cn1") and (self._isomer.geometry_classes[i] != "linear_cn2") and (self._isomer.geometry_classes[j] != "linear_cn2"):
-        
+
             ith_adjacent_atoms = self._isomer.graph[i].copy()
 
             ith_adjacent_atoms.remove(j)
@@ -100,8 +100,8 @@ class Double_Bond:
                 return 0
 
             ith_substituent = ith_adjacent_atoms[np.argmax(ith_rank)]
-
-            if (self._isomer.atoms[ith_substituent] in metall_elements) & len(ith_adjacent_atoms) > 1:
+        
+            if (self._isomer.atoms[ith_substituent] not in metall_elements) & (len(ith_adjacent_atoms) > 1):
 
                 ith_substituent = ith_adjacent_atoms[np.argmin(ith_rank)]
 
@@ -111,10 +111,9 @@ class Double_Bond:
 
                 return index
 
-
             jth_substituent = jth_adjacent_atoms[np.argmax(jth_rank)]
 
-            if (self._isomer.atoms[jth_substituent] in metall_elements) & len(jth_adjacent_atoms) > 1:
+            if (self._isomer.atoms[jth_substituent] not in metall_elements) & (len(jth_adjacent_atoms) > 1):
 
                 jth_substituent = jth_adjacent_atoms[np.argmin(jth_rank)]
 

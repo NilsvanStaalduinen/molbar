@@ -72,47 +72,28 @@ class Bonds:
         os.mkdir(path_tmp_dir)
 
         os.chdir(path_tmp_dir)
-        
-        proc = subprocess.Popen(["xtb", os.path.join(cur_dir, self.file_path), f"--gfn 0", "--wbo", "--json"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
+        os.system(f"xtb {os.path.join(cur_dir, self.file_path)} --gfn 2 --wbo --json > xtb.out 2> xtb.err") 
+    
         try:
 
-            proc.communicate(timeout=60)
+            with open(os.path.join(path_tmp_dir, "wbo"), "r") as file:
 
-        except subprocess.TimeoutExpired:
+                wbo_file = file.readlines()
 
-            proc.kill()
+            with open(os.path.join(path_tmp_dir, "xtbout.json"), "r") as file:
 
-            proc.communicate()
+                xtbout = json.load(file)
 
-        """
-        if proc.returncode != 0:
+                self.energy = xtbout["total energy"]
+
+                self.method = xtbout["method"]
+
+        except FileNotFoundError:
 
             warnings.warn(f"Warning for molecule {self.file_path}:  Failed GFN0-xTB calculation, trying bond order detection by GFN2-xTB instead...", RuntimeWarning)
 
-            proc = subprocess.Popen(["xtb", os.path.join(cur_dir, self.file_path), f"--gfn 2", "--wbo", "--json"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-
-            try:
-
-                proc.communicate(timeout=60)
-
-            except subprocess.TimeoutExpired:
-
-                proc.kill()
-
-                proc.communicate()
-
-            if proc.returncode != 0:
-
-                warnings.warn(f"Warning for molecule {self.file_path}:  Failed GFN2-xTB calculation, bond order detection using a shaky method (denisty guess by MINAO) instead...", RuntimeWarning)
-
-                os.chdir(cur_dir)
-
-                shutil.rmtree(path_tmp_dir)
-
-                return self.pyscf_bond_orders()
-        """
-        os.chdir(cur_dir)
+            os.system(f"xtb {os.path.join(cur_dir, self.file_path)} --gfn 2 --wbo --json > xtb.out 2> xtb.err") 
 
         try:
 
@@ -130,13 +111,17 @@ class Bonds:
 
         except FileNotFoundError:
 
+            warnings.warn(f"Warning for molecule {self.file_path}:  Failed GFN2-xTB calculation as well, trying bond order detection by pySCF instead...", RuntimeWarning)
+
+            os.chdir(cur_dir)
+
             shutil.rmtree(path_tmp_dir)
-
-            warnings.warn(f"Warning for molecule {self.file_path}:  Bond orders could not calculated by any GFNn-xTB method, bond order detection using a shaky method (denisty guess by MINAO) instead...", RuntimeWarning)
-
+        
             return self.pyscf_bond_orders()
 
-        #shutil.rmtree(path_tmp_dir)
+        os.chdir(cur_dir)
+
+        shutil.rmtree(path_tmp_dir)
 
         wbo_line = [[x for x in line.replace("\n","").split(" ") if x != ""] for line in wbo_file]
 
