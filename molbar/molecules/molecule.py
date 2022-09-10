@@ -134,7 +134,7 @@ class Molecule:
             debug_geometry_class = {
                 i+1: self.geometry_classes[i] for i in range(self.n_atoms)}
 
-            self.debug = {"graph": debug_graph, "geometry_class": debug_geometry_class, "double_bonds": debug_double_bonds,
+            self.debug = {"WBO_calculation_method": Bonding.method ,"total_energy": Bonding.energy , "graph": debug_graph, "geometry_class": debug_geometry_class, "double_bonds": debug_double_bonds,
                           "triple_bonds": debug_triple_bonds, "rings": debug_rings}
 
     def atom_in_ring(self,  atom: int) -> bool:

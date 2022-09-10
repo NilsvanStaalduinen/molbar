@@ -5,6 +5,7 @@ from pyscf import scf
 import subprocess
 import shutil
 import warnings
+import json
 
 metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
                    "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
@@ -72,7 +73,7 @@ class Bonds:
 
         os.chdir(path_tmp_dir)
         
-        proc = subprocess.Popen(["xtb", os.path.join(cur_dir, self.file_path), f"--gfn 0", "--wbo"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        proc = subprocess.Popen(["xtb", os.path.join(cur_dir, self.file_path), f"--gfn 0", "--wbo", "--json"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
         try:
 
@@ -84,12 +85,11 @@ class Bonds:
 
             proc.communicate()
 
-        
         if proc.returncode != 0:
 
             warnings.warn(f"Warning for molecule {self.file_path}:  Failed GFN0-xTB calculation, trying bond order detection by GFN2-xTB instead...", RuntimeWarning)
 
-            proc = subprocess.Popen(["xtb", os.path.join(cur_dir, self.file_path), f"--gfn 2", "--wbo"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            proc = subprocess.Popen(["xtb", os.path.join(cur_dir, self.file_path), f"--gfn 2", "--wbo", "--json"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
             try:
 
@@ -119,6 +119,14 @@ class Bonds:
 
                 wbo_file = file.readlines()
 
+            with open(os.path.join(path_tmp_dir, "xtbout.json"), "r") as file:
+
+                xtbout = json.load(file)
+
+                self.energy = xtbout["total energy"]
+
+                self.method = xtbout["method"]
+
         except FileNotFoundError:
 
             shutil.rmtree(path_tmp_dir)
@@ -127,7 +135,7 @@ class Bonds:
 
             return self.pyscf_bond_orders()
 
-        shutil.rmtree(path_tmp_dir)
+        #shutil.rmtree(path_tmp_dir)
 
         wbo_line = [[x for x in line.replace("\n","").split(" ") if x != ""] for line in wbo_file]
 
@@ -217,6 +225,10 @@ class Bonds:
                     bonds.append(0.0)
 
         bo_matrix = np.array(np.reshape(bonds, (self._n_atoms, -1)))
+
+        self.method = "pySCF"
+
+        self.energy = "None"
             
         return bo_matrix
     
