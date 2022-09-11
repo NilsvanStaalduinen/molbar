@@ -93,7 +93,7 @@ class Molecule:
 
         self.atomic_charges = np.array([Z[element] for element in self.atoms])
 
-        Bonding = Bonds(self.file_path, self.n_atoms, self.atoms)
+        Bonding = Bonds(self.file_path, self.n_atoms, self.atoms, gfn_version)
 
         self.cn_matrix = Bonding.cn_matrix
 
