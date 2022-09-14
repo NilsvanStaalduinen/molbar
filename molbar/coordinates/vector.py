@@ -18,25 +18,16 @@ class Vector:
         calculate_dihedral(): Calculates the dihedral between four vectors i, j, k and l.
     """
 
-    def __init__(self, i: np.ndarray, j: np.ndarray, k=None, l=None) -> None:
+    def __init__(self, cartesian_points) -> None:
         """
         Constructs all the necassary attributes for the Vector object. 
 
         Args:
-            i (np.ndarray): first vector
-            j (np.ndarray): second vector
-            k (np.ndarray, optional): third vector. Defaults to None.
-            l (np.ndarray, optional): fourth vector. Defaults to None.
+            cartesian_points (np.ndarray): set of cartesian points
 
         """
 
-        self._i = i
-
-        self._j = j
-
-        self._k = k
-
-        self._l = l
+        self.cartesian_points = cartesian_points
 
     def distance_vector(self) -> np.ndarray:
         """
@@ -47,34 +38,27 @@ class Vector:
 
         """
 
-        v = self._i - self._j
-
-        return v
+        return self.cartesian_points[0] - self.cartesian_points[1]
 
     def unit_vector(self) -> np.ndarray:
         """
         Calculates unit vector between two vectors. 
 
         Returns:
-            unit vector (np.ndarray):  unit vector between the i and j vector
-
+            unit vector (np.ndarray):  unit vector between two vectors.
 
         """
 
+        distance_vector = self.distance_vector()
 
+        
+        if np.linalg.norm(distance_vector) != 0:
 
-        v = self._i - self._j
-
-        norm = np.linalg.norm(v)
-
-        if norm > 0:
-
-            return v / norm
-            
+            return distance_vector/ np.linalg.norm(distance_vector)
+        
         else:
 
             return np.zeros(3)
-
 
 
     def calculate_distance(self) -> float:
@@ -82,25 +66,26 @@ class Vector:
         Calculates distance between two vectors i and j.  
 
         Returns:
-            distance (float): distance between the i and j vector
+            distance (float): distance between the two vectors.
 
         """
 
-        v = self._i - self._j
+        distance_vector = self.distance_vector()
 
-        return np.linalg.norm(v)
+        return np.linalg.norm(distance_vector)
+        
 
     def calculate_angle(self) -> float:
         """
-        Calculates the angle between three vectors i, j and k.  
+        Calculates the angle between three vectors.  
 
         Returns:
             distance (float): angle between the i,j and k vector
         """
 
-        r_ij = self._i - self._j
+        r_ij = self.cartesian_points[0] - self.cartesian_points[1]
 
-        r_kj = self._k - self._j
+        r_kj = self.cartesian_points[2] - self.cartesian_points[1]
 
         cos_theta = np.dot(r_ij, r_kj)
 
@@ -112,65 +97,28 @@ class Vector:
 
     def calculate_dihedral(self) -> float:
         """
-        Calculates the dihedral between four vectors i, j, k and l.  
+        Calculates the dihedral between four vectors.  
 
         Returns:
             float: dihedral between i, j, k and l vector
         """
 
-        r_ji = self._j - self._i
+        b = self.cartesian_points[:-1] - self.cartesian_points[1:]
 
-        r_kj = self._k - self._j
+        b[0] *= -1
 
-        r_lk = self._l - self._k
+        v = np.array( [ v - (v.dot(b[1])/b[1].dot(b[1])) * b[1] for v in [b[0], b[2]]])
 
-        v1 = np.cross(r_ji, r_kj)
+        # Normalize vectors
 
-        norm_v1 = np.linalg.norm(v1)
+        v /= np.sqrt(np.einsum('...i,...i', v, v)).reshape(-1,1)
 
-        if norm_v1 > 0:
+        b1 = b[1] / np.linalg.norm(b[1])
 
-            v1 = v1 / norm_v1
+        x = np.dot(v[0], v[1])
 
-        else:
+        m = np.cross(v[0], b1)
 
-            v1 = np.zeros(3)
+        y = np.dot(m, v[1])
 
-        v2 = np.cross(r_lk, r_kj)
-
-        norm_v2 = np.linalg.norm(v2)
-
-        if norm_v2 > 0:
-
-            v2 = v2 / norm_v2
-
-        else:
-
-            v2 = np.zeros(3)
-
-
-        v3 = np.cross(v1, r_kj)
-
-        norm_v3 = np.linalg.norm(r_kj)
-
-        if norm_v3 > 0:
-
-            v3 = v3 / norm_v3
-
-        else:
-
-            v3 = np.zeros(3)
-
-        v4 = np.dot(v1, v2)
-
-        v5 = np.dot(v3, v2)
-
-        phi = np.arctan2(v5, v4)
-
-        phi = -180.0 - 180.0 * phi / np.pi
-
-        if (phi <= -180.0):
-
-            phi = phi + 360.0
-
-        return phi
+        return np.degrees(np.arctan2( y, x ))
