@@ -34,13 +34,11 @@ class Local_Molecule:
 
         self.ideal_geometry = ideal_molecule.ideal_geometry
 
-        self.ordered_atoms = ideal_molecule.final_atoms
+        self.ordered_atoms = ideal_molecule.ordered_atoms
 
-        self.ordered_rank = ideal_molecule.final_rank
+        self.ordered_rank = ideal_molecule.ordered_rank
 
         self.geometry_class = geometry_class
-
-        #Geometry_in_XYZ(self.ideal_geometry, self.ordered_atoms).write_xyz_file("/Users/nilsvanstaalduinen/misc/isomeric_index/trigonal_bipyramidal/7770/ideal.xyz")
 
         self.ideal_geometry = self.ideal_geometry[1:]
 

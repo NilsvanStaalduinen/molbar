@@ -1,80 +1,105 @@
 {
   "bent": {
-    "angles": [
+    "first_angle": [
       120.0
     ],
-    "dihedral": []
+    "major_angle_dihedral_combinations": [],
+    "minor_angle_dihedral_combinations": []
   },
   "epoxide": {
-    "angles": [
+    "first_angle": [
       109.0
     ],
-    "dihedral": [
-      -120.0,
-      120.0
-    ]
+    "major_angle_dihedral_combinations": [
+      [
+        109.0,
+        120.0
+      ],
+      [
+        109.0,
+        -120.0
+      ]
+    ],
+    "minor_angle_dihedral_combinations": []
   },
   "linear_cn1": {
-    "angles": [],
-    "dihedral": []
+    "first_angle": [],
+    "major_angle_dihedral_combinations": [],
+    "minor_angle_dihedral_combinations": []
   },
   "linear_cn2": {
-    "angles": [
+    "first_angle": [
       180.0
     ],
-    "dihedral": []
+    "major_angle_dihedral_combinations": [],
+    "minor_angle_dihedral_combinations": []
   },
   "octahedral": {
     "angles": [
       90.0,
       180.0
     ],
-    "dihedral": [
-      -90.0,
+    "dihedrals": [
       90.0,
-      180.0
+      -90.0
     ]
   },
   "pentagonal_bipyramidal": {
-    "ideal_angles_orthogonal": [
+    "first_angle": [
       72.0,
       144.0
     ],
-    "ideal_angles_parallel": [
-      90.0,
-      180.0
+    "major_angle_dihedral_combinations": [
+      [
+        72.0,
+        -180.0
+      ],
+      [
+        144.0,
+        180.0
+      ],
+      [
+        144.0,
+        -180.0
+      ],
+      [
+        144.0,
+        0.0
+      ],
+      [
+        72.0,
+        180.0
+      ],
+      [
+        72.0,
+        0.0
+      ]
     ],
-    "ideal_dihedral_orthogonal": [
-      90.0,
-      -90.0,
-      0.0,
-      180.0,
-      -180.0
-    ],
-    "ideal_dihedral_parallel": [
-      90.0,
-      -90.0,
-      0.0,
-      180.0,
-      -180.0
+    "minor_angle_dihedral_combinations": [
+      [
+        90.0,
+        -90.0
+      ],
+      [
+        90.0,
+        90.0
+      ]
     ]
   },
   "seesaw": {
-    "ideal_angles_orthogonal": [
+    "first_angle": [
       120.0
     ],
-    "ideal_angles_parallel": [
-      90.0,
-      180.0
-    ],
-    "ideal_dihedral_orthogonal": [
-      180.0
-    ],
-    "ideal_dihedral_parallel": [
-      -90.0,
-      90.0,
-      -120.0,
-      120.0
+    "major_angle_dihedral_combinations": [],
+    "minor_angle_dihedral_combinations": [
+      [
+        90.0,
+        -90.0
+      ],
+      [
+        90.0,
+        90.0
+      ]
     ]
   },
   "square_planar": {
@@ -82,74 +107,121 @@
       90.0,
       180.0
     ],
-    "dihedral": [
+    "dihedrals": [
       180.0
     ]
   },
   "square_pyramidal": {
-    "angles": [
-      90.0,
-      180.0
+    "first_angle": [
+      90.0
     ],
-    "dihedral": [
-      -90.0,
-      90.0,
-      180.0
+    "major_angle_dihedral_combinations": [],
+    "minor_angle_dihedral_combinations": [
+      [
+        90.0,
+        180.0
+      ],
+      [
+        90.0,
+        -180.0
+      ],
+      [
+        90.0,
+        90.0
+      ],
+      [
+        90.0,
+        -90.0
+      ]
     ]
   },
   "t_shaped": {
-    "ideal_angles_orthogonal": [],
-    "ideal_angles_parallel": [
-      90.0,
-      180.0
+    "first_angle": [
+      90.0
     ],
-    "ideal_dihedral_orthogonal": [],
-    "ideal_dihedral_parallel": [
-      180.0
+    "major_angle_dihedral_combinations": [],
+    "minor_angle_dihedral_combinations": [
+      [
+        90.0,
+        -180.0
+      ],
+      [
+        90.0,
+        180.0
+      ]
     ]
   },
   "tetrahedral": {
-    "angles": [
+    "first_angle": [
       109.0
     ],
-    "dihedral": [
-      -120.0,
-      120.0
-    ]
+    "major_angle_dihedral_combinations": [
+      [
+        109.0,
+        120.0
+      ],
+      [
+        109.0,
+        -120.0
+      ]
+    ],
+    "minor_angle_dihedral_combinations": []
   },
   "trigonal_planar": {
-    "angles": [
+    "first_angle": [
       120.0
     ],
-    "dihedral": [
-      180.0
-    ]
+    "major_angle_dihedral_combinations": [
+      [
+        120.0,
+        180.0
+      ],
+      [
+        120.0,
+        -180.0
+      ]
+    ],
+    "minor_angle_dihedral_combinations": []
   },
   "trigonal_pyramidal": {
-    "angles": [
+    "first_angle": [
       109.0
     ],
-    "dihedral": [
-      -120.0,
-      120.0
-    ]
+    "major_angle_dihedral_combinations": [
+      [
+        109.0,
+        120.0
+      ],
+      [
+        109.0,
+        -120.0
+      ]
+    ],
+    "minor_angle_dihedral_combinations": []
   },
   "trigonal_bipyramidal": {
-    "ideal_angles_orthogonal": [
+    "first_angle": [
       120.0
     ],
-    "ideal_angles_parallel": [
-      90.0,
-      180.0
+    "major_angle_dihedral_combinations": [
+      [
+        120.0,
+        180.0
+      ],
+      [
+        120.0,
+        -180.0
+      ]
     ],
-    "ideal_dihedral_orthogonal": [
-      180.0
-    ],
-    "ideal_dihedral_parallel": [
-      -90.0,
-      90.0,
-      -120.0,
-      120.0
+    "minor_angle_dihedral_combinations": [
+      [
+        90.0,
+        -90.0
+      ],
+      [
+        90.0,
+        90.0
+      ]
     ]
   }
 }
