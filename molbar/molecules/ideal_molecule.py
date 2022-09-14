@@ -128,20 +128,7 @@ class Ideal_Molecule:
 
         else:
 
-            first_angle = ideal_geometries[self.geometry_class]["first_angle"]
-
-            mapped_angles = [min(first_angle, key=lambda x:abs(
-                x-actual_angles[0]))]
-
-            if self.geometry_class in ["bent", "linear_cn2"]:
-
-                idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.rank,
-                                                    angles_idx, mapped_angles, dihedrals_idx, []).write_xyz() 
-
-                return idealized_geometry
-
-
-            elif self.geometry_class in ["octahedral", "square_planar"]:
+            if self.geometry_class in ["octahedral", "square_planar"]:
 
                 mapped_angles = [min(ideal_geometries[self.geometry_class]["angles"], key=lambda x:abs(
                     x-angle)) for angle in actual_angles]
@@ -152,6 +139,19 @@ class Ideal_Molecule:
 
                 idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.rank,
                                                         angles_idx, mapped_angles, dihedrals_idx, mapped_dihedrals).write_xyz()
+
+                return idealized_geometry
+
+
+            first_angle = ideal_geometries[self.geometry_class]["first_angle"]
+
+            mapped_angles = [min(first_angle, key=lambda x:abs(
+                x-actual_angles[0]))]
+
+            if self.geometry_class in ["bent", "linear_cn2"]:
+
+                idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.rank,
+                                                    angles_idx, mapped_angles, dihedrals_idx, []).write_xyz() 
 
                 return idealized_geometry
 

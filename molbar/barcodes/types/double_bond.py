@@ -123,7 +123,7 @@ class Double_Bond:
 
                 return index
 
-            dihedral_angle = np.abs(Vector(self._isomer.geometry[ith_substituent], self._isomer.geometry[i], self._isomer.geometry[j], self._isomer.geometry[jth_substituent]).calculate_dihedral())
+            dihedral_angle = np.abs(Vector(self._isomer.geometry[[ith_substituent, i,j,jth_substituent]]).calculate_dihedral())
 
             if dihedral_angle < 45:
 
