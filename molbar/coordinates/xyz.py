@@ -21,7 +21,7 @@ class Geometry_in_XYZ:
 
     """
 
-    def __init__(self, geometry: np.ndarray, elements: np.ndarray) -> None:
+    def __init__(self, geometry: np.ndarray, elements: np.ndarray, geometry_class = "") -> None:
         """
         Constructs all the necassary attributes for the Geometry_in_XYZ object. 
 
@@ -36,6 +36,8 @@ class Geometry_in_XYZ:
         self._elements = elements
 
         self._n_atoms = len(elements)
+
+        self._geometry_class = geometry_class
 
     def calc_distance_matrix(self) -> np.ndarray:
         """
@@ -54,7 +56,7 @@ class Geometry_in_XYZ:
                 if i < j:
 
                     matrix[i][j] = Vector(
-                        self._geometry[i], self._geometry[j]).calculate_distance()
+                        self._geometry[[i,j]]).calculate_distance()
 
         return matrix + matrix.T - np.diag((matrix.diagonal()))
 
@@ -89,16 +91,26 @@ class Geometry_in_XYZ:
             if i >= 2:
 
                 angles.append(Vector(
-                    self._geometry[i], self._geometry[0], self._geometry[1]).calculate_angle())
+                    self._geometry[[i,0,1]]).calculate_angle())
 
                 angles_index.append(2)
 
                 if i >= 3:
 
-                    dihedral_angle.append(Vector(
-                        self._geometry[i], self._geometry[0], self._geometry[1], self._geometry[2]).calculate_dihedral())
+                    if self._geometry_class not in ["octahedral", "square_planar"]:
 
-                    dihedral_angle_index.append(3)
+                        dihedral_angle.append(Vector(
+                                self._geometry[[i,0,1,2]]).calculate_dihedral())
+
+                        dihedral_angle_index.append(3)
+
+                    else:
+
+                        dihedral_angle.append(Vector(
+                                                 self._geometry[[i,0,i-1,i-2]]).calculate_dihedral())
+
+                        dihedral_angle_index.append(i)
+
 
         return distances, distance_index, angles, angles_index, dihedral_angle, dihedral_angle_index
 
@@ -130,4 +142,4 @@ class Geometry_in_XYZ:
         Returns:
             np.ndarray: cartesian coordinates of molecule with all bond lenght to 1 Angstrom
         """
-        return np.stack([Vector(self._geometry[i], self._geometry[0]).unit_vector() if i != 0 else np.zeros(3) for i in range(self._n_atoms)])
+        return np.stack([Vector(self._geometry[[i,0]]).unit_vector() if i != 0 else np.zeros(3) for i in range(self._n_atoms)])
