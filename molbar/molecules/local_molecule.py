@@ -46,11 +46,11 @@ class Local_Molecule:
 
             if (geometry_class == "tetrahedral") | (geometry_class == "epoxide"):
 
-                self.index = self.chirality_idx4(rank)
+                self.index = self.chirality_idx4(self.ordered_rank)
 
             elif geometry_class == "trigonal_pyramidal":
 
-                self.index = self.chirality_idx3(rank)
+                self.index = self.chirality_idx3(self.ordered_rank)
 
         elif kind == "isomeric_center":
 

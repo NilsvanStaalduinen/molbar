@@ -121,7 +121,7 @@ class Ideal_Molecule:
 
         if self.geometry_class in ["linear_cn1"]:
 
-            idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.rank,
+            idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.ordered_rank,
                                                  angles_idx, [], dihedrals_idx, []).write_xyz()
 
             return idealized_geometry
@@ -137,7 +137,7 @@ class Ideal_Molecule:
                     x-angle)) for angle in actual_dihedrals]
 
 
-                idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.rank,
+                idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.ordered_rank,
                                                         angles_idx, mapped_angles, dihedrals_idx, mapped_dihedrals).write_xyz()
 
                 return idealized_geometry
@@ -150,7 +150,7 @@ class Ideal_Molecule:
 
             if self.geometry_class in ["bent", "linear_cn2"]:
 
-                idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.rank,
+                idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.ordered_rank,
                                                     angles_idx, mapped_angles, dihedrals_idx, []).write_xyz() 
 
                 return idealized_geometry
@@ -203,7 +203,9 @@ class Ideal_Molecule:
 
                     mapped_dihedrals.extend(minor_mapped_combination[:,1].tolist())
 
-                idealized_geometry = Geometry_in_ZMatrix(self.ordered_atoms, distance_idx, self.rank,
+                print(self.rank)
+
+                idealized_geometry = Geometry_in_ZMatrix(self.ordered_atoms, distance_idx, self.ordered_rank,
                                                         angles_idx, mapped_angles, dihedrals_idx, mapped_dihedrals).write_xyz()
 
                 return idealized_geometry 

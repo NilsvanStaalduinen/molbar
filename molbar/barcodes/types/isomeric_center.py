@@ -58,10 +58,6 @@ class Isomeric_Center:
 
         rank = rankdata(pre_rank, method="min", axis=0)
 
-        if len(rank) != len(set(rank)):
-
-            return 0
-        
        #print(i+1, np.array(adjacent_atoms)+1)
 
         local_atomic_idx = np.append([i], adjacent_atoms)
