@@ -74,23 +74,29 @@ class Bonds:
         os.mkdir(path_tmp_dir)
 
         os.chdir(path_tmp_dir)
+
+        if self.xtb_method == 0:
         
-        proc = subprocess.Popen(f"xtb {os.path.join(cur_dir, self.file_path)} --gfn {self.xtb_method} --wbo --json", stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+            proc = subprocess.Popen(f"xtb {os.path.join(cur_dir, self.file_path)} --gfn {self.xtb_method} --wbo --json", stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
 
-        try:
+            try:
 
-            proc.communicate(timeout=2)
+                proc.communicate(timeout=2)
 
-        except subprocess.TimeoutExpired:
+            except subprocess.TimeoutExpired:
 
-            proc.kill()
+                proc.kill()
 
-            proc.communicate()
+                proc.communicate()
 
-        
-        if proc.returncode != 0:
+            if (proc.returncode != 0):
 
-            warnings.warn(f"Warning for molecule {self.file_path}:  Failed GFN0-xTB calculation, trying bond order detection by GFN2-xTB instead...", RuntimeWarning)
+                warnings.warn(f"Warning for molecule {self.file_path}:  Failed GFN0-xTB calculation, trying bond order detection by GFN2-xTB instead...", RuntimeWarning)
+
+                self.xtb_method = 2
+
+
+        if (self.xtb_method == 2):
 
             proc = subprocess.Popen(f"xtb {os.path.join(cur_dir, self.file_path)} --gfn 2 --wbo --json", stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
 
