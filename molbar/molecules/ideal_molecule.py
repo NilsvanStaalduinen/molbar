@@ -203,8 +203,6 @@ class Ideal_Molecule:
 
                     mapped_dihedrals.extend(minor_mapped_combination[:,1].tolist())
 
-                print(self.rank)
-
                 idealized_geometry = Geometry_in_ZMatrix(self.ordered_atoms, distance_idx, self.ordered_rank,
                                                         angles_idx, mapped_angles, dihedrals_idx, mapped_dihedrals).write_xyz()
 
