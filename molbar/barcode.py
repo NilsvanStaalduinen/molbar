@@ -99,6 +99,8 @@ class Barcode:
 
                 self.ring_barcode = ""
 
+                self.debug = {}
+
 
 
     def spectra(self) -> np.ndarray:

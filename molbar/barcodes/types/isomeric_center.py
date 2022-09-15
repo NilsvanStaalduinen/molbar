@@ -54,13 +54,9 @@ class Isomeric_Center:
 
             return 0
 
-        print(i, self._isomer.geometry_classes[i])
-
         pre_rank = self._isomer.priorities[adjacent_atoms]
 
         rank = rankdata(pre_rank, method="min", axis=0)
-
-       #print(i+1, np.array(adjacent_atoms)+1)
 
         local_atomic_idx = np.append([i], adjacent_atoms)
 
