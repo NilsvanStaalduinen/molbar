@@ -89,6 +89,16 @@ class Barcode:
 
                 print(MolBarGenerationError(self._path_to_file).__str__)
 
+                self.topology_barcode = ""
+
+                self.isomeric_center_barcode = ""
+
+                self.atomic_center_barcode = ""
+
+                self.double_bond_barcode = ""
+
+                self.ring_barcode = ""
+
 
 
     def spectra(self) -> np.ndarray:

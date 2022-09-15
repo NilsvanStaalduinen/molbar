@@ -8,6 +8,7 @@ from molbar.coordinates.xyz import Geometry_in_XYZ
 from molbar.molecules.molecular_graph import MolecularGraph
 from molbar.molecules.bonds import Bonds
 from molbar.barcodes.prioritisation.mass_spheres import MassSpheres
+from molbar.molecules.complex import Complex
 
 metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
                    "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
@@ -111,12 +112,15 @@ class Molecule:
 
         self.triple_bonds = Bonding.triple_bonds
 
-        self.geometry_classes = [self.detect_geometry(
-            i) for i in range(self.n_atoms)]
-
         self.priorities = MassSpheres(
             atoms, n_atoms, self.cn_matrix, self.distances, self.double_bonds, self.triple_bonds).rank
 
+        #self.metall_geometries, self.metall_ranks  = self.merge_ligands()
+
+        self.geometry_classes = [self.detect_geometry(
+            i) for i in range(self.n_atoms)]
+
+        
         if verbose:
 
             debug_double_bonds = {
@@ -136,6 +140,26 @@ class Molecule:
 
             self.debug = {"WBO_calculation_method": Bonding.method ,"total_energy": Bonding.energy , "graph": debug_graph, "geometry_class": debug_geometry_class, "double_bonds": debug_double_bonds,
                           "triple_bonds": debug_triple_bonds, "rings": debug_rings}
+
+    def merge_ligands(self) -> tuple:
+
+        for i in range(self.n_atoms):
+
+            if self.atoms[i] in metall_elements:
+
+                ligand_atoms = self.graph[i]
+
+                complex_natoms = len(ligand_atoms) + 1
+
+                complex_graph = np.concatenate(([i], ligand_atoms))
+
+                complex_geometry = self.geometry[complex_graph]
+
+                complex_atoms =  self.atoms[complex_graph]
+
+                Metall_Complex = Complex(complex_natoms, complex_atoms, complex_geometry)
+
+
 
     def atom_in_ring(self,  atom: int) -> bool:
         """
