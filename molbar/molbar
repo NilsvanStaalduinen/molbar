@@ -27,11 +27,11 @@ def molbar(file_path: str, arguments: argparse.Namespace) -> None:
     if arguments.gfn:
 
         barcode = Barcode(file_path, gfn_version=arguments.gfn,
-                          verbose=arguments.debug)
+                          verbose=arguments.debug, parallel=arguments.parallel)
 
     else:
 
-        barcode = Barcode(file_path, verbose=arguments.debug)
+        barcode = Barcode(file_path, verbose=arguments.debug, parallel=arguments.parallel)
 
     molbar = barcode.molbar()
 
@@ -102,6 +102,8 @@ def main():
 
     if len(args.files) > 2:
 
+        args.parallel = True
+
         if args.omb:
 
             Parallel(n_jobs=threads)(delayed(molbar)(file, args)
@@ -113,6 +115,9 @@ def main():
                                      for file in args.files)
 
     elif len(args.files) == 1:
+
+
+        args.parallel = False
 
         molbar(args.files[0], args)
 

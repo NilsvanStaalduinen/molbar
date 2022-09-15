@@ -59,11 +59,17 @@ class Ideal_Molecule:
 
         self.rank = rank
 
+        self.return_code = 0
+
         self.ordered_geometry, self.ordered_atoms, self.ordered_rank = self.order_geometry()
 
-        if idealize == True:
+        if (idealize == True) & (self.return_code == 0):
 
             self.ideal_geometry = self.idealize_geometry()
+
+        else:
+            self.ideal_geometry = self.ordered_geometry
+
 
 
     def order_geometry(self) -> tuple:
@@ -93,6 +99,10 @@ class Ideal_Molecule:
             opposite_pairs = self.get_opposite_atoms(k=3)
 
         else:
+
+            return self._geometry, self.atoms, self.rank
+
+        if self.return_code == 1:
 
             return self._geometry, self.atoms, self.rank
 
@@ -232,10 +242,20 @@ class Ideal_Molecule:
                     all_pairs.append([i, j])
 
         idx = np.argpartition(all_angles, k)
-
+        
         most_likely_orthogonal_pairs = np.array(all_pairs)[idx[:k]]
 
-        return most_likely_orthogonal_pairs
+        if len(set(most_likely_orthogonal_pairs.flatten())) == len(most_likely_orthogonal_pairs.flatten()):
+
+            return most_likely_orthogonal_pairs
+
+        else:
+
+            self.return_code = 1
+
+            return []
+
+
          
 
     def cost_function(self, angle_dihedral_combination, comparison):

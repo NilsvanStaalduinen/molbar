@@ -16,7 +16,7 @@ class Barcode:
         spectra(): Return MolBar for given molecule as np.ndarray -> np.ndarray
     """    
 
-    def __init__(self, path = "coord.xyz", geometry = None, atoms = None, gfn_version = 0, verbose = False) -> None:
+    def __init__(self, path = "coord.xyz", geometry = None, atoms = None, gfn_version = 0, verbose = False, parallel=False) -> None:
         """
 
         Constructs all the necassary attributes for the Barcode object. Either the path to the .xyz file or the geometry and elements as np.ndarray must be specified.
@@ -81,7 +81,14 @@ class Barcode:
 
         except:
 
-            raise MolBarGenerationError(self._path_to_file)
+            if parallel == False:
+
+                raise MolBarGenerationError(self._path_to_file)
+
+            else:
+
+                print(MolBarGenerationError(self._path_to_file).__str__)
+
 
 
     def spectra(self) -> np.ndarray:

@@ -32,31 +32,37 @@ class Local_Molecule:
 
         ideal_molecule = Ideal_Molecule(self.n_atoms, atoms, geometry, geometry_class, rank)
 
-        self.ideal_geometry = ideal_molecule.ideal_geometry
+        if ideal_molecule.return_code == 1:
 
-        self.ordered_atoms = ideal_molecule.ordered_atoms
+            self.index = 0
 
-        self.ordered_rank = ideal_molecule.ordered_rank
+        else:
 
-        self.geometry_class = geometry_class
+            self.ideal_geometry = ideal_molecule.ideal_geometry
 
-        self.ideal_geometry = self.ideal_geometry[1:]
+            self.ordered_atoms = ideal_molecule.ordered_atoms
 
-        if (kind == "stereocenter") | (kind == "ring"):
+            self.ordered_rank = ideal_molecule.ordered_rank
 
-            if (geometry_class == "tetrahedral") | (geometry_class == "epoxide"):
+            self.geometry_class = geometry_class
 
-                self.index = self.chirality_idx4(self.ordered_rank)
+            self.ideal_geometry = self.ideal_geometry[1:]
 
-            elif geometry_class == "trigonal_pyramidal":
+            if (kind == "stereocenter") | (kind == "ring"):
 
-                self.index = self.chirality_idx3(self.ordered_rank)
+                if (geometry_class == "tetrahedral") | (geometry_class == "epoxide"):
 
-        elif kind == "isomeric_center":
+                    self.index = self.chirality_idx4(self.ordered_rank)
 
-            self.index = self.inertia_tensor_index()
+                elif geometry_class == "trigonal_pyramidal":
 
-            #self.chirality_index = self.osipov_pickup_dunmur_idx()
+                    self.index = self.chirality_idx3(self.ordered_rank)
+
+            elif kind == "isomeric_center":
+
+                self.index = self.inertia_tensor_index()
+
+                #self.chirality_index = self.osipov_pickup_dunmur_idx()
 
 
       
