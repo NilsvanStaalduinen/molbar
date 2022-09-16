@@ -1,4 +1,5 @@
 import os
+from threading import local
 import numpy as np
 import json
 from ase import Atoms
@@ -12,9 +13,9 @@ from molbar.molecules.complex import Complex
 
 metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
                    "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
-                   "Pm", "Sm", "Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg",
-                   "Tl", "PB","Bi","Po","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf",
-                   "Db", "Sg","Bh","Hs","Mt","Ds","Rg","Cn","Uut","Fl","Lv"}
+                   "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg",
+                   "Tl", "PB", "Bi", "Po", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf", "Es", "Fm", "Md", "No", "Lr", "Rf",
+                   "Db", "Sg", "Bh", "Hs", "Mt", "Ds", "Rg", "Cn", "Uut", "Fl", "Lv"}
 
 # Nuclear charge Z for each element
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -100,13 +101,13 @@ class Molecule:
 
         self.summed_coordination_number = np.sum(self.cn_matrix, axis=1)
 
-        MolGraph = MolecularGraph(self.cn_matrix, self.atoms)
+        self.MolGraph = MolecularGraph(self.cn_matrix, self.atoms)
 
-        self.graph = MolGraph.graph
+        self.graph = self.MolGraph.graph
 
-        self.rings = MolGraph.detect_rings()
+        self.rings = self.MolGraph.detect_rings()
 
-        self.distances = MolGraph.distance_matrix
+        self.distances = self.MolGraph.distance_matrix
 
         self.double_bonds = Bonding.double_bonds
 
@@ -115,12 +116,11 @@ class Molecule:
         self.priorities = MassSpheres(
             atoms, n_atoms, self.cn_matrix, self.distances, self.double_bonds, self.triple_bonds).rank
 
-        #self.metall_geometries, self.metall_ranks  = self.merge_ligands()
+        self.metall_indices, self.metall_geometries, self.metall_ranks, self.complex_elements = self.merge_complex_ligands()
 
         self.geometry_classes = [self.detect_geometry(
             i) for i in range(self.n_atoms)]
 
-        
         if verbose:
 
             debug_double_bonds = {
@@ -138,10 +138,18 @@ class Molecule:
             debug_geometry_class = {
                 i+1: self.geometry_classes[i] for i in range(self.n_atoms)}
 
-            self.debug = {"WBO_calculation_method": Bonding.method ,"total_energy": Bonding.energy , "graph": debug_graph, "geometry_class": debug_geometry_class, "double_bonds": debug_double_bonds,
+            self.debug = {"WBO_calculation_method": Bonding.method, "total_energy": Bonding.energy, "graph": debug_graph, "geometry_class": debug_geometry_class, "double_bonds": debug_double_bonds,
                           "triple_bonds": debug_triple_bonds, "rings": debug_rings}
 
-    def merge_ligands(self) -> tuple:
+    def merge_complex_ligands(self) -> tuple:
+
+        metall_indices = []
+
+        metall_geometries = []
+
+        metall_priorities = []
+
+        complex_elements = []
 
         for i in range(self.n_atoms):
 
@@ -155,11 +163,22 @@ class Molecule:
 
                 complex_geometry = self.geometry[complex_graph]
 
-                complex_atoms =  self.atoms[complex_graph]
+                complex_atoms = self.atoms[complex_graph]
 
-                Metall_Complex = Complex(complex_natoms, complex_atoms, complex_geometry)
+                complex_prioritiy = self.priorities[complex_graph]
 
+                Metall_Complex = Complex(
+                    i, complex_natoms, complex_atoms, complex_geometry, complex_prioritiy, self.MolGraph)
 
+                metall_indices.append(i)
+
+                metall_geometries.append(Metall_Complex.merged_geometry)
+
+                metall_priorities.append(Metall_Complex.merged_rank)
+
+                complex_elements.append(Metall_Complex.merged_elements)
+
+        return metall_indices, metall_geometries, metall_priorities, complex_elements
 
     def atom_in_ring(self,  atom: int) -> bool:
         """
@@ -223,11 +242,25 @@ class Molecule:
 
         if len(neighbours) != 0:
 
-            local_atoms = np.concatenate(([atom], neighbours))
+            if atom not in self.metall_indices:
 
-            local_geometry = self.geometry[local_atoms]
+                local_atomic_indices = np.concatenate(([atom], neighbours))
 
-            local_atoms = self.atoms[local_atoms]
+                local_geometry = self.geometry[local_atomic_indices]
+
+                local_n_atoms = len(local_geometry)
+
+            else:
+
+                metall_atom = self.metall_indices.index(atom)
+
+                local_geometry = self.metall_geometries[metall_atom]
+
+                local_n_atoms = len(local_geometry)
+
+            element_dummies = ["H"] * local_n_atoms
+
+            element_dummies[0] = "C"
 
             soap_desc = SOAP(species=["C", "H"], rcut=2,
                              nmax=5, lmax=4, crossover=False)
@@ -237,25 +270,22 @@ class Molecule:
                 ideal_soap = json.load(json_file)
 
             rescaled_geometry = Geometry_in_XYZ(
-                local_geometry, local_atoms).rescale_bonds()
-
-            element_dummies = ["H"] * len(local_atoms)
-
-            element_dummies[0] = "C"
+                local_geometry, element_dummies).rescale_bonds()
 
             molecule = Atoms("".join(element_dummies), rescaled_geometry)
 
             soap = soap_desc.create(molecule, positions=[0])[0]
 
             comparison_to_soaps = {key: Vector([soap, ideal_soap[key]["soap"]]).calculate_distance(
-            ) for key in ideal_soap if int(len(ideal_soap[key]["geometry"])/3) == len(local_atoms)}
+            ) for key in ideal_soap if int(len(ideal_soap[key]["geometry"])/3) == local_n_atoms}
 
             if len(comparison_to_soaps) > 0:
 
-                best_fit = min(comparison_to_soaps, key=comparison_to_soaps.get)
+                best_fit = min(comparison_to_soaps,
+                               key=comparison_to_soaps.get)
 
                 return best_fit.replace(".xyz", "")
-            
+
             else:
                 return "None"
 

@@ -48,23 +48,39 @@ class Isomeric_Center:
 
     def isomerism(self, i: int) -> int:
 
-        adjacent_atoms = [atom for atom in self._isomer.graph[i] if self._isomer.atoms[atom] not in metall_elements]
-
         if self._isomer.geometry_classes[i] not in ["square_planar",  "seesaw", "trigonal_bipyramidal", "octahedral", "pentagonal_bipyramidal", "t_shaped"]:
 
             return 0
+        
+        if i not in self._isomer.metall_indices:
 
-        pre_rank = self._isomer.priorities[adjacent_atoms]
+            adjacent_atoms = [atom for atom in self._isomer.graph[i] if self._isomer.atoms[atom] not in metall_elements]
+
+            local_atomic_idx = np.append([i], adjacent_atoms)
+
+            local_geometry = self._isomer.geometry[local_atomic_idx]
+
+            local_atoms = self._isomer.atoms[local_atomic_idx]
+
+            local_natoms = len(local_geometry)
+
+            pre_rank = self._isomer.priorities[adjacent_atoms]
+
+        else:
+
+            adjacent_atoms = [atom for atom in self._isomer.graph[i] if self._isomer.atoms[atom] not in metall_elements]
+
+            metall_atom = self._isomer.metall_indices.index(i)
+
+            local_geometry = self._isomer.metall_geometries[metall_atom]
+
+            local_natoms = len(local_geometry)
+
+            local_atoms = self._isomer.complex_elements[metall_atom]
+
+            pre_rank = self._isomer.metall_ranks[metall_atom]
 
         rank = rankdata(pre_rank, method="min", axis=0)
-
-        local_atomic_idx = np.append([i], adjacent_atoms)
-
-        local_geometry = self._isomer.geometry[local_atomic_idx]
-
-        local_atoms = self._isomer.atoms[local_atomic_idx]
-
-        local_natoms = len(local_geometry)
 
         chirality_index = Local_Molecule(local_natoms, local_atoms, local_geometry, self._isomer.geometry_classes[i], rank, kind="isomeric_center").index
 

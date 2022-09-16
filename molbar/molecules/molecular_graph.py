@@ -62,7 +62,7 @@ class MolecularGraph:
 
             for j in self.graph[i]:
 
-                if (j > i) & (self.atoms[i] not in metall_elements) & (self.atoms[j] not in metall_elements): 
+                if (j > i) & (self.atoms[i] not in metall_elements) & (self.atoms[j] not in metall_elements):
 
                     edges.append((i, j))
 
@@ -70,9 +70,15 @@ class MolecularGraph:
 
         self.distance_matrix = self.calculate_distance_matrix()
 
-    def calculate_distance_matrix(self):
+    def calculate_distance_matrix(self, wo_metall=True):
 
-        distances_dict = dict(nx.all_pairs_shortest_path_length(self._nx_graph))
+        if wo_metall == True:
+
+            distances_dict = dict(nx.all_pairs_shortest_path_length(self._nx_graph))
+
+        else:
+
+            distances_dict = dict(nx.all_pairs_shortest_path_length(self._nx_graph_wo_metall))
 
         distance_matrix = []
 

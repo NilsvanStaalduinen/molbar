@@ -54,7 +54,15 @@ class Stereocenter:
 
             return 0
 
-        pre_rank = self._isomer.priorities[adjacent_atoms]
+        if i not in self._isomer.metall_indices:
+
+            pre_rank = self._isomer.priorities[adjacent_atoms]
+
+        else:
+
+            metall_atom = self._isomer.metall_indices.index(i)
+
+            pre_rank = self._isomer.metall_ranks[metall_atom]
 
         rank = rankdata(pre_rank, method="min", axis=0)
 
@@ -63,14 +71,26 @@ class Stereocenter:
             return 0
 
         if (self._isomer.all_atoms_in_same_ring(np.concatenate((adjacent_atoms, [i]))) & (len(adjacent_atoms) == 3)) | ((Z[self._isomer.atoms[i]] <= 10) & (len(adjacent_atoms) == 4)) | (Z[self._isomer.atoms[i]] > 10):
+            
+            if i not in self._isomer.metall_indices:
 
-            local_atomic_idx = np.append([i], adjacent_atoms)
+                adjacent_atoms = [atom for atom in self._isomer.graph[i] if self._isomer.atoms[atom] not in metall_elements]
 
-            local_geometry = self._isomer.geometry[local_atomic_idx]
+                local_atomic_idx = np.append([i], adjacent_atoms)
 
-            local_atoms = self._isomer.atoms[local_atomic_idx]
+                local_geometry = self._isomer.geometry[local_atomic_idx]
 
-            local_natoms = len(local_geometry)
+                local_atoms = self._isomer.atoms[local_atomic_idx]
+
+                local_natoms = len(local_geometry)
+
+            else:
+
+                local_geometry = self._isomer.metall_geometries[metall_atom]
+
+                local_natoms = len(local_geometry)
+
+                local_atoms = self._isomer.complex_elements[metall_atom]
 
             chirality_index = Local_Molecule(local_natoms, local_atoms, local_geometry, self._isomer.geometry_classes[i], rank, kind="stereocenter").index
 
