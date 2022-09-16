@@ -90,10 +90,19 @@ class Geometry_in_XYZ:
 
             if i >= 2:
 
-                angles.append(Vector(
-                    self._geometry[[i,0,1]]).calculate_angle())
+                if self._geometry_class not in ["octahedral", "square_planar"]:
 
-                angles_index.append(2)
+                    angles.append(Vector(
+                        self._geometry[[i,0,1]]).calculate_angle())
+
+                    angles_index.append(2)
+
+                else:
+
+                    angles.append(Vector(
+                        self._geometry[[i,0, i-1]]).calculate_angle())
+
+                    angles_index.append(i)
 
                 if i >= 3:
 
@@ -109,7 +118,7 @@ class Geometry_in_XYZ:
                         dihedral_angle.append(Vector(
                                                  self._geometry[[i,0,i-1,i-2]]).calculate_dihedral())
 
-                        dihedral_angle_index.append(i)
+                        dihedral_angle_index.append(i-1)
 
 
         return distances, distance_index, angles, angles_index, dihedral_angle, dihedral_angle_index

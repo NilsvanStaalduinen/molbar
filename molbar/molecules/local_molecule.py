@@ -1,7 +1,7 @@
 import numpy as np
 from molbar.coordinates.vector import Vector
 from molbar.molecules.ideal_molecule import Ideal_Molecule
-
+from molbar.coordinates.xyz import Geometry_in_XYZ
 
 class Local_Molecule:
     """
@@ -32,6 +32,7 @@ class Local_Molecule:
 
         ideal_molecule = Ideal_Molecule(self.n_atoms, atoms, geometry, geometry_class, rank)
 
+        
         if ideal_molecule.return_code == 1:
 
             self.index = 0

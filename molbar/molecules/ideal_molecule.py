@@ -63,6 +63,12 @@ class Ideal_Molecule:
 
         self.ordered_geometry, self.ordered_atoms, self.ordered_rank = self.order_geometry()
 
+        #if self.geometry_class == "octahedral":
+
+        #    print(self.ordered_rank)
+
+        #    Geometry_in_XYZ(self.ordered_geometry, self.ordered_atoms, "octahedral").write_xyz_file("/Users/nilsvanstaalduinen/misc/molbar_dev/tmqm/results/permutation1/test/ordered.xyz")
+
         if (idealize == True) & (self.return_code == 0):
 
             self.ideal_geometry = self.idealize_geometry()
@@ -128,7 +134,6 @@ class Ideal_Molecule:
         _, distance_idx, actual_angles, angles_idx, actual_dihedrals, dihedrals_idx = Geometry_in_XYZ(
             self.ordered_geometry, self.ordered_atoms, geometry_class=self.geometry_class).write_zmatrix()
 
-
         if self.geometry_class in ["linear_cn1"]:
 
             idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.ordered_rank,
@@ -145,7 +150,6 @@ class Ideal_Molecule:
 
                 mapped_dihedrals = [min(ideal_geometries[self.geometry_class]["dihedrals"], key=lambda x:abs(
                     x-angle)) for angle in actual_dihedrals]
-
 
                 idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.ordered_rank,
                                                         angles_idx, mapped_angles, dihedrals_idx, mapped_dihedrals).write_xyz()
