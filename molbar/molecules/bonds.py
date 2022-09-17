@@ -117,7 +117,7 @@ class Bonds:
 
                 shutil.rmtree(path_tmp_dir)
 
-                raise MolBarGenerationError(self._path_to_file)
+                return []
     
         os.chdir(cur_dir)
 
@@ -141,7 +141,7 @@ class Bonds:
 
             warnings.warn(f"Warning for molecule {self.file_path}:  Bond orders could not calculated by any GFNn-xTB method, bond order detection using a shaky method (denisty guess by MINAO) instead...", RuntimeWarning)
 
-            return self.pyscf_bond_orders()
+            return []
 
         shutil.rmtree(path_tmp_dir)
 
