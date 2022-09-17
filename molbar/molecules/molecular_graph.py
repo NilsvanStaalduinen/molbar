@@ -1,4 +1,5 @@
 from curses import meta
+from email.errors import MultipartInvariantViolationDefect
 import numpy as np
 import networkx as nx
 
@@ -52,33 +53,19 @@ class MolecularGraph:
 
         self._nx_graph.add_edges_from(edges)
 
-        self._nx_graph_wo_metall = nx.Graph()
-
-        self._nx_graph_wo_metall.add_nodes_from(np.arange(self._n_atoms))
-
-        edges = []
+        self._nx_graph_ligands = self._nx_graph.copy()
 
         for i in range(self._n_atoms):
 
-            for j in self.graph[i]:
-
-                if (j > i) & (self.atoms[i] not in metall_elements) & (self.atoms[j] not in metall_elements):
-
-                    edges.append((i, j))
-
-        self._nx_graph_wo_metall.add_edges_from(edges)
+            if self.atoms[i] in metall_elements:
+        
+                    self._nx_graph_ligands.remove_node(i)
 
         self.distance_matrix = self.calculate_distance_matrix()
 
-    def calculate_distance_matrix(self, wo_metall=True):
+    def calculate_distance_matrix(self):
 
-        if wo_metall == True:
-
-            distances_dict = dict(nx.all_pairs_shortest_path_length(self._nx_graph))
-
-        else:
-
-            distances_dict = dict(nx.all_pairs_shortest_path_length(self._nx_graph_wo_metall))
+        distances_dict = dict(nx.all_pairs_shortest_path_length(self._nx_graph))
 
         distance_matrix = []
 
@@ -111,7 +98,7 @@ class MolecularGraph:
         
         shorter_ring_basis  = []
 
-        self.cycle_basis = nx.cycle_basis(self._nx_graph_wo_metall)
+        self.cycle_basis = nx.cycle_basis(self._nx_graph_ligands)
 
         ring_atoms = list(set([atom for cycle in self.cycle_basis for atom in cycle]))
 

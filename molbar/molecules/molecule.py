@@ -8,7 +8,7 @@ from molbar.coordinates.xyz import Geometry_in_XYZ
 from molbar.molecules.molecular_graph import MolecularGraph
 from molbar.molecules.bonds import Bonds
 from molbar.barcodes.prioritisation.mass_spheres import MassSpheres
-from molbar.molecules.complex import Complex
+from molbar.molecules.ligands import Ligand
 
 metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
                    "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
@@ -166,7 +166,7 @@ class Molecule:
 
                 complex_prioritiy = self.priorities[complex_graph]
 
-                Metall_Complex = Complex(
+                Metall_Complex = Ligand(
                     i, complex_natoms, complex_atoms, complex_geometry, complex_prioritiy, self.MolGraph)
 
                 metall_indices.append(i)

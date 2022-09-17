@@ -1,11 +1,10 @@
 import numpy as np
 import os
-from pyscf import gto
-from pyscf import scf
 import subprocess
 import shutil
 import warnings
 import json
+from molbar.exceptions.error import MolBarGenerationError
 
 metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
                    "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
@@ -118,7 +117,7 @@ class Bonds:
 
                 shutil.rmtree(path_tmp_dir)
 
-                return self.pyscf_bond_orders()
+                raise MolBarGenerationError(self._path_to_file)
     
         os.chdir(cur_dir)
 
@@ -164,82 +163,7 @@ class Bonds:
                 bo_matrix[a, b] = wbo
 
         return bo_matrix
-
-    def pyscf_bond_orders(self):
-        """
-        Calculates WBO between ith and jth atom based on MINAO orbital guess from PySCF.
-
-        Returns:
-            np.ndarray: WBO matrix with entries as WBO between ith and jth atom based on MINAO orbital guess from PySCF.
-        """
-
-        cur_dir = os.getcwd()
-
-        mol = gto.Mole()
-
-        mol.atom = os.path.join(cur_dir, self.file_path)
-
-        mol.basis = 'def2-SVP'
-
-        try:
-
-            mol.build()
-
-        except RuntimeError:
-
-            mol.charge += -1
-
-            mol.build()
-
-        bsf_per_atom = {i: [] for i in range(mol.natm)}
-
-        for i, bsf in zip(range(len(mol.ao_labels())), mol.ao_labels()):
-
-            aufpunkt = int(bsf.split(" ")[0])
-
-            bsf_per_atom[aufpunkt].append(i)
-
-        mf = scf.HF(mol)
-
-        D = mf.init_guess_by_minao()
-
-        S = mf.get_ovlp()
-
-        DS = np.matmul(D, S)
-
-        bonds = []
-
-        for a in range(self._n_atoms):
-
-            for b in range(self._n_atoms):
-
-                if b > a:
-
-                    wbo = 0.0
-                    for mu in bsf_per_atom[a]:
-                        for nu in bsf_per_atom[b]:
-
-                            wbo += DS[mu,nu]*DS[nu,mu]
-
-                    if (mol.atom_symbol(a) in metall_elements) or (mol.atom_symbol(b) in metall_elements):
-
-                        if wbo > 0.15: 
-
-                            wbo = 0.5
-
-                    bonds.append(wbo)
-
-                else:
-
-                    bonds.append(0.0)
-
-        bo_matrix = np.array(np.reshape(bonds, (self._n_atoms, -1)))
-
-        self.method = "pySCF"
-
-        self.energy = "None"
-            
-        return bo_matrix
+ 
     
     def coordination_matrix(self):
         """

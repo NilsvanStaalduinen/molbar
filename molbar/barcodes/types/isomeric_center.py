@@ -48,6 +48,7 @@ class Isomeric_Center:
 
     def isomerism(self, i: int) -> int:
 
+        
         if self._isomer.geometry_classes[i] not in ["square_planar",  "seesaw", "trigonal_bipyramidal", "octahedral", "pentagonal_bipyramidal", "t_shaped"]:
 
             return 0

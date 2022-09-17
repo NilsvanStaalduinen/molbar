@@ -1,9 +1,12 @@
+from distutils.dep_util import newer_group
+from operator import ne
 import numpy as np
 from molbar.coordinates.vector import Vector
 from molbar.molecules.molecular_graph import MolecularGraph
+import networkx as nx
+from networkx.algorithms.components.connected import connected_components
 
-
-class Complex:
+class Ligand:
     """
 
     Methods:
@@ -32,8 +35,6 @@ class Complex:
         self.rank = rank
 
         self.local_graph = np.array(self.MolGraph.graph[metall_index])
-
-        self.distance_matrix_wo_metall = self.MolGraph.calculate_distance_matrix(wo_metall=False)
 
         self.merged_atom_groups = self.merge_atoms()
 
@@ -81,10 +82,7 @@ class Complex:
         return np.array(merged_geometry), np.array(merged_rank), np.array(merged_elements)
 
 
-
     def merge_atoms(self):
-
-        all_angles = []
 
         all_pairs = []
 
@@ -98,51 +96,20 @@ class Complex:
 
                     atom_pair = self.local_graph[[i-1,j-1]]
 
-                    if (angle < 70.) & (self.distance_matrix_wo_metall[atom_pair[0], atom_pair[1]] <= 2):
+                    #if (angle < 70.) & (self.distance_matrix_wo_metall[atom_pair[0], atom_pair[1]] <= 2):
+                    if (angle < 70.):
 
-                        all_angles.append(angle)
+                        all_pairs.append(atom_pair)
 
-                        all_pairs.append(self.local_graph[[i-1,j-1]])
-                      
+        G = nx.Graph()
+
         selected_atoms = np.unique(all_pairs)
- 
-        selected_pairs = np.array(all_pairs)
 
-        visited = [False]*len(all_pairs)
+        G.add_nodes_from(selected_atoms)
 
-        final_pairs = []
+        G.add_edges_from(all_pairs)
 
-        for i in range(len(selected_pairs)):
-
-            if visited[i] == False:
-
-                visited[i] = True
-
-                merged_pairs = np.unique(selected_pairs[i]).tolist()
-
-                flatten_final_pairs = [atom for pair in final_pairs for atom in pair]
-
-                if (merged_pairs[0] not in flatten_final_pairs) & (merged_pairs[1] not in flatten_final_pairs) :
-
-                    _, neighbour_atoms = np.where(self.distance_matrix_wo_metall[merged_pairs,:] == 1)
-
-                    if len(neighbour_atoms) > 0:
-
-                        for atom in neighbour_atoms:
-
-                            if (atom in selected_atoms) and (atom not in np.unique(merged_pairs)):
-
-                                pair_id, _ = np.where(selected_pairs == atom)
-
-                                for id in pair_id:
-
-                                    if visited[id] == False:
-
-                                        visited[id] = True
-
-                                        merged_pairs.extend(selected_pairs[id])
-
-                        final_pairs.append(np.unique(merged_pairs).tolist())
+        final_pairs = [list(c) for c in nx.connected_components(G)]
 
         return final_pairs
 
