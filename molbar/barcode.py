@@ -88,7 +88,7 @@ class Barcode:
 
             else:
 
-                warnings.warn(f"Warning for molecule {self._path_to_file}:  Failed Molbar Generation.", MolBarGenerationError)
+                warnings.warn(f"Warning for molecule {self._path_to_file}:  Failed Molbar Generation.", UserWarning)
 
                 self.topology_barcode = ""
 
