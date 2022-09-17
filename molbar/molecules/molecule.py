@@ -1,5 +1,4 @@
 import os
-from threading import local
 import numpy as np
 import json
 from ase import Atoms

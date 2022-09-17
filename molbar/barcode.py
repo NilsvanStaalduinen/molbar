@@ -1,4 +1,5 @@
 import numpy as np
+import warnings
 from molbar.barcodes.topology import Topology
 from molbar.barcodes.topography import Topography
 from molbar.molecules.molecule import Molecule
@@ -43,42 +44,42 @@ class Barcode:
             n_atoms = len(atoms)
 
 
+        try:
+            self.molecule = Molecule(self._path_to_file,
+                        geometry, atoms, n_atoms, gfn_version, verbose)
 
-        self.molecule = Molecule(self._path_to_file,
-                    geometry, atoms, n_atoms, gfn_version, verbose)
+            self.topology = Topology(self.molecule)   
 
-        self.topology = Topology(self.molecule)   
+            self.topology_barcode = self.topology.barcode
 
-        self.topology_barcode = self.topology.barcode
+            self.isomeric_center = Topography(self.molecule, type="isomeric_center", verbose=verbose)
 
-        self.isomeric_center = Topography(self.molecule, type="isomeric_center", verbose=verbose)
+            self.isomeric_center_barcode = self.isomeric_center.barcode
 
-        self.isomeric_center_barcode = self.isomeric_center.barcode
+            self.atomic_center = Topography(self.molecule, type="stereocenter", verbose=verbose)
 
-        self.atomic_center = Topography(self.molecule, type="stereocenter", verbose=verbose)
+            self.atomic_center_barcode = self.atomic_center.barcode
 
-        self.atomic_center_barcode = self.atomic_center.barcode
+            self.double_bond = Topography(self.molecule, type="double_bond", verbose=verbose)
 
-        self.double_bond = Topography(self.molecule, type="double_bond", verbose=verbose)
+            self.double_bond_barcode = self.double_bond.barcode
 
-        self.double_bond_barcode = self.double_bond.barcode
+            self.ring = Topography(self.molecule, type="ring", verbose=verbose)
 
-        self.ring = Topography(self.molecule, type="ring", verbose=verbose)
+            self.ring_barcode = self.ring.barcode
 
-        self.ring_barcode = self.ring.barcode
+            if verbose:
 
-        if verbose:
+                self.debug = self.molecule.debug
 
-            self.debug = self.molecule.debug
+                self.debug["isomeric_center"] = self.isomeric_center.debug
 
-            self.debug["isomeric_center"] = self.isomeric_center.debug
+                self.debug["stereocenter"] = self.atomic_center.debug
 
-            self.debug["stereocenter"] = self.atomic_center.debug
+                self.debug["planar"] = self.double_bond.debug
 
-            self.debug["planar"] = self.double_bond.debug
-
-            self.debug["ring"] = self.ring.debug
-        """
+                self.debug["ring"] = self.ring.debug
+        
         except:
 
             if parallel == False:
@@ -87,7 +88,7 @@ class Barcode:
 
             else:
 
-                print(MolBarGenerationError(self._path_to_file).__str__)
+                warnings.warn(f"Warning for molecule {self._path_to_file}:  Failed Molbar Generation.", MolBarGenerationError)
 
                 self.topology_barcode = ""
 
@@ -101,7 +102,7 @@ class Barcode:
 
                 self.debug = {}
 
-        """
+        
 
     def spectra(self) -> np.ndarray:
         """
