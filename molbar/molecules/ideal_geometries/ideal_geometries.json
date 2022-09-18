@@ -36,8 +36,7 @@
   },
   "octahedral": {
     "angles": [
-      90.0,
-      180.0
+      90.0
     ],
     "dihedrals": [
       90.0,

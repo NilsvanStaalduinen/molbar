@@ -192,6 +192,7 @@ class Bonds:
         triple_bonds = []
         
         for a in range(self._n_atoms):
+            
             for b in range(self._n_atoms):
 
                 if b > a:

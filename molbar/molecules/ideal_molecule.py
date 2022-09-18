@@ -219,7 +219,7 @@ class Ideal_Molecule:
 
                 idealized_geometry = Geometry_in_ZMatrix(self.ordered_atoms, distance_idx, self.ordered_rank,
                                                         angles_idx, mapped_angles, dihedrals_idx, mapped_dihedrals).write_xyz()
-
+       
                 return idealized_geometry 
 
 

@@ -71,7 +71,7 @@ class Ligand:
 
             groups_rank = self.rank[group]
 
-            merged_group_rank = np.mean(groups_rank)
+            merged_group_rank = np.max(groups_rank)
 
             merged_geometry.append(merged_vector)
 
