@@ -117,7 +117,7 @@ class Bonds:
 
                 shutil.rmtree(path_tmp_dir)
 
-                return []
+                raise MolBarGenerationError(self.file_path, f"Warning for molecule {self.file_path}:  Bond orders could not calculated by any GFNn-xTB method")
     
         os.chdir(cur_dir)
 
@@ -139,9 +139,10 @@ class Bonds:
 
             shutil.rmtree(path_tmp_dir)
 
-            warnings.warn(f"Warning for molecule {self.file_path}:  Bond orders could not calculated by any GFNn-xTB method, bond order detection using a shaky method (denisty guess by MINAO) instead...", RuntimeWarning)
-
-            return []
+            warnings.warn(f"Warning for molecule {self.file_path}:  Bond orders could not calculated by any GFNn-xTB method", RuntimeWarning)
+            
+            raise MolBarGenerationError(self.file_path,f"Warning for molecule {self.file_path}:  Bond orders could not calculated by any GFNn-xTB method")
+            
 
         shutil.rmtree(path_tmp_dir)
 
@@ -192,7 +193,7 @@ class Bonds:
         triple_bonds = []
         
         for a in range(self._n_atoms):
-            
+
             for b in range(self._n_atoms):
 
                 if b > a:
