@@ -66,7 +66,7 @@ class MolecularGraph:
 
     def get_refined_cn_matrix(self) -> np.ndarray:
         """
-        Add dummy atoms to adjacency matrix
+        Adds dummy atoms to adjacency matrix.
     
         Returns:
             np.ndarray: updated adjacency matrix including dummy atoms.

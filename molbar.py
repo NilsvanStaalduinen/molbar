@@ -7,7 +7,7 @@ import time
 import json
 from tqdm import tqdm
 from joblib import Parallel,delayed
-from molbar.calculate_molbar import calc_molbar
+from molbar.molecule import Molecule
 from molbar.helper.parser import MolParser
 
 
@@ -28,7 +28,11 @@ def get_molbar(file="coord.xyz", debug=False, omb = False, timing = False, gfn =
 
         start = time.time()
 
-    barcode, debug_info = calc_molbar(file, verbose=debug, gfn_version=gfn)
+    molecule = Molecule(file, verbose=debug, gfn_version=gfn)
+
+    barcode = molecule.get_molbar()
+
+    debug_info = molecule.get_debug()
 
     if timing | debug:
 
@@ -60,7 +64,7 @@ def get_molbar(file="coord.xyz", debug=False, omb = False, timing = False, gfn =
 
         with open(debug_json, 'w') as debug_file:
 
-            json.dump({}, debug_file, indent=8)
+            json.dump(debug_info, debug_file, indent=8)
 
         
 

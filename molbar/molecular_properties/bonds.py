@@ -20,23 +20,13 @@ wbo_metall_threshold = {0: 0.15, 2: 0.15}
 
 wbo_threshold = 0.75
 
- 
+
 class Bonds:
     """
     A class to represent bonds and to determine the their bond order.
 
-    Args:
-        _file_path (str): path to .xyz-file 
-        _cur_dir (str): current directory. 
-        _path_tmp_dir (str): path of temporary directory for xtb calculation.
-        _n_atoms (int): number of atoms in the molecule
-        _atoms (np.ndarray): chemical elements of the atoms in the molecule
-        wbo_matrix (np.ndarray): WBO between ith and jth atom based on one of the GFNn-xTB methods.
-        _cn_matrix (np.ndarray): coordination Matrix, if coordination between ith and jth atom, then entry equals 1, else 0.
-        double_bonds (np.ndarray): np.ndarray of list containing indices of double bond atoms.
-        triple_bonds (np.ndarray): np.ndarray of list containing indices of triple bond atoms. 
-
     Methods:
+        get_properties: Returns the important properties of the Bond class like coordination matrix and list of double bonds as well as triple bonds.
         run_gfn_xtb: Runs the GFNn-xTB calculation for bond orders
         calculate_bond_orders: Calculates WBO between ith and jth atom based GFNn-xTB methods.
         read_bond_orders: Reads the calculated bond orders from GFNn-xTB calculation and constructs wbo matrix.
@@ -44,13 +34,23 @@ class Bonds:
         integer_bond_orders: Classifies WBO between atoms as single, double and triple bonds and returns a list of double or triple bonded atoms.
     """
 
-    def __init__(self, path, natoms, atoms, xtb_method=0) -> None:
+    def __init__(self, path: str, natoms: int, atoms: np.ndarray, xtb_method: int) -> None:
+        """
+        Constructs the Bonds class. 
+
+        Args:
+            path (str): path to .xyz-file.
+            natoms (int): number of atoms in the molecule.
+            atoms (np.ndarray): chemical elements.
+            xtb_method (int): GFNn-xTB to be used.
+        """
 
         self._file_path = path
 
         self._cur_dir = os.getcwd()
 
-        self._path_tmp_dir = os.path.join(self._cur_dir, self._file_path.replace(".xyz", ".tmp"))
+        self._path_tmp_dir = os.path.join(
+            self._cur_dir, self._file_path.replace(".xyz", ".tmp"))
 
         self._n_atoms = natoms
 
@@ -61,6 +61,23 @@ class Bonds:
         self.calculate_bond_orders()
 
         self.wbo_matrix = self.read_bond_orders()
+
+
+    def get_properties(self) -> tuple:
+        """
+        Returns the important properties of the Bond class like coordination matrix and list of double bonds as well as triple bonds.
+
+        Returns:
+            cn_matrix (np.ndarray): coordination matrix.
+            double_bonds (list): list if atomic indices involed in double bonds.
+            triple_bonds (list): list of atomic indices involved in triple bonds.
+        """ 
+
+        cn_matrix = self.coordination_matrix()
+
+        double_bonds, triple_bonds = self.integer_bond_orders()      
+
+        return cn_matrix, double_bonds, triple_bonds
 
 
     def run_gfn_xtb(self, method: int):
@@ -75,7 +92,7 @@ class Bonds:
         """
 
         proc = subprocess.Popen(f"xtb {os.path.join(self._cur_dir, self._file_path)} --gfn {method} --wbo --json",
-                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
 
         try:
 
@@ -89,14 +106,13 @@ class Bonds:
 
         if (proc.returncode != 0):
 
-            warnings.warn(f"Warning for molecule {self._file_path}:  Failed GFN{method}-xTB calculation, trying bond order detection by GFN2-xTB instead...", RuntimeWarning)
+            warnings.warn(
+                f"Warning for molecule {self._file_path}:  Failed GFN{method}-xTB calculation, trying bond order detection by GFN2-xTB instead...", RuntimeWarning)
 
         os.chdir(self._cur_dir)
 
         return proc.returncode
 
-    
-       
     def calculate_bond_orders(self):
         """
         Calculates WBO between ith and jth atom based GFNn-xTB methods.
@@ -127,9 +143,9 @@ class Bonds:
 
             if proc_return_code != 0:
 
-                raise MolBarGenerationError(self._file_path,f"Warning for molecule {self._file_path}:  Bond orders could not calculated by any GFNn-xTB method")
+                raise MolBarGenerationError(
+                    self._file_path, f"Warning for molecule {self._file_path}:  Bond orders could not calculated by any GFNn-xTB method")
 
-                
     def read_bond_orders(self):
         """
         Reads the calculated bond orders from GFNn-xTB calculation and constructs wbo matrix.
@@ -184,13 +200,12 @@ class Bonds:
 
         return bo_matrix
 
-
     def coordination_matrix(self):
         """
         Calculates coordination matrix based on WBO matrix, if coordination between ith and jth atom, then entry equals 1, else 0.
 
         Returns:
-            _type_: _description_
+            np.ndarray: coordination matrix
         """
 
         cn_matrix = np.where(self.wbo_matrix >= wbo_threshold, 1, 0)

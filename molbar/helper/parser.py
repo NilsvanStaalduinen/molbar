@@ -51,8 +51,8 @@ class MolParser(ArgumentParser):
         
                 files: list, paths to .xyz-files.
                 debug: bool, if debug file should be generated.
-                threads: int, number of threads (if several .xyz should be handled in parallel
-                omb: bool, if MolBar should be stored in .mb-file
+                threads: int, number of threads (if several .xyz should be handled in parallel)
+                omb: bool, if MolBar should be stored in .mb-file.
                 time: bool, if timings should be printed out.
                 gfn: int, GFNn-xTB version for WBO calculation. 
         """

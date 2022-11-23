@@ -6,9 +6,6 @@ from molbar.exceptions.error import NotXYZFormat
 class XYZ:
     """
     A class to read a xyz file for a molecule. 
-
-    Args:
-        _path (str): path to file.
     
     Methods:
         read_file(): Reads number of atoms in the molecule and geometry from .xyz file.

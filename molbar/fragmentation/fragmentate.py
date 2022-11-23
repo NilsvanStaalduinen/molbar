@@ -239,6 +239,7 @@ class Fragmentation:
 
         Returns:
             list: contains dicts for all fragments with keys "center atoms", "adjacent_atoms", "atom_priorities", "fragment_priority", "type".
+            np.ndarray: distance matrix between fragments. 
         """        
 
         fragments_info = []
@@ -262,7 +263,7 @@ class Fragmentation:
 
             fragments_info.append(fragment_info)
 
-        return fragments_info
+        return fragments_info, self.fragment_distance_matrix
 
 
     def reindex_atoms(self, all_atoms, core_atoms, adjacent_atoms, core_atoms_for_adjacent_atoms, bonds, constraints):

@@ -23,9 +23,9 @@ class Topography:
 
         self._fragment_distances = fragment_distances
 
-        self.barcode = self.calc_barcode()
+        self.spectrum = self.calc_spectrum()
 
-    def calc_barcode(self) -> str:
+    def calc_spectrum(self) -> str:
 
         diagonal = self._indices*self._fragment_priorities
 
@@ -41,7 +41,7 @@ class Topography:
 
         spectrum = [int(np.round(np.round(eps,2))) for eps in np.linalg.eigh(barcode_matrix)[0]]
 
-        return  " ".join([str(eps) for eps in spectrum])
+        return  spectrum
 
 
 

@@ -30,11 +30,11 @@ class Topology:
 
         self._nuclei_charges = nuclei_charges
 
-        self.barcode = self.calc_barcode()
+        self.spectrum = self.calc_spectrum()
 
-    def calc_barcode(self) -> np.ndarray:
+    def calc_spectrum(self) -> np.ndarray:
         """
-        Determines the topology barcode.
+        Determines the topology spectrum.
 
         Returns:
             np.ndarray: topology barcode
@@ -57,9 +57,7 @@ class Topology:
 
         spectrum = np.array([int(np.round(x,1)*10) for x in np.linalg.eigh(barcode_matrix)[0]])
 
-        self.spectrum = spectrum
-
-        return " ".join([str(eps) for eps in spectrum])
+        return spectrum
 
 
     def topology_diagonal(self) -> list:
