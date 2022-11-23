@@ -1,8 +1,8 @@
 import numpy as np
 import os
 import json
-from molbar2.helper.xyz import Geometry_in_XYZ
-from molbar2.helper.vector import Vector
+from molbar.helper.xyz import Geometry_in_XYZ
+from molbar.helper.vector import Vector
 from ase import Atoms
 from dscribe.descriptors import SOAP
 

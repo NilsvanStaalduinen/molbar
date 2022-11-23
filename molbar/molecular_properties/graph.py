@@ -1,6 +1,6 @@
 import numpy as np
 import networkx as nx
-from molbar2.helper.dummyatoms import DummyAtoms
+from molbar.helper.dummyatoms import DummyAtoms
 
 class MolecularGraph:   
     """

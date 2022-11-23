@@ -1,8 +1,8 @@
 import numpy as np
-from molbar2.idealization.vsepr import VSEPR
-from molbar2.idealization.ideal_atomic_fragment import Ideal_Atomic_Fragment
-from molbar2.helper.vector import Vector
-from molbar2.force_field.opt import ForceFieldOpt
+from molbar.idealization.vsepr import VSEPR
+from molbar.idealization.ideal_atomic_fragment import Ideal_Atomic_Fragment
+from molbar.helper.vector import Vector
+from molbar.force_field.opt import ForceFieldOpt
 import sys
 
 class Fragment:

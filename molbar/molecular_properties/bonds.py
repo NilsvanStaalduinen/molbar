@@ -4,7 +4,7 @@ import subprocess
 import shutil
 import warnings
 import json
-from molbar2.exceptions.error import MolBarGenerationError
+from molbar.exceptions.error import MolBarGenerationError
 
 metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
                    "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",

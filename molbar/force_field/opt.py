@@ -1,8 +1,8 @@
 
 import numpy as np
 import os
-from molbar2.force_field.energy import energy
-from molbar2.force_field.derivatives import FF_Derivatives
+from molbar.force_field.energy import energy
+from molbar.force_field.derivatives import FF_Derivatives
 import json 
 import sys
 

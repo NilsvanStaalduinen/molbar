@@ -1,14 +1,13 @@
 import numpy as np
-from molbar2.io.xyzfile import XYZ
-from molbar2.molecular_properties.bonds import Bonds
-from molbar2.molecular_properties.graph import MolecularGraph
-from molbar2.molecular_properties.mass_spheres import MassSpheres
-from molbar2.fragmentation.fragmentate import Fragmentation
-from molbar2.fragmentation.indices import Fragment
-from molbar2.idealization.vsepr import VSEPR
-from molbar2.barcodes.topology import Topology
-from molbar2.barcodes.topography import Topography
-import sys
+from molbar.io.xyzfile import XYZ
+from molbar.molecular_properties.bonds import Bonds
+from molbar.molecular_properties.graph import MolecularGraph
+from molbar.molecular_properties.mass_spheres import MassSpheres
+from molbar.fragmentation.fragmentate import Fragmentation
+from molbar.fragmentation.indices import Fragment
+from molbar.idealization.vsepr import VSEPR
+from molbar.barcodes.topology import Topology
+from molbar.barcodes.topography import Topography
 
 
 metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
@@ -41,7 +40,7 @@ atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003,
                  'Fr': 223.020, 'Ra': 226.025,
                  'Ac': 227.028, 'Th': 232.038, 'Pa': 231.036, 'U': 238.029}
 
-def calc_molbar(path_to_file="coord.xyz", pre_geometry=None, pre_atoms=None, gfn_version=0, verbose=False, parallel=False) -> None:
+def calc_molbar(path_to_file="coord.xyz", gfn_version=0, verbose=False) -> None:
         """
         Calculates Molbar. 
 
@@ -56,12 +55,7 @@ def calc_molbar(path_to_file="coord.xyz", pre_geometry=None, pre_atoms=None, gfn
             dict: information for debugging
         """
 
-        if (isinstance(pre_geometry, np.ndarray) == False) and (isinstance(pre_atoms, np.ndarray) == False):
-
-            pre_n_atoms, pre_geometry, pre_atoms = XYZ(path_to_file).read_file()
-
-        else:
-            pre_n_atoms = len(pre_atoms)
+        pre_n_atoms, pre_geometry, pre_atoms = XYZ(path_to_file).read_file()
 
         metall_indices = [i for i in range(
             pre_n_atoms) if pre_atoms[i] in metall_elements]

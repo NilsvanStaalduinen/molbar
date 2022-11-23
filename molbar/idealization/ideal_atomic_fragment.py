@@ -1,9 +1,9 @@
 import os
 import json
 import numpy as np
-from molbar2.helper.zmatrix import Geometry_in_ZMatrix
-from molbar2.helper.xyz import Geometry_in_XYZ
-from molbar2.helper.vector import Vector
+from molbar.helper.zmatrix import Geometry_in_ZMatrix
+from molbar.helper.xyz import Geometry_in_XYZ
+from molbar.helper.vector import Vector
 from scipy.optimize import linear_sum_assignment
 from scipy.spatial.transform import Rotation
 

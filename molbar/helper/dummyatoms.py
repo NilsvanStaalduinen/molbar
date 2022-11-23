@@ -1,5 +1,5 @@
 import numpy as np
-from molbar2.helper.vector import Vector
+from molbar.helper.vector import Vector
 import networkx as nx
 import os 
 import json

@@ -1,7 +1,7 @@
 import numpy as np
 import networkx as nx
 from scipy.stats import rankdata
-from molbar2.helper.rank import Rank
+from molbar.helper.rank import Rank
 
 
 class Fragmentation:
