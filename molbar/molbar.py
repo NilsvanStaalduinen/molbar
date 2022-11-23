@@ -8,10 +8,10 @@ import time
 import json
 import argparse
 from tqdm import tqdm
-from molbar.barcode import Barcode
+from molbar2.calculate_molbar import calc_molbar
 
 
-def molbar(file_path: str, arguments: argparse.Namespace) -> None:
+def get_molbar(file_path: str, arguments: argparse.Namespace) -> None:
     """
     Collects and processes arguments for MolBar generation. Calls MolBar. 
 
@@ -26,14 +26,12 @@ def molbar(file_path: str, arguments: argparse.Namespace) -> None:
 
     if arguments.gfn:
 
-        barcode = Barcode(file_path, gfn_version=arguments.gfn,
+        molbar, debug = calc_molbar(file_path, gfn_version=arguments.gfn,
                           verbose=arguments.debug, parallel=arguments.parallel)
 
     else:
 
-        barcode = Barcode(file_path, verbose=arguments.debug, parallel=arguments.parallel)
-
-    molbar = barcode.molbar()
+        molbar, debug = calc_molbar(file_path, verbose=arguments.debug, parallel=arguments.parallel)
 
     if arguments.time | arguments.debug:
 
@@ -44,8 +42,6 @@ def molbar(file_path: str, arguments: argparse.Namespace) -> None:
     if arguments.debug:
 
         debug_json = file_path.replace(".xyz", ".debug.json")
-
-        debug = barcode.debug
 
         debug["timing"] = duration
 
@@ -106,20 +102,19 @@ def main():
 
         if args.omb:
 
-            Parallel(n_jobs=threads)(delayed(molbar)(file, args)
+            Parallel(n_jobs=threads)(delayed(get_molbar)(file, args)
                                      for file in tqdm(args.files, file=sys.stdout))
 
         else:
 
-            Parallel(n_jobs=threads)(delayed(molbar)(file, args)
+            Parallel(n_jobs=threads)(delayed(get_molbar)(file, args)
                                      for file in args.files)
 
     elif len(args.files) == 1:
 
-
         args.parallel = False
 
-        molbar(args.files[0], args)
+        get_molbar(args.files[0], args)
 
 
 if __name__ == '__main__':

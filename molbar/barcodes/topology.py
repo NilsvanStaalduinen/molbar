@@ -1,5 +1,4 @@
 import numpy as np
-from molbar.molecules.molecule import Molecule
 
 
 class Topology:
@@ -15,7 +14,7 @@ class Topology:
 
     """
 
-    def __init__(self, connected_atoms: Molecule) -> None:
+    def __init__(self, n_atoms, cn_matrix, nuclei_charges) -> None:
         """
         Constructs all the necassary attributes for the Topology object. 
 
@@ -23,7 +22,13 @@ class Topology:
             connected_atoms (Molecule): molecule to calculate the topology barcode for.
         """
 
-        self._connected_atoms = connected_atoms
+        self._n_atoms = n_atoms
+
+        self._cn_matrix = cn_matrix
+
+        self._summed_coordination_number = np.sum(self._cn_matrix, axis=1)
+
+        self._nuclei_charges = nuclei_charges
 
         self.barcode = self.calc_barcode()
 
@@ -40,7 +45,7 @@ class Topology:
         diagonal_barcode_matrix = np.diag(matrix_diagonal)
 
         off_diagonal_barcode_matrix = np.zeros(
-            (self._connected_atoms.n_atoms, self._connected_atoms.n_atoms))
+            (self._n_atoms, self._n_atoms))
 
         off_diagonal_barcode_matrix[:, :] = matrix_diagonal
 
@@ -48,7 +53,7 @@ class Topology:
             (off_diagonal_barcode_matrix + off_diagonal_barcode_matrix.transpose())
 
         barcode_matrix = off_diagonal_barcode_matrix * \
-            self._connected_atoms.cn_matrix+diagonal_barcode_matrix
+            self._cn_matrix+diagonal_barcode_matrix
 
         spectrum = np.array([int(np.round(x,1)*10) for x in np.linalg.eigh(barcode_matrix)[0]])
 
@@ -65,8 +70,8 @@ class Topology:
             list: diagonal of of topology matrix
         """
 
-        cn = self._connected_atoms.summed_coordination_number
+        cn = self._summed_coordination_number
 
-        chrg = self._connected_atoms.atomic_charges
+        chrg = self._nuclei_charges
 
-        return [(cn[i]+1)*chrg[i] for i in range(self._connected_atoms.n_atoms)]
+        return [(cn[i]+1)*chrg[i] for i in range(self._n_atoms)]

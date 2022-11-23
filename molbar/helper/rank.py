@@ -2,12 +2,11 @@ import numpy as np
 
 class Rank:
     """
-    A class to represent the prioritising of groups around a center atom.
+    A class for representing the prioritization of substituents around a central atom.
 
     Args:
 
-        _matrix (list): rank matrix, ranking the nth mass sphere of the ith group with other nth mass sphere with other j groups.
-        rank (np.ndarray): overall rank of mass spheres.
+        _rank_matrix (list): rank matrix, ranking the nth mass sphere of the ith group with other nth mass sphere with other j groups.
 
     Method: 
         get_ranking(): Identifiying uniques in rank list.
@@ -23,26 +22,24 @@ class Rank:
             rank_matrix (list): list representing the rank of groups.
         """  
 
-        self._matrix = rank_matrix
+        self._rank_matrix = rank_matrix
 
-        self.rank = self.get_ranking()      
         
-
     def get_ranking(self) -> np.ndarray:
         """
-        Map rank matrix to final rank for mass spheres.
+        Map 2D-rank matrix to final 1D-rank for each substituent.
 
         Returns:
-            np.ndarray: final rank
+            np.ndarray: final 1D-rank for each substituent.
         """        
 
-        number_of_spheres = len(self._matrix[0])
+        number_of_spheres = len(self._rank_matrix[0])
 
         keys = [str(i) for i in range(number_of_spheres)]
 
         dtype = [(str(i), int) for i in range(number_of_spheres)]
 
-        values = [tuple(molecule) for molecule in self._matrix]
+        values = [tuple(molecule) for molecule in self._rank_matrix]
 
         rank = np.array(values, dtype)
 
@@ -64,6 +61,5 @@ class Rank:
 
                 final_rank[duplicate_index] = rank_for_duplicates
     
-
         return np.array(final_rank)+1
     

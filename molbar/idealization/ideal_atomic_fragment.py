@@ -1,10 +1,12 @@
 import os
 import json
 import numpy as np
-from molbar.coordinates.zmatrix import Geometry_in_ZMatrix
-from molbar.coordinates.xyz import Geometry_in_XYZ
-from molbar.coordinates.vector import Vector
+from molbar2.helper.zmatrix import Geometry_in_ZMatrix
+from molbar2.helper.xyz import Geometry_in_XYZ
+from molbar2.helper.vector import Vector
 from scipy.optimize import linear_sum_assignment
+from scipy.spatial.transform import Rotation
+
 
 minor_group_length = {
  'bent': 0,
@@ -23,7 +25,7 @@ minor_group_length = {
  'trigonal_bipyramidal': 2
 }
 
-class Ideal_Molecule:
+class Ideal_Atomic_Fragment:
     """
     A class to idealize a local molecular object according to VSEPR.
 
@@ -36,7 +38,7 @@ class Ideal_Molecule:
 
     """
 
-    def __init__(self, n_atoms: int, atoms: np.ndarray, geometry: np.ndarray, geometry_class: str, rank: np.ndarray, idealize=True) -> None:
+    def __init__(self, n_atoms: int, atoms: np.ndarray, geometry: np.ndarray, geometry_class: str) -> None:
         """
         Constructs all the necassary attributes for the local molecular object that is a conglomerate of neighbouring atoms around a central atom. 
 
@@ -49,34 +51,44 @@ class Ideal_Molecule:
 
         """
 
+        with open(os.path.join(os.path.dirname(__file__), "..", "helper", 'covalent_radii.json')) as json_file:
+
+            self.covalent_radii = json.load(json_file)
+
         self._natoms = n_atoms
 
         self.geometry_class = geometry_class
 
-        self._geometry = geometry - geometry[0]
+        self._geometry = geometry
              
         self.atoms = atoms
 
-        self.rank = rank
-
         self.return_code = 0
 
-        self.ordered_geometry, self.ordered_atoms, self.ordered_rank = self.order_geometry()
+        self.ordered_geometry, self.ordered_atoms, self.order = self.order_geometry()
 
-        #if self.geometry_class == "octahedral":
-
-        #    print(self.ordered_rank)
-
-        #    Geometry_in_XYZ(self.ordered_geometry, self.ordered_atoms, "octahedral").write_xyz_file("/Users/nilsvanstaalduinen/misc/molbar_dev/tmqm/results/permutation1/test/ordered.xyz")
-
-        if (idealize == True) & (self.return_code == 0):
+        self.distances = [self.covalent_radii[self.atoms[0]] + self.covalent_radii[atom] for atom in self.ordered_atoms[1:]]
+        
+        if (self.return_code == 0):
 
             self.ideal_geometry = self.idealize_geometry()
 
         else:
+
             self.ideal_geometry = self.ordered_geometry
 
+        R, _ = Rotation.align_vectors(self.ordered_geometry, self.ideal_geometry)
 
+        rotated_ideal_geometry = R.apply(self.ideal_geometry)
+
+        shifted_ideal_geometry = rotated_ideal_geometry + self.ordered_geometry[0] - rotated_ideal_geometry[0]
+        
+        self.reordered_rotated_ideal_geometry = shifted_ideal_geometry[self.order]
+
+
+    def return_values(self) -> tuple:
+
+        return self.reordered_rotated_ideal_geometry
 
     def order_geometry(self) -> tuple:
 
@@ -106,17 +118,17 @@ class Ideal_Molecule:
 
         else:
 
-            return self._geometry, self.atoms, self.rank
+            return self._geometry, self.atoms, np.array(range(self._natoms))
 
         if self.return_code == 1:
 
-            return self._geometry, self.atoms, self.rank
+            return self._geometry, self.atoms, list(range(self._natoms))
 
         other_atoms = list(set(range(1, self._natoms)) - set(opposite_pairs.flatten()))
 
         order = np.concatenate([[0], other_atoms, opposite_pairs[:,0],opposite_pairs[:,1]]).astype(int)
 
-        return self._geometry[order], self.atoms[order], self.rank[(order[1:]-1)]
+        return self._geometry[order], self.atoms[order], order
 
     
     def idealize_geometry(self) -> np.ndarray:
@@ -131,12 +143,18 @@ class Ideal_Molecule:
 
             ideal_geometries = json.load(json_file)
 
-        _, distance_idx, actual_angles, angles_idx, actual_dihedrals, dihedrals_idx = Geometry_in_XYZ(
+        distances, distance_idx, actual_angles, angles_idx, actual_dihedrals, dihedrals_idx = Geometry_in_XYZ(
             self.ordered_geometry, self.ordered_atoms, geometry_class=self.geometry_class).write_zmatrix()
 
+        #idealized_geometry = Geometry_in_ZMatrix(self.ordered_atoms, distance_idx, distances,
+        #                                         angles_idx, actual_angles, dihedrals_idx, actual_dihedrals).write_xyz()
+
+        #return idealized_geometry
+
+        
         if self.geometry_class in ["linear_cn1"]:
 
-            idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.ordered_rank,
+            idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, distances,
                                                  angles_idx, [], dihedrals_idx, []).write_xyz()
 
             return idealized_geometry
@@ -151,7 +169,7 @@ class Ideal_Molecule:
                 mapped_dihedrals = [min(ideal_geometries[self.geometry_class]["dihedrals"], key=lambda x:abs(
                     x-angle)) for angle in actual_dihedrals]
 
-                idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.ordered_rank,
+                idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, distances,
                                                         angles_idx, mapped_angles, dihedrals_idx, mapped_dihedrals).write_xyz()
 
                 return idealized_geometry
@@ -164,7 +182,7 @@ class Ideal_Molecule:
 
             if self.geometry_class in ["bent", "linear_cn2"]:
 
-                idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, self.ordered_rank,
+                idealized_geometry = Geometry_in_ZMatrix(self.atoms, distance_idx, distances,
                                                     angles_idx, mapped_angles, dihedrals_idx, []).write_xyz() 
 
                 return idealized_geometry
@@ -217,11 +235,13 @@ class Ideal_Molecule:
 
                     mapped_dihedrals.extend(minor_mapped_combination[:,1].tolist())
 
-                idealized_geometry = Geometry_in_ZMatrix(self.ordered_atoms, distance_idx, self.ordered_rank,
+                idealized_geometry = Geometry_in_ZMatrix(self.ordered_atoms, distance_idx, distances,
                                                         angles_idx, mapped_angles, dihedrals_idx, mapped_dihedrals).write_xyz()
        
                 return idealized_geometry 
 
+            
+            
 
     def get_opposite_atoms(self,k=1):
         """

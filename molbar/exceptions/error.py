@@ -143,4 +143,4 @@ class FailedGFN0Calculation(Exception):
 
     def __str__(self):
 
-        return f'Warning for molecule {self.path}:  Failed GFN0-xTB calculation, trying bond order detection using GFN2-xTB insted...'
+        return f'Warning for molecule {self.path}:  Failed GFN0-xTB calculation, trying bond order detection using GFN2-xTB instead...'

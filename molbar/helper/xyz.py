@@ -1,6 +1,5 @@
-#!/Users/nilsvanstaalduinen/molbar/venv/bin/python3
 import numpy as np
-from molbar.coordinates.vector import Vector
+from molbar2.helper.vector import Vector
 
 class Geometry_in_XYZ:
 
