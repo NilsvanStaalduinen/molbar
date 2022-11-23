@@ -1,4 +1,5 @@
 
+#!/Users/nilsvanstaalduinen/molbar/venv/bin/python3
 # -*- coding: utf-8 -*-
 
 import sys
@@ -8,9 +9,20 @@ from tqdm import tqdm
 from joblib import Parallel,delayed
 from molbar.calculate_molbar import calc_molbar
 from molbar.helper.parser import MolParser
-#!/Users/nilsvanstaalduinen/molbar/venv/bin/python3
+
 
 def get_molbar(file="coord.xyz", debug=False, omb = False, timing = False, gfn = 0):
+    """
+    Calls the calc_molbar function of the calculate_molbar module with the given parameters.
+    Further prints out timings to stdout (--time) or debug file (--debug) if specified.
+
+    Args:
+        file (list): file path. Defaults to "coord.xyz".
+        debug (bool, optional): if debug file should be generated. Defaults to False.
+        omb (bool, optional): if MolBar should be stored in .mb-file. Defaults to False.
+        timing (bool, optional): if timings should be printed out. Defaults to False.
+        gfn (int, optional): GFNn-xTB version for WBO calculation.. Defaults to 0.
+    """    
 
     if timing | debug:
 
@@ -52,7 +64,20 @@ def get_molbar(file="coord.xyz", debug=False, omb = False, timing = False, gfn =
 
         
 
-def molbar(files=None, debug=False, threads=1, omb=False, timing=False, gfn=0):
+def molbar(files: list, debug=False, threads=1, omb=False, timing=False, gfn=0):
+    """
+    Calls get_molbar function using the joblib.Parallel class. If MolBar is stored to .mb-file and not printed to stdout,
+    tqdm is used to generate a progress bar. 
+
+    Args:
+        files (list): list of file path. 
+        debug (bool, optional): if debug file should be generated. Defaults to False.
+        threads (int, optional): number of threads (if several .xyz should be handled in parallel). Defaults to 1.
+        omb (bool, optional): if MolBar should be stored in .mb-file. Defaults to False.
+        timing (bool, optional): if timings should be printed out. Defaults to False.
+        gfn (int, optional): GFNn-xTB version for WBO calculation.. Defaults to 0.
+    """    
+
 
     if omb == True:
 
@@ -64,8 +89,11 @@ def molbar(files=None, debug=False, threads=1, omb=False, timing=False, gfn=0):
                                             for file in files)
 
 
-
-def main():
+def main() -> None:
+    """
+    Main function, called if MolBar is executed in commandline. Collects arguments parsed in commandline and calls the molbar function with those arguments.
+    MolBar is either printed to stdout or written to .mb-file if --omb is called.  
+    """    
 
     arguments = MolParser().return_arguments()
 
