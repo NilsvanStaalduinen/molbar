@@ -11,7 +11,7 @@ class ForceFieldOpt:
 
     def __init__(self, starting_geometry, n_atoms, atoms, bonds, core_atoms, fixed_atoms, adjacent_atoms, core_atoms_for_adjacent_atoms, k=1e3, charge_product=1.0, file_path = "coord.xyz", fragment_id = 1, verbose=False) -> None:
 
-        with open(os.path.join(os.path.dirname(__file__), "..", "helper", 'covalent_radii.json')) as json_file:
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", 'covalent_radii.json')) as json_file:
 
             self.covalent_radii = json.load(json_file)
 

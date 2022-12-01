@@ -48,7 +48,7 @@ class DummyAtoms:
 
         self.connected_multi_bonds = self.find_connected_multi_bonds()
 
-        with open(os.path.join(os.path.dirname(__file__),  'covalent_radii.json')) as json_file:
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", 'covalent_radii.json')) as json_file:
 
             self.covalent_radii = json.load(json_file)
 

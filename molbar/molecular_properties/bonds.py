@@ -1,256 +1,238 @@
 import numpy as np
-import os
-import subprocess
-import shutil
-import warnings
-import json
-from molbar.exceptions.error import MolBarGenerationError
+import itertools
+import networkx as nx
+from collections import Counter
+from molbar.molecular_properties.coordination import Coordination
+import sys
+import time
 
-metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
-                   "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
-                   "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg",
-                   "Tl", "PB", "Bi", "Po", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf", "Es", "Fm", "Md", "No", "Lr", "Rf",
-                   "Db", "Sg", "Bh", "Hs", "Mt", "Ds", "Rg", "Cn", "Uut", "Fl", "Lv"}
-
-cc_typical_bond_orders = np.array([0, 1, 1.2, 2, 3, 4])
-
-typical_bond_orders = np.array([0, 1, 2, 3, 4])
-
-wbo_metall_threshold = {0: 0.15, 2: 0.15}
-
-wbo_threshold = 0.75
+atomic_valences = {'H': [0], 'D': [0], 'He': [0],
+     'Li': [0], 'Be': [0], 'B': [3,4], 'C': [4], 'N': [3,4], 'O': [2,1], 'F': [1], 'Ne': [0],
+     'Na': [0], 'Mg': [0], 'Al': [3,4], 'Si': [4], 'P': [5,3], 'S': [6,3,2], 'Cl': [0], 'Ar': [0],
+     'K': [0], 'Ca': [0], 'Sc': [0], 'Ti': [0], 'V': [0], 'Cr': [0], 'Mn': [0], 'Fe': [0], 'Co': [0], 'Ni': [0], 'Cu': [0], 'Zn': [0], 'Ga': [0], 'Ge': [0], 'As': [0], 'Se': [0], 'Br': [0], 'Kr': [0],
+     'Rb': [0], 'Sr': [0], 'Y': [0], 'Zr': [0], 'Nb': [0], 'Mo': [0], 'Tc': [0], 'Ru': [0], 'Rh': [0], 'Pd': [0], 'Ag': [0], 'Cd': [0], 'In': [0], 'Sn': [0], 'Sb': [0], 'Te': [0], 'I':  [0], 'Xe': [0],
+     'Cs': [0], 'Ba': [0],
+     'La': [0], 'Ce': [0], 'Pr': [0], 'Nd': [0], 'Pm': [0], 'Sm': [0], 'Eu': [0], 'Gd': [0], 'Tb': [0], 'Dy': [0], 'Ho': [0], 'Er': [0], 'Tm': [0], 'Yb': [0], 'Lu': [0],
+     'Hf': [0], 'Ta': [0], 'W': [0], 'Re': [0], 'Os': [0], 'Ir': [0], 'Pt': [0], 'Au': [0], 'Hg': [0], 'Tl': [0], 'Pb': [0], 'Bi': [0], 'Po': [0], 'At': [0], 'Rn': [0],
+     'Fr': [0], 'Ra': [0],
+     'Ac': [0], 'Th': [0], 'Pa': [0], 'U': [0], 'Np': [0], 'Pu': [0], 'Am': [0], 'Cm': [0], 'Bk': [0], 'Cf': [0], 'Es': [0], 'Fm': [0], 'Md': [0], 'No': [0], 'Lr': [0],
+     'Rf': [0], 'Db': [0], 'Sg': [0], 'Bh': [0], 'Hs': [0], 'Mt': [0], 'Ds': [0], 'Rg': [0], 'Cn': [0], 'Nh': [0], 'Fl': [0], 'Mc': [0], 'Lv': [0], 'Ts': [0], 'Og': [0]}
 
 
 class Bonds:
-    """
-    A class to represent bonds and to determine the their bond order.
 
-    Methods:
-        get_properties: Returns the important properties of the Bond class like coordination matrix and list of double bonds as well as triple bonds.
-        run_gfn_xtb: Runs the GFNn-xTB calculation for bond orders
-        calculate_bond_orders: Calculates WBO between ith and jth atom based GFNn-xTB methods.
-        read_bond_orders: Reads the calculated bond orders from GFNn-xTB calculation and constructs wbo matrix.
-        coordination_matrix: Calculates coordination matrix based on WBO matrix, if coordination between ith and jth atom, then entry equals 1, else 0.
-        integer_bond_orders: Classifies WBO between atoms as single, double and triple bonds and returns a list of double or triple bonded atoms.
-    """
+    def __init__(self, n_atoms: int, geometry: np.ndarray, atoms: np.ndarray, metall_indices: list) -> None:
 
-    def __init__(self, path: str, natoms: int, atoms: np.ndarray, xtb_method: int) -> None:
-        """
-        Constructs the Bonds class. 
+        self._n_atoms = n_atoms
 
-        Args:
-            path (str): path to .xyz-file.
-            natoms (int): number of atoms in the molecule.
-            atoms (np.ndarray): chemical elements.
-            xtb_method (int): GFNn-xTB to be used.
-        """
-
-        self._file_path = path
-
-        self._cur_dir = os.getcwd()
-
-        self._path_tmp_dir = os.path.join(
-            self._cur_dir, self._file_path.replace(".xyz", ".tmp"))
-
-        self._n_atoms = natoms
+        self._geometry = geometry
 
         self._atoms = atoms
 
-        self._xtb_method = xtb_method
+        self._metall_indices = metall_indices
 
-        self.calculate_bond_orders()
+    
+    def get_properties(self):
 
-        self.wbo_matrix = self.read_bond_orders()
+        self.cn_matrix = Coordination(self._geometry, self._atoms).calculate_coordination_number_matrix()
 
+        self.cn_valences = list(self.cn_matrix.sum(axis=1))
 
-    def get_properties(self) -> tuple:
-        """
-        Returns the important properties of the Bond class like coordination matrix and list of double bonds as well as triple bonds.
+        self._combinations_of_valences = self.get_combinations_of_valences()
 
-        Returns:
-            cn_matrix (np.ndarray): coordination matrix.
-            double_bonds (list): list if atomic indices involed in double bonds.
-            triple_bonds (list): list of atomic indices involved in triple bonds.
-        """ 
+        self.get_bond_orders_for_all_valences()
 
-        cn_matrix = self.coordination_matrix()
+        self.get_multi_bonds()
 
-        double_bonds, triple_bonds = self.integer_bond_orders()      
+        #self.detect_aromaticity()
 
-        return cn_matrix, double_bonds, triple_bonds
+        return self.cn_matrix, self.double_bonds, self.triple_bonds
 
 
-    def run_gfn_xtb(self, method: int):
-        """
-        Runs the GFNn-xTB calculation for bond orders
+    def get_multi_bonds(self):
 
-        Args:
-            method (int): either 0 or 2 for GFN0-xTB or GFN2-xTB respectively.
+        double_bonds_unsorted = np.argwhere(self.final_matrix == 2)
 
-        Returns:
-            int: subprocess.Popen.returncode (if != 0, process failed)
-        """
+        triple_bonds_unsorted = np.argwhere(self.final_matrix == 3)
 
-        proc = subprocess.Popen(f"xtb {os.path.join(self._cur_dir, self._file_path)} --gfn {method} --wbo --json",
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, shell=True)
+        self.double_bonds = [list(db) for db in set(tuple(sorted(db)) for db in double_bonds_unsorted)]
 
-        try:
+        self.triple_bonds = [list(tb) for tb in set(tuple(sorted(db)) for db in triple_bonds_unsorted)]
+        
+    def get_combinations_of_valences(self):
 
-            proc.communicate(timeout=60)
+        all_possible_valences = []
 
-        except subprocess.TimeoutExpired:
+        for i, (atom, cn_valence) in enumerate(zip(self._atoms, self.cn_valences)):
 
-            proc.kill()
+            possible_valence_for_atom = [valence if valence >= cn_valence else cn_valence for valence in atomic_valences[atom]]
 
-            proc.communicate()
+            all_possible_valences.append(possible_valence_for_atom)
 
-        if (proc.returncode != 0):
+        return itertools.product(*all_possible_valences)        
 
-            warnings.warn(
-                f"Warning for molecule {self._file_path}:  Failed GFN{method}-xTB calculation, trying bond order detection by GFN2-xTB instead...", RuntimeWarning)
 
-        os.chdir(self._cur_dir)
+    def get_bond_orders_for_all_valences(self):
 
-        return proc.returncode
+        self.best_bo_matrices = []
 
-    def calculate_bond_orders(self):
-        """
-        Calculates WBO between ith and jth atom based GFNn-xTB methods.
+        self.best_bo_matrix_sum = 0
 
-        Returns:
-            np.ndarray: WBO matrix with entries as WBO between ith and jth atom based an GFNn-xTB method.
-        """
+        for valence in self._combinations_of_valences:
 
-        if os.path.isdir(self._path_tmp_dir):
+            self.get_bond_orders_for_valence(valence)
 
-            shutil.rmtree(self._path_tmp_dir)
+        final_matrix = np.zeros((self._n_atoms, self._n_atoms))
 
-        os.mkdir(self._path_tmp_dir)
+        for i in range(self._n_atoms):
+            
+            for j in range(self._n_atoms):
 
-        os.chdir(self._path_tmp_dir)
+               final_matrix[i,j] += np.max([matrix[i, j] for matrix in self.best_bo_matrices])
+    
+        self.final_matrix = final_matrix
 
-        if self._xtb_method == 0:
+    def get_bond_orders_for_valence(self, valence):
 
-            proc_return_code = self.run_gfn_xtb(method=0)
+        unsaturated_atoms, degree_unsaturation = self.get_unsaturated_atoms(valence, self.cn_valences)
 
-            if proc_return_code != 0:
+        no_unsaturated_atoms = (len(unsaturated_atoms) == 0)
 
-                self._xtb_method = 2
+        if no_unsaturated_atoms:
 
-        if (self._xtb_method == 2):
+            healthy_bo_matrix = self.check_bo_matrix(self.cn_matrix, valence)
 
-            proc_return_code = self.run_gfn_xtb(method=2)
+        else:
 
-            if proc_return_code != 0:
+            healthy_bo_matrix = None
 
-                raise MolBarGenerationError(
-                    self._file_path, f"Warning for molecule {self._file_path}:  Bond orders could not calculated by any GFNn-xTB method")
+        if no_unsaturated_atoms and healthy_bo_matrix:
 
-    def read_bond_orders(self):
-        """
-        Reads the calculated bond orders from GFNn-xTB calculation and constructs wbo matrix.
+            return self.cn_matrix
 
-        Returns:
-            np.ndarray: WBO matrix with entries as WBO between ith and jth atom based an GFNn-xTB method.
-        """
+        unsaturated_pairs = self.get_unsaturated_pairs(unsaturated_atoms)
+        
+        for pairs in unsaturated_pairs:
+                
+            bo_matrix = self.get_bo_matrix(unsaturated_atoms, degree_unsaturation, valence, pairs)
 
-        try:
+            #healthy_bo_matrix = self.check_bo_matrix(bo_matrix, valence, degree_unsaturation)
 
-            with open(os.path.join(self._path_tmp_dir, "wbo"), "r") as file:
+            #if healthy_bo_matrix:
 
-                wbo_file = file.readlines()
+            #    self.best_bo_matrix = bo_matrix
 
-            with open(os.path.join(self._path_tmp_dir, "xtbout.json"), "r") as file:
+            #    return
 
-                xtbout = json.load(file)
+            if (bo_matrix.sum() > self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence):
 
-                self.energy = xtbout["total energy"]
+                self.best_bo_matrices = [bo_matrix.copy()]
 
-                self.method = xtbout["method"]
+                self.best_bo_matrix_sum = bo_matrix.sum()
 
-        except FileNotFoundError:
+            elif (bo_matrix.sum() == self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence):
 
-            shutil.rmtree(self._path_tmp_dir)
+                self.best_bo_matrices.append(bo_matrix.copy())
 
-            warnings.warn(
-                f"Warning for molecule {self._file_path}:  Bond orders could not calculated by any GFNn-xTB method", RuntimeWarning)
 
-            raise MolBarGenerationError(
-                self._file_path, f"Warning for molecule {self._file_path}:  Bond orders could not calculated by any GFNn-xTB method")
+    def get_bo_matrix(self, unsaturated_atoms, degree_unsaturation, valence, pairs):
 
-        shutil.rmtree(self._path_tmp_dir)
+        bo_matrix = self.cn_matrix.copy()
 
-        wbo_line = [[x for x in line.replace("\n", "").split(
-            " ") if x != ""] for line in wbo_file]
+        old_degree_unsaturation = []
 
-        bo_matrix = np.zeros((self._n_atoms, self._n_atoms))
+        while old_degree_unsaturation != degree_unsaturation:
 
-        for bond in wbo_line:
+            for i, j in pairs:
 
-            a = int(bond[0])-1
-            b = int(bond[1])-1
-            wbo = float(bond[2])
+                bo_matrix[i,j] += 1
 
-            if ((self._atoms[a] in metall_elements) or (self._atoms[b] in metall_elements)) and (wbo > wbo_metall_threshold[self._xtb_method]):
+                bo_matrix[j,i] += 1
 
-                bo_matrix[a, b] = wbo_threshold
+            summed_bond_orders = np.array(bo_matrix.sum(axis=1))
 
-            else:
-                bo_matrix[a, b] = wbo
+            old_degree_unsaturation = degree_unsaturation.copy()
+
+            unsaturated_atoms, degree_unsaturation = self.get_unsaturated_atoms(valence, summed_bond_orders)
+
+            try:
+
+                pairs = self.get_unsaturated_pairs(unsaturated_atoms)[0]
+
+            except IndexError:
+
+                return bo_matrix
 
         return bo_matrix
 
-    def coordination_matrix(self):
-        """
-        Calculates coordination matrix based on WBO matrix, if coordination between ith and jth atom, then entry equals 1, else 0.
+    def get_unsaturated_atoms(self, valence, atom_matrix_valences):
 
-        Returns:
-            np.ndarray: coordination matrix
-        """
+        unsaturated_atoms = []
 
-        cn_matrix = np.where(self.wbo_matrix >= wbo_threshold, 1, 0)
+        degree_unsaturation = {}
 
-        return np.maximum(cn_matrix, cn_matrix.transpose())
+        for i, (atom_valence, atom_matrix_valence) in enumerate(zip(valence, atom_matrix_valences)):
 
-    def integer_bond_orders(self):
-        """
-        Classifies WBO between atoms as single, double and triple bonds and returns a list of double or triple bonded atoms.
+            if not atom_valence - atom_matrix_valence > 0:
 
-        Returns:
-            np.ndarray: np.ndarray of list containing indices of double bond atoms.
-            np.ndarray: np.ndarray of list containing indices of triple bond atoms.
-        """
+                continue
 
-        double_bonds = []
+            unsaturated_atoms.append(i)
 
-        triple_bonds = []
+            degree_unsaturation[i] = (atom_valence-atom_matrix_valence)
 
-        for a in range(self._n_atoms):
+        return unsaturated_atoms, degree_unsaturation
 
-            for b in range(self._n_atoms):
+    def get_unsaturated_pairs(self, unsaturated_atoms):
 
-                if b > a:
+        unsaturated_bonds = []
 
-                    if (self._atoms[a] == "C") | (self._atoms[b] == "C"):
+        for i, j in enumerate(unsaturated_atoms):
 
-                        bo_index = (np.abs(cc_typical_bond_orders -
-                                    self.wbo_matrix[a, b])).argmin()
+            for k in unsaturated_atoms[i+1:]:
 
-                        bond_order = cc_typical_bond_orders[bo_index]
+                if self.cn_matrix[j, k] == 1:
 
-                    else:
+                    unsaturated_bonds.append(tuple(sorted([j,k])))
 
-                        bo_index = (np.abs(typical_bond_orders -
-                                    self.wbo_matrix[a, b])).argmin()
+        unsaturated_pairs = []
 
-                        bond_order = typical_bond_orders[bo_index]
+        for i in range(len(unsaturated_bonds)):
 
-                    if (bond_order == 1.2) | (bond_order == 2.0):
+            G = nx.Graph()
 
-                        double_bonds.append([a, b])
+            G.add_edges_from([unsaturated_bonds[i]], weight=2.0)
 
-                    if (bond_order == 3.0):
+            G.add_edges_from([bond for j, bond in enumerate(unsaturated_bonds) if i != j], weight=1.0)
 
-                        triple_bonds.append([a, b])
+            unsaturated_pairs.append(list(nx.max_weight_matching(G)))
+   
+        sorted_unsaturated_pairs = list(unsaturated_pairs for unsaturated_pairs,_ in itertools.groupby(unsaturated_pairs))
 
-        return double_bonds, triple_bonds
+        return sorted_unsaturated_pairs
+
+
+    def check_bo_matrix(self, bo_matrix, valence, degree_unsaturation):
+
+        if not self.check_valence(bo_matrix, valence):
+
+            return False
+
+        first_condition = (bo_matrix-self.cn_matrix).sum() == sum(degree_unsaturation)
+
+        #second_condition = 
+
+        return first_condition
+
+
+    def check_valence(self, bo_matrix, valence):
+
+        sum_bond_orders_per_atom = list(bo_matrix.sum(axis=1))
+
+        for atom_valence, sum_bond_orders in zip(valence, sum_bond_orders_per_atom):
+
+            if sum_bond_orders > atom_valence:
+                
+                return False
+
+        return True
