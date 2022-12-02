@@ -1,10 +1,7 @@
 import numpy as np
 import itertools
 import networkx as nx
-from collections import Counter
 from molbar.molecular_properties.coordination import Coordination
-import sys
-import time
 
 atomic_valences = {'H': [0], 'D': [0], 'He': [0],
      'Li': [0], 'Be': [0], 'B': [3,4], 'C': [4], 'N': [3,4], 'O': [2,1], 'F': [1], 'Ne': [0],
@@ -33,7 +30,15 @@ atomic_valence_electrons = {'H': 1, 'D': 1, 'He': 2,
 
 class Bonds:
 
-    def __init__(self, n_atoms: int, geometry: np.ndarray, atoms: np.ndarray, metall_indices: list) -> None:
+    def __init__(self, n_atoms: int, geometry: np.ndarray, atoms: np.ndarray) -> None:
+        """
+        Determines the bonding nature in the molecule wether two atoms form a single, double or triple bond. 
+
+        Args:
+            n_atoms (int): number of atoms
+            geometry (np.ndarray): cartesian coordinates of the atoms in the molecule.
+            atoms (np.ndarray): element symbols of the atoms.
+        """        
 
         self._n_atoms = n_atoms
 
@@ -41,14 +46,20 @@ class Bonds:
 
         self._atoms = atoms
 
-        self._metall_indices = metall_indices
+        self._atomic_valence_electrons = atomic_valence_electrons
 
-        self.atomic_valence_electrons = atomic_valence_electrons
-
-        self.atomic_valences = atomic_valences
+        self._atomic_valences = atomic_valences
 
     
-    def get_properties(self):
+    def get_properties(self) -> tuple:
+        """
+        Collects coordination matrix, list of double bond and triple bonds.
+
+        Returns:
+            np.ndarray: coordination matrix
+            list: list of lists containing atomic indices that form a double bond.
+            list: list of lists containing atomic indices that form a triple bond.
+        """        
 
         self.cn_matrix = Coordination(self._geometry, self._atoms).calculate_coordination_number_matrix()
 
@@ -60,12 +71,13 @@ class Bonds:
 
         self.get_multi_bonds()
 
-        #self.detect_aromaticity()
-
         return self.cn_matrix, self.double_bonds, self.triple_bonds
 
 
-    def get_multi_bonds(self):
+    def get_multi_bonds(self) -> None:
+        """
+        Goes through final bond order matrix and collects double and triple bonds.
+        """        
 
         double_bonds_unsorted = np.argwhere(self.final_matrix == 2)
 
@@ -73,17 +85,28 @@ class Bonds:
 
         self.double_bonds = [list(db) for db in set(tuple(sorted(db)) for db in double_bonds_unsorted)]
 
-        print(self.double_bonds)
-
         self.triple_bonds = [list(tb) for tb in set(tuple(sorted(db)) for db in triple_bonds_unsorted)]
 
     def get_combinations_of_valences(self):
+        """
+        Checks for each which valences are possible (valence must be greater than actual coordination number) and creates itertools.product
+        representing all atomic valence combinations.
+
+        Returns:
+            itertools.product: all atomic valence combinations
+        """        
 
         all_possible_valences = []
 
-        for i, (atom, cn_valence) in enumerate(zip(self._atoms, self.cn_valences)):
+        for atom, cn_valence in zip(self._atoms, self.cn_valences):
 
-            possible_valence_for_atom = [valence if valence >= cn_valence else cn_valence for valence in self.atomic_valences[atom]]
+            if 0 not in self._atomic_valences[atom]:
+
+                possible_valence_for_atom = [valence for valence in self._atomic_valences[atom] if valence >= cn_valence]
+
+            else:
+
+                possible_valence_for_atom = [cn_valence]
 
             all_possible_valences.append(possible_valence_for_atom)
 
@@ -91,6 +114,9 @@ class Bonds:
 
 
     def get_bond_orders_for_all_valences(self):
+        """
+        Goes through all possible atomic valence combinations and determines the bond orders matrices that maximizes the number of multiple bonds and minimizes the atomic charges.
+        """        
 
         self.best_bo_matrices = []
 
@@ -112,7 +138,17 @@ class Bonds:
     
         self.final_matrix = final_matrix
 
-    def get_bond_orders_for_valence(self, valence):
+    def get_bond_orders_for_valence(self, valence: list) -> None:
+        """
+        For a given valence, determines the best bond order matrices that maximizes the number of multiple bonds and minimizes the atomic charges.
+
+        Args:
+            valence (list): list of atomic valences.
+
+        Returns:
+            None: nothing
+        """        
+
 
         unsaturated_atoms, degree_unsaturation = self.get_unsaturated_atoms(valence, self.cn_valences)
 
@@ -128,7 +164,13 @@ class Bonds:
 
         if no_unsaturated_atoms and healthy_bo_matrix:
 
-            return self.cn_matrix
+            self.best_bo_matrices = [self.cn_matrix.copy()]
+
+            self.best_bo_matrix_sum = self.cn_matrix.sum()
+
+            self.best_bo_charge = 0
+
+            return
 
         unsaturated_pairs = self.get_unsaturated_pairs(unsaturated_atoms)
         
@@ -159,7 +201,21 @@ class Bonds:
                 self.best_bo_matrices.append(bo_matrix.copy())
 
 
-    def get_bo_matrix(self, unsaturated_atoms, degree_unsaturation, valence, pairs):
+    def get_bo_matrix(self, unsaturated_atoms: list, degree_unsaturation: list, valence: list, pairs: list) -> np.ndarray:
+        """
+        For a given set of unsaturated atoms and their degree of unsaturation as well a predetermined set of pairs of adjacent unsaturated atoms, 
+        build up the bond order matrix by increasing the bond order for the pairs of adjacent unsaturated atoms until no unsaturated atoms are left or the degree of unsaturation is constant.
+
+        Args:
+            unsaturated_atoms (list): list of unsaturated atoms
+            degree_unsaturation (list): degree of unsaturation for all atoms.
+            valence (list): atomic valences
+            pairs (list): pairs of adjacent unsaturated atoms.
+
+        Returns:
+            np.ndarray: bond order matrix
+        """        
+
 
         bo_matrix = self.cn_matrix.copy()
 
@@ -189,8 +245,20 @@ class Bonds:
 
         return bo_matrix
 
-    def get_unsaturated_atoms(self, valence, atom_matrix_valences):
+    def get_unsaturated_atoms(self, valence: list, atom_matrix_valences: np.ndarray) -> tuple:
+        """
+        Based on the theoretical allowed valence and the actual valence in the current bond order matrix,
+        determines the unsaturated atoms and their degree of unsaturation.
 
+        Args:
+            valence (list): atomic valences
+            atom_matrix_valences (np.ndarray): actual valences of bond order matrix (sum of all bond orders an atom is involved in)
+
+        Returns:
+            list: list of unsaturated atoms
+            dict: degree of unsaturation for each atom with atom index as key. 
+        """
+        
         unsaturated_atoms = []
 
         degree_unsaturation = {}
@@ -207,7 +275,17 @@ class Bonds:
 
         return unsaturated_atoms, degree_unsaturation
 
-    def get_unsaturated_pairs(self, unsaturated_atoms):
+    def get_unsaturated_pairs(self, unsaturated_atoms: list):
+        """
+        Determines all possible combinations of adjacent unsaturated atom pairs where each atom is only involved in one pair for each combination. 
+
+        Args:
+            unsaturated_atoms (list): list of unsaturated atoms.
+
+        Returns:
+            list: all possible combinations of adjacent unsaturated atom pairs
+        """        
+
 
         unsaturated_bonds = []
 
@@ -235,7 +313,17 @@ class Bonds:
 
         return sorted_unsaturated_pairs
 
-    def get_atomic_charge(self, atom, bo_valence):
+    def get_atomic_charge(self, atom: str, bo_valence: int) -> int:
+        """
+        For a given atom, determines the charge based on the valence and the element that allows certain valences. 
+
+        Args:
+            atom (str): element symbol
+            bo_valence (int): valence
+
+        Returns:
+            int: charge of the atom
+        """
 
         if atom == "H":
 
@@ -253,9 +341,9 @@ class Bonds:
 
             charge = 0
 
-        elif (self.atomic_valences[atom]) != 0:
+        elif (self._atomic_valences[atom]) != 0:
 
-            charge = self.atomic_valence_electrons[atom] - 8 + bo_valence
+            charge = self._atomic_valence_electrons[atom] - 8 + bo_valence
 
         else:
 
@@ -263,7 +351,17 @@ class Bonds:
 
         return charge
 
-    def get_total_charge(self, bo_matrix):
+    def get_total_charge(self, bo_matrix: np.ndarray) -> tuple:
+        """
+        Determines the total charge as well is the sum of all absolute atomic charges of the molecule based on the bond order matrix.
+
+        Args:
+            bo_matrix (np.ndarray): bond order matrix
+
+        Returns:
+            int: total charge
+            int: sum of all absolute atomic charges
+        """
 
         bo_valences = list(bo_matrix.sum(axis=1))
 
@@ -286,12 +384,22 @@ class Bonds:
                     q = 1
 
             charges.append(q)
-
-
+            
         return sum(charges) , sum(np.abs(charges))
 
 
-    def check_bo_matrix(self, bo_matrix, valence, degree_unsaturation):
+    def check_bo_matrix(self, bo_matrix: np.ndarray, valence: list, degree_unsaturation: list):
+        """
+        Checks if the bond order matrix satisfies the conditions given by 10.1002/bkcs.10334.
+
+        Args:
+            bo_matrix (np.ndarray): bond order matrix.
+            valence (list): atomic valences for each atom.
+            degree_unsaturation (list): degree of unsaturation for each atom.
+
+        Returns:
+            bool: if both conditions are fullfilled, returns True.
+        """        
 
         if not self.check_valence(bo_matrix, valence):
 
@@ -310,7 +418,17 @@ class Bonds:
         return False
 
 
-    def check_valence(self, bo_matrix, valence):
+    def check_valence(self, bo_matrix: np.ndarray, valence: list):
+        """
+        Checks wether the bond order matrix violates the allowed valences.
+
+        Args:
+            bo_matrix (np.ndarray): bond order matrix.
+            valence (list): valences for each atom.
+
+        Returns:
+            bool: if no valences are violates, returns True. 
+        """        
 
         sum_bond_orders_per_atom = list(bo_matrix.sum(axis=1))
 
