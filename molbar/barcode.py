@@ -31,7 +31,7 @@ def get_molbar(file="coord.xyz", debug=False, omb = False, timing = False, gfn =
     molecule = Molecule(file, verbose=debug, gfn_version=gfn)
 
     
-
+    """
     barcode = molecule.get_molbar()
 
     debug_info = molecule.get_debug()
@@ -68,7 +68,7 @@ def get_molbar(file="coord.xyz", debug=False, omb = False, timing = False, gfn =
 
             json.dump(debug_info, debug_file, indent=8)
 
-    
+    """
 
 def molbar(files: list, debug=False, threads=1, omb=False, timing=False, gfn=0):
     """

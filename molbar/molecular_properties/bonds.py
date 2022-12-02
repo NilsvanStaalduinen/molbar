@@ -18,6 +18,18 @@ atomic_valences = {'H': [0], 'D': [0], 'He': [0],
      'Ac': [0], 'Th': [0], 'Pa': [0], 'U': [0], 'Np': [0], 'Pu': [0], 'Am': [0], 'Cm': [0], 'Bk': [0], 'Cf': [0], 'Es': [0], 'Fm': [0], 'Md': [0], 'No': [0], 'Lr': [0],
      'Rf': [0], 'Db': [0], 'Sg': [0], 'Bh': [0], 'Hs': [0], 'Mt': [0], 'Ds': [0], 'Rg': [0], 'Cn': [0], 'Nh': [0], 'Fl': [0], 'Mc': [0], 'Lv': [0], 'Ts': [0], 'Og': [0]}
 
+atomic_valence_electrons = {'H': 1, 'D': 1, 'He': 2,
+     'Li': 1, 'Be': 2, 'B': 3, 'C': 4, 'N': 5, 'O': 6, 'F': 7, 'Ne': 8,
+     'Na': 1, 'Mg': 2, 'Al': 3, 'Si': 4, 'P': 5, 'S': 6, 'Cl': 7, 'Ar': 8,
+     'K': 1, 'Ca': 2, 'Sc': 3, 'Ti': 4, 'V': 5, 'Cr': 6, 'Mn': 7, 'Fe': 8, 'Co': 9, 'Ni': 10, 'Cu': 11, 'Zn': 12, 'Ga': 3, 'Ge': 4, 'As': 5, 'Se': 6, 'Br': 7, 'Kr': 8,
+     'Rb': 1, 'Sr': 2, 'Y': 3, 'Zr': 4, 'Nb': 5, 'Mo': 6, 'Tc': 7, 'Ru': 8, 'Rh': 9, 'Pd': 10, 'Ag': 11, 'Cd': 12, 'In': 3, 'Sn': 4, 'Sb': 5, 'Te': 6, 'I':  7, 'Xe': 8,
+     'Cs': 1, 'Ba': 2,
+     'La': 3, 'Ce': 4, 'Pr': 5, 'Nd': 6, 'Pm': 7, 'Sm': 8, 'Eu': 9, 'Gd': 10, 'Tb': 11, 'Dy': 12, 'Ho': 13, 'Er': 14, 'Tm': 15, 'Yb': 16, 'Lu': 17,
+     'Hf': 4, 'Ta': 5, 'W': 6, 'Re': 7, 'Os': 8, 'Ir': 9, 'Pt': 10, 'Au': 11, 'Hg': 12, 'Tl': 3, 'Pb': 4, 'Bi': 5, 'Po': 6, 'At': 7, 'Rn': 8,
+     'Fr': 1, 'Ra': 2,
+     'Ac': 3, 'Th': 4, 'Pa': 5, 'U': 6, 'Np': 7, 'Pu': 8, 'Am': 9, 'Cm': 10, 'Bk': 11, 'Cf': 12, 'Es': 13, 'Fm': 14, 'Md': 15, 'No': 16, 'Lr': 17,
+     'Rf': 4, 'Db': 5, 'Sg': 6, 'Bh': 7, 'Hs': 8, 'Mt': 9, 'Ds': 10, 'Rg': 11, 'Cn': 12, 'Nh': 3, 'Fl': 4, 'Mc': 5, 'Lv': 6, 'Ts': 7, 'Og': 8}
+
 
 class Bonds:
 
@@ -30,6 +42,10 @@ class Bonds:
         self._atoms = atoms
 
         self._metall_indices = metall_indices
+
+        self.atomic_valence_electrons = atomic_valence_electrons
+
+        self.atomic_valences = atomic_valences
 
     
     def get_properties(self):
@@ -57,15 +73,17 @@ class Bonds:
 
         self.double_bonds = [list(db) for db in set(tuple(sorted(db)) for db in double_bonds_unsorted)]
 
+        print(self.double_bonds)
+
         self.triple_bonds = [list(tb) for tb in set(tuple(sorted(db)) for db in triple_bonds_unsorted)]
-        
+
     def get_combinations_of_valences(self):
 
         all_possible_valences = []
 
         for i, (atom, cn_valence) in enumerate(zip(self._atoms, self.cn_valences)):
 
-            possible_valence_for_atom = [valence if valence >= cn_valence else cn_valence for valence in atomic_valences[atom]]
+            possible_valence_for_atom = [valence if valence >= cn_valence else cn_valence for valence in self.atomic_valences[atom]]
 
             all_possible_valences.append(possible_valence_for_atom)
 
@@ -77,6 +95,8 @@ class Bonds:
         self.best_bo_matrices = []
 
         self.best_bo_matrix_sum = 0
+
+        self.best_bo_charge = 999999
 
         for valence in self._combinations_of_valences:
 
@@ -116,21 +136,25 @@ class Bonds:
                 
             bo_matrix = self.get_bo_matrix(unsaturated_atoms, degree_unsaturation, valence, pairs)
 
-            #healthy_bo_matrix = self.check_bo_matrix(bo_matrix, valence, degree_unsaturation)
+            total_charge, total_abs_charge = self.get_total_charge(bo_matrix)
 
-            #if healthy_bo_matrix:
-
-            #    self.best_bo_matrix = bo_matrix
-
-            #    return
-
-            if (bo_matrix.sum() > self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence):
+            if (bo_matrix.sum() > self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence) & (total_abs_charge < self.best_bo_charge) & (total_charge == 0):
 
                 self.best_bo_matrices = [bo_matrix.copy()]
 
                 self.best_bo_matrix_sum = bo_matrix.sum()
 
-            elif (bo_matrix.sum() == self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence):
+                self.best_bo_charge = total_abs_charge
+
+            elif (bo_matrix.sum() == self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence) & (total_abs_charge < self.best_bo_charge)  & (total_charge == 0):
+
+                self.best_bo_matrices = [bo_matrix.copy()]
+
+                self.best_bo_matrix_sum = bo_matrix.sum()
+
+                self.best_bo_charge = total_abs_charge
+
+            elif (bo_matrix.sum() == self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence) & (total_abs_charge == self.best_bo_charge) & (total_charge == 0):
 
                 self.best_bo_matrices.append(bo_matrix.copy())
 
@@ -211,6 +235,61 @@ class Bonds:
 
         return sorted_unsaturated_pairs
 
+    def get_atomic_charge(self, atom, bo_valence):
+
+        if atom == "H":
+
+            charge = 1 - bo_valence
+
+        elif atom == "B":
+
+            charge = 3 - bo_valence
+
+        elif (atom == "P") & (bo_valence == 5):
+
+            charge = 0
+
+        elif (atom == "S") & (bo_valence == 6):
+
+            charge = 0
+
+        elif (self.atomic_valences[atom]) != 0:
+
+            charge = self.atomic_valence_electrons[atom] - 8 + bo_valence
+
+        else:
+
+            charge = 0
+
+        return charge
+
+    def get_total_charge(self, bo_matrix):
+
+        bo_valences = list(bo_matrix.sum(axis=1))
+
+        charges = []
+
+        for i, atom in enumerate(self._atoms):
+
+            q = self.get_atomic_charge(atom, bo_valences[i])
+
+            if atom == "C":
+
+                n_single_bonds = list(bo_matrix[i,:]).count(1)
+
+                if (n_single_bonds == 2) & (bo_valences[i] == 2):
+
+                    q = 2
+
+                elif (n_single_bonds == 3):
+
+                    q = 1
+
+            charges.append(q)
+
+
+        return sum(charges) , sum(np.abs(charges))
+
 
     def check_bo_matrix(self, bo_matrix, valence, degree_unsaturation):
 
@@ -220,9 +299,15 @@ class Bonds:
 
         first_condition = (bo_matrix-self.cn_matrix).sum() == sum(degree_unsaturation)
 
-        #second_condition = 
+        total_charge, _ = self.get_total_charge(bo_matrix)
 
-        return first_condition
+        second_condition = (total_charge == 0)
+
+        if first_condition and second_condition:
+
+            return True
+
+        return False
 
 
     def check_valence(self, bo_matrix, valence):
