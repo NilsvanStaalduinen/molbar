@@ -156,7 +156,7 @@ class Bonds:
 
         if no_unsaturated_atoms:
 
-            healthy_bo_matrix = self.check_bo_matrix(self.cn_matrix, valence)
+            healthy_bo_matrix = self.check_bo_matrix(self.cn_matrix, valence, degree_unsaturation)
 
         else:
 
