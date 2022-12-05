@@ -62,9 +62,7 @@ class Molecule:
             n_atoms) if atoms[i] in metall_elements]
 
         cn_matrix, self.double_bonds, self.triple_bonds= Bonds(
-            n_atoms, geometry, atoms, self.metall_indices).get_properties()
-
-        """
+            n_atoms, geometry, atoms).get_properties()
 
         self.n_atoms, self.geometry, self.atoms, self.graph, self.cn_matrix, self.topology_matrix, self.distances, self.rings = MolecularGraph(
             n_atoms, geometry, atoms, self.double_bonds, self.triple_bonds, cn_matrix,  self.metall_indices).get_properties()
@@ -79,7 +77,7 @@ class Molecule:
 
         self.fragments, self.fragment_distance_matrix = Fragmentation(n_atoms, self.graph, self.double_bonds, self.triple_bonds,
                                 self.rings, self.distances, cn_matrix, self.priorities, self.geometry_classes).return_fragments()
-        """
+        
     def get_debug_file(self):
 
         graph4molden = {str(key+1): [str(value+1) for value in values] for key, values in self.graph.items()}
