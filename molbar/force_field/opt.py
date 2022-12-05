@@ -54,6 +54,8 @@ class ForceFieldOpt:
 
         en = energy(starting_geometry, self.atoms, self.bonds, self.fixed_core_atoms, self.adjacent_atoms, self.covalent_radii, self.k, opttype="core")
 
+        self.count = 0
+
         self.energies = [en]
 
         if self.verbose:
@@ -87,6 +89,8 @@ class ForceFieldOpt:
             self.print_geometry(updated_geometry)
 
         for _ in range(1000):
+            
+            self.count += 1
 
             updated_geometry = self.opt_step_core(updated_geometry)
 

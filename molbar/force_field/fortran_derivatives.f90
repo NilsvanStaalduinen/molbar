@@ -4,7 +4,7 @@ module derivatives
 
 contains
 
-    subroutine get_derivatives( geometry, atoms, bonds, matrix_atoms, ia_atoms, k, q, gradient, hessian)
+    subroutine get_derivatives( geometry, atoms, cn_matrix, matrix_atoms, ia_atoms, k, q, gradient, hessian)
 
         implicit none
 
@@ -12,7 +12,7 @@ contains
         
         integer, parameter :: wp = selected_real_kind(15)
         real(wp), intent(in) :: geometry(:, :)
-        integer, intent(in) ::  bonds(:, :),atoms(:), matrix_atoms(:), ia_atoms(:)
+        integer, intent(in) ::  cn_matrix(:, :),atoms(:), matrix_atoms(:), ia_atoms(:)
         real(wp), intent(in) :: k, q
         real(8), intent(out) :: gradient(size(matrix_atoms)*3), hessian(((size(matrix_atoms)*3+1)*size(matrix_atoms)*3)/2)
         real(wp) :: r_cov(118), eps
@@ -40,13 +40,13 @@ contains
 
         eps = 0.0001_wp
 
-        call get_analytical_gradient(geometry, atoms, bonds, matrix_atoms, ia_atoms, r_cov, eps, k, q, gradient)
+        call get_analytical_gradient(geometry, atoms, cn_matrix, matrix_atoms, ia_atoms, r_cov, eps, k, q, gradient)
 
-        call get_analytical_hessian(geometry, atoms, bonds, matrix_atoms, ia_atoms, r_cov, eps, k, q, hessian)
+        call get_analytical_hessian(geometry, atoms, cn_matrix, matrix_atoms, ia_atoms, r_cov, eps, k, q, hessian)
         
     end subroutine get_derivatives
 
-    subroutine  get_analytical_gradient(geometry, atoms, bonds, matrix_atoms, ia_atoms, r_cov, eps, k, q, gradient)
+    subroutine  get_analytical_gradient(geometry, atoms, cn_matrix, matrix_atoms, ia_atoms, r_cov, eps, k, q, gradient)
 
         implicit none
 
@@ -54,7 +54,7 @@ contains
 
         integer, parameter :: wp = selected_real_kind(15)
         real(wp), intent(in) :: geometry(:, :), r_cov(:), eps,k, q
-        integer, intent(in) :: bonds(:, :), atoms(:) , matrix_atoms(:), ia_atoms(:)  
+        integer, intent(in) :: cn_matrix(:, :), atoms(:) , matrix_atoms(:), ia_atoms(:)  
         real(wp), intent(out) :: gradient(size(matrix_atoms)*3)
         integer :: i, j, a, x, b, matrix_atom_element, interacting_atom_element, bond(2)
         real(wp) :: R_ab, x_ab, d_ideal, xth_gradient, qterm
@@ -90,7 +90,7 @@ contains
 
                         x_ab = geometry(a,x) - geometry(b,x)
 
-                        call check_if_bond_in_bonds(bond, bonds, bond_in_bonds)
+                        call check_if_bond_in_bonds(bond, cn_matrix, bond_in_bonds)
 
                         if (bond_in_bonds .eqv. .true.) then
 
@@ -114,7 +114,7 @@ contains
     end subroutine get_analytical_gradient
 
     
-    subroutine  get_analytical_hessian(geometry, atoms, bonds, matrix_atoms, ia_atoms, r_cov, eps, k, q, hessian)
+    subroutine  get_analytical_hessian(geometry, atoms, cn_matrix, matrix_atoms, ia_atoms, r_cov, eps, k, q, hessian)
 
         implicit none
 
@@ -122,13 +122,15 @@ contains
 
         integer, parameter :: wp = selected_real_kind(15)
         real(wp), intent(in) :: geometry(:, :), r_cov(:), eps,k, q
-        integer, intent(in) :: bonds(:, :), atoms(:) , matrix_atoms(:), ia_atoms(:)  
+        integer, intent(in) :: cn_matrix(:, :), atoms(:) , matrix_atoms(:), ia_atoms(:)  
         real(wp), intent(out) :: hessian(((size(matrix_atoms)*3+1)*size(matrix_atoms)*3)/2)
         !real(wp), intent(out) :: hessian(171)
         integer :: i, j, n, a, x, y, b
-        real(wp) :: matrix_element
+        real(wp) :: matrix_element, summe 
 
         n = 1
+
+        summe = 0.0_wp
 
         do i = 1, size(matrix_atoms)
 
@@ -150,7 +152,8 @@ contains
 
                                 if (x == y) then
 
-                                    call get_hessian_aaxx(a, x, geometry, atoms, bonds, ia_atoms, r_cov, eps, k, q, matrix_element)
+                                    call get_hessian_aaxx(a, x, geometry, atoms, cn_matrix, ia_atoms, r_cov, eps, &
+                                                            k, q, matrix_element)
 
                                     hessian(n) = matrix_element
 
@@ -158,7 +161,7 @@ contains
 
                                 else if (y > x) then 
 
-                                    call get_hessian_aaxy(a, x, y, geometry, atoms, bonds, ia_atoms, r_cov, &
+                                    call get_hessian_aaxy(a, x, y, geometry, atoms, cn_matrix, ia_atoms, r_cov, &
                                                             eps, k, q, matrix_element)
 
                                     hessian(n) = matrix_element
@@ -171,7 +174,7 @@ contains
 
                                 if (x == y) then
 
-                                    call get_hessian_abxx(a, b, x, geometry, atoms, bonds, r_cov, eps, k, q, matrix_element)
+                                    call get_hessian_abxx(a, b, x, geometry, atoms, cn_matrix, r_cov, eps, k, q, matrix_element)
 
                                     hessian(n) = matrix_element
 
@@ -179,7 +182,7 @@ contains
 
                                 else if (y /= x) then
 
-                                    call get_hessian_abxy(a, b, x, y, geometry, atoms, bonds, r_cov, eps, k, q, matrix_element)
+                                    call get_hessian_abxy(a, b, x, y, geometry, atoms, cn_matrix, r_cov, eps, k, q, matrix_element)
 
                                     hessian(n) = matrix_element
 
@@ -199,14 +202,9 @@ contains
 
         end do
 
-                
-
-
-
-    
     end subroutine get_analytical_hessian
 
-    subroutine  get_hessian_aaxx(a, x, geometry, atoms, bonds, ia_atoms, r_cov, eps, k, q, matrix_element)
+    subroutine  get_hessian_aaxx(a, x, geometry, atoms, cn_matrix, ia_atoms, r_cov, eps, k, q, matrix_element)
 
         implicit none
 
@@ -214,7 +212,7 @@ contains
 
         integer, parameter :: wp = selected_real_kind(15)
         real(wp), intent(in) :: geometry(:, :), r_cov(:), eps,k, q
-        integer, intent(in) :: a, x, bonds(:, :), atoms(:), ia_atoms(:)  
+        integer, intent(in) :: a, x, cn_matrix(:, :), atoms(:), ia_atoms(:)  
         real(wp), intent(out) :: matrix_element
         integer ::  b, i, matrix_atom_element, interacting_atom_element, bond(2)
         real(wp) :: R_ab, x_ab, d_ideal, term1, term2, term3, qterm1, qterm2
@@ -248,7 +246,7 @@ contains
 
                 x_ab = geometry(a,x) - geometry(b,x)
 
-                call check_if_bond_in_bonds(bond, bonds, bond_in_bonds)
+                call check_if_bond_in_bonds(bond, cn_matrix, bond_in_bonds)
 
                 if (bond_in_bonds .eqv. .true.) then
 
@@ -277,7 +275,7 @@ contains
     end subroutine get_hessian_aaxx
 
 
-    subroutine  get_hessian_aaxy(a, x, y, geometry, atoms, bonds, ia_atoms, r_cov, eps, k, q, matrix_element)
+    subroutine  get_hessian_aaxy(a, x, y, geometry, atoms, cn_matrix, ia_atoms, r_cov, eps, k, q, matrix_element)
 
         implicit none
 
@@ -285,7 +283,7 @@ contains
 
         integer, parameter :: wp = selected_real_kind(15)
         real(wp), intent(in) :: geometry(:, :), r_cov(:), eps,k, q
-        integer, intent(in) :: a, x, y, bonds(:, :), atoms(:), ia_atoms(:)  
+        integer, intent(in) :: a, x, y, cn_matrix(:, :), atoms(:), ia_atoms(:)  
         real(wp), intent(out) :: matrix_element
         integer ::  b, i, matrix_atom_element, interacting_atom_element, bond(2)
         real(wp) :: R_ab, x_ab, y_ab, d_ideal, term1, term2, qterm
@@ -321,7 +319,7 @@ contains
 
                 y_ab = geometry(a,y) - geometry(b,y)
 
-                call check_if_bond_in_bonds(bond, bonds, bond_in_bonds)
+                call check_if_bond_in_bonds(bond, cn_matrix, bond_in_bonds)
 
                 if (bond_in_bonds .eqv. .true.) then
 
@@ -345,7 +343,7 @@ contains
      
     end subroutine get_hessian_aaxy
 
-    subroutine  get_hessian_abxx(a, b, x, geometry, atoms, bonds, r_cov, eps, k, q, matrix_element)
+    subroutine  get_hessian_abxx(a, b, x, geometry, atoms, cn_matrix, r_cov, eps, k, q, matrix_element)
 
         implicit none
 
@@ -353,7 +351,7 @@ contains
 
         integer, parameter :: wp = selected_real_kind(15)
         real(wp), intent(in) :: geometry(:, :), r_cov(:), eps,k, q
-        integer, intent(in) :: a, b, x,  bonds(:, :), atoms(:)
+        integer, intent(in) :: a, b, x,  cn_matrix(:, :), atoms(:)
         real(wp), intent(out) :: matrix_element
         integer ::  y, z, matrix_atom_element, interacting_atom_element, bond(2)
         real(wp) :: R_ab, x_ab, y_ab, z_ab, d_ideal, term1, term2, term3, qterm
@@ -388,7 +386,7 @@ contains
 
         z_ab = geometry(a,z) - geometry(b,z)
 
-        call check_if_bond_in_bonds(bond, bonds, bond_in_bonds)
+        call check_if_bond_in_bonds(bond, cn_matrix, bond_in_bonds)
 
         if (bond_in_bonds .eqv. .true.) then
 
@@ -411,7 +409,7 @@ contains
     end subroutine get_hessian_abxx
 
 
-    subroutine  get_hessian_abxy(a, b, x, y, geometry, atoms, bonds, r_cov, eps, k, q, matrix_element)
+    subroutine  get_hessian_abxy(a, b, x, y, geometry, atoms, cn_matrix, r_cov, eps, k, q, matrix_element)
 
         implicit none
 
@@ -419,7 +417,7 @@ contains
 
         integer, parameter :: wp = selected_real_kind(15)
         real(wp), intent(in) :: geometry(:, :), r_cov(:), eps,k, q
-        integer, intent(in) :: a, b, x,y, bonds(:, :), atoms(:)
+        integer, intent(in) :: a, b, x,y, cn_matrix(:, :), atoms(:)
         real(wp), intent(out) :: matrix_element
         integer ::  matrix_atom_element, interacting_atom_element, bond(2)
         real(wp) :: R_ab, x_ab, y_ab, d_ideal, term1, term2, qterm
@@ -439,7 +437,7 @@ contains
 
         y_ab = geometry(a,y) - geometry(b,y)
 
-        call check_if_bond_in_bonds(bond, bonds, bond_in_bonds)
+        call check_if_bond_in_bonds(bond, cn_matrix, bond_in_bonds)
 
         if (bond_in_bonds .eqv. .true.) then
 
@@ -480,25 +478,25 @@ contains
 
     end subroutine vector_distance
 
-    subroutine check_if_bond_in_bonds(bond, bonds, bool)
+    subroutine check_if_bond_in_bonds(bond, cn_matrix, bool)
 
         intrinsic :: selected_real_kind
 
         integer, parameter :: wp = selected_real_kind(15)
-        integer, intent(in) :: bond(:), bonds(:,:)
+        integer, intent(in) :: bond(:), cn_matrix(:,:)
         logical, intent(out) :: bool
-        integer :: i
-        integer :: row(2)
+        integer :: i, a,b
+
+        a = bond(1)
+
+        b = bond(2)
 
         bool = .false.
 
-        do i = 1, size(bonds)
-            row = bonds(i,:)
-            if (bond(1) == row(1)) then
-                if (bond(2) == row(2)) then
-                    bool = .true.
-                    exit
-                end if
+        do i = 1, size(cn_matrix)
+            if (cn_matrix(a, b) == (1)) then
+                bool = .true.
+                exit
             end if
         end do
 

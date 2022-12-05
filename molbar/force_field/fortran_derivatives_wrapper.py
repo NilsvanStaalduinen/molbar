@@ -1,5 +1,6 @@
 import molbar.force_field.fortran_derivatives as fder
 import numpy as np
+import sys
 
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
      'Li': 3, 'Be': 4, 'B': 5, 'C': 6, 'N': 7, 'O': 8, 'F': 9, 'Ne': 10,
@@ -42,7 +43,15 @@ class Fortran_FF_Derivatives:
 
         self.atoms= np.asfortranarray([Z[atom] for atom in atoms])
 
-        self.bonds = np.asfortranarray(bonds) + 1
+        cn_matrix = np.zeros((len(self.atoms), len(self.atoms)))
+
+        for bond in bonds:
+
+            cn_matrix[bond[0], bond[1]] = 1
+
+            cn_matrix[bond[1], bond[0]] = 1
+
+        self.cn_matrix = cn_matrix
 
         self.matrix_atoms = np.asfortranarray(matrix_atoms) + 1
 
@@ -62,10 +71,9 @@ class Fortran_FF_Derivatives:
 
         Returns:
             tuple: returns gradient and hessian for given geometry.
-        """        
+        """       
 
-
-        gradient, hessian_array = fder.derivatives.get_derivatives(self.geometry, self.atoms,self.bonds, self.matrix_atoms, self.interacting_atoms, self.k, self.charge_product)
+        gradient, hessian_array = fder.derivatives.get_derivatives(self.geometry, self.atoms,self.cn_matrix, self.matrix_atoms, self.interacting_atoms, self.k, self.charge_product)
 
         ndim = len(self.matrix_atoms)*3
 
