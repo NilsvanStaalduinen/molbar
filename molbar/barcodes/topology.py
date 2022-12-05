@@ -1,6 +1,5 @@
 import numpy as np
 
-
 class Topology:
     """
     Class to determine a molecules' topology barcode.

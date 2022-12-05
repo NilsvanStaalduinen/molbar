@@ -1,10 +1,6 @@
 ase
-numba
 dscribe
-geometry
 networkx
 numpy
 scipy
 tqdm
-pyscf
-pytest
