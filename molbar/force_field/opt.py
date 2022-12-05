@@ -2,7 +2,7 @@
 import numpy as np
 import os
 from molbar.force_field.energy import energy
-from molbar.force_field.derivatives import FF_Derivatives
+from molbar.force_field.fortran_derivatives_wrapper import Fortran_FF_Derivatives
 import json 
 import sys
 
@@ -107,11 +107,9 @@ class ForceFieldOpt:
 
     def opt_step_core(self, last_geometry):
 
-        Derivatives = FF_Derivatives(last_geometry, self.atoms, self.bonds, self.core_atoms, self.fixed_core_atoms, self.covalent_radii, self.k, self.charge_product)
+        Derivatives = Fortran_FF_Derivatives(last_geometry, self.atoms, self.bonds, self.core_atoms, self.fixed_core_atoms, self.k, self.charge_product)
 
-        gradient = Derivatives.get_analytical_gradient()
-
-        hessian = Derivatives.get_analytical_hessian()
+        gradient, hessian = Derivatives.get_derivatives()
 
         dx = np.zeros((self.n_atoms, 3))
 
@@ -179,11 +177,9 @@ class ForceFieldOpt:
 
     def opt_step_adjacent(self, last_geometry):
 
-        Derivatives = FF_Derivatives(last_geometry, self.atoms, self.bonds, self.adjacent_atoms, self.all_atoms, self.covalent_radii, self.k, self.charge_product)
+        Derivatives = Fortran_FF_Derivatives(last_geometry, self.atoms, self.bonds, self.adjacent_atoms, self.all_atoms, self.k, self.charge_product)
 
-        gradient = Derivatives.get_analytical_gradient()
-
-        hessian = Derivatives.get_analytical_hessian()
+        gradient, hessian = Derivatives.get_derivatives()
         
         lamda = 0.01*np.diagonal(hessian).mean()
 

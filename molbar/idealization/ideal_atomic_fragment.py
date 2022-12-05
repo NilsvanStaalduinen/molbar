@@ -51,7 +51,7 @@ class Ideal_Atomic_Fragment:
 
         """
 
-        with open(os.path.join(os.path.dirname(__file__), "..", "helper", 'covalent_radii.json')) as json_file:
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", 'covalent_radii.json')) as json_file:
 
             self.covalent_radii = json.load(json_file)
 
