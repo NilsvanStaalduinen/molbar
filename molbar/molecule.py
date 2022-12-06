@@ -43,15 +43,13 @@ atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003,
 class Molecule:
 
 
-    def __init__(self, path_to_file: str, gfn_version: int, verbose=False) -> None:
+    def __init__(self, path_to_file: str) -> None:
 
         """
         Constructs the Molecule class that contains information about a molecule. MolBar is calculated using the get_molbar method. 
 
         Args:
             path_to_file (str): path to file.
-            gfn_version (int): GFNn-xTB to calculate bond orders with.
-            verbose (bool): if debug file is to be generated. Defaults to False.
         """
 
         self.path_to_file = path_to_file
