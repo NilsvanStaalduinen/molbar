@@ -1,62 +1,33 @@
 
 # MolBar
 
-This package provides an implementation of a MolBar as a biunique molecular representation based on the spectrum of a Hückel-motivated adjacency matrix.
+This package provides an implementation of the Molecular Barcode (MolBar) as a biunique, physics-inspired molecular representation as it based on the spectrum of a Hückel-motivated adjacency matrix.
 
 ## First time setup
-1.  xTB must be installed on your machine. Please visit [this website](https://xtb-docs.readthedocs.io/en/latest/setup.html) for instructions.
-1.  You may want to create a [Python Virtual Environment](https://docs.python.org/3/tutorial/venv.html)
-    to prevent conflicts with your system's Python environment.
+At the moment, the library is not hosted on PyPi, so you will need to do a local installation on your system if you want to use it in other scripts you use. First, clone this repo to your local system. After you have cloned the repository, make sure to run setup.py so you can install any dependencies you may need. To run the setup.py file, type in the following command in your terminal. This compiles also Fortran-written extension automatically.
 
-    Create Python Virtual Environment in molbar diectory.
-    ```bash
-    python3 -m venv venv_molbar
-    ```
-    Edit venv_molbar/bin/activate and add the following line:
+```bash
+pip install .
+```
 
-    ```bash
-    export PYTHONPATH="/path/to/dir/molbar/:$PYTHONPATH"
-    ```
-    To activate the Python Virtual Environment, type
-    ```
-    source venv_molbar/bin/activate
-    ```
-    Now your you are using the Python Virtual Environment.
-    Important: You  need to update the shebang in the molbar file. 
-    ```bash
-    #!/path/to/dir/molbar/venv_molbar/bin/python
-    ```
- 
-1.  Install the `MolBar` dependencies.
+The use of a virtual environment is strongly recommended. 
 
-    ```bash
-    pip3 install -r requirements.txt
-    ```
-1.  Edit .bashrc/.zshrc in your home directory and add the following lines (Don't forget to source afterwards):
+NOTE: One dependency relies on 'Numba', which is not yet compatible with Python 3.11, so MolBar requires Python < 3.11 at the moment. To set up a virtual environment with a different Python version than your global environment, you can use the Python package 'virtualenv'. For example, if you want to use a virtual environment with Python 3.10 (if the corresponding executable is located somewhere on your device), run the following command:
 
-    ```bash
-    export PATH="/path/to/dir/molbar/molbar:$PATH"
-    ```
+```bash
+ virtualenv --python="/path/to/python3.10" "path/to/virtual/enviroment"
+```
 
-1.  To deactivate the virtual enviroment and use your system's Python enviroment again.
 
-    ```bash
-    deactivate
-    ```
-1. To check wether molbar was installed succesfully, run the following command in the molbar directory. 
-
-    ```bash
-    pytest
-    ```
 ### Commandline Usage
 
-Below is one example on how to use the MolBar.
+Molbar can be used as commandline tool by: 
 
 The aminoacid L-alanine is given as .xyz-file format.
 For calculating the barcode for L-alanine, simply type
 
 ```bash
-molbar coord.xyz
+molbar example/l_alanine.xyz
 
 -34 -14 -11 -3 1 2 2 2 16 24 43 53 85 | 1 |  |
 
@@ -68,9 +39,29 @@ optional arguments:
   -h, --help            show this help message and exit
   -d, --debug           Increase output verbosity for debugging
   -T THREADS, --threads THREADS
-                        set number of threads
-  -omb, --omb           saving MolBar to .mb file
+                        Set number of threads, which is useful when multiple files are passed simultaneously. 
+                        MolBar is then generated for the molecules in parallel. Note: -omb is highly recommended in this case to store MolBar for each molecule in one file.
+  -omb, --omb           saving MolBar to .mb file.
   -t, --time            print out timings.
+  -p, --progress        use a progress bar to illustrate the progress.
+
+## Python Module Usage
+
+MolBar can also be used as a Python module with:
+
+```bash
+from molbar import molbar
+
+molbar.calculate(file=["path/to/file1.xyz","path/to/file2.xyz"])
+```
+
+Args:
+        files (list): list of file paths. 
+        debug (bool, optional): if debug file should be generated. Defaults to False.
+        threads (int, optional): number of threads (if several .xyz should be handled in parallel). Defaults to 1.
+        omb (bool, optional): if MolBar should be stored in .mb-file. Defaults to False.
+        timing (bool, optional): if timings should be printed out. Defaults to False.
+        progress (bool, optional): use a progress bar to illustrate the progress.
 
 ## Acknowledgements
 
@@ -79,13 +70,10 @@ and packages:
 
 *   [ASE](https://wiki.fysik.dtu.dk/ase/ase/atoms.html)
 *   [DScribe](https://singroup.github.io/dscribe/latest/)
-*   [matplotlib](https://matplotlib.org/)
 *   [networkx](https://networkx.org/)
 *   [NumPy](https://numpy.org)
-*   [pandas](https://pandas.pydata.org/)
 *   [SciPy](https://scipy.org)
 *   [tqdm](https://github.com/tqdm/tqdm)
-*   [xTB](https://xtb-docs.readthedocs.io/)
 
 Thank you!
 
