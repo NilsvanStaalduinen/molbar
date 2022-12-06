@@ -12,7 +12,7 @@ class MolParser(ArgumentParser):
                 threads: int, number of threads (if several .xyz should be handled in parallel
                 omb: bool, if MolBar should be stored in .mb-file
                 time: bool, if timings should be printed out.
-                gfn: int, GFNn-xTB version for WBO calculation. 
+                progress: bool, use a progress bar to illustrate the progress.
     """
 
     def __init__(self) -> None:
@@ -39,8 +39,8 @@ class MolParser(ArgumentParser):
         self.add_argument("-t", "--time", action="store_true",default=False,
                             help="print out timings.")
 
-        self.add_argument("-g", "--gfn", nargs='?', const=0, type=int, default=2,
-                            help="Used gfn version for bond order calculation")
+        self.add_argument("-p", "--progress", action="store_true", default=False,
+                            help="use a progress bar to illustrate the progress.")
 
         self.arguments = self.parse_args()
 
@@ -56,7 +56,7 @@ class MolParser(ArgumentParser):
                 time: bool, if timings should be printed out.
                 gfn: int, GFNn-xTB version for WBO calculation. 
         """
-        return {"files": self.arguments.files, "debug": self.arguments.debug, "threads": self.arguments.threads, "omb": self.arguments.omb, "time": self.arguments.time, "gfn": self.arguments.gfn}
+        return {"files": self.arguments.files, "debug": self.arguments.debug, "threads": self.arguments.threads, "omb": self.arguments.omb, "time": self.arguments.time, "progress": self.arguments.progress}
 
     
 
