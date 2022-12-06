@@ -129,13 +129,13 @@ class Fragment:
         
         ae = np.einsum("ijl, jkm -> ik", K, PPP)
 
-        index = np.trace(ae)/(self._n_atoms*np.linalg.norm(PPP))
+        index = np.trace(ae)/(self._n_atoms**2*np.linalg.norm(PPP))
 
-        if index > 1000:
+        if index > 10:
 
             return 1
 
-        elif index < -1000:
+        elif index < -10:
 
             return -1 
 

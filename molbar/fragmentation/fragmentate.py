@@ -365,11 +365,15 @@ class Fragmentation:
 
         filtered_adjacent_atoms = [
             atom for atom in adjacent_atoms if atom not in center_atoms]
+        
+        if len(filtered_adjacent_atoms) > 0:
+            fragmented_atoms = np.concatenate(
+                (center_atoms, filtered_adjacent_atoms)).tolist()
 
-        fragmented_atoms = np.concatenate(
-            (center_atoms, filtered_adjacent_atoms)).tolist()
+            return (fragmented_atoms, filtered_adjacent_atoms)
+        else:
 
-        return (fragmented_atoms, filtered_adjacent_atoms)
+            return center_atoms, []
 
     def get_fragment_distances(self, fragment_center_atoms) -> np.ndarray:
         """
