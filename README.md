@@ -34,7 +34,7 @@ molbar example/l_alanine.xyz
 ```
 positional arguments:
   files                 .xyz-file(s)
-
+```
 optional arguments:
   -h, --help            show this help message and exit
   -d, --debug           Increase output verbosity for debugging
@@ -44,7 +44,7 @@ optional arguments:
   -omb, --omb           saving MolBar to .mb file.
   -t, --time            print out timings.
   -p, --progress        use a progress bar to illustrate the progress.
-
+```
 ## Python Module Usage
 
 MolBar can also be used as a Python module with:
@@ -54,7 +54,7 @@ import molbar
 
 molbar.barcode.calculate(file=["path/to/file1.xyz","path/to/file2.xyz"])
 ```
-
+```
 Args:
         files (list): list of file paths. 
         debug (bool, optional): if debug file should be generated. Defaults to False.
@@ -62,7 +62,7 @@ Args:
         omb (bool, optional): if MolBar should be stored in .mb-file. Defaults to False.
         timing (bool, optional): if timings should be printed out. Defaults to False.
         progress (bool, optional): use a progress bar to illustrate the progress.
-
+```
 ## Acknowledgements
 
 References to the following separate libraries
