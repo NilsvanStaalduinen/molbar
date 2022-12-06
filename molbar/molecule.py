@@ -1,4 +1,5 @@
 import numpy as np
+import pkg_resources
 from molbar.io.xyzfile import XYZ
 from molbar.molecular_properties.bonds import Bonds
 from molbar.molecular_properties.graph import MolecularGraph
@@ -188,8 +189,9 @@ class Molecule:
 
         self.diastereomeric_barcode = self.get_diastereomeric_barcode()
 
-        molbar = "MolBar | 0.0.2 | " + self.topology_barcode + " | " + self.topology_barcode_non_hydrogen + \
-        " | " + self.enantiomeric_barcode + " | " + self.diastereomeric_barcode
+        version = pkg_resources.require("molbar")[0].version
+
+        molbar = f"MolBar | {version} | {self.topology_barcode} | {self.topology_barcode_non_hydrogen} | {self.enantiomeric_barcode} | {self.diastereomeric_barcode} "
 
         return molbar
 
