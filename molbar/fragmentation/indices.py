@@ -39,7 +39,7 @@ class Fragment:
 
         if self._type == "atomic":
 
-            self.ideal_geometry = Ideal_Atomic_Fragment(self._n_atoms, self._fragment_elements, self._fragment_geometry, self._geometry_classes[self._core_atoms[0]]).return_values()
+            self.ideal_geometry = Ideal_Atomic_Fragment(self._n_atoms, self._fragment_elements, self._fragment_geometry, self._geometry_classes[self._all_atoms[0]]).return_values()
 
 
         elif self._type == "double_bond":

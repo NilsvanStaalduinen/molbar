@@ -238,7 +238,7 @@ class Fragmentation:
         Collects information about all fragment and put all of it into a list of dicts. 
 
         Returns:
-            list: contains dicts for all fragments with keys "center atoms", "adjacent_atoms", "atom_priorities", "fragment_priority", "type".
+            list: contains dicts for all fragments with keys "center atoms", "adjacent_atoms", "atom_priorities", "fragment_priority", "type", "geometry_class" (if atomic type)
             np.ndarray: distance matrix between fragments. 
         """        
 
