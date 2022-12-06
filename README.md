@@ -1,6 +1,10 @@
 
 # MolBar
 
+<p align="center">
+  <img src="logo.png" alt="logo" width="400" />
+</p>
+
 This package provides an implementation of the Molecular Barcode (MolBar) as a biunique, physics-inspired molecular representation as it based on the spectrum of a Hückel-motivated adjacency matrix.
 
 ## First time setup
