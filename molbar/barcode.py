@@ -68,7 +68,7 @@ def calculate(files: list, debug=False, threads=1, omb=False, timing=False, prog
     tqdm is used to generate a progress bar. 
 
     Args:
-        files (list): list of paths for files. 
+        files (list): list of file paths. 
         debug (bool, optional): if debug file should be generated. Defaults to False.
         threads (int, optional): number of threads (if several .xyz should be handled in parallel). Defaults to 1.
         omb (bool, optional): if MolBar should be stored in .mb-file. Defaults to False.

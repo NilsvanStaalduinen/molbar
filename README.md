@@ -50,9 +50,9 @@ optional arguments:
 MolBar can also be used as a Python module with:
 
 ```bash
-from molbar import molbar
+import molbar
 
-molbar.calculate(file=["path/to/file1.xyz","path/to/file2.xyz"])
+molbar.barcode.calculate(file=["path/to/file1.xyz","path/to/file2.xyz"])
 ```
 
 Args:
