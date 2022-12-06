@@ -29,7 +29,7 @@ For calculating the barcode for L-alanine, simply type
 ```bash
 molbar example/l_alanine.xyz
 
--34 -14 -11 -3 1 2 2 2 16 24 43 53 85 | 1 |  |
+MolBar | 0.0.2 | -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 | -209 -8 130 160 354 633 | -4 0 0 2 | -11 -4 3 42
 
 ```
 positional arguments:
