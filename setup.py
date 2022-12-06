@@ -1,3 +1,4 @@
+import os
 from setuptools import setup, find_packages
 from numpy.distutils.core import setup, Extension
 
@@ -6,6 +7,13 @@ derivatives = Extension(name = 'molbar.force_field.fortran_derivatives', sources
 # I want my readme to be part of the setup, so let's read it.
 with open("README.md", "r") as fh:
     long_description = fh.read()
+
+lib_folder = os.path.dirname(os.path.realpath(__file__))
+requirement_path = lib_folder + '/requirements.txt'
+
+if os.path.isfile(requirement_path):
+    with open(requirement_path) as f:
+        install_requirements = list(f.read().splitlines())
 
 setup(
 
@@ -34,10 +42,12 @@ setup(
       # here is the URL you can find the code, this is just the GitHub URL.
       url='https://git.rwth-aachen.de/bannwarthlab/MolBar',
 
-      # there are some dependencies to use the library, so let's list them out.
-      install_reqs = [
-            'numpy'
-      ],
+      #there are some dependencies to use the library, so let's list them out.
+      install_requires = install_requirements,
+
+      #extras_require = {
+      # 'build': ['ase', 'dscribe', 'networkx', 'numpy', 'scipy', 'tqdm']
+      #},
 
       # some keywords for my library.
       keywords = 'graph representation, permuation-invariant, molecular barcode',
@@ -57,7 +67,7 @@ setup(
            'Development Status :: 3 - Alpha',
 
             # My Intended audience is mostly those who understand science.
-           'Intended Audience :: Computational Chemists',
+           'Intended Audience :: chemists',
 
            # My License is MIT.
            'License :: OSI Approved :: MIT License',
@@ -73,7 +83,7 @@ setup(
       ],
 
       # you will need python 3.7 to use this libary.
-      python_requires='>=3.7',
+      python_requires=">=3.6, <3.11",
 
       entry_points={
         'console_scripts': [
