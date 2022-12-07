@@ -1,6 +1,6 @@
 import numpy as np
-from molbar.idealization.vsepr import VSEPR
 from molbar.idealization.ideal_atomic_fragment import Ideal_Atomic_Fragment
+from molbar.idealization.ideal_double_bond import Ideal_Double_Bond
 from molbar.helper.vector import Vector
 from molbar.force_field.opt import ForceFieldOpt
 import networkx as nx
@@ -42,9 +42,10 @@ class Fragment:
             self.ideal_geometry = Ideal_Atomic_Fragment(self._n_atoms, self._fragment_elements, self._fragment_geometry, self._geometry_classes[self._all_atoms[0]]).return_values()
 
 
-        elif self._type == "double_bond":
+        elif self._type == "bond":
 
-            pass
+            self.ideal_geometry = Ideal_Double_Bond(self._n_atoms, self._fragment_elements, self._fragment_geometry, self._geometry_classes[self._all_atoms[:2]]).return_values()
+
 
         else:
 
