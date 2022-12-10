@@ -59,7 +59,6 @@ class Fragmentation:
         self._priorities_of_fragments = self.get_fragment_priority()
 
         
-
     def fragmentate(self) -> tuple:
         """
         Fragmentates a molecule into fragments of type "double bond", "triple bond", "ring", "atom".
@@ -191,7 +190,7 @@ class Fragmentation:
 
                         all_atoms = np.unique(np.array([self._graph[db_atom] for db_atom in double_bond]).flatten()).tolist()
 
-                        #fragment_constraint.append([all_atoms, "double_bond"])
+                        fragment_constraint.append([all_atoms, "bond"])
 
                 for atom in fragment:
 
@@ -248,6 +247,8 @@ class Fragmentation:
 
             core_atoms, adjacent_atoms, core_atoms_for_adjacent_atoms, all_fixed_atoms, bonds, constraints = self.reindex_atoms(self._merged_fragments[i], self._merged_fragment_center_atoms[i], self._merged_fragment_adjacent_atoms[i],  self._core_atoms_for_adjacent_atoms[i], self._bonds[i], self._constraints[i])
 
+            fragment_graph = self.get_fragment_graph(bonds)
+
             fragment_info = {
                 "all_atoms": self._merged_fragments[i],
                 "core_atoms": core_atoms,
@@ -256,7 +257,8 @@ class Fragmentation:
                 "fragment_priority": self._priorities_of_fragments[i],
                 "core_atoms_for_adjacent_atoms": core_atoms_for_adjacent_atoms,
                 "all_fixed_atoms": all_fixed_atoms,
-                "bonds": bonds, 
+                "bonds": bonds,
+                "graph": fragment_graph, 
                 "type": self._types[i],
                 "constraints": constraints
             }
@@ -264,6 +266,30 @@ class Fragmentation:
             fragments_info.append(fragment_info)
 
         return fragments_info, self.fragment_distance_matrix
+
+    def get_fragment_graph(self, bonds):
+
+        atoms_in_fragment = list(set([atom for bond in bonds for atom in bond]))
+
+        fragment_graph = {}
+
+        for key in atoms_in_fragment:
+
+            adjacent_atoms = []
+
+            for bond in bonds:
+
+                if key in bond:
+
+                    for atom in bond:
+
+                        if atom != key:
+
+                            adjacent_atoms.append(atom)
+
+            fragment_graph[key] = adjacent_atoms
+                    
+        return fragment_graph
 
 
     def reindex_atoms(self, all_atoms, core_atoms, adjacent_atoms, core_atoms_for_adjacent_atoms, bonds, constraints):

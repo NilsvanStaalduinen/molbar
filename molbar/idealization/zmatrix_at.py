@@ -22,7 +22,7 @@ minor_group_length = {
  'trigonal_bipyramidal': 2
 }
 
-class ZMatrix:
+class ZsortAt:
     """
     A class to idealize a local molecular object according to VSEPR.
 

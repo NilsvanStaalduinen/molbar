@@ -64,7 +64,7 @@ class Geometry_in_ZMatrix:
 
             if i == 1:
 
-                geometry[1] = [self._distances[0], 0, 0]
+                geometry[1] += [self._distances[0], 0, 0]
 
             if i == 2:
 
@@ -83,7 +83,7 @@ class Geometry_in_ZMatrix:
                     x_i = - x_i
                     y_i = - y_i
 
-                geometry[2] = [x_i, y_i, 0.0]
+                geometry[2] += [x_i, y_i, 0.0]
 
             if i >= 3:
 
@@ -138,6 +138,6 @@ class Geometry_in_ZMatrix:
                 new_z = v_j[2] - v_jk[2] * x_i + \
                     n_lkl[2] * y_i + n_jkkl[2] * z_i
 
-                geometry[i] = [new_x, new_y, new_z]
+                geometry[i] += [new_x, new_y, new_z]
 
         return geometry

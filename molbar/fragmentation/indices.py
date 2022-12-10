@@ -29,6 +29,8 @@ class Fragment:
 
         self._bonds = fragment["bonds"]
 
+        self._graph = fragment["graph"]
+
         self._type = fragment["type"]
 
         self._constraints = fragment["constraints"]
@@ -44,8 +46,7 @@ class Fragment:
 
         elif self._type == "bond":
 
-            self.ideal_geometry = Ideal_Double_Bond(self._n_atoms, self._fragment_elements, self._fragment_geometry, self._geometry_classes[self._all_atoms[:2]]).return_values()
-
+            self.ideal_geometry = Ideal_Double_Bond(self._n_atoms, self._fragment_elements, self._fragment_geometry, self._all_atoms, self._graph, self._geometry_classes[self._all_atoms[:2]]).return_values()
 
         else:
 
@@ -64,6 +65,19 @@ class Fragment:
                     constrained_ideal_geometry =  Ideal_Atomic_Fragment(len(fixed_atoms), constrained_elements, constrained_geometry, constrained_geometry_class).return_values()
 
                     self._fragment_geometry[fixed_atoms] = constrained_ideal_geometry
+
+                if constraint[1] == "bond":
+
+                    fixed_atoms = np.array(constraint[0])
+
+                    constrained_geometry = self._fragment_geometry[fixed_atoms]
+
+                    constrained_elements = self._fragment_elements[fixed_atoms]
+
+                    constrained_ideal_geometry = Ideal_Double_Bond(len(fixed_atoms), constrained_elements, constrained_geometry, fixed_atoms, self._graph, self._geometry_classes[fixed_atoms[:2]]).return_values()
+
+                    self._fragment_geometry[fixed_atoms] = constrained_ideal_geometry
+
 
             self.ideal_geometry = ForceFieldOpt(self._fragment_geometry, self._n_atoms, self._fragment_elements, self._bonds, self._core_atoms,self._all_fixed_atoms, self._adjacent_atoms, self._core_atoms_for_adjacent_atoms, k=1e3, charge_product=1.0, file_path=path, fragment_id=fragment_id, verbose=True).opt()
 

@@ -129,8 +129,7 @@ class Molecule:
 
         for idx, fragment in enumerate(self.fragments):
 
-            MolFragment = Fragment(fragment, self.geometry, self.atoms,
-                                self.geometry_classes, idx, self.path_to_file)
+            MolFragment = Fragment(fragment, self.geometry, self.atoms, self.geometry_classes, idx, self.path_to_file)
 
             enantiomeric_indices.append(MolFragment.enantiomeric_index)
 
