@@ -3,11 +3,11 @@ import time
 import json
 from tqdm import tqdm
 from joblib import Parallel,delayed
-from molbar.molecule import Molecule
-from molbar.helper.parser import MolParser
+#from molbar.barcode import Barcode
+#from molbar.helper.parser import MolParser
 
 
-def get_molbar(file="coord.xyz", debug=False, omb = False, timing = False):
+def calc_molbar(file="coord.xyz", debug=False, omb = False, timing = False):
     """
     Calls the calc_molbar function of the calculate_molbar module with the given parameters.
     Further prints out timings to stdout (--time) or debug file (--debug) if specified.
@@ -23,7 +23,7 @@ def get_molbar(file="coord.xyz", debug=False, omb = False, timing = False):
 
         start = time.time()
 
-    molecule = Molecule(file)
+    molecule = Barcode(file)
 
     barcode = molecule.get_molbar()
 
@@ -62,7 +62,7 @@ def get_molbar(file="coord.xyz", debug=False, omb = False, timing = False):
             json.dump(debug_info, debug_file, indent=8)
 
 
-def calculate(files: list, debug=False, threads=1, omb=False, timing=False, progress=False):
+def get_molbar(files: list, debug=False, threads=1, omb=False, timing=False, progress=False):
     """
     Calls get_molbar function using the joblib.Parallel class. If MolBar is stored to .mb-file and not printed to stdout,
     tqdm is used to generate a progress bar. 
