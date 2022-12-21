@@ -1,65 +1,81 @@
 import sys
 import time
-import json
+import pkg_resources
 from tqdm import tqdm
 from joblib import Parallel,delayed
 #from molbar.barcode import Barcode
 #from molbar.helper.parser import MolParser
 
 
-def calc_molbar(file="coord.xyz", debug=False, omb = False, timing = False):
-    """
-    Calls the calc_molbar function of the calculate_molbar module with the given parameters.
-    Further prints out timings to stdout (--time) or debug file (--debug) if specified.
+class MolBar:
 
-    Args:
-        file (list): file path. Defaults to "coord.xyz".
-        debug (bool, optional): if debug file should be generated. Defaults to False.
-        omb (bool, optional): if MolBar should be stored in .mb-file. Defaults to False.
-        timing (bool, optional): if timings should be printed out. Defaults to False.
-    """    
+    def __init__(self, file="coord.xyz", debug=False, omb = False, timing = False) -> None:
 
-    if timing | debug:
+        self.file = file
 
-        start = time.time()
+        self.debug = debug
 
-    molecule = Barcode(file)
+        self.omb = omb
 
-    barcode = molecule.get_molbar()
+        self.timing = timing 
 
-    debug_info = molecule.get_debug()
-
-    if timing | debug:
-
-        end = time.time()
-
-        duration = round(end-start, 4)
-
-    if (timing) & (debug == False):
-
-        print("Timing [s]: " + str(duration), file=sys.stderr)
+        self.calc_molbar
 
 
-    if omb:
+    def calc_molbar(self):
 
-        output = file.replace(".xyz", ".mb")
+        if self.timing | self.debug:
 
-        with open(output, 'w') as output_file:
+            start = time.time()
 
-            print(barcode, file=output_file)
+        barcode = Barcode(self.file)
 
-    else:
-        print(barcode, file=sys.stdout)
+        self.topography_spectrum = barcode.topography
 
-    if debug:
+        self.tautomer_spectrum = barcode.topography
 
-        debug_json = file.replace(".xyz", ".debug.json")
+        self.enantiomeric_spectrum = barcode.enantiomeric
 
-        debug_info["timing"] = duration
+        self.diastereomeric_spectrum = barcode.diastereomeric
 
-        with open(debug_json, 'w') as debug_file:
+        if self.timing | self.debug:
 
-            json.dump(debug_info, debug_file, indent=8)
+            end = time.time()
+
+            duration = round(end-start, 4)
+
+        if (self.timing) & (self.debug == False):
+
+            print("Timing [s]: " + str(duration), file=sys.stderr)
+
+        if self.omb:
+
+            output = self.file.replace(".xyz", ".mb")
+
+            with open(output, 'w') as output_file:
+
+                print(barcode, file=output_file)
+
+        else:
+            print(barcode, file=sys.stdout)
+
+    def return_barcode(self):
+
+        topology_barcode = " ".join([str(eps) for eps in self.topology_spectrum])
+
+        tautomer_barcode = " ".join([str(eps) for eps in self.topology_spectrum])
+
+        enantiomeric_barcode = " ".join([str(eps) for eps in self.enantiomeric_spectrum])
+
+        diastereomeric_barcode = " ".join([str(eps) for eps in self.enantiomeric_spectrum])
+
+        version = pkg_resources.require("molbar")[0].version
+
+        molbar = f"MolBar | {version} | {self.topology_barcode} | {self.topology_barcode_non_hydrogen} | {self.enantiomeric_barcode} | {self.diastereomeric_barcode} "
+
+        return molbar
+ 
+
 
 
 def get_molbar(files: list, debug=False, threads=1, omb=False, timing=False, progress=False):
@@ -95,7 +111,7 @@ def main() -> None:
 
     arguments = MolParser().return_arguments()
 
-    calculate(files=arguments["files"],  debug=arguments["debug"], threads=arguments["threads"],  omb=arguments["omb"],  timing=arguments["time"],  progress=arguments["progress"])
+    get_molbar(files=arguments["files"],  debug=arguments["debug"], threads=arguments["threads"],  omb=arguments["omb"],  timing=arguments["time"],  progress=arguments["progress"])
 
 
 if __name__ == '__main__':
