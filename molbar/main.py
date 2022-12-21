@@ -20,7 +20,6 @@ def molbar(files: list, debug=False, threads=1, omb=False, timing=False, progres
 
         molbar, topography_spectrum, tautomer_spectrum, diastereomeric_spectrum, enantiomeric_spectrum = zip(*Parallel(n_jobs=threads)(delayed(init_molbar)(file=file, debug=debug, omb=omb, timing=timing)
                                                                                                                                        for file in files))
-
     return molbar, topography_spectrum, tautomer_spectrum, diastereomeric_spectrum, enantiomeric_spectrum
 
 

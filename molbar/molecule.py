@@ -21,6 +21,10 @@ class Molecule:
 
         self.n_atoms, self.geometry, self.atoms = XYZ(file).read_file()
 
+        self.n_atoms = 5
+
+        self.atoms = np.array(["C", "H", "H", "H", "H"])
+
         self.cn_matrix = np.array([[0,1,1,1,1], [1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0]])
         
         self.fragment_priorities = np.array([4,1,1,1,1])
