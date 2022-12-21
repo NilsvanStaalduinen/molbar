@@ -44,9 +44,21 @@ class Fragmentation:
 
         self._geometry_classes = geometry_classes
 
+
+    def return_fragments(self):
+        """
+        Collects information about all fragment and put all of it into a list of dicts. 
+
+        Returns:
+            list: contains dicts for all fragments with keys "center atoms", "adjacent_atoms", "atom_priorities", "fragment_priority", "type", "geometry_class" (if atomic type)
+            np.ndarray: distance matrix between fragments. 
+        """
+
         self.pre_fragment_center_atoms, self.pre_fragment_type = self.fragmentate()
 
-        self._merged_fragments, self._merged_fragment_adjacent_atoms, self._merged_fragment_center_atoms, self.fragment_distance_matrix = self.merge_fragments(self.pre_fragment_center_atoms)
+        self._merged_fragments, self._merged_fragment_adjacent_atoms, self._merged_fragment_center_atoms = self.merge_fragments()
+
+        self.fragment_distance_matrix = self.get_fragment_distances(self._merged_fragment_center_atoms)
 
         self._types = self.get_fragment_types()
 
@@ -56,7 +68,33 @@ class Fragmentation:
 
         self._priorities_of_atoms_in_fragments = self.get_priorities_of_atoms_in_fragment()
 
-        self._priorities_of_fragments = self.get_fragment_priority()
+        self._priorities_of_fragments = self.get_fragment_priority()        
+
+        fragments_info = []
+
+        for i in range(len(self._merged_fragments)):
+
+            core_atoms, adjacent_atoms, core_atoms_for_adjacent_atoms, all_fixed_atoms, bonds, constraints = self.reindex_atoms(self._merged_fragments[i], self._merged_fragment_center_atoms[i], self._merged_fragment_adjacent_atoms[i],  self._core_atoms_for_adjacent_atoms[i], self._bonds[i], self._constraints[i])
+
+            fragment_graph = self.get_fragment_graph(bonds)
+
+            fragment_info = {
+                "all_atoms": self._merged_fragments[i],
+                "core_atoms": core_atoms,
+                "adjacent_atoms": adjacent_atoms,
+                "atom_priorities": np.array(self._priorities_of_atoms_in_fragments[i]),
+                "fragment_priority": self._priorities_of_fragments[i],
+                "core_atoms_for_adjacent_atoms": core_atoms_for_adjacent_atoms,
+                "all_fixed_atoms": all_fixed_atoms,
+                "bonds": bonds,
+                "graph": fragment_graph, 
+                "type": self._types[i],
+                "constraints": constraints
+            }
+
+            fragments_info.append(fragment_info)
+
+        return fragments_info, self.fragment_distance_matrix
 
         
     def fragmentate(self) -> tuple:
@@ -73,19 +111,11 @@ class Fragmentation:
 
         for double_bond in self._double_bonds:
 
-            if (self.check_same_ring(double_bond) == False) & (len(self._graph[double_bond[0]]) > 1) & (len(self._graph[double_bond[1]]) > 1):
+            if  (len(self._graph[double_bond[0]]) > 1) & (len(self._graph[double_bond[1]]) > 1):
                 
                 fragment_center_atoms.append(double_bond)
 
                 fragment_type.append("double_bond")
-
-        for triple_bond in self._triple_bonds:
-
-            if (self.check_same_ring(double_bond) == False) & (len(self._graph[triple_bond[0]]) > 0) & (len(self._graph[triple_bond[1]]) > 0):
-
-                #fragment_center_atoms.append(triple_bond)
-                #fragment_type.append("triple_bond")
-                pass
 
         for ring in self._rings:
 
@@ -106,23 +136,11 @@ class Fragmentation:
 
         return fragment_center_atoms, fragment_type
         
-
-    def merge_fragments(self, fragment_center_atoms: list):
-        """
-        Merges fragments if center atoms are part of more than one fragment. 
-
-        Args:
-            fragment_center_atoms (_type_): atomic indices of center atoms
-
-        Returns:
-            tuple:  lists of list containing atomic indices of combined center and adjacent atoms, 
-            lists of list containing atomic indices of adjacent atoms, lists of list containing atomic indices of center atoms,
-            2D np.array of shape (n_fragments, n_fragments) representing the distances between fragments.   
-        """        
+    def find_connected_fragments(self):
 
         fragment_graph = nx.Graph()
 
-        fragments = list(range(len(fragment_center_atoms)))
+        fragments = list(range(len(self.pre_fragment_center_atoms)))
 
         fragment_graph.add_nodes_from(fragments)
 
@@ -135,7 +153,7 @@ class Fragmentation:
                 if j > i:
 
                     intersection = list(
-                        set(fragment_center_atoms[i]).intersection(fragment_center_atoms[j]))
+                        set(self.pre_fragment_center_atoms[i]).intersection(self.pre_fragment_center_atoms[j]))
 
                     if len(intersection) >= 1:
 
@@ -146,6 +164,23 @@ class Fragmentation:
         merged_fragments_ids = [
             list(c) for c in nx.connected_components(fragment_graph)]
 
+        return merged_fragments_ids
+
+    def merge_fragments(self):
+        """
+        Merges fragments if center atoms are part of more than one fragment. 
+
+        Args:
+            fragment_center_atoms (_type_): atomic indices of center atoms
+
+        Returns:
+            tuple:  lists of list containing atomic indices of combined center and adjacent atoms, 
+            lists of list containing atomic indices of adjacent atoms, lists of list containing atomic indices of center atoms,
+            2D np.array of shape (n_fragments, n_fragments) representing the distances between fragments.   
+        """        
+
+        merged_fragments_ids = self.find_connected_fragments()
+
         merged_fragments = []
 
         merged_fragment_adjacent_atoms = []
@@ -154,8 +189,7 @@ class Fragmentation:
 
         for merged_fragments_id in merged_fragments_ids:
 
-            new_center_atoms = np.unique(
-                [atom for id in merged_fragments_id for atom in fragment_center_atoms[id]]).tolist()
+            new_center_atoms = list(set([atom for id in merged_fragments_id for atom in self.pre_fragment_center_atoms[id]]))
 
             new_fragmented_atoms, new_adjacent_atoms = self.get_fragments(
                 new_center_atoms)
@@ -166,7 +200,7 @@ class Fragmentation:
 
             merged_fragment_center_atoms.append(new_center_atoms)
 
-        return merged_fragments, merged_fragment_adjacent_atoms, merged_fragment_center_atoms, self.get_fragment_distances(merged_fragment_center_atoms)
+        return merged_fragments, merged_fragment_adjacent_atoms, merged_fragment_center_atoms
 
     def add_constraints_in_fragment(self):
 
@@ -232,40 +266,7 @@ class Fragmentation:
 
         return types
         
-    def return_fragments(self):
-        """
-        Collects information about all fragment and put all of it into a list of dicts. 
-
-        Returns:
-            list: contains dicts for all fragments with keys "center atoms", "adjacent_atoms", "atom_priorities", "fragment_priority", "type", "geometry_class" (if atomic type)
-            np.ndarray: distance matrix between fragments. 
-        """        
-
-        fragments_info = []
-
-        for i in range(len(self._merged_fragments)):
-
-            core_atoms, adjacent_atoms, core_atoms_for_adjacent_atoms, all_fixed_atoms, bonds, constraints = self.reindex_atoms(self._merged_fragments[i], self._merged_fragment_center_atoms[i], self._merged_fragment_adjacent_atoms[i],  self._core_atoms_for_adjacent_atoms[i], self._bonds[i], self._constraints[i])
-
-            fragment_graph = self.get_fragment_graph(bonds)
-
-            fragment_info = {
-                "all_atoms": self._merged_fragments[i],
-                "core_atoms": core_atoms,
-                "adjacent_atoms": adjacent_atoms,
-                "atom_priorities": np.array(self._priorities_of_atoms_in_fragments[i]),
-                "fragment_priority": self._priorities_of_fragments[i],
-                "core_atoms_for_adjacent_atoms": core_atoms_for_adjacent_atoms,
-                "all_fixed_atoms": all_fixed_atoms,
-                "bonds": bonds,
-                "graph": fragment_graph, 
-                "type": self._types[i],
-                "constraints": constraints
-            }
-
-            fragments_info.append(fragment_info)
-
-        return fragments_info, self.fragment_distance_matrix
+    
 
     def get_fragment_graph(self, bonds):
 

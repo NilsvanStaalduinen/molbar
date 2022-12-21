@@ -87,7 +87,7 @@ setup(
 
       entry_points={
         'console_scripts': [
-            'molbar = molbar.barcode:main' ]
+            'molbar = molbar.main:main' ]
       }
 
      )
