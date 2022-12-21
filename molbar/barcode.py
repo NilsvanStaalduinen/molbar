@@ -1,15 +1,73 @@
+import sys
+import time
+import pkg_resources
+from molbar.spectrum import Spectra
 
 
-class Barcode:
+class MolBar:
 
-    def __init__(self, file_path):
+    def __init__(self, file="coord.xyz", debug=False, omb=False, timing=False) -> None:
 
-        self.file_path = file_path
+        self.file = file
 
-        self.topography_spectrum = [0,1,2,3]
+        self.debug = debug
 
-        self.tautomer_spectrum = [4,5,6,7]
+        self.omb = omb
 
-        self.enantiomeric_spectrum = [8,9,10,11]
+        self.timing = timing
 
-        self.diastereomeric_spectrum = [12,13,14,15]
+        self.calc_molbar()
+
+        self.concat_barcode()
+
+        if self.omb:
+
+            output = self.file.replace(".xyz", ".mb")
+
+            with open(output, 'w') as output_file:
+
+                print(self.molbar, file=output_file)
+
+        else:
+
+            print(self.molbar, file=sys.stdout)
+
+    def return_barcode(self):
+
+        return self.molbar, self.topology_spectrum, self.tautomer_spectrum, self.diastereomeric_spectrum, self.enantiomeric_spectrum
+
+    def calc_molbar(self):
+
+        if self.timing | self.debug:
+
+            start = time.time()
+
+        self.topology_spectrum, self.tautomer_spectrum, self.enantiomeric_spectrum, self.diastereomeric_spectrum = Spectra(self.file).return_spectra()
+
+        if self.timing | self.debug:
+
+            end = time.time()
+
+            duration = round(end-start, 4)
+
+        if (self.timing) & (self.debug == False):
+
+            print("Timing [s]: " + str(duration), file=sys.stderr)
+
+    def concat_barcode(self):
+
+        topology_barcode = " ".join([str(eps)
+                                    for eps in self.topology_spectrum])
+
+        tautomer_barcode = " ".join([str(eps)
+                                    for eps in self.tautomer_spectrum])
+
+        enantiomeric_barcode = " ".join(
+            [str(eps) for eps in self.enantiomeric_spectrum])
+
+        diastereomeric_barcode = " ".join(
+            [str(eps) for eps in self.diastereomeric_spectrum])
+
+        version = pkg_resources.require("molbar")[0].version
+
+        self.molbar = f"MolBar | {version} | {topology_barcode} | {tautomer_barcode} | {diastereomeric_barcode} | {enantiomeric_barcode} "
