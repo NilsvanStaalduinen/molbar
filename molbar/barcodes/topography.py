@@ -3,27 +3,25 @@ from molbar.molecule import Molecule
 
 class Topography:
 
-    def __init__(self, Mol: Molecule, type="enantiomeric") -> None:
+    def __init__(self, Mol: Molecule) -> None:
 
         self._fragment_priorities = Mol.fragment_priorities
 
         self._n_fragments = len(self._fragment_priorities)
 
-        if type == "enantiomeric":
+        self.enantiomeric_indices = Mol.enantiomeric_indices
 
-            self._indices = Mol.enantiomeric_indices
-
-        else:
-
-            self._indices = Mol.diastereomeric_indices
+        self.diastereomeric_indices = Mol.diastereomeric_indices
 
         self._fragment_distances = Mol.fragment_distances
 
-        self.spectrum = self.calc_spectrum()
+        self.enantiomeric_spectrum = self.calc_spectrum(self.enantiomeric_indices)
 
-    def calc_spectrum(self) -> str:
+        self.diastereomeric_spectrum = self.calc_spectrum(self.diastereomeric_indices)
 
-        diagonal = self._indices*self._fragment_priorities
+    def calc_spectrum(self, indices) -> str:
+
+        diagonal = indices*self._fragment_priorities
 
         diagonal_barcode_matrix = np.diag(diagonal)
 

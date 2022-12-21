@@ -1,27 +1,31 @@
 from molbar.molecule import Molecule
 from molbar.barcodes.topology import Topology
+from molbar.barcodes.topography import Topography
 
 class Spectra:
 
-    def __init__(self, file_path):
+    def __init__(self, file="coord.xyz"):
 
-        self.file_path = file_path
+        self.file = file
 
-        self.Mol = Molecule(file_path)
+        self.Mol = Molecule(file)
 
-        self.topology_spectrum, self.tautomer_spectrum = self.get_topography_spectrum()
+        self.topology_spectrum, self.tautomer_spectrum = self.get_topology_spectrum()
 
-        self.enantiomeric_spectrum = [8, 9, 10, 11]
+        self.enantiomeric_spectrum, self.diastereomeric_spectrum = self.get_topography_spectrum()
 
-        self.diastereomeric_spectrum = [12, 13, 14, 15]
+    def get_topology_spectrum(self):
+
+        Topol = Topology(self.Mol)
+
+        return Topol.spectrum, Topol.tautomer_spectrum
 
     def get_topography_spectrum(self):
 
-        Topo = Topology(self.Mol)
+        Topog = Topography(self.Mol)
 
-        return Topo.spectrum, Topo.tautomer_spectrum
+        return Topog.diastereomeric_spectrum, Topog.enantiomeric_spectrum
 
-         
     def return_spectra(self):
 
         return self.topology_spectrum, self.tautomer_spectrum, self.enantiomeric_spectrum, self.diastereomeric_spectrum
