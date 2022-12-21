@@ -1,4 +1,5 @@
 import numpy as np
+from molbar.io.xyzfile import XYZ
 
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
      'Li': 3, 'Be': 4, 'B': 5, 'C': 6, 'N': 7, 'O': 8, 'F': 9, 'Ne': 10,
@@ -18,9 +19,7 @@ class Molecule:
 
     def __init__(self, file="coord.xyz", debug=False) -> None:
 
-        self.n_atoms = 5
-
-        self.atoms = ["C", "H", "H", "H", "H"]
+        self.n_atoms, self.geometry, self.atoms = XYZ(file).read_file()
 
         self.cn_matrix = np.array([[0,1,1,1,1], [1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0],[1,0,0,0,0]])
         
@@ -36,5 +35,5 @@ class Molecule:
 
     def get_nuclei_charges(self):
 
-        return np.array([Z[element] for element in self.atoms if element != "X"])
+        return np.array([Z[atom] for atom in self.atoms if atom != "X"])
 
