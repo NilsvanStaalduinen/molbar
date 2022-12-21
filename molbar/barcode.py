@@ -1,7 +1,7 @@
 import sys
 import time
 import pkg_resources
-from molbar.spectrum import Spectra
+from molbar.spectra import Spectra
 
 
 class MolBar:
@@ -42,7 +42,7 @@ class MolBar:
 
             start = time.time()
 
-        self.topology_spectrum, self.tautomer_spectrum, self.enantiomeric_spectrum, self.diastereomeric_spectrum = Spectra(self.file).return_spectra()
+        self.topology_spectrum, self.tautomer_spectrum, self.enantiomeric_spectrum, self.diastereomeric_spectrum = Spectra(self.file, self.debug).return_spectra()
 
         if self.timing | self.debug:
 

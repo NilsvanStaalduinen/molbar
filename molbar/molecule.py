@@ -16,7 +16,7 @@ Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
 
 class Molecule:
 
-    def __init__(self, file) -> None:
+    def __init__(self, file="coord.xyz", debug=False) -> None:
 
         self.n_atoms = 5
 

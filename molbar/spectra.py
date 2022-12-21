@@ -4,9 +4,11 @@ from molbar.barcodes.topography import Topography
 
 class Spectra:
 
-    def __init__(self, file="coord.xyz"):
+    def __init__(self, file="coord.xyz", debug=False):
 
         self.file = file
+
+        self.debug = debug
 
         self.Mol = Molecule(file)
 
