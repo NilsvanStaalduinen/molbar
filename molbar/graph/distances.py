@@ -7,6 +7,12 @@ class Distances:
         
         self.calculate_distance_matrix()
 
+        self.del_distances_properties()
+
+    def del_distances_properties(self):
+
+        del self.distances
+
     def calculate_distance_matrix(self) -> np.ndarray:
         """
         Calculates the graph distance matrix based on self._nx_graph including all atoms in the molecular graph.
