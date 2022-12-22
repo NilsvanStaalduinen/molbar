@@ -3,6 +3,12 @@ import numpy as np
 from molbar.exceptions.error import XYZNotFound
 from molbar.exceptions.error import NotXYZFormat
 
+metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
+                   "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
+                   "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg",
+                   "Tl", "PB", "Bi", "Po", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf", "Es", "Fm", "Md", "No", "Lr", "Rf",
+                   "Db", "Sg", "Bh", "Hs", "Mt", "Ds", "Rg", "Cn", "Uut", "Fl", "Lv"}
+
 class XYZ:
     """
     A class to read a xyz file for a molecule. 
@@ -23,6 +29,10 @@ class XYZ:
         self._file = file
 
         self.read_file()
+
+        self.metall_indices = [i for i in range(
+            self.n_atoms) if self.atoms[i] in metall_elements]
+
 
     def read_file(self) -> tuple:
 
