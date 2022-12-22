@@ -3,7 +3,6 @@ from molbar.graph.tdgraph import TDGraph
 from molbar.fragmentation.fragments import Fragments
 from molbar.properties.priorities import Priorities
 
-
 class Molecule(TDGraph, Fragments, Priorities):
 
     def __init__(self) -> None:
