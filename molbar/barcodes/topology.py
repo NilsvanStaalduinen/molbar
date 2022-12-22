@@ -44,7 +44,7 @@ class Topology:
         self.tautomer_spectrum = self.calc_topology_spectrum(cn_matrix_without_hydrogen, cn_without_hydrogen, nuclei_charges_without_hydrogen)
 
 
-    def calc_topology_spectrum(self, cn_matrix, cn, nuclei_charges) -> np.ndarray:
+    def calc_topology_spectrum(self, cn_matrix, cn, filtered_nuclei_charges) -> np.ndarray:
         """
         Determines the topology spectrum.
 
@@ -52,10 +52,9 @@ class Topology:
             np.ndarray: topology barcode
 
         """
+        atoms_in_spectrum = len(filtered_nuclei_charges)
 
-        atoms_in_spectrum = len(nuclei_charges)
-
-        matrix_diagonal = self.topology_diagonal(atoms_in_spectrum, cn, nuclei_charges)
+        matrix_diagonal = self.topology_diagonal(atoms_in_spectrum, cn, filtered_nuclei_charges)
 
         diagonal_barcode_matrix = np.diag(matrix_diagonal)
 

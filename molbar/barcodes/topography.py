@@ -8,23 +8,30 @@ class Topography:
 
         self.diastereomeric_spectrum = self.calc_topography_spectrum(self.diastereomeric_indices)
 
-    def calc_topography_spectrum(self, indices) -> str:
+    def calc_topography_spectrum(self, indices) -> np.ndarray:
+        """
+        Determines the topography spectrum.
 
-        diagonal = indices*self.fragment_priorities
+        Returns:
+            np.ndarray: topology barcode
 
-        diagonal_barcode_matrix = np.diag(diagonal)
+        """
 
-        non_diag_barcode_matrix = np.zeros((self.n_fragments,self.n_fragments))
+        matrix_diagonal = indices*self.fragment_priorities
 
-        non_diag_barcode_matrix[:, :] = diagonal
+        diagonal_barcode_matrix = np.diag(matrix_diagonal)
 
-        non_diag_barcode_matrix = 0.5*(non_diag_barcode_matrix + non_diag_barcode_matrix.transpose())
+        off_diagonal_barcode_matrix = np.zeros(
+            (self.n_fragments, self.n_fragments))
 
-        barcode_matrix = np.multiply(non_diag_barcode_matrix,self.fragment_distances)+diagonal_barcode_matrix
+        off_diagonal_barcode_matrix[:, :] = matrix_diagonal
 
-        spectrum = [int(np.round(np.round(eps,2))) for eps in np.linalg.eigh(barcode_matrix)[0]]
+        off_diagonal_barcode_matrix = 0.5 * \
+            (off_diagonal_barcode_matrix + off_diagonal_barcode_matrix.transpose())
 
-        return  spectrum
+        barcode_matrix = off_diagonal_barcode_matrix * \
+            self.fragment_cn_matrix+diagonal_barcode_matrix
 
+        spectrum = np.array([int(np.round(x,1)*10) for x in np.linalg.eigh(barcode_matrix)[0]])
 
-
+        return spectrum
