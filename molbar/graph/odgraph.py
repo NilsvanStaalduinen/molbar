@@ -22,7 +22,7 @@ class ODGraph(Coordination, Refinement, Bonds, Distances, Rings):
 
         self.construct_graph(self.graph)
 
-        # Distances.__init__(self)
+        Distances.__init__(self)
 
         Rings.__init__(self)
 
