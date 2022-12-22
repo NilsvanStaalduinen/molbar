@@ -1,10 +1,12 @@
 import sys
 import time
 import pkg_resources
-from molbar.spectra import Spectra
+from molbar.molecule import Molecule
+from molbar.barcodes.topology import Topology
+from molbar.barcodes.topography import Topography
 
 
-class MolBar:
+class MolBar(Molecule, Topology, Topography):
 
     def __init__(self, file="coord.xyz", debug=False, omb=False, timing=False) -> None:
 
@@ -42,7 +44,11 @@ class MolBar:
 
             start = time.time()
 
-        self.topology_spectrum, self.tautomer_spectrum, self.enantiomeric_spectrum, self.diastereomeric_spectrum = Spectra(self.file, self.debug).return_spectra()
+        Molecule.__init__(self)
+
+        Topology.__init__(self)
+
+        Topography.__init__(self)
 
         if self.timing | self.debug:
 

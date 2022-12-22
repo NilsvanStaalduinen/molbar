@@ -1,5 +1,4 @@
 import numpy as np
-from molbar.molecule import Molecule
 
 class Topology:
     """
@@ -14,7 +13,7 @@ class Topology:
 
     """
 
-    def __init__(self, Mol: Molecule) -> None:
+    def __init__(self) -> None:
         """
         Constructs all the necassary attributes for the Topology object. 
 
@@ -22,37 +21,30 @@ class Topology:
             connected_atoms (Molecule): molecule to calculate the topology barcode for.
         """
 
-        self._cn_matrix = Mol.cn_matrix
-
-        self._atoms = Mol.atoms
-
-        self._nuclei_charges = Mol.nuclei_charges
-
         self.topology()
 
         self.tautomer()
 
-        
     def topology(self):
 
-        cn = np.sum(self._cn_matrix, axis=1)
+        cn = np.sum(self.cn_matrix, axis=1)
 
-        self.spectrum = self.calc_spectrum(self._cn_matrix, cn, self._nuclei_charges)
+        self.topology_spectrum = self.calc_topology_spectrum(self.cn_matrix, cn, self.nuclei_charges)
 
     def tautomer(self):
 
-        no_hydrogen_indices = [i for i, atom in enumerate(self._atoms) if atom != "H"]
+        no_hydrogen_indices = [i for i, atom in enumerate(self.atoms) if atom != "H"]
 
-        nuclei_charges_without_hydrogen = self._nuclei_charges[no_hydrogen_indices]
+        nuclei_charges_without_hydrogen = self.nuclei_charges[no_hydrogen_indices]
 
-        cn_matrix_without_hydrogen = self._cn_matrix[np.ix_(no_hydrogen_indices, no_hydrogen_indices)]
+        cn_matrix_without_hydrogen = self.cn_matrix[np.ix_(no_hydrogen_indices, no_hydrogen_indices)]
 
         cn_without_hydrogen = np.sum(cn_matrix_without_hydrogen, axis=1)
 
-        self.tautomer_spectrum = self.calc_spectrum(cn_matrix_without_hydrogen, cn_without_hydrogen, nuclei_charges_without_hydrogen)
+        self.tautomer_spectrum = self.calc_topology_spectrum(cn_matrix_without_hydrogen, cn_without_hydrogen, nuclei_charges_without_hydrogen)
 
 
-    def calc_spectrum(self, cn_matrix, cn, nuclei_charges) -> np.ndarray:
+    def calc_topology_spectrum(self, cn_matrix, cn, nuclei_charges) -> np.ndarray:
         """
         Determines the topology spectrum.
 
