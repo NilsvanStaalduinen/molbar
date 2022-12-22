@@ -1,0 +1,100 @@
+import numpy as np
+import os
+import json
+from molbar.helper.vector import Vector
+
+
+metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
+                   "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
+                   "Pm", "Sm", "Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg",
+                   "Tl", "PB","Bi","Po","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf",
+                   "Db", "Sg","Bh","Hs","Mt","Ds","Rg","Cn","Uut","Fl","Lv"}
+
+class Coordination:
+    """
+    A class to represent the coordination of atoms in a molecule.
+
+    Methods:
+        calculate_coordination_number_matrix(): Calculates coordination number matrix, where each matrix element is the coordination number between atom i and j.
+        calculate_coordination_number_between_two_atoms(): Calculates the coordination number between ith and all other atoms.
+        coordination(i: int, j: int, a=16, integer=True)
+    """
+
+    def __init__(self) -> None:
+        """
+        Constructs all the necessary attributes for the coordination object.
+
+        Args:
+            coordination_geometry (np.ndarray): cartesian coordinates of the molecule
+            coordination_elements (np.ndarray): chemical elements of the atoms in the molecule
+        """
+
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", 'covalent_radii.json')) as json_file:
+
+            self.covalent_radii = json.load(json_file)
+
+        self.cn_matrix = self.calculate_coordination_number_matrix()
+
+    def calculate_coordination_number_matrix(self) -> np.ndarray:
+        """
+        Calculates coordination number matrix, where each matrix element is the coordination number between atom i and j.
+
+        Returns:
+            np.ndarray: matrix representing the atoms that are bonded. 
+        """
+
+        matrix = np.array([self.calculate_coordination_number_between_two_atoms(
+            i) for i in range(self.n_atoms)])
+
+        matrix_int = np.around(matrix)
+
+        return matrix_int
+            
+
+    def calculate_coordination_number_between_two_atoms(self, i: int) -> list:
+        """
+        Calculates the coordination number between ith and all other atoms.
+
+        Args:
+            i (int): index of atom
+
+        Returns:
+            list: list of atomic indices that are bonded to ith atom.
+        """
+
+        coordination_numbers_from_i = [self.coordination(
+            i, j) if i != j else 0 for j in range(self.n_atoms)]
+
+        return coordination_numbers_from_i
+
+
+    def coordination(self, i: int, j: int) -> float:
+        """
+        Calculates wether two atoms coordinate.
+
+        Args:
+            i (int): atomic index of ith atom
+            j (int): atomic index of jth atom
+
+        Returns:
+            float: sigmoid function between two atoms based on dispersion correction function, int or float
+        """
+
+        r_cov_i = self.covalent_radii[self.atoms[i]]
+
+        r_cov_j = self.covalent_radii[self.atoms[j]]
+
+        r_cov_ij = r_cov_i + r_cov_j
+
+        r_ij = Vector(
+            self.geometry[[i,j]]).calculate_distance()
+
+        if r_ij <= 4/3*r_cov_ij:
+
+            cn = 1
+
+        else:
+            cn = 0
+
+        return cn
+
