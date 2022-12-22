@@ -1,9 +1,10 @@
 import numpy as np
 from molbar.graph.tdgraph import TDGraph
 from molbar.fragmentation.fragments import Fragments
+from molbar.properties.priorities import Priorities
 
 
-class Molecule(TDGraph, Fragments):
+class Molecule(TDGraph, Fragments, Priorities):
 
     def __init__(self) -> None:
 
@@ -12,7 +13,6 @@ class Molecule(TDGraph, Fragments):
         Priorities.__init__(self)
 
         Fragments.__init__(self)
-
 
         self.enantiomeric_indices = np.random.randint(-1, 1, self.n_fragments)
 
