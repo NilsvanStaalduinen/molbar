@@ -13,10 +13,12 @@ class Rank:
 
     """
    
-    def __init__(self) -> None:
+    def __init__(self, rank_matrix: np.array) -> None:
         """
         Constructs all the necassary attributes for the Rank object. 
-        """  
+        """ 
+
+        self.rank_matrix = rank_matrix
 
         self.get_ranking()
 

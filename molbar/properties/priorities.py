@@ -26,7 +26,7 @@ atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 'Li': 6.941, 'Be':
                  'At': 209.987, 'Rn': 222.081, 'Fr': 223.020, 'Ra': 226.025,
                  'Ac': 227.028, 'Th': 232.038, 'Pa': 231.036, 'U': 238.029, }
 
-class Priorities(Rank):
+class Priorities:
 
     def __init__(self):
 
@@ -142,8 +142,8 @@ class Priorities(Rank):
         mass_spheres_of_same_size = self.same_size_mass_spheres(
             all_mass_spheres)
 
-        self.rank_matrix = np.array(
+        rank_matrix = np.array(
             rankdata(mass_spheres_of_same_size, method="min", axis=0))
 
-        Rank.__init__(self)
+        self.priorities = Rank(rank_matrix).priorities
 
