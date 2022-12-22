@@ -22,6 +22,8 @@ class XYZ:
 
         self._file = file
 
+        self.read_file()
+
     def read_file(self) -> tuple:
 
         """
@@ -65,4 +67,8 @@ class XYZ:
 
             raise NotXYZFormat(self._file)
 
-        return n_atoms, geometry, atoms
+        self.n_atoms = n_atoms
+        
+        self.geometry = geometry
+        
+        self.atoms = atoms
