@@ -9,7 +9,6 @@ def init_molbar(file="coord.xyz", debug=False, omb=False, timing=False):
 
     return MolBar(file, debug, omb, timing).return_barcode()
 
-
 def molbar(files: list, debug=False, threads=1, omb=False, timing=False, progress=False):
 
     if progress == True:
