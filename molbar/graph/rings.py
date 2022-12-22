@@ -7,6 +7,12 @@ class Rings:
         
         self.detect_rings()
 
+        self.del_ring_variables()
+
+    def del_ring_variables(self):
+
+        del self.cycle_basis
+
     def detect_rings(self) -> list:
         """
         Detects all possible atomic rings in a molecular graph. Definition of ring: A shortest path from an initial ring atom back to itself with a minimum ring size of 3. 

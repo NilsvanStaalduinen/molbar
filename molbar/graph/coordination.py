@@ -35,6 +35,12 @@ class Coordination:
 
         self.cn_matrix = self.calculate_coordination_number_matrix()
 
+        self.del_coordination_variables()
+
+    def del_coordination_variables(self):
+
+        del self.covalent_radii
+
     def calculate_coordination_number_matrix(self) -> np.ndarray:
         """
         Calculates coordination number matrix, where each matrix element is the coordination number between atom i and j.
