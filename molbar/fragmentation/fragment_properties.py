@@ -1,4 +1,6 @@
 import numpy as np
+from scipy.stats import rankdata
+from molbar.helper.rank import Rank
 
 class FragProperties:
 
@@ -14,7 +16,48 @@ class FragProperties:
 
         self.get_fragment_cn_matrix()
 
-        self.fragment_priorities = np.random.randint(1, self.n_fragments+1, self.n_fragments)
+        self.get_priorities_of_atoms_in_fragment()
+
+        self.get_fragment_priorities()
+
+
+    def get_priorities_of_atoms_in_fragment(self) -> list:
+        """
+        Prioritizes adjacent atoms of a fragment.
+
+        Returns:
+            list: priorities of atoms in a fragment.
+        """
+
+        priorities_of_atoms_in_fragments = [
+            list(self.priorities[atoms]) for atoms in self.fragment_indices]
+
+        self.priorities_of_atoms_in_fragment = [list(rankdata(priorities_of_atoms_in_fragment, method="min", axis=0)) for priorities_of_atoms_in_fragment in priorities_of_atoms_in_fragments]
+
+    def get_fragment_priorities(self) -> list:
+        """
+        Determines priorities of fragments.
+
+        Returns:
+            list: priorities of fragments
+        """
+
+        priorities_of_atoms_in_fragments = [
+            list(sorted(self.priorities[atoms], reverse=True)) for atoms in self.fragment_indices]
+
+        max_number_of_atoms_in_fragment = 0
+
+        for j in range(len(priorities_of_atoms_in_fragments)):
+
+            max_number_of_atoms_in_fragment = max(
+                max_number_of_atoms_in_fragment, len(priorities_of_atoms_in_fragments[j]))
+
+        filler = [0] * max_number_of_atoms_in_fragment
+
+        equalized_priorities_of_atoms_in_fragments = [
+            sublist[:max_number_of_atoms_in_fragment] + filler[len(sublist):] for sublist in priorities_of_atoms_in_fragments]
+        
+        self.fragment_priorities = Rank(equalized_priorities_of_atoms_in_fragments).priorities
 
 
     def get_adjacent_atoms(self):
