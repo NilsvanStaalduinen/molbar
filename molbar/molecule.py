@@ -1,22 +1,22 @@
 import numpy as np
 from molbar.graph.tdgraph import TDGraph
+from molbar.fragmentation.fragments import Fragments
 
 
-class Molecule(TDGraph):
+class Molecule(TDGraph, Fragments):
 
     def __init__(self) -> None:
 
         TDGraph.__init__(self)
+
+        Priorities.__init__(self)
+
+        Fragments.__init__(self)
+
+
+        self.enantiomeric_indices = np.random.randint(-1, 1, self.n_fragments)
+
+        self.diastereomeric_indices = np.random.randint(-100, 100, self.n_fragments)
+
         
-        self.fragment_priorities = np.array([4,1,1,1,1])
-
-        self.fragment_indices = np.array([])
-
-        self.fragment_cn_matrix = self.cn_matrix.copy()
-
-        self.enantiomeric_indices = np.array([1, -1 , 0, 1, 1])
-
-        self.diastereomeric_indices = np.array([0.0, 0.0, 0.0, 0.0, 0.0])
-
-        self.n_fragments = len(self.fragment_priorities)
 
