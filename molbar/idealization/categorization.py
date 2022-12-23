@@ -1,5 +1,7 @@
 import numpy as np
+import networkx as nx
 from molbar.idealization.indexing import Indexing
+from molbar.graph.distances import Distances
 
 class Categorization:
 
@@ -11,36 +13,47 @@ class Categorization:
 
         self.categorize_fragments()
 
-
     def categorize_fragments(self):
 
         for i, core_atoms in enumerate(self.fragment_indices):
 
             self.categorize_fragment(i, core_atoms)
 
-            
     def categorize_fragment(self, i, core_atoms):
 
         adjacent_atoms = self.fragment_adjacent_atoms[i]
 
-        all_atoms = core_atoms + adjacent_atoms
+        all_atom_indices = core_atoms + adjacent_atoms
 
-        fragment_priorities = [self.priorities[atom] for atom in all_atoms]
+        fragment_priorities = self.priorities_of_atoms_in_fragment[i]
 
-        conversion = {atom: j for j, atom in enumerate(all_atoms)}
+        conversion = {atom: j for j, atom in enumerate(all_atom_indices)}
 
-        constrained_bonds, constrained_angles, constrained_dihedrals = self.index_constraints(all_atoms, core_atoms, conversion)
+        constrained_bonds, constrained_angles, constrained_dihedrals = self.index_constraints(all_atom_indices, core_atoms, conversion)
 
-        fragment_geometry = self.geometry[all_atoms]
+        fragment_geometry = self.geometry[all_atom_indices]
 
-        n_atoms_fragment = len(all_atoms)
+        fragment_atoms = self.atoms[all_atom_indices]
 
-        Indexed_Fragment = Indexing(n_atoms_fragment, fragment_geometry, fragment_priorities, constrained_bonds, constrained_angles, constrained_dihedrals)
+        n_atoms_fragment = len(all_atom_indices)
+
+        fragment_graph = self.get_fragment_graph(constrained_bonds)
+
+        inner_fragment_distance_matrix = Distances(n_atoms_fragment, fragment_graph).distance_matrix
+
+        Indexed_Fragment = Indexing(n_atoms_fragment, fragment_geometry, fragment_atoms, fragment_priorities, inner_fragment_distance_matrix,  constrained_bonds, constrained_angles, constrained_dihedrals)
 
         self.diastereomeric_indices.append(Indexed_Fragment.diastereomeric_index)
 
         self.enantiomeric_indices.append(Indexed_Fragment.enantiomeric_index)
 
+    def get_fragment_graph(self, bonds):
+
+        nx_graph = nx.Graph()
+
+        nx_graph.add_edges_from(bonds)
+
+        return nx_graph
 
     
     def index_constraints(self, all_atoms, core_atoms, conversion):

@@ -1,14 +1,20 @@
 import numpy as np
+from molbar.idealization.idealization import Idealization
+
 
 class Indexing:
 
-    def __init__(self, n_atoms, geometry, priorities, constrained_bonds, constrained_angles, constrained_dihedrals) -> None:
-        
+    def __init__(self, n_atoms, geometry, atoms, priorities, distance_matrix, constrained_bonds, constrained_angles, constrained_dihedrals) -> None:
+
         self.n_atoms = n_atoms
 
         self.geometry = geometry
 
+        self.atoms = atoms
+
         self.priorities = priorities
+
+        self.distance_matrix = distance_matrix
 
         self.constrained_bonds = constrained_bonds
 
@@ -16,20 +22,20 @@ class Indexing:
 
         self.constrained_dihedrals = constrained_dihedrals
 
-        self.idealized_geometry = self.idealize_geometry()
+        self.idealize_geometry()
 
         self.get_indices()
 
     def idealize_geometry(self):
 
-        return self.geometry
-    
+        self.ideaized_geometry = Idealization(self.n_atoms, self.geometry, self.atoms, self.constrained_bonds,
+                                              self.constrained_angles, self.constrained_dihedrals).idealized_geometry
+
     def get_indices(self):
 
         self.diastereomeric_index = self.get_diastereomeric_index()
 
         self.enantiomeric_index = self.get_enantiomeric_index()
-
 
     def get_enantiomeric_index(self):
 
@@ -66,12 +72,12 @@ class Indexing:
         PPP = (BPP-PPB)
 
         K = np.zeros((self.n_atoms, self.n_atoms, 3))
-        
+
         for mu in range(self.n_atoms):
             for nu in range(self.n_atoms):
 
-                K[mu, nu] += np.cross(P[mu,nu], PP[mu,nu])
-        
+                K[mu, nu] += np.cross(P[mu, nu], PP[mu, nu])
+
         ae = np.einsum("ijl, jkm -> ik", K, PPP)
 
         index = np.trace(ae)/(self.n_atoms**2*np.linalg.norm(PPP))
@@ -82,7 +88,7 @@ class Indexing:
 
         elif index < -10:
 
-            return -1 
+            return -1
 
         else:
 
@@ -90,7 +96,8 @@ class Indexing:
 
     def get_diastereomeric_index(self):
 
-        center = (self.idealized_geometry.T*self.priorities).sum(axis=1)/sum(self.priorities)
+        center = (self.idealized_geometry.T *
+                  self.priorities).sum(axis=1)/sum(self.priorities)
 
         centred_geometry = self.idealized_geometry - center
 
@@ -119,8 +126,3 @@ class Indexing:
         eigenvalues = np.linalg.eigvalsh(tensor)
 
         return int(np.round(np.std(eigenvalues)))
-
-
-
-
-
