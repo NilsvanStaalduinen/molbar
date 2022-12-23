@@ -22,7 +22,9 @@ class Fragmentation:
 
         for connected_fragments in connected_components:
 
-            merged_fragment_indices.append([atomic_id for id in connected_fragments for atomic_id in self.fragment_indices[id]])
+            merged_core_atoms = list(set([atomic_id for id in connected_fragments for atomic_id in self.fragment_indices[id]]))
+
+            merged_fragment_indices.append(merged_core_atoms)
 
         self.fragment_indices = merged_fragment_indices
 
@@ -68,13 +70,11 @@ class Fragmentation:
 
         for double_bond in self.double_bonds:
 
-            condition, constrain = self.check_double_bond(double_bond)
+            condition = self.check_double_bond(double_bond)
 
             if condition:
 
                 self.fragment_indices.append(double_bond)
-
-                self.constrained_dihedrals[double_bond[0]] = constrain
 
 
     def add_triple_bonds(self):
@@ -124,7 +124,7 @@ class Fragmentation:
 
         if (ith_geometry_class == False) | (jth_geometry_class == False):
 
-            return False, []
+            return False
 
         ith_adjacent_atom = [
             adjacent_atom for adjacent_atom in self.graph[i] if adjacent_atom != j][0]
@@ -142,9 +142,20 @@ class Fragmentation:
             
             ideal_dihedral = min(deviations, key=deviations.get)
 
-            constrain = {i: [[ith_adjacent_atom,i,j,jth_adjacent_atom, ideal_dihedral]]}
+            if i in self.constrained_dihedrals.keys():
 
-            return True, constrain
+                existing_dihedrals = self.constrained_dihedrals[i]
+
+                existing_dihedrals.append([ith_adjacent_atom,i,j,jth_adjacent_atom, ideal_dihedral])
+
+                self.constrained_dihedrals[i] = existing_dihedrals
+
+            else:
+
+                self.constrained_dihedrals[i] = [[ith_adjacent_atom,i,j,jth_adjacent_atom, ideal_dihedral]]
+
+            return True
+
         else:
 
-            return False, []
+            return False
