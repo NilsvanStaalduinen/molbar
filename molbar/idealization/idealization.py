@@ -1,18 +1,105 @@
+import os
+import sys
+import numpy as np
+from molbar.idealization.numerical_derivatives import NumDerivatives
 
-class Idealization:
+class Idealization(NumDerivatives):
 
-    def __init__(self, n_atoms, geometry, atoms, bonds, angles, dihedrals) -> None:
+    def __init__(self) -> None:
+
+        self.current_geometry = self.geometry.copy()
+
+        self.k = 1e3
+
+        self.q2 = 1.0
+
+        self.energy = np.inf
+
+        self.opt_path = self.file.replace(".xyz", f"_{self.fragment_id}.log")
+
+        if os.path.isfile(self.opt_path):
+
+            os.remove(self.opt_path)
+
+        self.opt()
+
+    def opt(self) -> None:
+        """
+        Trigger optimzation for core atoms.
+        """
+
+        self.get_derivatives()
+
+        self.print_geometry()        
+
+        self.update()
+
+        for _ in range(1000):
+
+            self.get_derivatives()
+
+            self.print_geometry()
+
+            self.update()
+
+            if np.abs(self.energy - self.energy_before) < 1e-5:
+
+                break
+
+        self.idealized_geometry = self.current_geometry
+
+        self.print_geometry()
+
+
+    def get_derivatives(self):
+
+        self.energy_before = self.energy
+
+        NumDerivatives.__init__(self)
+
+
+    def update(self) -> np.ndarray:
+        """
+        Calculates dx to update geometry during core optimization.
+
+        Args:
+            last_geometry (np.ndarray): geometry of molecule of last optimization step.
+
+        Returns:
+            np.ndarray: new geometry
+        """                
+
+        dx = np.zeros((self.n_atoms, 3))
+
+        lamda = 0.01*np.diagonal(self.hessian).mean()
+
+        dI = np.diag(3*self.n_atoms*[lamda])
+
+        try:
         
-        self.n_atoms = n_atoms
+            dx = np.linalg.solve(self.hessian+dI, self.gradient).reshape(-1, 3)
 
-        self.geometry = geometry
+        except np.linalg.LinAlgError:
 
-        self.atoms = atoms
+            return
 
-        self.bonds = bonds
+        self.current_geometry += -dx
 
-        self.angles = angles
+    def print_geometry(self):
 
-        self.dihedrals = dihedrals
+        if self.debug:
 
-        self.idealized_geometry = geometry
+            with open(self.opt_path, "a") as output:
+
+                print(self.n_atoms, file=output)
+                print(self.energy, file=output)
+                
+                for j in range(self.n_atoms):
+
+                    print('{:<4s}\t{:>11.5f}\t{:>11.5f}\t{:>11.5f}'.format(self.atoms[j], self.current_geometry[j][0], self.current_geometry[j][1], self.current_geometry[j][2]), file=output)
+
+
+    
+
+        
+
