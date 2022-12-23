@@ -2,9 +2,15 @@ import numpy as np
 from molbar.idealization.idealization import Idealization
 
 
-class Indexing:
+class Indexing(Idealization):
 
-    def __init__(self, n_atoms, geometry, atoms, priorities, distance_matrix, constrained_bonds, constrained_angles, constrained_dihedrals) -> None:
+    def __init__(self, n_atoms, geometry, atoms, n_core_atoms, priorities, distance_matrix, bonds, angles, dihedrals, file="coord.xyz", fragment_id=0, debug=False) -> None:
+        
+        self.file = file
+        
+        self.debug = debug
+
+        self.fragment_id = fragment_id
 
         self.n_atoms = n_atoms
 
@@ -12,15 +18,17 @@ class Indexing:
 
         self.atoms = atoms
 
+        self.n_core_atoms = n_core_atoms
+
         self.priorities = priorities
 
         self.distance_matrix = distance_matrix
 
-        self.constrained_bonds = constrained_bonds
+        self.bonds = bonds
 
-        self.constrained_angles = constrained_angles
+        self.angles = angles
 
-        self.constrained_dihedrals = constrained_dihedrals
+        self.dihedrals = dihedrals
 
         self.idealize_geometry()
 
@@ -28,8 +36,7 @@ class Indexing:
 
     def idealize_geometry(self):
 
-        self.ideaized_geometry = Idealization(self.n_atoms, self.geometry, self.atoms, self.constrained_bonds,
-                                              self.constrained_angles, self.constrained_dihedrals).idealized_geometry
+        Idealization.__init__(self)
 
     def get_indices(self):
 
