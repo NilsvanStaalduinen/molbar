@@ -135,12 +135,12 @@ class Fragmentation:
         dihedral = Vector(
             self.geometry[[ith_adjacent_atom, i, j, jth_adjacent_atom]]).calculate_dihedral()
 
-        if np.abs(dihedral) < 45.0:
-
-            deviations = {-180.0: np.abs(-180.0-dihedral), 0.0: np.abs(
+        deviations = {-180.0: np.abs(-180.0-dihedral), 0.0: np.abs(
                 0.0-dihedral), 180.0: np.abs(180.0-dihedral)}
             
-            ideal_dihedral = min(deviations, key=deviations.get)
+        ideal_dihedral = min(deviations, key=deviations.get)
+        
+        if np.abs(ideal_dihedral-dihedral) < 45.0:
 
             if i in self.constrained_dihedrals.keys():
 
