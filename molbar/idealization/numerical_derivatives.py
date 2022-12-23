@@ -159,7 +159,7 @@ class NumDerivatives:
 
             theta = self.calculate_angle(angle[0], angle[1], angle[2])
 
-            E_att += self.k*(theta_ideal-theta)**2
+            E_att += 1*(theta_ideal-theta)**2
             
         return E_att
 
@@ -173,7 +173,7 @@ class NumDerivatives:
 
             theta = self.calculate_dihedral(dihedral[0], dihedral[1], dihedral[2], dihedral[3])
 
-            E_att += self.k*(theta_ideal-theta)**2
+            E_att += 1*(theta_ideal-theta)**2
             
         return E_att
 
@@ -187,7 +187,7 @@ class NumDerivatives:
 
                 if j > i:
 
-                        E_nuc += 1/np.linalg.norm(self.current_geometry[i] - self.current_geometry[j])
+                        E_nuc += self.q2/np.linalg.norm(self.current_geometry[i] - self.current_geometry[j])
 
         return E_nuc
 

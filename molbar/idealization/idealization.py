@@ -11,7 +11,7 @@ class Idealization(NumDerivatives):
 
         self.k = 1e3
 
-        self.q2 = 1.0
+        self.q2 = 1e1
 
         self.energy = np.inf
 

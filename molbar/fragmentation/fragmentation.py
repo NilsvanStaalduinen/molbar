@@ -90,7 +90,9 @@ class Fragmentation:
 
         for atom in single_fragment_atoms:
 
-            self.fragment_indices.append([atom])
+            if len(self.graph[atom]) > 2:
+
+                self.fragment_indices.append([atom])
 
 
     def fragmentate(self) -> tuple:
