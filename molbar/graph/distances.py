@@ -3,7 +3,11 @@ import networkx as nx
 
 class Distances:
 
-    def __init__(self) -> None:
+    def __init__(self, n_atoms, nx_graph) -> None:
+
+        self.n_atoms = n_atoms
+
+        self.nx_graph = nx_graph
         
         self.calculate_distance_matrix()
 

@@ -8,7 +8,7 @@ from molbar.graph.bonds import Bonds
 # from molbar.helper.dummyatoms import DummyAtoms
 
 
-class ODGraph(Coordination, Refinement, Bonds, Distances, Rings):
+class ODGraph(Coordination, Refinement, Bonds, Rings):
 
     def __init__(self) -> None:
 
@@ -22,7 +22,7 @@ class ODGraph(Coordination, Refinement, Bonds, Distances, Rings):
 
         self.construct_graph(self.graph)
 
-        Distances.__init__(self)
+        self.distance_matrix = Distances(self.n_atoms, self.nx_graph).distance_matrix
 
         Rings.__init__(self)
 
