@@ -2,11 +2,9 @@ import sys
 import time
 import pkg_resources
 from molbar.molecule import Molecule
-from molbar.barcodes.topology import Topology
-from molbar.barcodes.topography import Topography
 
 
-class MolBar(Molecule, Topology, Topography):
+class MolBar(Molecule):
 
     def __init__(self, file="coord.xyz", debug=False, omb=False, timing=False) -> None:
 
@@ -45,10 +43,6 @@ class MolBar(Molecule, Topology, Topography):
             start = time.time()
 
         Molecule.__init__(self)
-
-        Topology.__init__(self)
-
-        Topography.__init__(self)
 
         if self.timing | self.debug:
 

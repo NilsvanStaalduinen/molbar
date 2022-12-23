@@ -2,8 +2,11 @@ import numpy as np
 from molbar.graph.tdgraph import TDGraph
 from molbar.fragmentation.fragments import Fragments
 from molbar.properties.priorities import Priorities
+from molbar.idealization.categorization import Categorization
+from molbar.barcodes.topology import Topology
+from molbar.barcodes.topography import Topography
 
-class Molecule(TDGraph, Fragments, Priorities):
+class Molecule(TDGraph, Fragments, Priorities, Categorization, Topology, Topography):
 
     def __init__(self) -> None:
 
@@ -13,9 +16,15 @@ class Molecule(TDGraph, Fragments, Priorities):
 
         Fragments.__init__(self)
 
-        self.enantiomeric_indices = np.random.randint(-1, 1, self.n_fragments)
+        Categorization.__init__(self)
 
-        self.diastereomeric_indices = np.random.randint(-100, 100, self.n_fragments)
+        Topology.__init__(self)
+
+        Topography.__init__(self)
+
+       
+
+        
 
         
 
