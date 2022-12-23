@@ -28,11 +28,7 @@ class Constraints:
 
         adjacent_atoms = self.graph[atom]
 
-        reference_atom = adjacent_atoms[0]
-
-        remaining_atoms = adjacent_atoms[1:]
-
-        real_angles = [Vector(self.geometry[[reference_atom, atom, remaining_atom]]).calculate_angle() for remaining_atom in remaining_atoms]
+        real_angles = [Vector(self.geometry[[adjacent_atoms[i], atom, adjacent_atoms[i-1]]]).calculate_angle() for i in range(1, len(adjacent_atoms))]
 
         ideal_angles = self.ideal_geometries[self.geometry_classes[atom]]["angles"]
 
@@ -44,7 +40,7 @@ class Constraints:
 
             ideal_value = ideal_angles[smallest_deviation]
 
-            atomic_constraints.append([remaining_atoms[i], atom, reference_atom, ideal_value])
+            atomic_constraints.append([adjacent_atoms[i+1], atom, adjacent_atoms[i], ideal_value])
 
         self.constrained_angles[atom] = atomic_constraints 
 
