@@ -31,7 +31,7 @@ class Distances:
 
         self.distances = dict(nx.all_pairs_shortest_path_length(self.nx_graph))
 
-        distance_matrix = np.array([[self.get_distance(vertex, i) for i in range(self.n_atoms)] for vertex in self.distances.keys()])
+        distance_matrix = np.array([[self.get_distance(vertex, i) for i in range(self.n_atoms)] for vertex in sorted(self.distances.keys())])
 
         self.distance_matrix = distance_matrix
 
