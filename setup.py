@@ -2,7 +2,7 @@ import os
 from setuptools import setup, find_packages
 from numpy.distutils.core import setup, Extension
 
-derivatives = Extension(name = 'molbar.idealiziation.fortran_numerical_derivatives', sources = ['molbar/idealization/fortran_numerical_derivatives.f90'])
+derivatives = Extension(name = 'molbar.idealization.fortran_numerical_derivatives', sources = ['molbar/idealization/fortran_numerical_derivatives.f90'])
 
 # I want my readme to be part of the setup, so let's read it.
 with open("README.md", "r") as fh:
