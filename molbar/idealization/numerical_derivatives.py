@@ -13,7 +13,7 @@ class NumDerivatives:
 
         self.hessian = self.get_hessian()
 
-        self.energy = self.get_energy()
+        self.energy = self.get_energy(True)
 
 
     def get_gradient(self):
@@ -123,17 +123,27 @@ class NumDerivatives:
         return energy
 
 
-    def get_energy(self):
+    def get_energy(self, debug=False):
 
-        E_bond = self.bond_attraction()
+        self.E_bond = self.bond_attraction()
 
-        E_angle = self.angle_attraction()
+        self.E_angle = self.angle_attraction()
 
-        E_dihedral = self.dihedral_attraction()
+        self.E_dihedral = self.dihedral_attraction()
 
-        E_rep = self.repulsion()
+        self.E_rep = self.repulsion()
 
-        return E_bond + E_angle + E_dihedral + E_rep
+        #E_sum =  self.E_bond + self.E_angle + self.E_dihedral + self.E_rep
+
+        E_sum =  self.E_bond + self.E_angle + self.E_rep
+
+        if debug == True:
+
+            print(round(E_sum,5), round(self.E_bond,5), round(self.E_angle,5), round(self.E_dihedral,5), round(self.E_rep,5))
+
+        return E_sum
+
+        #return E_bond+E_dihedral+E_angle
 
     def bond_attraction(self):
 
@@ -145,7 +155,7 @@ class NumDerivatives:
 
             d = self.calulcate_distance(bond[0], bond[1])
 
-            E_att += self.k*(d_ideal-d)**2
+            E_att += self.k_bond*(d_ideal-d)**2
             
         return E_att
 
@@ -159,7 +169,7 @@ class NumDerivatives:
 
             theta = self.calculate_angle(angle[0], angle[1], angle[2])
 
-            E_att += 1*(theta_ideal-theta)**2
+            E_att += self.k_angle*(theta_ideal-theta)**2
             
         return E_att
 
@@ -173,7 +183,7 @@ class NumDerivatives:
 
             theta = self.calculate_dihedral(dihedral[0], dihedral[1], dihedral[2], dihedral[3])
 
-            E_att += 1*(theta_ideal-theta)**2
+            E_att += self.k_dihedral*(theta_ideal-theta)**2
             
         return E_att
 
@@ -183,11 +193,13 @@ class NumDerivatives:
 
         for i in range(self.n_core_atoms):
 
-            for j in range(self.n_core_atoms):
+            for j in range(self.n_atoms):
 
-                if j > i:
+                if (j > i):
 
-                        E_nuc += self.q2/np.linalg.norm(self.current_geometry[i] - self.current_geometry[j])
+                    E_rep_ij = self.q2/(np.linalg.norm(self.current_geometry[i] - self.current_geometry[j])+0.001)
+
+                    E_nuc += E_rep_ij
 
         return E_nuc
 

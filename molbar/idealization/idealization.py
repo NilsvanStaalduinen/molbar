@@ -2,6 +2,7 @@ import os
 import sys
 import numpy as np
 from molbar.idealization.numerical_derivatives import NumDerivatives
+from tqdm import tqdm
 
 class Idealization(NumDerivatives):
 
@@ -9,9 +10,13 @@ class Idealization(NumDerivatives):
 
         self.current_geometry = self.geometry.copy()
 
-        self.k = 1e3
+        self.k_bond = 1e3
 
-        self.q2 = 1e1
+        self.k_angle = 1.0
+
+        self.k_dihedral = 1.0
+
+        self.q2 = 1
 
         self.energy = np.inf
 
@@ -34,13 +39,15 @@ class Idealization(NumDerivatives):
 
         self.update()
 
-        for _ in range(1000):
+        for _ in range(100000):
 
             self.get_derivatives()
 
             self.print_geometry()
 
             self.update()
+
+            print(_, self.energy)
 
             if np.abs(self.energy - self.energy_before) < 1e-5:
 
@@ -50,7 +57,7 @@ class Idealization(NumDerivatives):
 
         self.print_geometry()
 
-
+ 
     def get_derivatives(self):
 
         self.energy_before = self.energy
@@ -71,9 +78,9 @@ class Idealization(NumDerivatives):
 
         dx = np.zeros((self.n_atoms, 3))
 
-        lamda = 0.01*np.diagonal(self.hessian).mean()
+        lamda = np.diagonal(self.hessian).mean()
 
-        dI = np.diag(3*self.n_atoms*[lamda])
+        dI = 5*np.diag(3*self.n_atoms*[lamda])
 
         try:
         
