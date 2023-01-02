@@ -2,6 +2,7 @@ import os
 import sys
 import numpy as np
 from molbar.idealization.numerical_derivatives import NumDerivatives
+from molbar.idealization.fortran_derivatives_wrapper import FNum_Derivatives
 from tqdm import tqdm
 
 class Idealization(NumDerivatives):
@@ -62,7 +63,14 @@ class Idealization(NumDerivatives):
 
         self.energy_before = self.energy
 
+        Derivatives = FNum_Derivatives(self.n_atoms, self.current_geometry, self.bonds, self.angles, self.dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2)
+
+        #self.gradient = Derivatives.gradient
+
+        #self.hessian = Derivatives.hessian
+
         NumDerivatives.__init__(self)
+
 
 
     def update(self) -> np.ndarray:
