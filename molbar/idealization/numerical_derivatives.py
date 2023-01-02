@@ -11,13 +11,11 @@ class NumDerivatives:
 
         self.gradient = self.get_gradient()
 
-        print(self.gradient)
-
-        sys.exit()
-
         self.energy = self.get_energy(True)
 
-        #self.hessian = self.get_hessian()
+        self.hessian = self.get_hessian()
+
+
 
         
     def get_gradient(self):

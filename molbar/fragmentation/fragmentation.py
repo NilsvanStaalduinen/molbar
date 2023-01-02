@@ -66,7 +66,7 @@ class Fragmentation:
 
             self.fragment_indices.append(ring)
 
-            self.add_ring_constraint(ring)
+            #self.add_ring_constraint(ring)
 
     def add_double_bonds(self):
 

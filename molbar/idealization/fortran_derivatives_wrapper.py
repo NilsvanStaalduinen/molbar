@@ -37,7 +37,7 @@ class FNum_Derivatives:
 
     def get_derivatives(self) -> tuple:
 
-        gradient, hessian_array = fder.derivatives.get_derivatives(self.n_atoms, self.n_core_atoms,self.fgeometry, self.bonding_partner, self.ideal_bonds, self.angle_partner, self.ideal_angles, self.dihedral_partner, self.ideal_dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2)
+        self.energy, self.gradient, hessian_array = fder.derivatives.get_derivatives(self.n_atoms, self.n_core_atoms,self.fgeometry, self.bonding_partner, self.ideal_bonds, self.angle_partner, self.ideal_angles, self.dihedral_partner, self.ideal_dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2)
 
         ndim = self.n_atoms*3
 
@@ -51,8 +51,7 @@ class FNum_Derivatives:
 
         hessian[tril_indices] = hessian.T[tril_indices]
 
-        self.gradient = gradient
-
         self.hessian = hessian
+
 
        

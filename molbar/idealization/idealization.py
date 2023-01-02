@@ -1,11 +1,8 @@
 import os
-import sys
 import numpy as np
-from molbar.idealization.numerical_derivatives import NumDerivatives
 from molbar.idealization.fortran_derivatives_wrapper import FNum_Derivatives
-from tqdm import tqdm
 
-class Idealization(NumDerivatives):
+class Idealization:
 
     def __init__(self) -> None:
 
@@ -65,15 +62,13 @@ class Idealization(NumDerivatives):
 
         Derivatives = FNum_Derivatives(self.n_atoms, self.n_core_atoms, self.current_geometry, self.bonds, self.angles, self.dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2)
 
-        #self.gradient = Derivatives.gradient
+        self.gradient = Derivatives.gradient
 
-        #self.hessian = Derivatives.hessian
+        self.hessian = Derivatives.hessian
 
-        NumDerivatives.__init__(self)
+        self.energy = Derivatives.energy
 
-        sys.exit()
-
-
+        #NumDerivatives.__init__(self)
 
     def update(self) -> np.ndarray:
         """
@@ -90,7 +85,7 @@ class Idealization(NumDerivatives):
 
         lamda = np.diagonal(self.hessian).mean()
 
-        dI = 5*np.diag(3*self.n_atoms*[lamda])
+        dI = 0.1*np.diag(3*self.n_atoms*[lamda])
 
         try:
         
