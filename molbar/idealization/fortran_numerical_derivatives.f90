@@ -4,44 +4,252 @@ module derivatives
 
 contains
 
-    subroutine get_derivatives(n_atoms, geometry, bonding_partner, ideal_bonds, angle_partner, ideal_angles, &
-    dihedral_partner, ideal_dihedrals, k_bonds, k_angles, k_dihedrals, q, gradient, hessian)
+    subroutine get_derivatives(n_atoms, n_core_atoms,geometry, bonding_partner, ideal_bonds, angle_partner, ideal_angles, &
+    dihedral_partner, ideal_dihedrals, k_bonds, k_angles, k_dihedrals, q2, gradient, hessian)
 
         implicit none
 
-        intrinsic :: selected_real_kind, size
-        
-        integer, parameter :: wp = selected_real_kind(15)
-        real(wp), intent(in) :: geometry(:, :), ideal_bonds(:), ideal_angles(:), ideal_dihedrals(:)
-        integer, intent(in) ::  n_atoms, bonding_partner(:, :), angle_partner(:, :), dihedral_partner(:,:)
-        real(wp), intent(in) :: k_bonds, k_angles, k_dihedrals, q
+        intrinsic             :: selected_real_kind
+        integer, parameter    :: wp = selected_real_kind(15)
+        real(8), intent(in) :: geometry(:, :), ideal_bonds(:), ideal_angles(:), ideal_dihedrals(:)
+        integer, intent(in) ::  n_atoms, n_core_atoms, bonding_partner(:, :), angle_partner(:, :), dihedral_partner(:,:)
+        real(8), intent(in) :: k_bonds, k_angles, k_dihedrals, q2
         real(8), intent(out) :: gradient(n_atoms*3), hessian(((n_atoms*3+1)*n_atoms*3)/2)
-        real(wp) :: r_cov(118), eps
+        real(8) ::  energy
+        integer :: i
 
-        r_cov =  (/  &
-            & 0.32,0.46, & ! H,He
-            & 1.20,0.94,0.77,0.75,0.71,0.63,0.64,0.67, & ! Li-Ne
-            & 1.40,1.25,1.13,1.04,1.10,1.02,0.99,0.96, & ! Na-Ar
-            & 1.76,1.54, & ! K,Ca
-            &           1.33,1.22,1.21,1.10,1.07,1.04,1.00,0.99,1.01,1.09, & ! Sc-Zn
-            &           1.12,1.09,1.15,1.10,1.14,1.17, & ! Ga-Kr
-            & 1.89,1.67, & ! Rb,Sr
-            &           1.47,1.39,1.32,1.24,1.15,1.13,1.13,1.08,1.15,1.23, & ! Y-Cd
-            &           1.28,1.26,1.26,1.23,1.32,1.31, & ! In-Xe
-            & 2.09,1.76, & ! Cs,Ba
-            &      1.62,1.47,1.58,1.57,1.56,1.55,1.51, & ! La-Eu
-            &      1.52,1.51,1.50,1.49,1.49,1.48,1.53, & ! Gd-Yb
-            &           1.46,1.37,1.31,1.23,1.18,1.16,1.11,1.12,1.13,1.32, & ! Lu-Hg
-            &           1.30,1.30,1.36,1.31,1.38,1.42, & ! Tl-Rn
-            & 2.01,1.81, & ! Fr,Ra
-            &      1.67,1.58,1.52,1.53,1.54,1.55,1.49, & ! Ac-Am
-            &      1.49,1.51,1.51,1.48,1.50,1.56,1.58, & ! Cm-No
-            &           1.45,1.41,1.34,1.29,1.27,1.21,1.16,1.15,1.09,1.22, & ! Lr-Cn
-            &           1.22,1.29,1.46,1.58,1.48,1.41 /) ! Nh-Og
+        call get_energy(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, & 
+                        angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, & 
+                        k_bonds, k_angles, k_dihedrals, q2, energy)
 
-        eps = 0.0001_wp
+        write(*,*) energy
+
 
     end subroutine get_derivatives
+
+    subroutine get_energy(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, angle_partner, ideal_angles, &
+    dihedral_partner, ideal_dihedrals, k_bonds, k_angles, k_dihedrals, q2, energy)
+        implicit none
+        real(8), intent(in) :: geometry(:, :), ideal_bonds(:), ideal_angles(:), ideal_dihedrals(:)
+        integer, intent(in) ::  n_atoms, n_core_atoms, bonding_partner(:, :), angle_partner(:, :), dihedral_partner(:,:)
+        real(8), intent(in) :: k_bonds, k_angles, k_dihedrals, q2
+        real(8), intent(out) :: energy
+
+        real(8) :: E_bond, E_angle, E_dihedral, E_rep
+
+        call bond_attraction(geometry, bonding_partner, ideal_bonds, k_bonds, E_bond)
+
+        call angle_attraction(geometry, angle_partner, ideal_angles, k_angles, E_angle)
+        
+        call dihedral_attraction(geometry, dihedral_partner, ideal_dihedrals, k_dihedrals, E_dihedral)
+
+        call repulsion(geometry, n_atoms, n_core_atoms, q2, E_rep)
+
+        energy = E_bond + E_angle + E_dihedral + E_rep
+
+    end subroutine get_energy
+
+     subroutine repulsion(geometry, n_atoms, n_core_atoms, q2, E_rep)
+        implicit none
+        intrinsic             :: selected_real_kind
+        integer, parameter    :: wp = selected_real_kind(15)
+        real(8), intent(in) :: geometry(:, :), q2
+        integer, intent(in) :: n_atoms, n_core_atoms
+        real(8), intent(out) :: E_rep
+        integer :: a, b
+
+        real(8) :: d_real, eps
+
+        E_rep = 0.0_wp
+
+        eps = 0.001_wp
+
+        do a=1, n_core_atoms
+
+            do b=1, n_atoms
+
+            if (b > a) then
+
+                call get_distance(geometry, a, b, d_real)
+
+                E_rep = E_rep + q2/(d_real+eps)
+
+            endif
+            enddo
+
+        enddo
+
+    end subroutine repulsion
+
+    subroutine bond_attraction(geometry, bonding_partner, ideal_bonds, k_bonds, E_bond)
+        implicit none
+        intrinsic             :: selected_real_kind
+        integer, parameter    :: wp = selected_real_kind(15)
+        real(8), intent(in) :: geometry(:, :), ideal_bonds(:), k_bonds
+        integer, intent(in) :: bonding_partner(:,:)
+        real(8), intent(out) :: E_bond
+        integer :: i, a, b
+        real(8) :: d_ideal, d_real
+
+        E_bond = 0.0_wp
+
+        do i=1, size(ideal_bonds)
+
+            a = bonding_partner(i,1)
+
+            b = bonding_partner(i,2)
+
+            d_ideal = ideal_bonds(i)
+
+            call get_distance(geometry, a, b, d_real)
+
+            E_bond = E_bond + k_bonds*(d_ideal-d_real)**2
+
+        enddo
+
+    end subroutine bond_attraction
+
+    subroutine angle_attraction(geometry, angle_partner, ideal_angles, k_angles, E_angle)
+        implicit none
+        intrinsic             :: selected_real_kind
+        integer, parameter    :: wp = selected_real_kind(15)
+        real(8), intent(in) :: geometry(:, :), ideal_angles(:), k_angles
+        integer, intent(in) :: angle_partner(:,:)
+        real(8), intent(out) :: E_angle
+        integer :: i, a, b, c
+        real(8) :: theta_ideal, theta_real
+
+        E_angle = 0.0_wp
+
+        do i=1, size(ideal_angles)
+
+            a = angle_partner(i,1)
+
+            b = angle_partner(i,2)
+
+            c = angle_partner(i,3)
+
+            theta_ideal = ideal_angles(i)
+
+            call get_angle(geometry, a, b, c,  theta_real)
+
+            E_angle = E_angle + k_angles*(theta_ideal-theta_real)**2
+
+        enddo
+
+    end subroutine angle_attraction
+
+    subroutine dihedral_attraction(geometry, dihedral_partner, ideal_dihedrals, k_dihedrals, E_dihedral)
+        implicit none
+        intrinsic             :: selected_real_kind
+        integer, parameter    :: wp = selected_real_kind(15)
+        real(8), intent(in) :: geometry(:, :), ideal_dihedrals(:), k_dihedrals
+        integer, intent(in) :: dihedral_partner(:,:)
+        real(8), intent(out) :: E_dihedral
+        integer :: i, a, b, c, d
+        real(8) :: phi_ideal, phi_real
+
+        E_dihedral = 0.0_wp
+
+        do i=1, size(ideal_dihedrals)
+
+            a = dihedral_partner(i,1)
+
+            b = dihedral_partner(i,2)
+
+            c = dihedral_partner(i,3)
+
+            d = dihedral_partner(i,4)
+
+            phi_ideal = ideal_dihedrals(i)
+
+            call get_dihedral(geometry, a, b, c, d, phi_real)
+
+            E_dihedral = E_dihedral + k_dihedrals*(phi_ideal-phi_real)**2
+
+        enddo
+
+    end subroutine dihedral_attraction
+
+    subroutine get_distance(geometry, a, b, d)
+
+        real(8), intent(in) :: geometry(:, :)
+
+        integer, intent(in) :: a, b
+
+        real(8), intent(out) :: d
+
+        d = sqrt((geometry(a,1)-geometry(b,1))**2+(geometry(a,2)-geometry(b,2))**2+(geometry(a,3)-geometry(b,3))**2)
+
+    end subroutine get_distance
+
+    subroutine get_angle(geometry, a, b, c, theta)
+
+        intrinsic :: dot_product, atan
+
+        real(8), intent(in) :: geometry(:, :)
+
+        integer, intent(in) :: a, b, c
+
+        real(8), intent(out) :: theta
+        real(8),  parameter :: pi  = 4 * atan (1.0_8)
+        real(8) :: r_ab(3), r_cb(3), cos_theta, sin_theta, cross(3)
+
+        r_ab = (/ geometry(a,1)-geometry(b,1), geometry(a,2)-geometry(b,2), geometry(a,3)-geometry(b,3) /)
+
+        r_cb = (/ geometry(c,1)-geometry(b,1), geometry(c,2)-geometry(b,2), geometry(c,3)-geometry(b,3) /)
+
+        cos_theta = dot_product(r_ab, r_cb)
+
+        cross(1) = r_ab(2) * r_cb(3) - r_ab(3) * r_cb(2)
+        cross(2) = r_ab(3) * r_cb(1) - r_ab(1) * r_cb(3)
+        cross(3) = r_ab(1) * r_cb(2) - r_ab(2) * r_cb(1)
+        sin_theta = sqrt(cross(1)**2+cross(2)**2+cross(3)**2)
+
+        theta = 180.0*atan(sin_theta, cos_theta)/pi
+
+    end subroutine get_angle
+
+    subroutine get_dihedral(geometry, a, b, c, d, phi)
+
+        intrinsic :: dot_product, atan
+
+        real(8), intent(in) :: geometry(:, :)
+
+        integer, intent(in) :: a, b, c, d
+
+        real(8), intent(out) :: phi
+        real(8),  parameter :: pi  = 4 * atan (1.0_8)
+        real(8) :: r_ab(3), r_cb(3), r_dc(3), r_cb_norm(3), v(3), w(3), x, y, cross(3), dot_bacb, dot_dccb
+
+        r_ab = (/ geometry(a,1)-geometry(b,1), geometry(a,2)-geometry(b,2), geometry(a,3)-geometry(b,3) /)
+
+        r_cb = (/ geometry(c,1)-geometry(b,1), geometry(c,2)-geometry(b,2), geometry(c,3)-geometry(b,3) /)
+        
+        r_dc = (/ geometry(d,1)-geometry(c,1), geometry(d,2)-geometry(c,2), geometry(d,3)-geometry(c,3) /)
+
+        r_cb_norm = r_cb/sqrt(r_cb(1)**2+r_cb(2)**2+r_cb(3)**2)
+
+        dot_bacb = dot_product(r_ab, r_cb_norm)
+
+        dot_dccb = dot_product(r_dc, r_cb_norm)
+
+        v = (/ r_ab(1) - dot_bacb*r_cb_norm(1), r_ab(2) - dot_bacb*r_cb_norm(2), r_ab(3) - dot_bacb*r_cb_norm(3) /)
+
+        w = (/ r_dc(1) - dot_dccb*r_cb_norm(1), r_dc(2) - dot_dccb*r_cb_norm(2), r_dc(3) - dot_dccb*r_cb_norm(3) /)
+
+        x = dot_product(v, w)
+
+
+        cross(1) = r_cb_norm(2) * v(3) - r_cb_norm(3) * v(2)
+        cross(2) = r_cb_norm(3) * v(1) - r_cb_norm(1) * v(3)
+        cross(3) = r_cb_norm(1) * v(2) - r_cb_norm(2) * v(1)
+
+        y = dot_product(cross, w)
+
+        phi = 180.0*atan(y, x)/pi
+        
+    end subroutine get_dihedral
 
 end module derivatives
 
