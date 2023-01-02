@@ -50,7 +50,9 @@ class MolBar(Molecule):
 
             duration = round(end-start, 4)
 
-        if (self.timing) & (self.debug == False):
+        #if (self.timing) & (self.debug == False):
+
+        if (self.timing):
 
             print("Timing [s]: " + str(duration), file=sys.stderr)
 
