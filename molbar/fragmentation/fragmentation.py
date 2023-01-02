@@ -66,6 +66,8 @@ class Fragmentation:
 
             self.fragment_indices.append(ring)
 
+            self.add_ring_constraint(ring)
+
     def add_double_bonds(self):
 
         for double_bond in self.double_bonds:
@@ -111,22 +113,77 @@ class Fragmentation:
 
         self.add_single_atoms()
 
-        
+    def add_ring_constraint(self, ring):
+
+        for i in range(len(ring)):
+
+        #for i in range(1):
+
+            ring_atom = ring[i]
+
+            constrained_dihedral = [ring[i-3],ring[i-2],ring[i-1],ring_atom, 0.0]
+
+            if ring_atom in self.constrained_dihedrals.keys():
+
+                existing_dihedrals = self.constrained_dihedrals[ring_atom]
+
+                existing_dihedrals.append(constrained_dihedral)
+
+                self.constrained_dihedrals[ring_atom] = existing_dihedrals
+
+            else:
+
+                self.constrained_dihedrals[ring_atom] = [constrained_dihedral]
+
+
     def check_double_bond(self, bond):
 
         i = bond[0]
 
         j = bond[1]
 
+        if self.check_double_bond_geometry(i, j) == False:
+
+            return False
+
+        constrained_dihedral ,deviation = self.get_ideal_double_bond_dihedral(i,j)
+
+        if deviation < 45.0:
+
+            if i in self.constrained_dihedrals.keys():
+
+                existing_dihedrals = self.constrained_dihedrals[i]
+
+                existing_dihedrals.append(constrained_dihedral)
+
+                self.constrained_dihedrals[i] = existing_dihedrals
+
+            else:
+
+                self.constrained_dihedrals[i] = [constrained_dihedral]
+
+            return True
+
+        else:
+
+            return False
+
+
+    def check_double_bond_geometry(self, i, j):
+
         ith_geometry_class = self.geometry_classes[i] in [
-            "bent", "trigonal_planar"]
+                "bent", "trigonal_planar"]
 
         jth_geometry_class = self.geometry_classes[j] in [
-            "bent", "trigonal_planar"]
+                "bent", "trigonal_planar"]
 
         if (ith_geometry_class == False) | (jth_geometry_class == False):
 
             return False
+
+        return True
+
+    def calculate_dihedral_in_double_bond(self, i, j):
 
         ith_adjacent_atom = [
             adjacent_atom for adjacent_atom in self.graph[i] if adjacent_atom != j][0]
@@ -137,27 +194,19 @@ class Fragmentation:
         dihedral = Vector(
             self.geometry[[ith_adjacent_atom, i, j, jth_adjacent_atom]]).calculate_dihedral()
 
+        return dihedral, ith_adjacent_atom, jth_adjacent_atom
+
+    def get_ideal_double_bond_dihedral(self, i, j):
+
+        dihedral, ith_adjacent_atom, jth_adjacent_atom = self.calculate_dihedral_in_double_bond( i, j)
+
         deviations = {-180.0: np.abs(-180.0-dihedral), 0.0: np.abs(
                 0.0-dihedral), 180.0: np.abs(180.0-dihedral)}
             
         ideal_dihedral = min(deviations, key=deviations.get)
-        
-        if np.abs(ideal_dihedral-dihedral) < 45.0:
 
-            if i in self.constrained_dihedrals.keys():
+        abs_deviation = np.abs(ideal_dihedral-dihedral)
 
-                existing_dihedrals = self.constrained_dihedrals[i]
+        constrained_dihedral = [ith_adjacent_atom,i,j,jth_adjacent_atom, ideal_dihedral]
 
-                existing_dihedrals.append([ith_adjacent_atom,i,j,jth_adjacent_atom, ideal_dihedral])
-
-                self.constrained_dihedrals[i] = existing_dihedrals
-
-            else:
-
-                self.constrained_dihedrals[i] = [[ith_adjacent_atom,i,j,jth_adjacent_atom, ideal_dihedral]]
-
-            return True
-
-        else:
-
-            return False
+        return constrained_dihedral, abs_deviation
