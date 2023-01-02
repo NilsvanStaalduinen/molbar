@@ -9,11 +9,15 @@ class NumDerivatives:
 
         self.dimensions = 3*self.n_atoms
 
-        self.energy = self.get_energy(True)
-
         self.gradient = self.get_gradient()
 
-        self.hessian = self.get_hessian()
+        print(self.gradient)
+
+        sys.exit()
+
+        self.energy = self.get_energy(True)
+
+        #self.hessian = self.get_hessian()
 
         
     def get_gradient(self):
@@ -131,11 +135,9 @@ class NumDerivatives:
 
         self.E_dihedral = self.dihedral_attraction()
 
-        self.E_rep = self.repulsion()
+        self.E_rep = self.repulsion() 
 
         E_sum =  self.E_bond + self.E_angle + self.E_dihedral + self.E_rep
-
-        sys.exit()
 
         return E_sum
 

@@ -16,16 +16,71 @@ contains
         real(8), intent(in) :: k_bonds, k_angles, k_dihedrals, q2
         real(8), intent(out) :: gradient(n_atoms*3), hessian(((n_atoms*3+1)*n_atoms*3)/2)
         real(8) ::  energy
-        integer :: i
+        integer :: i,j
 
         call get_energy(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, & 
                         angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, & 
                         k_bonds, k_angles, k_dihedrals, q2, energy)
 
-        write(*,*) energy
+        call get_gradient(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, & 
+                        angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, & 
+                        k_bonds, k_angles, k_dihedrals, q2, gradient)
 
 
     end subroutine get_derivatives
+
+    subroutine get_gradient(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, angle_partner, ideal_angles, &
+    dihedral_partner, ideal_dihedrals, k_bonds, k_angles, k_dihedrals, q2, gradient)
+
+        implicit none
+        intrinsic             :: selected_real_kind
+        integer, parameter    :: wp = selected_real_kind(15)
+        real(8), intent(in) :: geometry(:, :), ideal_bonds(:), ideal_angles(:), ideal_dihedrals(:)
+        integer, intent(in) ::  n_atoms, n_core_atoms, bonding_partner(:, :), angle_partner(:, :), dihedral_partner(:,:)
+        real(8), intent(in) :: k_bonds, k_angles, k_dihedrals, q2
+        real(8), intent(out) :: gradient(:)
+        real(8):: geometry_mod(n_atoms,3)
+        integer :: a, x, i
+        real(8) :: h, e_plus_h, e_minus_h, dx
+
+        h=0.001_wp
+
+        geometry_mod = geometry
+
+        i = 1
+
+        do a=1, n_atoms
+
+            do x=1, 3
+
+                geometry_mod(a,x) = geometry_mod(a,x) + h
+
+                call get_energy(n_atoms, n_core_atoms, geometry_mod, bonding_partner, ideal_bonds, & 
+                        angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, & 
+                        k_bonds, k_angles, k_dihedrals, q2, e_plus_h)
+
+                geometry_mod(a,x) = geometry_mod(a,x) - 2*h
+
+                call get_energy(n_atoms, n_core_atoms, geometry_mod, bonding_partner, ideal_bonds, & 
+                        angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, & 
+                        k_bonds, k_angles, k_dihedrals, q2, e_minus_h)
+
+                geometry_mod(a,x) = geometry_mod(a,x) + h
+
+                write(*,*) e_plus_h, e_minus_h
+
+                dx = (e_plus_h-e_minus_h)/(2*h)
+
+                gradient(i) = dx
+
+                i = i+1
+
+            enddo
+
+        enddo
+
+
+    end subroutine get_gradient
 
     subroutine get_energy(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, angle_partner, ideal_angles, &
     dihedral_partner, ideal_dihedrals, k_bonds, k_angles, k_dihedrals, q2, energy)
@@ -34,6 +89,7 @@ contains
         integer, intent(in) ::  n_atoms, n_core_atoms, bonding_partner(:, :), angle_partner(:, :), dihedral_partner(:,:)
         real(8), intent(in) :: k_bonds, k_angles, k_dihedrals, q2
         real(8), intent(out) :: energy
+        integer :: a, x
 
         real(8) :: E_bond, E_angle, E_dihedral, E_rep
 
