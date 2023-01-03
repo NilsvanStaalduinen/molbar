@@ -1,8 +1,10 @@
 import os
 import numpy as np
+import sys
 from molbar.idealization.fortran_derivatives_wrapper import FNum_Derivatives
+from molbar.idealization.numerical_derivatives import NumDerivatives
 
-class Idealization:
+class Idealization(NumDerivatives):
 
     def __init__(self) -> None:
 
@@ -47,7 +49,7 @@ class Idealization:
 
             print(_, self.energy)
 
-            if np.abs(self.energy - self.energy_before) < 1e-5:
+            if np.abs(self.energy - self.energy_before) < 1e-3:
 
                 break
 
@@ -68,7 +70,7 @@ class Idealization:
 
         self.energy = Derivatives.energy
 
-        #NumDerivatives.__init__(self)
+        NumDerivatives.__init__(self)
 
     def update(self) -> np.ndarray:
         """
@@ -85,7 +87,7 @@ class Idealization:
 
         lamda = np.diagonal(self.hessian).mean()
 
-        dI = 0.1*np.diag(3*self.n_atoms*[lamda])
+        dI = 5*np.diag(3*self.n_atoms*[lamda])
 
         try:
         

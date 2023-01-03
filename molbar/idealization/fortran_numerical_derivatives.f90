@@ -23,7 +23,7 @@ contains
 
         call get_gradient(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, & 
                         angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, & 
-                        k_bonds, k_angles, k_dihedrals, q2, gradient)
+                       k_bonds, k_angles, k_dihedrals, q2, gradient)
 
         call get_hessian(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, &
                             angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, &
@@ -268,9 +268,9 @@ contains
         
         call dihedral_attraction(geometry, dihedral_partner, ideal_dihedrals, k_dihedrals, E_dihedral)
 
-        call repulsion(geometry, n_atoms, n_core_atoms, q2, E_rep)
+        !call repulsion(geometry, n_atoms, n_core_atoms, q2, E_rep)
 
-        energy = E_bond + E_angle + E_dihedral + E_rep
+        energy = E_bond + E_angle + E_dihedral
 
     end subroutine get_energy
 
