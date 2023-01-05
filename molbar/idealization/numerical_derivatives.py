@@ -9,13 +9,15 @@ class NumDerivatives:
 
         self.dimensions = 3*self.n_atoms
 
-        self.gradient = self.get_gradient()
-
-        self.hessian = self.get_hessian()
+        #self.gradient = self.get_gradient()
 
         self.energy = self.get_energy(True)
 
+        #self.hessian = self.get_hessian()
 
+
+
+        
     def get_gradient(self):
 
         gradient = []
@@ -133,13 +135,9 @@ class NumDerivatives:
 
         self.E_rep = self.repulsion()
 
-        #E_sum =  self.E_bond + self.E_angle + self.E_dihedral + self.E_rep
+        print(self.E_bond, self.E_angle, self.E_dihedral) 
 
-        E_sum =  self.E_bond + self.E_angle + self.E_rep
-
-        if debug == True:
-
-            print(round(E_sum,5), round(self.E_bond,5), round(self.E_angle,5), round(self.E_dihedral,5), round(self.E_rep,5))
+        E_sum =  self.E_bond + self.E_angle + self.E_dihedral
 
         return E_sum
 
@@ -249,6 +247,7 @@ class NumDerivatives:
         # v and w may not be normalized but that's fine since tan is y/x
         x = np.dot(v, w)
         y = np.dot(np.cross(b1, v), w)
+
         return np.degrees(np.arctan2(y, x))
 
 

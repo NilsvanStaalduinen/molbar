@@ -2,7 +2,7 @@ import os
 from setuptools import setup, find_packages
 from numpy.distutils.core import setup, Extension
 
-#derivatives = Extension(name = 'molbar.force_field.fortran_derivatives', sources = ['molbar/force_field/fortran_derivatives.f90'])
+derivatives = Extension(name = 'molbar.idealization.fortran_numerical_derivatives', sources = ['molbar/idealization/fortran_numerical_derivatives.f90'])
 
 # I want my readme to be part of the setup, so let's read it.
 with open("README.md", "r") as fh:
@@ -28,7 +28,7 @@ setup(
 
       # I'm in alpha development still, so a compliant version number is a1.
       # read this as MAJOR VERSION 0, MINOR VERSION 1, MAINTENANCE VERSION 0
-      version='0.0.1',
+      version='0.1.0',
 
       # here is a simple description of the library, this will appear when someone searches for the library on https://pypi.org/search
       description='Molecular Barcode (MolBar): Hückel-inspired spectral representation of chiral and achiral as well as inorganic and organic molecules.',
@@ -55,7 +55,7 @@ setup(
       # here are the packages I want "build."
       packages=find_packages(include = ['molbar']),
 
-      #ext_modules = [derivatives],
+      ext_modules = [derivatives],
 
       # I also have some package data, like photos and JSON files, so I want to include those too.
       include_package_data=True,

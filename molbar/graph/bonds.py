@@ -332,7 +332,7 @@ class Bonds:
 
             charge = 0
 
-        elif (self._atomic_valences[atom]) != 0:
+        elif (self._atomic_valences[atom][0] != 0):
 
             charge = self._atomic_valence_electrons[atom] - 8 + bo_valence
 
@@ -398,11 +398,13 @@ class Bonds:
         first_condition = (
             bo_matrix-self.cn_matrix).sum() == sum(degree_unsaturation)
 
-        total_charge, _ = self.get_total_charge(bo_matrix)
+        #total_charge, _ = self.get_total_charge(bo_matrix)
 
-        second_condition = (total_charge == 0)
+        #second_condition = (total_charge == 0)
 
-        if first_condition and second_condition:
+        #if first_condition and second_condition:
+
+        if first_condition:
 
             return True
 
