@@ -43,7 +43,7 @@ class Constraints:
                     smallest_deviation = np.argmin([np.abs(ideal_angle-real_angle) for ideal_angle in ideal_angles])
 
                     ideal_value = ideal_angles[smallest_deviation]
-
+                    
                     atomic_constraints.append([second_adjacent_atom, atom, first_adjacent_atom, ideal_value])
 
         self.constrained_angles[atom] = atomic_constraints 
