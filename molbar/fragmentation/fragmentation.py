@@ -154,27 +154,23 @@ class Fragmentation:
 
         else:
 
-            constrained_dihedral, deviation = self.get_ideal_double_bond_dihedral(i,j)
+            dihedral_constraints = self.get_double_bond_dihedral_constraints(i,j)
 
-            if deviation < 45.0:
+            if len(dihedral_constraints) > 0:
 
                 if i in self.constrained_dihedrals.keys():
 
-                    existing_dihedrals = self.constrained_dihedrals[i]
-
-                    existing_dihedrals.append(constrained_dihedral)
-
-                    self.constrained_dihedrals[i] = existing_dihedrals
+                    self.constrained_dihedrals[i] += dihedral_constraints
 
                 else:
 
-                    self.constrained_dihedrals[i] = [constrained_dihedral]
+                    self.constrained_dihedrals[i] = dihedral_constraints
 
                 return True
 
             else:
 
-                return False
+                return False 
 
 
     def check_double_bond_geometry(self, i, j):
@@ -197,30 +193,32 @@ class Fragmentation:
 
             return 1
 
-    def calculate_dihedral_in_double_bond(self, i, j):
+    def get_double_bond_dihedral_constraints(self, i, j):
 
-        ith_adjacent_atom = [
-            adjacent_atom for adjacent_atom in self.graph[i] if adjacent_atom != j][0]
+        ith_adjacent_atoms = [
+            adjacent_atom for adjacent_atom in self.graph[i] if adjacent_atom != j]
 
-        jth_adjacent_atom = [
-            adjacent_atom for adjacent_atom in self.graph[j] if adjacent_atom != i][0]
+        jth_adjacent_atoms = [
+            adjacent_atom for adjacent_atom in self.graph[j] if adjacent_atom != i]
 
-        dihedral = Vector(
-            self.geometry[[ith_adjacent_atom, i, j, jth_adjacent_atom]]).calculate_dihedral()
+        dihedrals = []
 
-        return dihedral, ith_adjacent_atom, jth_adjacent_atom
+        for ith_adjacent_atom in ith_adjacent_atoms:
 
-    def get_ideal_double_bond_dihedral(self, i, j):
+            for jth_adjacent_atom in jth_adjacent_atoms:
 
-        dihedral, ith_adjacent_atom, jth_adjacent_atom = self.calculate_dihedral_in_double_bond(i, j)
+                real_dihedral = Vector(self.geometry[[ith_adjacent_atom, i, j, jth_adjacent_atom]]).calculate_dihedral()
 
-        deviations = {-180.0: np.abs(-180.0-dihedral), 0.0: np.abs(
-                0.0-dihedral), 180.0: np.abs(180.0-dihedral)}
-            
-        ideal_dihedral = min(deviations, key=deviations.get)
+                deviations = {-180.0: np.abs(-180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral)}
 
-        abs_deviation = np.abs(ideal_dihedral-dihedral)
+                ideal_dihedral = min(deviations, key=deviations.get)
 
-        constrained_dihedral = [ith_adjacent_atom,i,j,jth_adjacent_atom, ideal_dihedral]
+                abs_deviation = np.abs(ideal_dihedral-real_dihedral)
 
-        return constrained_dihedral, abs_deviation
+                if abs_deviation > 45.0:
+
+                        return []
+
+                dihedrals.append([ith_adjacent_atom, i, j, jth_adjacent_atom, ideal_dihedral])
+
+        return dihedrals
