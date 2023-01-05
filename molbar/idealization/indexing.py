@@ -1,6 +1,6 @@
 import numpy as np
 from molbar.idealization.idealization import Idealization
-
+from molbar.helper.cartesian_distance_matrix import CartesianDistanceMatrix
 
 class Indexing(Idealization):
 
@@ -46,13 +46,15 @@ class Indexing(Idealization):
 
     def get_enantiomeric_index(self):
 
+        inv_cart_distance_matrix =CartesianDistanceMatrix(self.n_atoms, self.idealized_geometry).inv_cart_distance_matrix
+
         B = np.zeros((self.n_atoms, self.n_atoms))
 
         B[:, :] = self.priorities
 
         B = 0.5*(B + B.transpose())
 
-        B = np.multiply(B, self.distance_matrix)
+        B = np.multiply(B, inv_cart_distance_matrix)
 
         R = np.zeros((self.n_atoms, self.n_atoms, 3))
 
@@ -87,7 +89,7 @@ class Indexing(Idealization):
 
         ae = np.einsum("ijl, jkm -> ik", K, PPP)
 
-        index = np.trace(ae)/(self.n_atoms**2*np.linalg.norm(PPP))
+        index = np.trace(ae)/self.n_atoms
 
         if index > 10:
 
@@ -133,3 +135,10 @@ class Indexing(Idealization):
         eigenvalues = np.linalg.eigvalsh(tensor)
 
         return int(np.round(np.std(eigenvalues)))
+
+
+
+
+
+
+    
