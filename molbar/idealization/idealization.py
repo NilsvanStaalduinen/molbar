@@ -1,10 +1,8 @@
 import os
 import numpy as np
-import sys
 from molbar.idealization.fortran_derivatives_wrapper import FNum_Derivatives
-from molbar.idealization.numerical_derivatives import NumDerivatives
 
-class Idealization(NumDerivatives):
+class Idealization:
 
     def __init__(self) -> None:
 
@@ -53,8 +51,6 @@ class Idealization(NumDerivatives):
 
             self.update()
 
-            print(_, self.energy)
-
             if np.abs(self.energy - self.energy_before) < 1e-10:
 
                 break
@@ -71,10 +67,6 @@ class Idealization(NumDerivatives):
         self.energy, self.gradient, self.hessian = FNum_Derivatives(self.n_atoms, self.n_core_atoms, self.current_geometry, self.bonds, self.angles, self.dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2).get_derivatives()
 
     def update(self) -> np.ndarray:
-
-        lamda = np.diagonal(self.hessian).mean()
-
-        #dI = 0.001*np.diag(3*self.n_atoms*[lamda])
 
         try:
         
@@ -171,15 +163,13 @@ class Idealization(NumDerivatives):
 
         self.e = FNum_Derivatives(self.n_atoms, self.n_core_atoms, self.x.reshape(-1, 3), self.bonds, self.angles, self.dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2).get_energy()
 
-    
-
     def get_slope(self):
 
         sum_p = np.sqrt(np.sum(self.p**2))/len(self.p)
 
         if sum_p > self.max_step:
 
-            p *= self.max_step/sum_p
+            self.p *= self.max_step/sum_p
 
         self.slope = np.sum(self.gradient*self.p)
 
@@ -197,12 +187,6 @@ class Idealization(NumDerivatives):
                 test = temp
 
         self.lamda_min = self.tolx / test
-
-        
-
-
-
-
 
     def print_geometry(self):
 
