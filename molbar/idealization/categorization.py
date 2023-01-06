@@ -19,6 +19,12 @@ class Categorization:
 
         self.diastereomeric_indices = []
 
+        self.fragment_bonds = []
+
+        self.fragment_angles = []
+        
+        self.fragment_dihedrals = []
+
         self.categorize_fragments()
 
     def categorize_fragments(self):
@@ -73,6 +79,12 @@ class Categorization:
         constrained_dihedrals = [constrained_dihedral for core_atom in core_atoms for constrained_dihedral in self.index_dihedrals(core_atom, conversion) if constrained_dihedral != []]
 
         constrained_bonds = self.define_bonds(all_atoms_indices, atoms)
+
+        self.fragment_bonds.append(constrained_bonds)
+
+        self.fragment_angles.append(constrained_angles)
+
+        self.fragment_dihedrals.append(constrained_dihedrals)
 
         return constrained_bonds, constrained_angles, constrained_dihedrals
 

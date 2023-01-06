@@ -2,9 +2,10 @@ import sys
 import time
 import pkg_resources
 from molbar.molecule import Molecule
+from molbar.helper.debug import Debug
 
 
-class MolBar(Molecule):
+class MolBar(Molecule, Debug):
 
     def __init__(self, file="coord.xyz", debug=False, omb=False, timing=False) -> None:
 
@@ -17,8 +18,6 @@ class MolBar(Molecule):
         self.timing = timing
 
         self.calc_molbar()
-
-        self.concat_barcode()
 
         if self.omb:
 
@@ -44,17 +43,23 @@ class MolBar(Molecule):
 
         Molecule.__init__(self)
 
+        self.concat_barcode()
+
         if self.timing | self.debug:
 
             end = time.time()
 
-            duration = round(end-start, 4)
-
-        #if (self.timing) & (self.debug == False):
+            self.duration = round(end-start, 4)
 
         if (self.timing):
 
-            print("Timing [s]: " + str(duration), file=sys.stderr)
+            print("Timing [s]: " + str(self.duration), file=sys.stderr)
+
+        if self.debug:
+
+            Debug.__init__(self)
+
+
 
     def concat_barcode(self):
 

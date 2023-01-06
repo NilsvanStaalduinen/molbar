@@ -24,7 +24,7 @@ class Idealization:
 
         self.energy = np.inf
 
-        self.opt_path = self.file.replace(".xyz", f"_{self.fragment_id}.log")
+        self.opt_path = self.file.replace(".xyz", f"_{self.fragment_id+1}.log")
 
         if os.path.isfile(self.opt_path):
 
