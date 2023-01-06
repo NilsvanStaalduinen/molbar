@@ -134,7 +134,7 @@ class Indexing(Idealization):
 
         eigenvalues = np.linalg.eigvalsh(tensor)
 
-        return int(np.round(np.std(eigenvalues)))
+        return int(np.round(np.std(eigenvalues)))/self.n_atoms
 
 
 
