@@ -51,7 +51,7 @@ class Idealization:
 
             self.update()
 
-            if np.abs(self.energy - self.energy_before) < 1e-10:
+            if np.abs(self.energy - self.energy_before) < 1e-5:
 
                 break
 
