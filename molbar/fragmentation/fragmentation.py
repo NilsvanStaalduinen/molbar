@@ -1,8 +1,9 @@
 import numpy as np
 import networkx as nx
 from molbar.helper.vector import Vector
+from molbar.fragmentation.special_cases.allene import AlleneFragment
 
-class Fragmentation:
+class Fragmentation(AlleneFragment):
 
     def __init__(self) -> None:
 
@@ -11,6 +12,8 @@ class Fragmentation:
         self.fragmentate()
 
         self.merge_fragments()
+
+        self.add_special_cases_constraints()
 
     def merge_fragments(self):
 
@@ -27,6 +30,11 @@ class Fragmentation:
             merged_fragment_indices.append(merged_core_atoms)
 
         self.fragment_indices = merged_fragment_indices
+
+    def add_special_cases_constraints(self):
+
+        AlleneFragment.__init__(self)
+
 
     def prepare_fragment_graph(self) -> nx.Graph:
 
@@ -116,8 +124,6 @@ class Fragmentation:
     def add_ring_constraint(self, ring):
 
         for i in range(len(ring)):
-
-        #for i in range(1):
 
             ring_atom = ring[i]
 
@@ -222,3 +228,23 @@ class Fragmentation:
                 dihedrals.append([ith_adjacent_atom, i, j, jth_adjacent_atom, ideal_dihedral])
 
         return dihedrals
+
+
+    
+
+
+
+
+
+
+
+                            
+
+
+
+                        
+
+
+            
+
+    
