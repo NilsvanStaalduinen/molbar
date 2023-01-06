@@ -1,20 +1,24 @@
 import os
 import numpy as np
+import sys
 from molbar.idealization.fortran_derivatives_wrapper import FNum_Derivatives
+from molbar.idealization.numerical_derivatives import NumDerivatives
 
-class Idealization:
+class Idealization(NumDerivatives):
 
     def __init__(self) -> None:
 
         self.current_geometry = self.geometry.copy()
 
-        self.k_bond = 1e6
+        self.k_bond = 1.0
 
         self.k_angle = 1.0
 
         self.k_dihedral = 1.0
 
-        self.q2 = 1
+        self.q2 = 1.0
+
+        self.refine_force_constants()
 
         self.max_step = 5.0
 
@@ -32,6 +36,35 @@ class Idealization:
 
         self.opt()
 
+        self.idealized_geometry = self.current_geometry
+
+        self.print_geometry()
+
+
+    def refine_force_constants(self):
+
+        Derivatives = FNum_Derivatives(self.n_atoms, self.n_core_atoms, self.current_geometry, self.bonds, self.angles, self.dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2)
+
+        E_bond = Derivatives.get_bond_attraction()
+
+        E_angle = Derivatives.get_angle_attraction()
+
+        E_dihedral = Derivatives.get_dihedral_attraction()
+
+        if E_bond != 0.0:
+
+            self.k_bond /= E_bond
+
+        if E_angle != 0.0:  
+
+            self.k_angle /= E_angle
+
+        if E_dihedral != 0.0:
+
+            self.k_dihedral /= E_dihedral
+
+        self.q2 = 1.0
+
     def opt(self) -> None:
         """
         Trigger optimzation for core atoms.
@@ -39,7 +72,7 @@ class Idealization:
 
         self.get_derivatives()
 
-        self.print_geometry()        
+        self.print_geometry()  
 
         self.update()
 
@@ -55,11 +88,7 @@ class Idealization:
 
                 break
 
-        self.idealized_geometry = self.current_geometry
-
-        self.print_geometry()
-
- 
+        
     def get_derivatives(self):
 
         self.energy_before = self.energy
@@ -90,7 +119,7 @@ class Idealization:
 
         if self.slope > 0.0:
 
-            return
+            return 
 
         self.lamda = 1.0
 
