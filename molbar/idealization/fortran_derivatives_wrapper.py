@@ -59,24 +59,5 @@ class FNum_Derivatives:
 
         return self.energy
 
-    def get_bond_attraction(self):
-
-        self.bond_attraction = fder.derivatives.bond_attraction(self.fgeometry, self.bonding_partner, self.ideal_bonds, self.k_bond)
-
-        return self.bond_attraction
-
-    def get_angle_attraction(self):
-
-        self.angle_attraction = fder.derivatives.angle_attraction(self.fgeometry, self.angle_partner, self.ideal_angles, self.k_angle)
-
-        return self.angle_attraction
-
-    def get_dihedral_attraction(self):
-
-        self.dihedral_attraction = fder.derivatives.dihedral_attraction(self.fgeometry, self.dihedral_partner, self.ideal_dihedrals, self.k_dihedral)
-
-        return self.dihedral_attraction  
-
-
 
        
