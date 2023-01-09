@@ -139,9 +139,7 @@ class Indexing(Idealization):
         tensor = np.array([[I_xx, I_xy, I_xz],
                           [I_xy, I_yy, I_yz],
                           [I_xz, I_yz, I_zz]])
-
-        print(self.fragment_id, self.energy)
-
+                          
         eigenvalues = np.linalg.eigvalsh(tensor)
 
         return int(np.round(np.std(eigenvalues)))
