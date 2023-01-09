@@ -42,11 +42,19 @@ class Indexing(Idealization):
 
         self.diastereomeric_index = self.get_diastereomeric_index()
 
-        self.enantiomeric_index = self.get_enantiomeric_index()
+        all_angles = all([angle == 109.47 for angle in self.angles])
+
+        if (self.n_atoms ==4) & (self.n_core_atoms == 1) & (self.atoms[0] == "N") & (all_angles == True):
+
+            self.enantiomeric_index == 0
+
+        else:
+
+            self.enantiomeric_index = self.get_enantiomeric_index()
 
     def get_enantiomeric_index(self):
 
-        inv_cart_distance_matrix =CartesianDistanceMatrix(self.n_atoms, self.idealized_geometry).inv_cart_distance_matrix
+        inv_cart_distance_matrix = CartesianDistanceMatrix(self.n_atoms, self.idealized_geometry).inv_cart_distance_matrix
 
         B = np.zeros((self.n_atoms, self.n_atoms))
 
@@ -131,10 +139,10 @@ class Indexing(Idealization):
         tensor = np.array([[I_xx, I_xy, I_xz],
                           [I_xy, I_yy, I_yz],
                           [I_xz, I_yz, I_zz]])
-
+                          
         eigenvalues = np.linalg.eigvalsh(tensor)
 
-        return int(np.round(np.std(eigenvalues)))/self.n_atoms
+        return int(np.round(np.std(eigenvalues)))
 
 
 

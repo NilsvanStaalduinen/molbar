@@ -90,7 +90,7 @@ class Idealization:
 
         if self.slope > 0.0:
 
-            return
+            return 
 
         self.lamda = 1.0
 
