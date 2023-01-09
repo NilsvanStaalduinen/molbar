@@ -1,0 +1,103 @@
+import numpy as np
+from molbar.helper.vector import Vector
+
+class DoubleBondFragment:
+
+    def __init__(self, double_bond) -> None:
+
+        self.double_bond = double_bond
+
+        condition = self.check_double_bond()
+
+        if condition:
+
+            self.fragment_indices.append(double_bond)
+
+        
+
+    def check_double_bond(self):
+
+        i = self.double_bond[0]
+
+        j = self.double_bond[1]
+
+        vsepr_condition = self.check_double_bond_geometry(i, j)
+
+        if vsepr_condition == 0:
+
+            return False
+
+        elif vsepr_condition == 2:
+
+            return True
+
+        else:
+
+            dihedral_constraints = self.get_double_bond_dihedral_constraints(i,j)
+
+            if len(dihedral_constraints) > 0:
+
+                if i in self.constrained_dihedrals.keys():
+
+                    self.constrained_dihedrals[i] += dihedral_constraints
+
+                else:
+
+                    self.constrained_dihedrals[i] = dihedral_constraints
+
+                return True
+
+            else:
+
+                return False 
+
+
+    def check_double_bond_geometry(self, i, j):
+
+        ith_geometry_class = self.geometry_classes[i] in [
+                "bent", "trigonal_planar", "linear_cn2"]
+
+        jth_geometry_class = self.geometry_classes[j] in [
+                "bent", "trigonal_planar", "linear_cn2"]
+
+        if (ith_geometry_class == False) | (jth_geometry_class == False):
+
+            return 0
+
+        elif (self.geometry_classes[i] == "linear_cn2") | (self.geometry_classes[j] == "linear_cn2"):
+
+            return 2
+
+        else:
+
+            return 1
+
+    def get_double_bond_dihedral_constraints(self, i, j):
+
+        ith_adjacent_atoms = [
+            adjacent_atom for adjacent_atom in self.graph[i] if adjacent_atom != j]
+
+        jth_adjacent_atoms = [
+            adjacent_atom for adjacent_atom in self.graph[j] if adjacent_atom != i]
+
+        dihedrals = []
+
+        for ith_adjacent_atom in ith_adjacent_atoms:
+
+            for jth_adjacent_atom in jth_adjacent_atoms:
+
+                real_dihedral = Vector(self.geometry[[ith_adjacent_atom, i, j, jth_adjacent_atom]]).calculate_dihedral()
+
+                deviations = {-180.0: np.abs(-180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral)}
+
+                ideal_dihedral = min(deviations, key=deviations.get)
+
+                abs_deviation = np.abs(ideal_dihedral-real_dihedral)
+
+                if abs_deviation > 45.0:
+
+                        return []
+
+                dihedrals.append([ith_adjacent_atom, i, j, jth_adjacent_atom, ideal_dihedral])
+
+        return dihedrals
