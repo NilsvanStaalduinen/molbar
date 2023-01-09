@@ -9,6 +9,7 @@ class DoubleBondFragment:
 
         condition = self.check_double_bond()
 
+
         if condition:
 
             self.fragment_indices.append(double_bond)
@@ -21,35 +22,50 @@ class DoubleBondFragment:
 
         j = self.double_bond[1]
 
-        vsepr_condition = self.check_double_bond_geometry(i, j)
+        if self.check_if_bond_in_ring(i,j) == False:
 
-        if vsepr_condition == 0:
+            vsepr_condition = self.check_double_bond_geometry(i, j)
 
-            return False
+            if vsepr_condition == 0:
 
-        elif vsepr_condition == 2:
+                return False
 
-            return True
-
-        else:
-
-            dihedral_constraints = self.get_double_bond_dihedral_constraints(i,j)
-
-            if len(dihedral_constraints) > 0:
-
-                if i in self.constrained_dihedrals.keys():
-
-                    self.constrained_dihedrals[i] += dihedral_constraints
-
-                else:
-
-                    self.constrained_dihedrals[i] = dihedral_constraints
+            elif vsepr_condition == 2:
 
                 return True
 
             else:
 
-                return False 
+                dihedral_constraints = self.get_double_bond_dihedral_constraints(i,j)
+
+                if len(dihedral_constraints) > 0:
+
+                    if i in self.constrained_dihedrals.keys():
+
+                        self.constrained_dihedrals[i] += dihedral_constraints
+
+                    else:
+
+                        self.constrained_dihedrals[i] = dihedral_constraints
+
+                    return True
+
+                else:
+
+                    return False 
+
+        return False
+
+
+    def check_if_bond_in_ring(self, i, j):
+
+        for ring in self.rings:
+
+            if (i in ring) & (j in ring):
+
+                return True
+
+        return False
 
 
     def check_double_bond_geometry(self, i, j):
