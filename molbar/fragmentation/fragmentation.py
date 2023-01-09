@@ -62,7 +62,7 @@ class Fragmentation(FragmentGraph, DoubleBondFragment, RingFragment, AlleneFragm
 
         for atom in single_fragment_atoms:
 
-            if len(self.graph[atom]) >= 4 | ((self.nuclei_charges[atom] >= 14) & (self.geometry_classes[atom] == "trigonal_pyramidal")):
+            if len(self.graph[atom]) >= 2 | ((self.nuclei_charges[atom] >= 14) & (self.geometry_classes[atom] == "trigonal_pyramidal")):
 
                 self.fragment_indices.append([atom])
 
