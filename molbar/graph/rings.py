@@ -160,3 +160,80 @@ class Rings:
                 final_ring_basis.remove(ring)
 
         return final_ring_basis
+
+    def check_atom_in_ring(self, atom):
+
+        for ring in self.rings:
+
+            if atom in ring:
+
+                return True
+        
+        return False
+
+    def number_of_atoms_in_ring(self, atom_list, ring):
+
+        number = np.sum([atom in ring for atom in atom_list])
+
+        return number
+
+
+    def get_atoms_rings(self, atom):
+
+        rings = []
+
+        for ring in self.rings:
+
+            if atom in ring:
+
+                rings.append(ring)
+        
+        return rings
+
+
+    def check_if_atoms_in_same_ring(self, atoms, rings):
+
+        common_rings = []
+
+        for ring in rings:
+
+            if all([atom in ring for atom in atoms]):
+
+                common_rings.append(ring)
+
+        return min(common_rings, key=len)
+
+
+    def check_adjacent_atoms_rings(self, adjacent_atoms, atom_rings):
+
+        adjacent_ring_atoms = []
+
+        adjacent_atoms_same_ring = False
+
+        for ring in atom_rings:
+
+            ring_atoms = [atom for atom in adjacent_atoms if atom in ring]
+            
+            adjacent_ring_atoms += ring_atoms
+
+            if len(ring_atoms) == len(adjacent_atoms): 
+
+                adjacent_atoms_same_ring = True
+
+        return adjacent_atoms_same_ring, adjacent_ring_atoms
+
+
+    def get_smallest_shared_ring(self, atoms, atom_rings):
+
+        shared_rings = []
+
+        for ring in atom_rings:
+
+            if all([atom in ring for atom in atoms]):
+
+                shared_rings.append(ring)
+
+        return min(shared_rings, key=len)
+
+
+
