@@ -33,9 +33,9 @@ class FNum_Derivatives:
 
         self.q2 = q2
 
-    def get_derivatives(self):
+    def get_hessian(self):
 
-        self.energy, self.gradient, hessian_array = fder.derivatives.get_derivatives(self.n_atoms, self.n_core_atoms,self.fgeometry, self.bonding_partner, self.ideal_bonds, self.angle_partner, self.ideal_angles, self.dihedral_partner, self.ideal_dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2)
+        hessian_array = fder.derivatives.get_hessian(self.n_atoms, self.n_core_atoms,self.fgeometry, self.bonding_partner, self.ideal_bonds, self.angle_partner, self.ideal_angles, self.dihedral_partner, self.ideal_dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2)
 
         ndim = self.n_atoms*3
 
@@ -51,7 +51,48 @@ class FNum_Derivatives:
 
         self.hessian = hessian
 
-        return self.energy, self.gradient, self.hessian
+        return self.hessian
+
+    def get_reg_inv_hessian(self) :
+
+        self.get_hessian()
+
+        if self.is_pos_def():
+
+            return np.linalg.inv(self.hessian)
+
+        else:
+           
+            identity = np.eye(self.hessian.shape[0])
+
+            eps = 1e-8
+
+            self.hessian += eps * identity 
+
+            eps_max = np.diagonal(self.hessian).mean()
+
+            while not self.is_pos_def() and eps <= eps_max:
+
+                eps *= 10.0
+
+                self.hessian += eps * identity
+            
+            if eps > eps_max:
+
+                raise ValueError
+            
+            return np.linalg.inv(self.hessian)
+
+    def is_pos_def(self):
+
+        return np.all(np.linalg.eigvals(self.hessian) >  0)
+
+
+    def get_gradient(self): 
+
+        self.gradient = fder.derivatives.get_gradient(self.n_atoms, self.n_core_atoms,self.fgeometry, self.bonding_partner, self.ideal_bonds, self.angle_partner, self.ideal_angles, self.dihedral_partner, self.ideal_dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2)
+
+        return self.gradient
 
     def get_energy(self): 
 

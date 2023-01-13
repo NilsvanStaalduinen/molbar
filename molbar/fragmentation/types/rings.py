@@ -1,3 +1,5 @@
+import numpy as np
+from molbar.helper.vector import Vector
 
 class RingFragment:
 
@@ -8,6 +10,8 @@ class RingFragment:
         self.fragment_indices.append(ring)
 
         self.add_ring_constraint()
+
+        #self.add_adjacent_ring_atom_constraint()
         
     
     def add_ring_constraint(self):
@@ -29,3 +33,40 @@ class RingFragment:
             else:
 
                 self.constrained_dihedrals[ring_atom] = [constrained_dihedral]
+
+
+    def add_adjacent_ring_atom_constraint(self):
+
+        for i, ring_atom in enumerate(self.ring):
+
+            adjacent_non_ring_atom = [adjacent_atom for adjacent_atom in self.graph[ring_atom] if self.check_atom_in_ring(adjacent_atom) == False]
+
+            if (len(adjacent_non_ring_atom) == 1) & (self.geometry_classes[ring_atom] == "trigonal_planar"):
+
+                adjacent_atom = adjacent_non_ring_atom[0]
+
+                st_neigh_ring_atom = self.ring[i-1]
+
+                nd_neigh_ring_atom = self.ring[i-2]
+
+                real_dihedral = Vector(self.geometry[[adjacent_atom, ring_atom, st_neigh_ring_atom, nd_neigh_ring_atom]]).calculate_dihedral()
+
+                deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral)}
+
+                ideal_dihedral = min(deviations, key=deviations.get)
+
+                abs_deviation = np.abs(ideal_dihedral-real_dihedral)
+
+                if abs_deviation > 45.0:
+
+                    continue
+
+                dihedral_constraint = [adjacent_atom, ring_atom, st_neigh_ring_atom, nd_neigh_ring_atom, ideal_dihedral]
+
+                if ring_atom in self.constrained_dihedrals.keys():
+
+                    self.constrained_dihedrals[ring_atom] += [dihedral_constraint]
+
+                else:
+
+                    self.constrained_dihedrals[ring_atom] = [dihedral_constraint]

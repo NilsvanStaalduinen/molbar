@@ -1,206 +1,200 @@
-import os
 import numpy as np
+import sys
+import os
+from molbar.exceptions.error import InitialMinimum, OptConvergence, NextStep
 from molbar.idealization.fortran_derivatives_wrapper import FNum_Derivatives
+from molbar.idealization.convergence import Convergence
+from molbar.idealization.lambda_model import LambdaModel
+from molbar.helper.printer import Printer
 
-class Idealization:
+class Idealization(Convergence, LambdaModel):
 
     def __init__(self) -> None:
 
-        self.current_geometry = self.geometry.copy()
+        self.set_up_func_parameters()
 
-        self.k_bond = 1e6
+        self.set_up_newton_parameter()
 
-        self.k_angle = 1.0
-
-        self.k_dihedral = 1.0
-
-        self.q2 = 1
-
-        self.max_step = 5.0
-
-        self.tolx = 1e-15
-
-        self.alpha = 1e-4
-
-        self.energy = np.inf
-
-        self.opt_path = self.file.replace(".xyz", f"_{self.fragment_id+1}.log")
+        self.opt_path = os.path.join(self.debug_path, f"{self.fragment_id+1}.log")
 
         if os.path.isfile(self.opt_path):
 
             os.remove(self.opt_path)
 
-        self.opt()
-
-    def opt(self) -> None:
-        """
-        Trigger optimzation for core atoms.
-        """
-
-        self.get_derivatives()
-
-        self.print_geometry()        
-
-        self.update()
-
-        for _ in range(100000):
-
-            self.get_derivatives()
-
-            self.print_geometry()
-
-            self.update()
-
-            if np.abs(self.energy - self.energy_before) < 1e-5:
-
-                break
-
-        self.idealized_geometry = self.current_geometry
-
-        self.print_geometry()
-
- 
-    def get_derivatives(self):
-
-        self.energy_before = self.energy
-
-        self.energy, self.gradient, self.hessian = FNum_Derivatives(self.n_atoms, self.n_core_atoms, self.current_geometry, self.bonds, self.angles, self.dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2).get_derivatives()
-
-    def update(self) -> np.ndarray:
-
         try:
+
+            self.newton_method()
+
+        except (InitialMinimum, OptConvergence) as excp:
+
+            self.convergence_type = excp.type
+
+            self.idealized_geometry = self.x.reshape(-1,3)
+
+        self.idealized_geometry = self.x.reshape(-1,3)
+
+    def set_up_func_parameters(self):
+
+        self.current_geometry = self.geometry.copy()
+
+        self.x = self.geometry.flatten()
+
+        self.k_bond = 1e6
+
+        self.k_angle = 2e3
+
+        self.k_dihedral = 1e3
+
+        self.eps = 1e-6
+
+        self.q2 = 1
+
+    def set_up_newton_parameter(self):
+
+        self.ndim = len(self.x)
+
+        self.maxits = 20000
+
+        self.tolx = 1e-15
+
+        self.tole = 1e-6
+
+        self.tolmin = 1e-12
+
+        self.stpmx = 100.0
+
+        self.alf = 1e-4
+
+
+    def newton_method(self):
         
-            self.p = -np.linalg.solve(self.hessian, self.gradient)
-
-        except np.linalg.LinAlgError:
-
-            return
-
-        self.backtrack_step_length()
-
-    def backtrack_step_length(self):
-
-        self.x_old = self.current_geometry.flatten()
-
-        self.e_old = self.energy
-
-        self.get_slope()
-
-        self.get_lamda_min()
-
-        if self.slope > 0.0:
-
-            return 
-
-        self.lamda = 1.0
-
-        for _ in range(1000):
-
-            self.update_x_with_lamda()
-
-            if self.lamda < self.lamda_min:
-
-                self.x = self.x_old.copy()
-
-                break
-
-            elif self.e <= self.e_old + self.alpha*self.lamda*self.slope:
-
-                break
-
-            else:
-
-                if self.lamda == 1.0:
-
-                    self.lamda_tmp = - self.slope/(2.0*(self.e-self.e_old-self.slope))
-                
-                else:
-
-                    rhs1 = self.e-self.e_old-self.lamda*self.slope
-                    
-                    rhs2 = self.e_prev-self.e_old-self.lamda_prev*self.slope
-
-                    a = (rhs1/(self.lamda**2)-rhs2/(self.lamda**2))/(self.lamda-self.lamda_prev)
-
-                    b = ((-self.lamda_prev*rhs1)/(self.lamda**2)+(self.lamda*rhs2)/(self.lamda_prev**2))/(self.lamda-self.lamda_prev)
-
-                    if (a == 0.0):
-
-                        self.lamda_tmp = -self.slope/(-2.0*b)
-
-                    else:
-
-                        disc = b**2-3.0*a*self.slope
-
-                        if disc < 0.0:
-
-                            self.lamda_tmp = 0.5*self.lamda
-
-                        elif b <= 0.0:
-
-                            self.lamda_tmp = (-b+np.sqrt(disc))/(3.0*a)
-
-                        else:
-                            
-                            self.lamda_tmp = -self.slope/(b+np.sqrt(disc))
-
-                        if self.lamda_tmp > 0.5*self.lamda:
-
-                            self.lamda_tmp = 0.5*self.lamda
-
-            self.lamda_prev = self.lamda
-
-            self.e_prev = self.e
-
-            self.lamda = max(self.lamda_tmp, 0.1*self.lamda)
-
-        self.current_geometry = self.x.reshape(-1,3)
-
-
-    def update_x_with_lamda(self):
-
-        self.x = self.x_old+self.lamda*self.p
-
-        self.e = FNum_Derivatives(self.n_atoms, self.n_core_atoms, self.x.reshape(-1, 3), self.bonds, self.angles, self.dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2).get_energy()
-
-    def get_slope(self):
-
-        sum_p = np.sqrt(np.sum(self.p**2))/len(self.p)
-
-        if sum_p > self.max_step:
-
-            self.p *= self.max_step/sum_p
-
-        self.slope = np.sum(self.gradient*self.p)
-
-
-    def get_lamda_min(self):
-
-        test = 0.0
-
-        for i,x in enumerate(self.p):
-
-            temp = np.abs(x)/max(self.x_old[i],1.0)
-
-            if temp > test:
-
-                test = temp
-
-        self.lamda_min = self.tolx / test
-
-    def print_geometry(self):
+        self.get_update()
 
         if self.debug:
 
-             with open(self.opt_path, "a") as output:
+            Printer(self.n_atoms, self.energy, self.geometry, self.atoms, self.opt_path, update="a").print()
 
-                print(self.n_atoms, file=output)
-                print(self.energy, file=output)
+        self.test_initial_guess()
+
+        self.calc_maxstep_size()
+
+        for _ in range(self.maxits):
+
+            self.x_old = self.x.copy()
+
+            self.old_energy = self.energy
+
+            try:
+
+                self.line_search()
+
+            except NextStep:
+
+                self.current_geometry = self.x.reshape(-1, 3)
+
+                if self.debug:
+
+                    Printer(self.n_atoms, self.energy, self.current_geometry, self.atoms, self.opt_path, update="a").print()
+
+                self.get_update()
+
+                self.test_convergence_in_step()
+
                 
-                for j in range(self.n_atoms):
+    def line_search(self):
 
-                    print('{:<4s}\t{:>11.5f}\t{:>11.5f}\t{:>11.5f}'.format(self.atoms[j], self.current_geometry[j][0], self.current_geometry[j][1], self.current_geometry[j][2]), file=output)
+        self.scale_dx()
+        
+        self.alam = 1.0
+
+        self.calc_alamin()
+
+        for _ in range(100):
+
+            self.x = self.x_old + self.alam*self.dx
+
+            Derivatives = self.get_derivatives()
+
+            self.energy = Derivatives.get_energy()
+
+            if self.alam < self.alamin:
+
+                raise OptConvergence("lambda")
+
+            elif self.energy < self.old_energy + self.alf*self.alam*self.slope:
+
+                raise NextStep
+
+            else:
+
+                tmplam = self.model_lambda()
+
+            self.alam2 = self.alam
+
+            self.energy2 = self.energy
+
+            self.alam = max(tmplam, 0.1*self.alam)
+
+    def get_update(self):
+
+        Derivatives = self.get_derivatives()
+
+        self.gradient = Derivatives.get_gradient()
+
+        self.energy = Derivatives.get_energy()
+
+        try:
+
+            hessian_inv = Derivatives.get_reg_inv_hessian()
+
+            self.dx = -np.dot(hessian_inv, self.gradient)
+
+        except ValueError:
+
+            self.steepest_descent()
+
+        self.slope = np.dot(self.gradient,self.dx)
+
+        if self.slope > 0.0:
+
+            self.steepest_descent()
+
+    def get_derivatives(self):
+
+        Derivatives = FNum_Derivatives(self.n_atoms, self.n_core_atoms, self.x.reshape(-1, 3), self.bonds, self.angles, self.dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2)
+
+        return Derivatives
+
+    def steepest_descent(self):
+
+        self.dx = -0.1*self.gradient/(10*np.max(self.gradient))
+
+
+    def calc_maxstep_size(self):
+        
+        summe = np.sum(self.x**2)
+
+        self.stpmax = self.stpmx*max(np.sqrt(summe), float(self.ndim))
+
+
+    def scale_dx(self):
+
+        sigma_p2 = np.sum(self.dx**2)
+
+        if sigma_p2 > self.stpmax:
+
+            self.dx *= self.stpmax/sigma_p2
+
 
 
         
+
+
+
+
+
+
+
+
+
 

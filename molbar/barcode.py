@@ -1,8 +1,11 @@
 import sys
 import time
+import shutil
+import os
 import pkg_resources
 from molbar.molecule import Molecule
 from molbar.helper.debug import Debug
+from molbar.exceptions.error import MolBarGenerationError
 
 
 class MolBar(Molecule, Debug):
@@ -13,11 +16,28 @@ class MolBar(Molecule, Debug):
 
         self.debug = debug
 
-        self.omb = omb
+        self.debug_path = self.file.replace(".xyz", "")
 
+        if self.debug:
+            
+            if os.path.isdir(self.debug_path):
+
+                shutil.rmtree(self.debug_path, ignore_errors=True)
+
+            os.mkdir(self.debug_path)
+
+        self.omb = omb
+        
         self.timing = timing
 
-        self.calc_molbar()
+
+        try:
+
+            self.calc_molbar()
+
+        except:
+
+            raise MolBarGenerationError(self.file)
 
         if self.omb:
 
@@ -30,10 +50,6 @@ class MolBar(Molecule, Debug):
         else:
 
             print(self.molbar, file=sys.stdout)
-
-    def return_barcode(self):
-
-        return self.molbar, self.topology_spectrum, self.tautomer_spectrum, self.diastereomeric_spectrum, self.enantiomeric_spectrum
 
     def calc_molbar(self):
 
@@ -77,4 +93,6 @@ class MolBar(Molecule, Debug):
 
         version = pkg_resources.require("molbar")[0].version
 
-        self.molbar = f"MolBar | {version} | {topology_barcode} | {tautomer_barcode} | {diastereomeric_barcode} | {enantiomeric_barcode} "
+        #self.molbar = f"MolBar | {version} | {topology_barcode} | {tautomer_barcode} | {diastereomeric_barcode} | {enantiomeric_barcode} "
+
+        self.molbar = f"MolBar | {version} | {topology_barcode} | {tautomer_barcode} | {diastereomeric_barcode}"

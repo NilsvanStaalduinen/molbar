@@ -12,6 +12,8 @@ class Indexing(Idealization):
 
         self.fragment_id = fragment_id
 
+        self.debug_path = self.file.replace(".xyz", "")
+
         self.n_atoms = n_atoms
 
         self.geometry = geometry

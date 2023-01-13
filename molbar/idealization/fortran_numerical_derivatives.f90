@@ -4,7 +4,7 @@ module derivatives
 
 contains
 
-    subroutine get_derivatives(n_atoms, n_core_atoms,geometry, bonding_partner, ideal_bonds, angle_partner, ideal_angles, &
+    subroutine get_derivatives(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, angle_partner, ideal_angles, &
     dihedral_partner, ideal_dihedrals, k_bonds, k_angles, k_dihedrals, q2, energy, gradient, hessian)
 
         implicit none
@@ -26,7 +26,7 @@ contains
                        k_bonds, k_angles, k_dihedrals, q2, gradient)
 
         call get_hessian(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, &
-                            angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, &
+                           angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, &
                             k_bonds, k_angles, k_dihedrals, q2, hessian)
 
 
@@ -41,7 +41,7 @@ contains
         real(8), intent(in) :: geometry(:, :), ideal_bonds(:), ideal_angles(:), ideal_dihedrals(:)
         integer, intent(in) ::  n_atoms, n_core_atoms, bonding_partner(:, :), angle_partner(:, :), dihedral_partner(:,:)
         real(8), intent(in) :: k_bonds, k_angles, k_dihedrals, q2
-        real(8), intent(out) :: gradient(:)
+        real(8), intent(out) :: gradient(n_atoms*3)
         real(8):: geometry_mod(n_atoms,3)
         integer :: a, x, i
         real(8) :: h, e_plus_h, e_minus_h, dx
@@ -92,7 +92,7 @@ contains
         real(8), intent(in) :: geometry(:, :), ideal_bonds(:), ideal_angles(:), ideal_dihedrals(:)
         integer, intent(in) ::  n_atoms, n_core_atoms, bonding_partner(:, :), angle_partner(:, :), dihedral_partner(:,:)
         real(8), intent(in) :: k_bonds, k_angles, k_dihedrals, q2
-        real(8), intent(out) :: hessian(:)
+        real(8), intent(out) :: hessian(((n_atoms*3+1)*n_atoms*3)/2)
         integer :: a, b, x, y, i
         real(8) :: h, e_plus_h, e_minus_h, dx2
 
@@ -289,7 +289,7 @@ contains
 
         eps = 0.001_wp
 
-        do a=1, n_core_atoms
+        do a=1, n_atoms
 
             do b=1, n_atoms
 
@@ -366,7 +366,7 @@ contains
 
     subroutine dihedral_attraction(geometry, dihedral_partner, ideal_dihedrals, k_dihedrals, E_dihedral)
         implicit none
-        intrinsic             :: selected_real_kind
+        intrinsic             :: selected_real_kind, sin, cos
         integer, parameter    :: wp = selected_real_kind(15)
         real(8), intent(in) :: geometry(:, :), ideal_dihedrals(:), k_dihedrals
         integer, intent(in) :: dihedral_partner(:,:)
@@ -390,7 +390,7 @@ contains
 
             call get_dihedral(geometry, a, b, c, d, phi_real)
 
-            E_dihedral = E_dihedral + k_dihedrals*(phi_ideal-phi_real)**2
+            E_dihedral = E_dihedral + k_dihedrals*(sin(phi_ideal)-sin(phi_real))**2 + k_dihedrals*(cos(phi_ideal)-cos(phi_real))**2
 
         enddo
 
@@ -431,7 +431,7 @@ contains
         cross(3) = r_ab(1) * r_cb(2) - r_ab(2) * r_cb(1)
         sin_theta = sqrt(cross(1)**2+cross(2)**2+cross(3)**2)
 
-        theta = 180.0*atan(sin_theta, cos_theta)/pi
+        theta = atan(sin_theta, cos_theta)
 
     end subroutine get_angle
 
@@ -472,7 +472,7 @@ contains
 
         y = dot_product(cross, w)
 
-        phi = 180.0*atan(y, x)/pi
+        phi = atan(y, x)
         
     end subroutine get_dihedral
 

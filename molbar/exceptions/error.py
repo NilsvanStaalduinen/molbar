@@ -68,6 +68,29 @@ class NotXYZFormat(Exception):
         else:
             return 'NotXYZFormat, MolBar could not be generated for file {0} as input file is not a .xyz!'.format(self.file)
 
+class NotMBFormat(Exception):
+    """
+    NotMBFormat, Exception, when Molbar could not be read from given sfile.
+
+    Args:
+        file(str): path to file
+    """    
+
+    def __init__ (self, file, *args):
+        
+        self.file = file
+        if args:
+            self.message = args[0]
+        else:
+            self.message = None
+
+    def __str__(self):
+        if self.message:
+            return 'NotMBFormat, {0} '.format(self.message)
+        else:
+            return 'NotMBFormat, MolBar could not be read from file {0} as it is not an .mb-file!'.format(self.file)
+
+
 class UnusualValence(Exception):
     """
     UnusualValence, Exception, when unsual valence is used for certain atom.
@@ -108,3 +131,52 @@ class AtomNotAdjacent(Exception):
     def __str__(self):
 
         return f'Warning for molecule {sys.argv[1]}: Atom {self._j} is not adjacent to {self._i} in ring ({" ".join(self._ring)}): Might cause a false cis/trans determination for atom {self._i}.'
+
+class InitialMinimum(Exception):
+    """
+    NotMBFormat, Exception, when initial structure is minimum.
+
+    Args:
+        file(str): path to file
+    """    
+
+    def __init__ (self):
+        
+        self.type = "initial"
+
+    def __str__(self):
+
+        return f'InitialMinimum, initial structure is minimum.'
+
+
+class OptConvergence(Exception):
+    """
+    OptConvergence, Exception, when optimization has converged.
+
+    """
+    def __init__ (self, type):
+        
+        self.type = type
+
+    def __str__(self):
+        
+        return f'OptConvergence of type {self.type}'
+
+class NextStep(Exception):
+    """
+    NextStep, Exception, when next opt step should be carried out.
+    """
+    def __init__ (self, *args):
+
+        if args:
+        
+            self.type = args[0]
+        else:
+
+            self.type = ""
+
+
+    def __str__(self):
+        
+        return f'NextStep in optimization should follow.'
+

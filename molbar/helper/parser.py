@@ -26,7 +26,10 @@ class MolParser(ArgumentParser):
 
         super().__init__()
 
-        self.add_argument("files", type=str,  nargs='+', help=".xyz-file(s)")
+        self.add_argument("files", type=str,  nargs='+', help="file(s)")
+
+        self.add_argument("-m", "--merge", action="store_true", default=False,
+                          help="Merge .mb files to csv.")
 
         self.add_argument("-d", "--debug", action="store_true", default=False,
                           help="Increase output verbosity for debugging")
@@ -54,6 +57,5 @@ class MolParser(ArgumentParser):
                 threads: int, number of threads (if several .xyz should be handled in parallel)
                 omb: bool, if MolBar should be stored in .mb-file.
                 time: bool, if timings should be printed out.
-                gfn: int, GFNn-xTB version for WBO calculation. 
         """
-        return {"files": self.arguments.files, "debug": self.arguments.debug, "threads": self.arguments.threads, "omb": self.arguments.omb, "time": self.arguments.time, "progress": self.arguments.progress}
+        return {"files": self.arguments.files, "debug": self.arguments.debug, "threads": self.arguments.threads, "omb": self.arguments.omb, "time": self.arguments.time, "merge": self.arguments.merge, "progress": self.arguments.progress}
