@@ -1,12 +1,13 @@
 
 import json
+import os
 
 class Debug:
 
     def __init__(self):
-        
-        debug_path = self.file.replace(".xyz", ".debug.json")
 
+        self.debug_file_path = os.path.join(self.debug_path, "debug.json")
+    
         self.debug_data = {}
 
         self.write_barcode()
@@ -21,7 +22,7 @@ class Debug:
 
         self.write_fragment_properties()
 
-        with open(debug_path, 'w') as debug_file:
+        with open(self.debug_file_path, 'w') as debug_file:
 
             json.dump(self.debug_data, debug_file, indent = 5)
 
@@ -84,6 +85,10 @@ class Debug:
 
             conversion = {atom: j for j, atom in enumerate(all_atom_indices)}
 
+            fragment_properties["convergence"] = self.convergence_types[i]
+
+            fragment_properties["final_energy"] = self.final_energies[i]
+
             fragment_properties["core_atoms"] = [str(atom+1) for atom in self.fragment_indices[i]]
 
             fragment_properties["adjacent_atoms"] = [str(atom+1) for atom in self.fragment_adjacent_atoms[i]]
@@ -98,7 +103,7 @@ class Debug:
 
             fragment_properties["dihedral_constraints"] = [[str(angle[0]+1), str(angle[1]+1),str(angle[2]+1), str(angle[3]+1), str(angle[4]) ]for angle in self.fragment_dihedrals[i]]
 
-            debug_fragments[str(i)] = fragment_properties
+            debug_fragments[str(i+1)] = fragment_properties
 
         self.debug_data["fragments"] = debug_fragments
 
