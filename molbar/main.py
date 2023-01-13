@@ -3,23 +3,27 @@ from tqdm import tqdm
 from joblib import Parallel, delayed
 from molbar.helper.parser import MolParser
 from molbar.barcode import MolBar
+from molbar.misc.merge_mb import MergeMB
 
 
 def init_molbar(file="coord.xyz", debug=False, omb=False, timing=False):
 
-    return MolBar(file, debug, omb, timing).return_barcode()
+    MolBar(file, debug, omb, timing)
 
-def molbar(files: list, debug=False, threads=1, omb=False, timing=False, progress=False):
+def molbar(files: list, debug=False, threads=1, omb=False, timing=False, progress=False, merge=False):
 
-    if progress == True:
+    if merge:
 
-        molbar, topography_spectrum, tautomer_spectrum, diastereomeric_spectrum, enantiomeric_spectrum = zip(*Parallel(n_jobs=threads)(delayed(init_molbar)(file=file, debug=debug, omb=omb, timing=timing)
-                                                                                                                                       for file in tqdm(files, file=sys.stdout)))
+        MergeMB(files)
+    
+    elif progress:
+
+        Parallel(n_jobs=threads)(delayed(init_molbar)(file=file, debug=debug, omb=omb, timing=timing) for file in tqdm(files, file=sys.stdout))
+
     else:
 
-        molbar, topography_spectrum, tautomer_spectrum, diastereomeric_spectrum, enantiomeric_spectrum = zip(*Parallel(n_jobs=threads)(delayed(init_molbar)(file=file, debug=debug, omb=omb, timing=timing)
-                                                                                                                                       for file in files))
-    return molbar, topography_spectrum, tautomer_spectrum, diastereomeric_spectrum, enantiomeric_spectrum
+        Parallel(n_jobs=threads)(delayed(init_molbar)(file=file, debug=debug, omb=omb, timing=timing) for file in files)
+    
 
 
 def main() -> None:
@@ -31,7 +35,7 @@ def main() -> None:
     arguments = MolParser().return_arguments()
 
     molbar(files=arguments["files"],  debug=arguments["debug"], threads=arguments["threads"],
-           omb=arguments["omb"],  timing=arguments["time"],  progress=arguments["progress"])
+           omb=arguments["omb"],  timing=arguments["time"],  merge=arguments["merge"],  progress=arguments["progress"])
 
 
 if __name__ == '__main__':
