@@ -88,7 +88,9 @@ class Bonds:
 
         for atom, cn_valence in zip(self.atoms, self.cn_valences):
 
-            if 0 not in self._atomic_valences[atom]:
+            possible_valences = self._atomic_valences[atom]
+
+            if (0 not in self._atomic_valences[atom]) & (cn_valence <= max(possible_valences)):
 
                 possible_valence_for_atom = [
                     valence for valence in self._atomic_valences[atom] if valence >= cn_valence]
@@ -111,6 +113,8 @@ class Bonds:
         self.best_bo_matrix_sum = 0
 
         self.best_bo_charge = 999999
+
+        self.best_total_charge = 999999
 
         for valence in self._combinations_of_valences:
 
@@ -171,7 +175,7 @@ class Bonds:
 
             total_charge, total_abs_charge = self.get_total_charge(bo_matrix)
 
-            if (bo_matrix.sum() > self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence) & (total_abs_charge < self.best_bo_charge) & (total_charge == 0):
+            if (bo_matrix.sum() >= self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence) & (total_abs_charge < self.best_bo_charge):
 
                 self.best_bo_matrices = [bo_matrix.copy()]
 
@@ -179,15 +183,7 @@ class Bonds:
 
                 self.best_bo_charge = total_abs_charge
 
-            elif (bo_matrix.sum() == self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence) & (total_abs_charge < self.best_bo_charge) & (total_charge == 0):
-
-                self.best_bo_matrices = [bo_matrix.copy()]
-
-                self.best_bo_matrix_sum = bo_matrix.sum()
-
-                self.best_bo_charge = total_abs_charge
-
-            elif (bo_matrix.sum() == self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence) & (total_abs_charge == self.best_bo_charge) & (total_charge == 0):
+            elif (bo_matrix.sum() == self.best_bo_matrix_sum) & self.check_valence(bo_matrix, valence) & (total_abs_charge == self.best_bo_charge):
 
                 self.best_bo_matrices.append(bo_matrix.copy())
 
@@ -376,7 +372,7 @@ class Bonds:
 
             charges.append(q)
 
-        return sum(charges), sum(np.abs(charges))
+        return np.abs(sum(charges)), sum(np.abs(charges))
 
     def check_bo_matrix(self, bo_matrix: np.ndarray, valence: list, degree_unsaturation: list):
         """
