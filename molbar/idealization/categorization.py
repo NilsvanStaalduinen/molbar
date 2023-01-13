@@ -19,6 +19,10 @@ class Categorization:
 
         self.diastereomeric_indices = []
 
+        self.convergence_types = []
+
+        self.final_energies = []
+
         self.fragment_bonds = []
 
         self.fragment_angles = []
@@ -63,6 +67,10 @@ class Categorization:
 
         self.enantiomeric_indices.append(Indexed_Fragment.enantiomeric_index)
 
+        self.convergence_types.append(Indexed_Fragment.convergence_type)
+
+        self.final_energies.append(Indexed_Fragment.energy)
+
     def get_fragment_graph(self, bonds):
 
         nx_graph = nx.Graph()
@@ -94,7 +102,9 @@ class Categorization:
 
         bonds = [[bond[0], bond[1]] for bond in np.argwhere(filtered_cn_matrix == 1) if bond[1] > bond[0]]
 
-        bonds_with_constrain = [[bond[0], bond[1], (self.covalent_radii[atoms[bond[0]]] + self.covalent_radii[atoms[bond[1]]])] for bond in bonds]
+        #bonds_with_constrain = [[bond[0], bond[1], (self.covalent_radii[atoms[bond[0]]] + self.covalent_radii[atoms[bond[1]]])] for bond in bonds]
+
+        bonds_with_constrain = [[bond[0], bond[1], 1.0] for bond in bonds]
 
         return bonds_with_constrain
        
@@ -104,7 +114,7 @@ class Categorization:
 
             dihedrals = self.constrained_dihedrals[atom] 
 
-            dihedrals = [[conversion[dihedral[0]],conversion[dihedral[1]], conversion[dihedral[2]],conversion[dihedral[3]], dihedral[4]] for dihedral in dihedrals]
+            dihedrals = [[conversion[dihedral[0]],conversion[dihedral[1]], conversion[dihedral[2]],conversion[dihedral[3]], dihedral[4]*np.pi/180.0] for dihedral in dihedrals]
 
             return dihedrals
 
@@ -118,7 +128,7 @@ class Categorization:
 
             angles = self.constrained_angles[atom] 
 
-            angles = [[conversion[angle[0]],conversion[angle[1]], conversion[angle[2]], angle[3]] for angle in angles]
+            angles = [[conversion[angle[0]],conversion[angle[1]], conversion[angle[2]], angle[3]*np.pi/180.0] for angle in angles]
 
             return angles
 
