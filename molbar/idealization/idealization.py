@@ -11,6 +11,10 @@ class Idealization(Convergence, LambdaModel):
 
     def __init__(self) -> None:
 
+        pass
+        
+    def run_idealization(self):
+
         self.set_up_func_parameters()
 
         self.set_up_newton_parameter()
@@ -31,7 +35,8 @@ class Idealization(Convergence, LambdaModel):
 
             self.idealized_geometry = self.x.reshape(-1,3)
 
-        self.idealized_geometry = self.x.reshape(-1,3)
+        self.current_geometry = self.x.reshape(-1,3)
+
 
     def set_up_func_parameters(self):
 
@@ -59,11 +64,15 @@ class Idealization(Convergence, LambdaModel):
 
         self.tole = 1e-6
 
+        self.toli = 1e-3
+
         self.tolmin = 1e-12
 
         self.stpmx = 100.0
 
         self.alf = 1e-4
+
+        self.indices = []
 
 
     def newton_method(self):
@@ -78,6 +87,8 @@ class Idealization(Convergence, LambdaModel):
 
         self.calc_maxstep_size()
 
+        self.update_index()
+
         for _ in range(self.maxits):
 
             self.x_old = self.x.copy()
@@ -91,6 +102,8 @@ class Idealization(Convergence, LambdaModel):
             except NextStep:
 
                 self.current_geometry = self.x.reshape(-1, 3)
+
+                self.update_index()
 
                 if self.debug:
 
@@ -167,8 +180,11 @@ class Idealization(Convergence, LambdaModel):
 
     def steepest_descent(self):
 
-        self.dx = -0.1*self.gradient/(10*np.max(self.gradient))
+        self.dx = -self.gradient/(10*np.max(self.gradient))
 
+    def update_index(self):
+
+        self.indices = self.indices[-5:] + [self.get_diastereomeric_index()]
 
     def calc_maxstep_size(self):
         
