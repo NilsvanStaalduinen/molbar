@@ -38,7 +38,7 @@ class Indexing(Idealization, DiastereomericIndex, EnantiomericIndex):
 
     def get_indices(self):
 
-        self.diastereomeric_index = int(round(self.get_diastereomeric_index()))
+        self.diastereomeric_index = int(self.get_diastereomeric_index())
 
         self.enantiomeric_index = self.get_enantiomeric_index()
 
