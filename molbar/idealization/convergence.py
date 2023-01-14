@@ -7,8 +7,9 @@ class Convergence:
 
         pass
 
-
     def test_convergence_in_step(self):
+
+        self.test_convergence_in_index()
 
         self.test_energy_convergence()
 
@@ -16,6 +17,15 @@ class Convergence:
 
         self.test_dx_convergence()
 
+    def test_convergence_in_index(self):
+
+        differences = [np.abs(self.indices[i] - self.indices[i-1]) for i in range(1, len(self.indices))]
+
+        differences.append(np.abs(self.indices[-1] - self.indices[0]))
+
+        if (max(differences)) < self.toli:
+
+            raise OptConvergence("index")
 
     def test_spurious_convergence(self):
 
