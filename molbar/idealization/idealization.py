@@ -48,7 +48,7 @@ class Idealization(Convergence, LambdaModel):
 
         self.k_angle = 2e3
 
-        self.k_dihedral = 1e3
+        self.k_dihedral = 2e3
 
         self.eps = 1e-6
 
