@@ -41,7 +41,6 @@ class RingFragment:
 
             adjacent_non_ring_atom = [adjacent_atom for adjacent_atom in self.graph[ring_atom] if (adjacent_atom not in self.ring)]
 
-
             if (len(adjacent_non_ring_atom) == 1) & (self.geometry_classes[ring_atom] == "trigonal_planar"):
 
                 adjacent_atom = adjacent_non_ring_atom[0]
@@ -55,12 +54,6 @@ class RingFragment:
                 deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral)}
 
                 ideal_dihedral = min(deviations, key=deviations.get)
-
-                abs_deviation = np.abs(ideal_dihedral-real_dihedral)
-
-                if abs_deviation > 45.0:
-
-                    continue
 
                 dihedral_constraint = [adjacent_atom, ring_atom, st_neigh_ring_atom, nd_neigh_ring_atom, ideal_dihedral]
 

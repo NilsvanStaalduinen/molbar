@@ -68,7 +68,7 @@ class Idealization(Convergence, LambdaModel):
 
         self.tolmin = 1e-12
 
-        self.stpmx = 100.0
+        self.stpmx = 1000.0
 
         self.alf = 1e-4
 
@@ -116,7 +116,7 @@ class Idealization(Convergence, LambdaModel):
                 
     def line_search(self):
 
-        self.scale_dx()
+        #self.scale_dx()
         
         self.alam = 1.0
 

@@ -57,7 +57,7 @@ class FNum_Derivatives:
 
         self.get_hessian()
 
-        if self.is_pos_def():
+        if self.is_pos_def(self.hessian):
 
             return np.linalg.inv(self.hessian)
 
@@ -67,25 +67,27 @@ class FNum_Derivatives:
 
             eps = 1e-8
 
-            self.hessian += eps * identity 
+            matrix = self.hessian + eps * identity 
 
             eps_max = np.diagonal(self.hessian).mean()
 
-            while not self.is_pos_def() and eps <= eps_max:
+            while not self.is_pos_def(matrix) and eps <= eps_max:
 
                 eps *= 10.0
 
-                self.hessian += eps * identity
+                matrix = self.hessian + eps * identity 
             
             if eps > eps_max:
 
                 raise ValueError
+
+            self.hessian = matrix.copy()
             
             return np.linalg.inv(self.hessian)
 
-    def is_pos_def(self):
+    def is_pos_def(self, matrix):
 
-        return np.all(np.linalg.eigvals(self.hessian) >  0)
+        return np.all(np.linalg.eigvals(matrix) >  0)
 
 
     def get_gradient(self): 
