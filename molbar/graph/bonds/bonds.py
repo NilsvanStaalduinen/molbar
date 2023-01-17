@@ -1,0 +1,50 @@
+import numpy as np
+from molbar.graph.bonds.bond_order_detection import BondOrderDetection
+from molbar.graph.bonds.unsaturated_fragmentation import UnsaturatedFragmentation
+
+
+class Bonds(UnsaturatedFragmentation):
+
+    def __init__(self) -> None:
+        """
+        Determines the bonding nature in the molecule wether two atoms form a single, double or triple bond. 
+        """
+
+        self.double_bonds = []
+
+        self.triple_bonds = []
+
+        self.get_unsaturated_fragments()
+
+        self.collect_bond_orders()
+
+        
+    def get_unsaturated_fragments(self):
+
+        UnsaturatedFragmentation.__init__(self)
+
+        self.unsatured_fragments = self.get_connected_unsaturated_atoms()
+
+    def collect_bond_orders(self):
+
+        for fragment in self.unsatured_fragments:
+
+            Detector = BondOrderDetection(fragment, self.cn_matrix, self.atoms)
+
+            db = Detector.double_bonds
+
+            tb = Detector.triple_bonds
+
+            self.double_bonds += db
+
+            self.triple_bonds += tb
+
+
+
+
+
+
+
+
+
+    

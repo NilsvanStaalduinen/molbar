@@ -1,7 +1,7 @@
-import numpy as np
+
 import itertools
 import networkx as nx
-from molbar.graph.coordination import Coordination
+import numpy as np
 
 atomic_valences = {'H': [0], 'D': [0], 'He': [0],
                    'Li': [0], 'Be': [0], 'B': [3, 4], 'C': [4], 'N': [3, 4], 'O': [2, 1], 'F': [1], 'Ne': [0],
@@ -15,6 +15,7 @@ atomic_valences = {'H': [0], 'D': [0], 'He': [0],
                    'Ac': [0], 'Th': [0], 'Pa': [0], 'U': [0], 'Np': [0], 'Pu': [0], 'Am': [0], 'Cm': [0], 'Bk': [0], 'Cf': [0], 'Es': [0], 'Fm': [0], 'Md': [0], 'No': [0], 'Lr': [0],
                    'Rf': [0], 'Db': [0], 'Sg': [0], 'Bh': [0], 'Hs': [0], 'Mt': [0], 'Ds': [0], 'Rg': [0], 'Cn': [0], 'Nh': [0], 'Fl': [0], 'Mc': [0], 'Lv': [0], 'Ts': [0], 'Og': [0]}
 
+
 atomic_valence_electrons = {'H': 1, 'D': 1, 'He': 2,
                             'Li': 1, 'Be': 2, 'B': 3, 'C': 4, 'N': 5, 'O': 6, 'F': 7, 'Ne': 8,
                             'Na': 1, 'Mg': 2, 'Al': 3, 'Si': 4, 'P': 5, 'S': 6, 'Cl': 7, 'Ar': 8,
@@ -27,32 +28,44 @@ atomic_valence_electrons = {'H': 1, 'D': 1, 'He': 2,
                             'Ac': 3, 'Th': 4, 'Pa': 5, 'U': 6, 'Np': 7, 'Pu': 8, 'Am': 9, 'Cm': 10, 'Bk': 11, 'Cf': 12, 'Es': 13, 'Fm': 14, 'Md': 15, 'No': 16, 'Lr': 17,
                             'Rf': 4, 'Db': 5, 'Sg': 6, 'Bh': 7, 'Hs': 8, 'Mt': 9, 'Ds': 10, 'Rg': 11, 'Cn': 12, 'Nh': 3, 'Fl': 4, 'Mc': 5, 'Lv': 6, 'Ts': 7, 'Og': 8}
 
+class BondOrderDetection:
 
-class Bonds:
+    def __init__(self, fragment, cn_matrix, atoms) -> None:
 
-    def __init__(self) -> None:
-        """
-        Determines the bonding nature in the molecule wether two atoms form a single, double or triple bond. 
-        """
+        self.fragment = list(fragment)
+
+        self.n_unsaturated_atoms = len(self.fragment)
+
+        self.adjacent_saturated_atoms = list(set([x[0] for i in self.fragment for x in np.argwhere(cn_matrix[i] == 1) if x[0] not in self.fragment]))
+
+        self.all_atoms =  np.array(self.fragment + self.adjacent_saturated_atoms)
+
+        self.n_fragment_atoms = len(self.all_atoms)
+
+        self.cn_matrix = cn_matrix[np.ix_(self.all_atoms, self.all_atoms)]
+
+        self.cn_valences = list(self.cn_matrix.sum(axis=1))
+
+        self._atomic_valences = atomic_valences
 
         self._atomic_valence_electrons = atomic_valence_electrons
 
-        self._atomic_valences = atomic_valences
+        self.atoms = atoms[self.all_atoms]
 
         self.collect_bond_orders()
 
         self.del_bond_variables()
 
+
     def del_bond_variables(self):
 
         del self.best_bo_charge, self.best_bo_matrices, self.best_bo_matrix_sum, self.cn_valences, self._atomic_valence_electrons, self._atomic_valences, self._combinations_of_valences, self.final_matrix
+        
 
     def collect_bond_orders(self) -> tuple:
         """
         Collects coordination matrix, list of double bond and triple bonds.
         """
-
-        self.cn_valences = list(self.cn_matrix.sum(axis=1))
 
         self._combinations_of_valences = self.get_combinations_of_valences()
 
@@ -69,10 +82,10 @@ class Bonds:
 
         triple_bonds_unsorted = np.argwhere(self.final_matrix == 3)
 
-        self.double_bonds = [list(db) for db in set(
+        self.double_bonds = [self.all_atoms[list(db)].tolist() for db in set(
             tuple(sorted(db)) for db in double_bonds_unsorted)]
 
-        self.triple_bonds = [list(tb) for tb in set(
+        self.triple_bonds = [self.all_atoms[list(tb)].tolist() for tb in set(
             tuple(sorted(db)) for db in triple_bonds_unsorted)]
 
     def get_combinations_of_valences(self):
@@ -86,11 +99,11 @@ class Bonds:
 
         all_possible_valences = []
 
-        for atom, cn_valence in zip(self.atoms, self.cn_valences):
+        for i, atom, cn_valence in zip(range(self.n_fragment_atoms), self.atoms, self.cn_valences):
 
             possible_valences = self._atomic_valences[atom]
 
-            if (0 not in self._atomic_valences[atom]) & (cn_valence <= max(possible_valences)):
+            if  (i < self.n_unsaturated_atoms) & (0 not in self._atomic_valences[atom]) & (cn_valence <= max(possible_valences)):
 
                 possible_valence_for_atom = [
                     valence for valence in self._atomic_valences[atom] if valence >= cn_valence]
@@ -120,11 +133,11 @@ class Bonds:
 
             self.get_bond_orders_for_valence(valence)
 
-        final_matrix = np.zeros((self.n_atoms, self.n_atoms))
+        final_matrix = np.zeros((self.n_fragment_atoms, self.n_fragment_atoms))
 
-        for i in range(self.n_atoms):
+        for i in range(self.n_fragment_atoms):
 
-            for j in range(self.n_atoms):
+            for j in range(self.n_fragment_atoms):
 
                 final_matrix[i, j] += np.max([matrix[i, j]
                                              for matrix in self.best_bo_matrices])
@@ -356,21 +369,23 @@ class Bonds:
 
         for i, atom in enumerate(self.atoms):
 
-            q = self.get_atomic_charge(atom, bo_valences[i])
+            if i < self.n_unsaturated_atoms:
 
-            if atom == "C":
+                q = self.get_atomic_charge(atom, bo_valences[i])
 
-                n_single_bonds = list(bo_matrix[i, :]).count(1)
+                if atom == "C":
 
-                if (n_single_bonds == 2) & (bo_valences[i] == 2):
+                    n_single_bonds = list(bo_matrix[i, :]).count(1)
 
-                    q = 2
+                    if (n_single_bonds == 2) & (bo_valences[i] == 2):
 
-                elif (n_single_bonds == 3):
+                        q = 2
 
-                    q = 1
+                    elif (n_single_bonds == 3):
 
-            charges.append(q)
+                        q = 1
+
+                charges.append(q)
 
         return np.abs(sum(charges)), sum(np.abs(charges))
 
