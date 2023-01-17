@@ -4,7 +4,7 @@ from molbar.graph.coordination import Coordination
 from molbar.graph.refinement import Refinement
 from molbar.graph.distances import Distances
 from molbar.graph.rings import Rings
-from molbar.graph.bonds import Bonds
+from molbar.graph.bonds.bonds import Bonds
 # from molbar.helper.dummyatoms import DummyAtoms
 
 
