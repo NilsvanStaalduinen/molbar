@@ -60,7 +60,7 @@ class VSEPR:
 
         local_n_atoms = len(adjacent_atoms) + 1 
 
-        if (self.atoms[atom] == "N") & (len(adjacent_atoms) == 3) & (self.check_atom_in_ring(atom) == False):
+        if (self.atoms[atom] == "N") & (len(adjacent_atoms) == 3) & all([self.check_atom_in_ring(adjacent_atom) for adjacent_atom in adjacent_atoms]) == False:
 
             return "trigonal_planar"
 
