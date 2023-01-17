@@ -11,7 +11,7 @@ class RingFragment:
 
         self.add_ring_constraint()
 
-        #self.add_adjacent_ring_atom_constraint()
+        self.add_adjacent_ring_atom_constraint()
         
     
     def add_ring_constraint(self):
@@ -39,7 +39,8 @@ class RingFragment:
 
         for i, ring_atom in enumerate(self.ring):
 
-            adjacent_non_ring_atom = [adjacent_atom for adjacent_atom in self.graph[ring_atom] if self.check_atom_in_ring(adjacent_atom) == False]
+            adjacent_non_ring_atom = [adjacent_atom for adjacent_atom in self.graph[ring_atom] if (adjacent_atom not in self.ring)]
+
 
             if (len(adjacent_non_ring_atom) == 1) & (self.geometry_classes[ring_atom] == "trigonal_planar"):
 
