@@ -39,6 +39,22 @@ class Bonds(UnsaturatedFragmentation):
 
             self.triple_bonds += tb
 
+    def check_atom_in_multibond(self, atom):
+
+        for double_bond in self.double_bonds:
+
+            if atom in double_bond:
+
+                return True
+        
+        for triple_bond in self.triple_bonds:
+
+            if atom in triple_bond:
+
+                return True
+
+        return False
+
 
 
 
