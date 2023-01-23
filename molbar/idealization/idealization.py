@@ -1,5 +1,4 @@
 import numpy as np
-import sys
 import os
 from molbar.exceptions.error import InitialMinimum, OptConvergence, NextStep
 from molbar.idealization.fortran_derivatives_wrapper import FNum_Derivatives
@@ -117,7 +116,7 @@ class Idealization(Convergence, LambdaModel):
     def line_search(self):
 
         #self.scale_dx()
-        
+
         self.alam = 1.0
 
         self.calc_alamin()
@@ -165,7 +164,7 @@ class Idealization(Convergence, LambdaModel):
         except ValueError:
 
             self.steepest_descent()
-
+            
         self.slope = np.dot(self.gradient,self.dx)
 
         if self.slope > 0.0:
@@ -180,11 +179,11 @@ class Idealization(Convergence, LambdaModel):
 
     def steepest_descent(self):
 
-        self.dx = -self.gradient/(10*np.max(self.gradient))
+        self.dx = -self.gradient
 
     def update_index(self):
 
-        self.indices = self.indices[-5:] + [self.get_diastereomeric_index()]
+        self.indices = self.indices[-5:] + [self.get_diastereomeric_index(integer=False)]
 
     def calc_maxstep_size(self):
         

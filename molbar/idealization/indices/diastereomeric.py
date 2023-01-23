@@ -6,7 +6,7 @@ class DiastereomericIndex:
         
         pass
 
-    def get_diastereomeric_index(self):
+    def get_diastereomeric_index(self, integer=True):
 
         center = (self.current_geometry.T *
                   self.priorities).sum(axis=1)/sum(self.priorities)
@@ -37,4 +37,12 @@ class DiastereomericIndex:
                           
         eigenvalues = np.linalg.eigvalsh(tensor)
 
-        return np.std(eigenvalues)
+        B = np.std(eigenvalues)
+
+        if integer:
+
+            return int(B)
+
+        else:
+
+            return B
