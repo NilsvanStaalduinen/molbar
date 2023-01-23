@@ -64,7 +64,7 @@ class VSEPR:
 
             return "trigonal_planar"
 
-        elif (len(adjacent_atoms) == 2) & (self.check_atom_in_ring(atom) == False):
+        elif (len(adjacent_atoms) == 2) & (self.check_atom_in_ring(atom) == False) & (self.check_atom_in_multibond(atom) == False):
 
             return "linear_cn2"
 
