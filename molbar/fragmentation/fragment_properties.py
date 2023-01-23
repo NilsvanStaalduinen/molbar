@@ -1,12 +1,17 @@
 import numpy as np
 from scipy.stats import rankdata
 from molbar.helper.rank import Rank
+from molbar.exceptions.error import NoFragments
 
 class FragProperties:
 
     def __init__(self) -> None:
 
         self.n_fragments = len(self.fragment_indices)
+
+        if self.n_fragments == 0:
+
+            raise NoFragments()
 
         self.fragment_cn_matrix = np.zeros((self.n_fragments,self.n_fragments))
 
