@@ -20,19 +20,31 @@ class RingFragment:
 
             ring_atom = self.ring[i]
 
-            constrained_dihedral = [self.ring[i-3],self.ring[i-2],self.ring[i-1],ring_atom, 0.0]
+            st_neigh_ring_atom = self.ring[i-1]
+
+            nd_neigh_ring_atom = self.ring[i-2]
+
+            rd_neigh_ring_atom = self.ring[i-3]
+
+            real_dihedral = Vector(self.geometry[[rd_neigh_ring_atom, nd_neigh_ring_atom, st_neigh_ring_atom, ring_atom]]).calculate_dihedral()
+
+            deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral), 90.0: np.abs(90.0-real_dihedral), -90.0: np.abs(-90.0-real_dihedral)}
+
+            ideal_dihedral = min(deviations, key=deviations.get)
+
+            dihedral_constraint = [rd_neigh_ring_atom, nd_neigh_ring_atom, st_neigh_ring_atom, ring_atom, ideal_dihedral]
 
             if ring_atom in self.constrained_dihedrals.keys():
 
                 existing_dihedrals = self.constrained_dihedrals[ring_atom]
 
-                existing_dihedrals.append(constrained_dihedral)
+                existing_dihedrals.append(dihedral_constraint)
 
                 self.constrained_dihedrals[ring_atom] = existing_dihedrals
 
             else:
 
-                self.constrained_dihedrals[ring_atom] = [constrained_dihedral]
+                self.constrained_dihedrals[ring_atom] = [dihedral_constraint]
 
 
     def add_adjacent_ring_atom_constraint(self):
@@ -51,7 +63,7 @@ class RingFragment:
 
                 real_dihedral = Vector(self.geometry[[adjacent_atom, ring_atom, st_neigh_ring_atom, nd_neigh_ring_atom]]).calculate_dihedral()
 
-                deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral)}
+                deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral), 90.0: np.abs(90.0-real_dihedral), -90.0: np.abs(-90.0-real_dihedral)}
 
                 ideal_dihedral = min(deviations, key=deviations.get)
 
