@@ -37,20 +37,11 @@ class Fragmentation(FragmentGraph, DoubleBondFragment, RingFragment, AlleneFragm
 
     def add_rings(self):
 
-        for ring in self.rings:
-
-            RingFragment.__init__(self, ring)
+        RingFragment.__init__(self)
     
-
     def add_double_bonds(self):
 
-        self.accepted_double_bonds = []
-
-        for double_bond in self.double_bonds:
-
-            DoubleBondFragment.__init__(self, double_bond)
-
-        self.accepted_double_bond_atoms = set([atom for double_bond in self.accepted_double_bonds for atom in double_bond])
+        DoubleBondFragment.__init__(self)
 
     def add_triple_bonds(self):
 
