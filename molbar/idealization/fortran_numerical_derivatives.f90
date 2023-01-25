@@ -268,9 +268,9 @@ contains
         
         call dihedral_attraction(geometry, dihedral_partner, ideal_dihedrals, k_dihedrals, E_dihedral)
 
-        !call repulsion(geometry, n_atoms, n_core_atoms, q2, E_rep)
+        call repulsion(geometry, n_atoms, n_core_atoms, q2, E_rep)
 
-        energy = E_bond + E_angle + E_dihedral
+        energy = E_bond + E_angle + E_dihedral + E_rep
 
     end subroutine get_energy
 
