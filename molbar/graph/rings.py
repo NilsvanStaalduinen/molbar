@@ -81,7 +81,7 @@ class Rings:
                         atoms_queue.append(expanded_ring)
 
         self.rings = self.get_ring_basis_with_smallest_rings(shorter_ring_basis, atoms_smallest_ring_length)
-
+        
 
     def get_minimum_ring_size_per_atom(self, all_ring_atoms: list) -> dict:
         """
@@ -223,17 +223,19 @@ class Rings:
         return adjacent_atoms_same_ring, adjacent_ring_atoms
 
 
-    def get_smallest_shared_ring(self, atoms, atom_rings):
+    def get_smallest_ring_of_atoms(self, atoms):
 
-        shared_rings = []
+        rings_of_atoms = []
 
-        for ring in atom_rings:
+        for ring in self.rings:
 
-            if all([atom in ring for atom in atoms]):
+            if all([True if atom in ring else False for atom in atoms]):
 
-                shared_rings.append(ring)
+                rings_of_atoms.append(ring)
 
-        return min(shared_rings, key=len)
+        min_len = len(min(rings_of_atoms, key=len))
 
+        return [ring for ring in self.rings if len(ring) == min_len]
+ 
 
 
