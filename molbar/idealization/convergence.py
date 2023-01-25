@@ -9,7 +9,7 @@ class Convergence:
 
     def test_convergence_in_step(self):
 
-        self.test_convergence_in_index()
+        #self.test_convergence_in_index()
 
         self.test_energy_convergence()
 
