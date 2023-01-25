@@ -3,15 +3,23 @@ from molbar.helper.vector import Vector
 
 class DoubleBondFragment:
 
-    def __init__(self, double_bond) -> None:
+    def __init__(self) -> None:
 
-        self.double_bond = double_bond
+        self.accepted_double_bonds = []
 
-        condition = self.check_double_bond()
+        self.add_double_bond_constraints()
 
-        if condition:
+    def add_double_bond_constraints(self):
 
-            self.fragment_indices.append(double_bond)
+        for double_bond in self.double_bonds:
+
+            self.double_bond = double_bond
+
+            condition = self.check_double_bond()
+
+            if condition:
+
+                self.fragment_indices.append(double_bond)
 
     def check_double_bond(self):
 
