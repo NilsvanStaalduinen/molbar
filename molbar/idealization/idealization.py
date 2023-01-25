@@ -51,7 +51,7 @@ class Idealization(Convergence, LambdaModel):
 
         self.eps = 1e-6
 
-        self.q2 = 1
+        self.q2 = 1e2
 
     def set_up_newton_parameter(self):
 
