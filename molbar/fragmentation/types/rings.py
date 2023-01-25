@@ -3,16 +3,21 @@ from molbar.helper.vector import Vector
 
 class RingFragment:
 
-    def __init__(self, ring) -> None:
+    def __init__(self) -> None:
 
-        self.ring = ring
+        self.add_all_ring_constraints()
 
-        self.fragment_indices.append(ring)
+    def add_all_ring_constraints(self):
 
-        self.add_ring_constraint()
+        for ring in self.rings:      
 
-        self.add_adjacent_ring_atom_constraint()
-        
+            self.ring = ring
+
+            self.fragment_indices.append(ring)
+            
+            self.add_ring_constraint()
+
+            self.add_adjacent_ring_atom_constraint()
     
     def add_ring_constraint(self):
 
@@ -20,19 +25,15 @@ class RingFragment:
 
             ring_atom = self.ring[i]
 
-            st_neigh_ring_atom = self.ring[i-1]
+            self.current_dihedral_atoms = [self.ring[i-3], self.ring[i-2], self.ring[i-1], self.ring[i]]
 
-            nd_neigh_ring_atom = self.ring[i-2]
+            if self.check_ring_dihedral():
 
-            rd_neigh_ring_atom = self.ring[i-3]
+                dihedral_constraint = self.current_dihedral_atoms + [0.0]
 
-            real_dihedral = Vector(self.geometry[[rd_neigh_ring_atom, nd_neigh_ring_atom, st_neigh_ring_atom, ring_atom]]).calculate_dihedral()
+            else:
 
-            deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral), 90.0: np.abs(90.0-real_dihedral), -90.0: np.abs(-90.0-real_dihedral)}
-
-            ideal_dihedral = min(deviations, key=deviations.get)
-
-            dihedral_constraint = [rd_neigh_ring_atom, nd_neigh_ring_atom, st_neigh_ring_atom, ring_atom, ideal_dihedral]
+                continue
 
             if ring_atom in self.constrained_dihedrals.keys():
 
@@ -49,7 +50,13 @@ class RingFragment:
 
     def add_adjacent_ring_atom_constraint(self):
 
+        accepted_double_bond_atoms = set([atom for db in self.accepted_double_bonds for atom in db])
+
         for i, ring_atom in enumerate(self.ring):
+
+            if ring_atom in accepted_double_bond_atoms:
+
+                continue
 
             adjacent_non_ring_atom = [adjacent_atom for adjacent_atom in self.graph[ring_atom] if (adjacent_atom not in self.ring)]
 
@@ -59,11 +66,17 @@ class RingFragment:
 
                 st_neigh_ring_atom = self.ring[i-1]
 
-                nd_neigh_ring_atom = self.ring[i-2]
+                try:
+
+                    nd_neigh_ring_atom = self.ring[i+1]
+
+                except KeyError:
+
+                    nd_neigh_ring_atom = self.ring[0]
 
                 real_dihedral = Vector(self.geometry[[adjacent_atom, ring_atom, st_neigh_ring_atom, nd_neigh_ring_atom]]).calculate_dihedral()
 
-                deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral), 90.0: np.abs(90.0-real_dihedral), -90.0: np.abs(-90.0-real_dihedral)}
+                deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral)}
 
                 ideal_dihedral = min(deviations, key=deviations.get)
 
@@ -76,3 +89,62 @@ class RingFragment:
                 else:
 
                     self.constrained_dihedrals[ring_atom] = [dihedral_constraint]
+
+    def check_ring_dihedral(self):
+
+        condition1 = self.check_bond_for_ring_dihedral()
+
+        condition2 = self.check_angle_for_ring_dihedral()
+
+        if any([condition1, condition2]):
+
+            return False
+
+        else:
+
+            return True
+
+
+    def check_bond_for_ring_dihedral(self):
+
+        bond1 = sorted(self.current_dihedral_atoms[0:2])
+
+        bond2 = sorted(self.current_dihedral_atoms[1:3])
+
+        bond3 = sorted(self.current_dihedral_atoms[2:4])
+
+        if (bond1 in self.accepted_double_bonds) | (bond2 in self.accepted_double_bonds) | (bond3 in self.accepted_double_bonds):
+
+            return True
+
+        else:
+
+            return False
+
+    def check_angle_for_ring_dihedral(self):
+
+        angle1 = self.current_dihedral_atoms[0:3]
+
+        angle2 = self.current_dihedral_atoms[1:]
+
+        if (self.ring not in self.get_smallest_ring_of_atoms(angle1)) | (self.ring not in self.get_smallest_ring_of_atoms(angle2)):
+
+            return True
+        
+        else:
+
+            return False
+
+
+    def check_ring_fragment(self):
+
+        len_ring = len(self.ring)
+
+        if len_ring <= 12:
+
+            return True
+
+        else:
+
+            return False
+
