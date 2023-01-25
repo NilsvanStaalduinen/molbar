@@ -26,29 +26,23 @@ class Fragmentation(FragmentGraph, DoubleBondFragment, RingFragment, AlleneFragm
     
     def fragmentate(self) -> tuple:
 
-        self.add_rings()
-
         self.add_double_bonds()
 
         self.add_triple_bonds()
+
+        self.add_rings()
 
         self.add_single_atoms()
 
 
     def add_rings(self):
 
-        for ring in self.rings:
-
-            RingFragment.__init__(self, ring)
+        RingFragment.__init__(self)
     
-
     def add_double_bonds(self):
 
-        for double_bond in self.double_bonds:
+        DoubleBondFragment.__init__(self)
 
-            DoubleBondFragment.__init__(self, double_bond)
-
-            
     def add_triple_bonds(self):
 
         for triple_bond in self.triple_bonds:
@@ -60,9 +54,15 @@ class Fragmentation(FragmentGraph, DoubleBondFragment, RingFragment, AlleneFragm
         single_fragment_atoms = list(
             set(range(self.n_atoms)) - set([j for fragment in self.fragment_indices for j in fragment]))
 
-        for atom in single_fragment_atoms:
+        n_adjacent_atoms = {atom: len(self.graph[atom]) for atom in single_fragment_atoms}
 
-            if len(self.graph[atom]) >= 2 | ((self.nuclei_charges[atom] >= 14) & (self.geometry_classes[atom] == "trigonal_pyramidal")):
+        sorted_n_adjacent_atoms = sorted(n_adjacent_atoms.items(), key=lambda x:x[1], reverse=True)
+
+        sorted_single_atoms = [pair[0] for pair in sorted_n_adjacent_atoms]
+        
+        for atom in sorted_single_atoms:
+
+            if len(self.graph[atom]) >= 2:
 
                 self.fragment_indices.append([atom])
 

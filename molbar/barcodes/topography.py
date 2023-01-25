@@ -17,7 +17,9 @@ class Topography:
 
         """
 
-        matrix_diagonal = indices*self.fragment_priorities
+        #matrix_diagonal = indices*self.fragment_priorities
+
+        matrix_diagonal = indices.copy()
 
         diagonal_barcode_matrix = np.diag(matrix_diagonal)
 
@@ -32,6 +34,6 @@ class Topography:
         barcode_matrix = off_diagonal_barcode_matrix * \
             self.fragment_cn_matrix+diagonal_barcode_matrix
 
-        spectrum = np.array([int(np.round(x,1)*10) for x in np.linalg.eigh(barcode_matrix)[0]])
+        spectrum = np.array([int(x) for x in np.linalg.eigh(barcode_matrix)[0]])
 
         return spectrum

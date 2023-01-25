@@ -73,39 +73,47 @@ class Debug:
 
         debug_fragments = {}
 
-        debug_fragments["fragment_priorities"] = [str(priority) for priority in self.fragment_priorities]
+        if self.n_fragments > 0:
 
-        debug_fragments["adjacent_fragments"] = {str(i): [str(j) for j, cn in enumerate(row) if cn == 1] for i, row in enumerate(self.fragment_cn_matrix)}
-        
-        for i in range(self.n_fragments):
+            debug_fragments["fragment_priorities"] = [str(priority) for priority in self.fragment_priorities]
 
-            fragment_properties = {}
+            debug_fragments["adjacent_fragments"] = {str(i): [str(j) for j, cn in enumerate(row) if cn == 1] for i, row in enumerate(self.fragment_cn_matrix)}
+            
+            for i in range(self.n_fragments):
 
-            all_atom_indices = self.fragment_indices[i] + self.fragment_adjacent_atoms[i]
+                fragment_properties = {}
 
-            conversion = {atom: j for j, atom in enumerate(all_atom_indices)}
+                all_atom_indices = self.fragment_indices[i] + self.fragment_adjacent_atoms[i]
 
-            fragment_properties["convergence"] = self.convergence_types[i]
+                conversion = {atom: j for j, atom in enumerate(all_atom_indices)}
 
-            fragment_properties["final_energy"] = self.final_energies[i]
+                fragment_properties["convergence"] = self.convergence_types[i]
 
-            fragment_properties["core_atoms"] = [str(atom+1) for atom in self.fragment_indices[i]]
+                fragment_properties["final_energy"] = self.final_energies[i]
 
-            fragment_properties["adjacent_atoms"] = [str(atom+1) for atom in self.fragment_adjacent_atoms[i]]
+                fragment_properties["core_atoms"] = [str(atom+1) for atom in self.fragment_indices[i]]
 
-            fragment_properties["priorities_of_atoms"] = {str(j+1): str(prio) for j, prio in enumerate(self.priorities_of_atoms_in_fragment[i])}
+                fragment_properties["adjacent_atoms"] = [str(atom+1) for atom in self.fragment_adjacent_atoms[i]]
 
-            fragment_properties["VSEPR"] = {str(conversion[atom]+1): self.geometry_classes[atom] for atom in all_atom_indices}
+                fragment_properties["priorities_of_atoms"] = {str(j+1): str(prio) for j, prio in enumerate(self.priorities_of_atoms_in_fragment[i])}
 
-            fragment_properties["bond_constraints"] = [[str(bond[0]+1), str(bond[1]+1), str(bond[2])] for bond in self.fragment_bonds[i]]
+                fragment_properties["VSEPR"] = {str(conversion[atom]+1): self.geometry_classes[atom] for atom in all_atom_indices}
 
-            fragment_properties["angle_constraints"] = [[str(angle[0]+1), str(angle[1]+1),str(angle[2]+1), str(angle[3])] for angle in self.fragment_angles[i]]
+                fragment_properties["bond_constraints"] = [[str(bond[0]+1), str(bond[1]+1), str(bond[2])] for bond in self.fragment_bonds[i]]
 
-            fragment_properties["dihedral_constraints"] = [[str(angle[0]+1), str(angle[1]+1),str(angle[2]+1), str(angle[3]+1), str(angle[4]) ]for angle in self.fragment_dihedrals[i]]
+                fragment_properties["angle_constraints"] = [[str(angle[0]+1), str(angle[1]+1),str(angle[2]+1), str(angle[3])] for angle in self.fragment_angles[i]]
 
-            debug_fragments[str(i+1)] = fragment_properties
+                fragment_properties["dihedral_constraints"] = [[str(angle[0]+1), str(angle[1]+1),str(angle[2]+1), str(angle[3]+1), str(angle[4]) ]for angle in self.fragment_dihedrals[i]]
 
-        self.debug_data["fragments"] = debug_fragments
+                debug_fragments[str(i+1)] = fragment_properties
+
+            self.debug_data["fragments"] = debug_fragments
+
+        else:
+
+            self.debug_data["fragments"] = "no fragments"
+
+
 
 
 

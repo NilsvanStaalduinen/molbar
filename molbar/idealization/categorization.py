@@ -102,9 +102,9 @@ class Categorization:
 
         bonds = [[bond[0], bond[1]] for bond in np.argwhere(filtered_cn_matrix == 1) if bond[1] > bond[0]]
 
-        #bonds_with_constrain = [[bond[0], bond[1], (self.covalent_radii[atoms[bond[0]]] + self.covalent_radii[atoms[bond[1]]])] for bond in bonds]
+        bonds_with_constrain = [[bond[0], bond[1], (self.covalent_radii[atoms[bond[0]]] + self.covalent_radii[atoms[bond[1]]])] for bond in bonds]
 
-        bonds_with_constrain = [[bond[0], bond[1], 1.0] for bond in bonds]
+        #bonds_with_constrain = [[bond[0], bond[1], 1.0] for bond in bonds]
 
         return bonds_with_constrain
        
@@ -114,13 +114,25 @@ class Categorization:
 
             dihedrals = self.constrained_dihedrals[atom] 
 
-            dihedrals = [[conversion[dihedral[0]],conversion[dihedral[1]], conversion[dihedral[2]],conversion[dihedral[3]], dihedral[4]*np.pi/180.0] for dihedral in dihedrals]
-
-            return dihedrals
-
         except KeyError:
 
             return []
+
+        indexed_dihedrals = []
+
+        for dihedral in dihedrals:
+
+            try:
+
+                indexed_dihedral = [conversion[dihedral[0]],conversion[dihedral[1]], conversion[dihedral[2]],conversion[dihedral[3]], dihedral[4]*np.pi/180.0]
+
+                indexed_dihedrals.append(indexed_dihedral)
+                
+            except KeyError:
+
+                continue
+
+        return indexed_dihedrals
 
     def index_angles(self, atom, conversion):
 

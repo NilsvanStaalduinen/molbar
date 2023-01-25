@@ -180,3 +180,21 @@ class NextStep(Exception):
         
         return f'NextStep in optimization should follow.'
 
+class NoFragments(Exception):
+    """
+    NoFragments, Exception, when no fragments were detected..
+    """
+    def __init__ (self, *args):
+
+        if args:
+        
+            self.type = args[0]
+        else:
+
+            self.type = ""
+
+
+    def __str__(self):
+        
+        return f'No fragments were detected.'
+

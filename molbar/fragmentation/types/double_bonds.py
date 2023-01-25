@@ -3,18 +3,23 @@ from molbar.helper.vector import Vector
 
 class DoubleBondFragment:
 
-    def __init__(self, double_bond) -> None:
+    def __init__(self) -> None:
 
-        self.double_bond = double_bond
+        self.accepted_double_bonds = []
 
-        condition = self.check_double_bond()
+        self.add_double_bond_constraints()
 
+    def add_double_bond_constraints(self):
 
-        if condition:
+        for double_bond in self.double_bonds:
 
-            self.fragment_indices.append(double_bond)
+            self.double_bond = double_bond
 
-        
+            condition = self.check_double_bond()
+
+            if condition:
+
+                self.fragment_indices.append(double_bond)
 
     def check_double_bond(self):
 
@@ -22,40 +27,37 @@ class DoubleBondFragment:
 
         j = self.double_bond[1]
 
-        if self.check_if_bond_in_ring(i,j) == False:
+        vsepr_condition = self.check_double_bond_geometry(i, j)
 
-            vsepr_condition = self.check_double_bond_geometry(i, j)
+        if vsepr_condition == 0:
 
-            if vsepr_condition == 0:
+            return False
 
-                return False
+        elif vsepr_condition == 2:
 
-            elif vsepr_condition == 2:
+            return True
+
+        else:
+
+            dihedral_constraints = self.get_double_bond_dihedral_constraints(i,j)
+
+            if len(dihedral_constraints) > 0:
+
+                self.accepted_double_bonds.append(sorted(self.double_bond))
+
+                if i in self.constrained_dihedrals.keys():
+
+                    self.constrained_dihedrals[i] += dihedral_constraints
+
+                else:
+
+                    self.constrained_dihedrals[i] = dihedral_constraints
 
                 return True
 
             else:
 
-                dihedral_constraints = self.get_double_bond_dihedral_constraints(i,j)
-
-                if len(dihedral_constraints) > 0:
-
-                    if i in self.constrained_dihedrals.keys():
-
-                        self.constrained_dihedrals[i] += dihedral_constraints
-
-                    else:
-
-                        self.constrained_dihedrals[i] = dihedral_constraints
-
-                    return True
-
-                else:
-
-                    return False 
-
-        return False
-
+                return False 
 
     def check_if_bond_in_ring(self, i, j):
 
@@ -110,7 +112,7 @@ class DoubleBondFragment:
 
                 abs_deviation = np.abs(ideal_dihedral-real_dihedral)
 
-                if abs_deviation > 45.0:
+                if abs_deviation > 90.0:
 
                         return []
 
