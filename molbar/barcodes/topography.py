@@ -4,11 +4,11 @@ class Topography:
 
     def __init__(self) -> None:
 
-        self.enantiomeric_spectrum = self.calc_topography_spectrum(self.enantiomeric_indices)
+        self.enantiomeric_spectrum = self.calc_topography_spectrum(self.enantiomeric_indices, with_priorities=True)
 
-        self.diastereomeric_spectrum = self.calc_topography_spectrum(self.diastereomeric_indices)
+        self.diastereomeric_spectrum = self.calc_topography_spectrum(self.diastereomeric_indices, with_priorities=False)
 
-    def calc_topography_spectrum(self, indices) -> np.ndarray:
+    def calc_topography_spectrum(self, indices, with_priorities=False) -> np.ndarray:
         """
         Determines the topography spectrum.
 
@@ -17,9 +17,13 @@ class Topography:
 
         """
 
-        #matrix_diagonal = indices*self.fragment_priorities
+        if with_priorities:
 
-        matrix_diagonal = indices.copy()
+            matrix_diagonal = indices*self.fragment_priorities
+
+        else:
+
+            matrix_diagonal = indices.copy()
 
         diagonal_barcode_matrix = np.diag(matrix_diagonal)
 
