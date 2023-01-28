@@ -1,5 +1,7 @@
 import numpy as np
-from molbar.helper.cartesian_distance_matrix import CartesianDistanceMatrix
+import molbar.idealization.indices.odp as odp
+import time
+
 
 class EnantiomericIndex:
 
@@ -9,16 +11,105 @@ class EnantiomericIndex:
 
     def get_enantiomeric_index(self):
 
-        inv_cart_distance_matrix = CartesianDistanceMatrix(self.n_atoms, self.current_geometry).inv_cart_distance_matrix
+        if self.n_atoms == 5:
+
+            return self.get_bannwarth_4()
+
+        elif self.n_atoms == 4:
+
+            return self.get_bannwarth_3()
+
+        else:
+
+            return self.get_odp()
+
+    def get_odp(self):
+
+        fgeometry = np.asfortranarray(self.current_geometry)
+
+        fpriorities = np.asfortranarray(self.priorities)
+
+        G_os= odp.odp.get_index(self.n_atoms, fgeometry, fpriorities)
+
+        if G_os > 0.1:
+
+            return 1
+
+        elif G_os < -0.1:
+
+            return -1 
+
+        else:
+
+            return 0
+
+    def get_bannwarth_4(self):
+
+        geometry = self.current_geometry[1:] - self.current_geometry[0]
+
+        prio = np.array(self.priorities)[1:]
+
+        if len(set(prio)) == 4: 
+
+            idx = prio.argsort()[-3:]
+
+            det = np.linalg.det(np.array([geometry[idx[0]], geometry[idx[1]], geometry[idx[2]]]))
+
+            if det > 0.5:
+
+                return 1
+
+            elif det < 0.5:
+
+                return -1
+
+            else:
+
+                return 0
+
+        else:
+
+            return 0
+
+    def get_bannwarth_3(self):
+
+        geometry = self.current_geometry[1:] - self.current_geometry[0]
+
+        prio = np.array(self.priorities)[1:]
+
+        if len(set(prio)) == 3: 
+
+            idx = prio.argsort()[-3:]
+
+            det = np.linalg.det(np.array([geometry[idx[0]], geometry[idx[1]], geometry[idx[2]]]))
+
+            if det > 0.5:
+
+                return 1
+
+            elif det < -0.5:
+
+                return -1
+
+            else:
+
+                return 0
+
+        else:
+
+            return 0
+
+
+    def get_luzanov_index(self):
 
         B = np.zeros((self.n_atoms, self.n_atoms))
 
-        B[:, :] = self.priorities
+        for bond in self.bonds:
 
-        B = 0.5*(B + B.transpose())
+            B[bond[0],bond[1]] += 1
 
-        B = np.multiply(B, inv_cart_distance_matrix)
-
+            B[bond[1],bond[0]] += 1
+        
         R = np.zeros((self.n_atoms, self.n_atoms, 3))
 
         for mu, r in enumerate(self.current_geometry):
@@ -41,27 +132,25 @@ class EnantiomericIndex:
 
         PPB = np.einsum("ijl, jk -> ikl", PP, B)
 
-        PPP = (BPP-PPB)
+        PPP = -(BPP-PPB)
 
-        K = np.zeros((self.n_atoms, self.n_atoms, 3))
-
-        for mu in range(self.n_atoms):
-            for nu in range(self.n_atoms):
-
-                K[mu, nu] += np.cross(P[mu, nu], PP[mu, nu])
+        K = np.cross(P, PP,axisa=2, axisb=2)
 
         ae = np.einsum("ijl, jkm -> ik", K, PPP)
 
-        index = np.trace(ae)/self.n_atoms
+        trace = np.trace(ae)
+    
+        if trace >= 1:
 
-        if index > 10:
+            return +1
 
-            return 1
-
-        elif index < -10:
+        elif trace < -1:
 
             return -1
 
         else:
 
             return 0
+
+  
+
