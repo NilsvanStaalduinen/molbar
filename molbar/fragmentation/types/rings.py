@@ -70,7 +70,7 @@ class RingFragment:
 
                     nd_neigh_ring_atom = self.ring[i+1]
 
-                except KeyError:
+                except IndexError:
 
                     nd_neigh_ring_atom = self.ring[0]
 
