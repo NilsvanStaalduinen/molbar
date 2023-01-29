@@ -17,6 +17,10 @@ class RingFragment:
 
     def add_all_ring_constraints(self):
 
+        self.ring = []
+
+        self.current_dihedral_atoms = []
+
         for ring in self.rings:      
 
             self.ring = ring

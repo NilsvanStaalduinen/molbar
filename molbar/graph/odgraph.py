@@ -1,20 +1,17 @@
 import numpy as np
 import networkx as nx
 from molbar.graph.coordination import Coordination
-from molbar.graph.refinement import Refinement
 from molbar.graph.distances import Distances
 from molbar.graph.rings import Rings
 from molbar.graph.bonds.bonds import Bonds
 # from molbar.helper.dummyatoms import DummyAtoms
 
 
-class ODGraph(Coordination, Refinement, Bonds, Rings):
+class ODGraph(Coordination, Bonds, Rings):
 
     def __init__(self) -> None:
 
         Coordination.__init__(self)
-
-        Refinement.__init__(self)
 
         Bonds.__init__(self)
 
