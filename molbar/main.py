@@ -2,27 +2,29 @@ import sys
 from tqdm import tqdm
 from joblib import Parallel, delayed
 from molbar.helper.parser import MolParser
-from molbar.barcode import MolBar
-from molbar.misc.merge_mb import MergeMB
+from molbar.modes.calculation import Calculation
+from molbar.modes.clean_db import CleanDB
 
 
-def init_molbar(file="coord.xyz", debug=False, omb=False, timing=False):
+def init_calc(file="coord.xyz", debug=False, save=False, timing=False, mode="full"):
 
-    MolBar(file, debug, omb, timing)
+    Calculation(file, debug, save, timing, mode=mode)
 
-def molbar(files: list, debug=False, threads=1, omb=False, timing=False, progress=False, merge=False):
+        
 
-    if merge:
+def molbar(files: list, debug=False, threads=1, save=False, timing=False, progress=False, clean=False, mode="full"):
 
-        MergeMB(files)
+    if clean:
+
+        CleanDB(files)
     
     elif progress:
 
-        Parallel(n_jobs=threads)(delayed(init_molbar)(file=file, debug=debug, omb=omb, timing=timing) for file in tqdm(files, file=sys.stdout))
+        Parallel(n_jobs=threads)(delayed(init_calc)(file=file, debug=debug, save=save, timing=timing, mode=mode) for file in tqdm(files, file=sys.stdout))
 
     else:
 
-        Parallel(n_jobs=threads)(delayed(init_molbar)(file=file, debug=debug, omb=omb, timing=timing) for file in files)
+        Parallel(n_jobs=threads)(delayed(init_calc)(file=file, debug=debug, save=save, timing=timing, mode=mode) for file in files)
     
 
 
@@ -35,7 +37,7 @@ def main() -> None:
     arguments = MolParser().return_arguments()
 
     molbar(files=arguments["files"],  debug=arguments["debug"], threads=arguments["threads"],
-           omb=arguments["omb"],  timing=arguments["time"],  merge=arguments["merge"],  progress=arguments["progress"])
+           save=arguments["save"],  timing=arguments["time"],  clean=arguments["clean"],  progress=arguments["progress"], mode=arguments["mode"])
 
 
 if __name__ == '__main__':
