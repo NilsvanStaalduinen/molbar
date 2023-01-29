@@ -8,7 +8,7 @@ from molbar.helper.debug import Debug
 from molbar.exceptions.error import MolBarGenerationError
 
 
-class Calculation(FullBar, TopoBar, Debug):
+class Identifier(FullBar, TopoBar, Debug):
 
     def __init__(self, file="coord.xyz", debug=False, save=False, timing=False, mode="full") -> None:
 

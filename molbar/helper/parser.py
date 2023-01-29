@@ -29,25 +29,25 @@ class MolParser(ArgumentParser):
         self.add_argument("files", type=str,  nargs='+', help="file(s)")
 
         self.add_argument("-c", "--clean", action="store_true", default=False,
-                          help="remove duplcicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv")
+                          help="Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -c")
 
         self.add_argument("-d", "--debug", action="store_true", default=False,
-                          help="Increase output verbosity for debugging")
+                          help="Increase output verbosity for debugging. Creates directory 'filename/' containing opt trajectories of fragments as well as debug.json containing all necessary information about what the code calculated.")
 
         self.add_argument("-T", "--threads", type=int, default=1,
-                          help="set number of threads")
+                          help="Set number of threads. Useful if several files are parsed at once. Usage as 'molbar *.xyz -T n_threads")
 
         self.add_argument("-s", "--save", action="store_true", default=False,
-                          help="saving identifier(s) to files (.mb, .smi, .inc)")
+                          help="Saving identifier(s) to files (.mb, .smi, .inc)")
 
         self.add_argument("-t", "--time", action="store_true", default=False,
-                          help="print out timings.")
+                          help="Print out timings.")
 
         self.add_argument("-p", "--progress", action="store_true", default=False,
-                          help="use a progress bar to illustrate the progress.")
+                          help="Use a progress bar to illustrate the progress.")
 
         self.add_argument("-m", "--mode", type=str, default="full",
-                          help="select calculation mode: either 'full' (entire MolBar) 'topo' (topology only), 'opt' (idealize whole molecule with force field) 'id' (all identifier MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only).")
+                          help="Select the calculation mode: either 'full' (whole MolBar) 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'id' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only).")
 
         self.arguments = self.parse_args()
 

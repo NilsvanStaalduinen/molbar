@@ -2,17 +2,16 @@ import sys
 from tqdm import tqdm
 from joblib import Parallel, delayed
 from molbar.helper.parser import MolParser
-from molbar.modes.calculation import Calculation
+from molbar.modes.identifier import Identifier
 from molbar.modes.clean_db import CleanDB
 
 
 def init_calc(file="coord.xyz", debug=False, save=False, timing=False, mode="full"):
 
-    Calculation(file, debug, save, timing, mode=mode)
+    Identifier(file, debug, save, timing, mode=mode)
 
         
-
-def molbar(files: list, debug=False, threads=1, save=False, timing=False, progress=False, clean=False, mode="full"):
+def calculate(files: list, debug=False, threads=1, save=False, timing=False, progress=False, clean=False, mode="full"):
 
     if clean:
 
@@ -36,7 +35,7 @@ def main() -> None:
 
     arguments = MolParser().return_arguments()
 
-    molbar(files=arguments["files"],  debug=arguments["debug"], threads=arguments["threads"],
+    calculate(files=arguments["files"],  debug=arguments["debug"], threads=arguments["threads"],
            save=arguments["save"],  timing=arguments["time"],  clean=arguments["clean"],  progress=arguments["progress"], mode=arguments["mode"])
 
 
