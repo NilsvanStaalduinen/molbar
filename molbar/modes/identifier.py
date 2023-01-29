@@ -5,13 +5,14 @@ import os
 from molbar.modes.fullbar import FullBar
 from molbar.modes.topobar import TopoBar
 from molbar.modes.confacc import ConfAcc
+from molbar.modes.rdkit import RDKit
 from molbar.helper.debug import Debug
 from molbar.exceptions.error import MolBarGenerationError
 
 
-class Identifier(FullBar, TopoBar, Debug):
+class Identifier(FullBar, TopoBar, RDKit, Debug):
 
-    def __init__(self, file="coord.xyz", debug=False, save=False, timing=False, mode="full") -> None:
+    def __init__(self, file="coord.xyz", debug=False, save=False, timing=False, mode="mb") -> None:
 
         self.file = file
 
@@ -21,15 +22,7 @@ class Identifier(FullBar, TopoBar, Debug):
 
         self.choose_class()
 
-        self.debug_path = self.file.replace(".xyz", "")
-
-        if self.debug | (self.mode == "confacc"):
-            
-            if os.path.isdir(self.debug_path):
-
-                shutil.rmtree(self.debug_path, ignore_errors=True)
-
-            os.mkdir(self.debug_path)
+        self.prepare_debug()
 
         self.save = save
         
@@ -43,24 +36,13 @@ class Identifier(FullBar, TopoBar, Debug):
 
             raise MolBarGenerationError(self.file)
 
-        if self.debug | (self.mode == "confacc"):
+        self.printout()
 
-            Debug.__init__(self)
+        if self.mode == "all":
 
-        if (self.mode != "confacc"):
+            self.calc_rdkit()
 
-            if self.save:
-
-                output = self.file.replace(".xyz", ".mb")
-
-                with open(output, 'w') as output_file:
-
-                    print(self.identifier, file=output_file)
-
-            else:
-
-                print(self.identifier, file=sys.stdout)
-
+        
     def calc_identifier(self):
 
         if self.timing | self.debug:
@@ -79,20 +61,76 @@ class Identifier(FullBar, TopoBar, Debug):
 
             print("Timing [s]: " + str(self.duration), file=sys.stderr)
 
+    def prepare_debug(self):
+
+        self.debug_path = self.file.replace(".xyz", "")
+
+        if self.debug | (self.mode == "confacc"):
+            
+            if os.path.isdir(self.debug_path):
+
+                shutil.rmtree(self.debug_path, ignore_errors=True)
+
+            os.mkdir(self.debug_path)
+
+    def printout(self):
+
+        if self.debug | (self.mode == "confacc"):
+
+                Debug.__init__(self)
+
+        if (self.mode != "confacc"):
+
+            if self.save:
+
+                output = self.file.replace(".xyz", ".mb")
+
+                with open(output, 'w') as output_file:
+
+                    print(self.identifier, file=output_file)
+
+            else:
+
+                print(self.identifier, file=sys.stdout)
+
+
+    def calc_rdkit(self):
+
+        RDKit.__init__(self)
+
+        if self.save:
+
+            output = self.file.replace(".xyz", "")
+
+            with open(output+".smi", 'w') as output_file:
+
+                print(self.smiles, file=output_file)
+
+            with open(output+".inc", 'w') as output_file:
+
+                print(self.inchi, file=output_file)
+
+        else:
+
+            print(self.smiles, file=sys.stdout)
+
+            print(self.inchi, file=sys.stdout)
+
+
     
     def choose_class(self):
 
-        if self.mode == "full":
-
-            self.ClassMode = FullBar
-
-        elif self.mode == "topo":
+        if self.mode == "topo":
 
             self.ClassMode = TopoBar
 
         elif self.mode == "confacc":
 
             self.ClassMode = ConfAcc
+
+        else:
+
+            self.ClassMode = FullBar
 
             
 
