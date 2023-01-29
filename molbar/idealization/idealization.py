@@ -32,9 +32,7 @@ class Idealization(Convergence, LambdaModel):
 
             self.convergence_type = excp.type
 
-            self.idealized_geometry = self.x.reshape(-1,3)
-
-        self.current_geometry = self.x.reshape(-1,3)
+        self.idealized_geometry = self.x.reshape(-1,3)
 
 
     def set_up_func_parameters(self):
@@ -86,8 +84,6 @@ class Idealization(Convergence, LambdaModel):
 
         self.calc_maxstep_size()
 
-        self.update_index()
-
         for _ in range(self.maxits):
 
             self.x_old = self.x.copy()
@@ -101,8 +97,6 @@ class Idealization(Convergence, LambdaModel):
             except NextStep:
 
                 self.current_geometry = self.x.reshape(-1, 3)
-
-                self.update_index()
 
                 if self.debug:
 
@@ -130,6 +124,8 @@ class Idealization(Convergence, LambdaModel):
             self.energy = Derivatives.get_energy()
 
             if self.alam < self.alamin:
+
+                self.idealized_geometry = self.x.reshape(-1,3)
 
                 raise OptConvergence("lambda")
 
@@ -180,10 +176,6 @@ class Idealization(Convergence, LambdaModel):
     def steepest_descent(self):
 
         self.dx = -self.gradient
-
-    def update_index(self):
-
-        self.indices = self.indices[-5:] + [self.get_diastereomeric_index(integer=False)]
 
     def calc_maxstep_size(self):
         

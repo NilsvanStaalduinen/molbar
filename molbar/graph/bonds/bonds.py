@@ -18,16 +18,19 @@ class Bonds(UnsaturatedFragmentation):
 
         self.collect_bond_orders()
 
+        self.del_bonds_variables()
+
+    def del_bonds_variables(self):
+
+        del self.unsaturated_fragments
         
     def get_unsaturated_fragments(self):
 
         UnsaturatedFragmentation.__init__(self)
 
-        self.unsatured_fragments = self.get_connected_unsaturated_atoms()
-
     def collect_bond_orders(self):
 
-        for fragment in self.unsatured_fragments:
+        for fragment in self.unsaturated_fragments:
 
             Detector = BondOrderDetection(fragment, self.cn_matrix, self.atoms)
 

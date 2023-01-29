@@ -29,11 +29,30 @@ class Categorization(FragmentCat):
 
         self.categorize_fragments()
 
+        self.del_categorization()
+
+    
+    def del_categorization(self):
+
+        del self.covalent_radii
+
+        del self.ith_fragment
+
+        del self.core_atoms
+
+        del self.constrained_angles
+
+        del self.constrained_dihedrals
+
 
     def categorize_fragments(self):
 
+        FragmentCat.__init__(self)
+
         for i, core_atoms in enumerate(self.fragment_indices):
 
-            FragmentCat.__init__(self, i, core_atoms)
+            self.categorize_fragment(i, core_atoms)
+
+            
 
  

@@ -16,6 +16,12 @@ class Constraints:
 
         self.get_constraints()
 
+        self.del_constraints_variables()
+
+    def del_constraints_variables(self):
+
+        del self.ideal_geometries
+
         
     def get_constraints(self):
 

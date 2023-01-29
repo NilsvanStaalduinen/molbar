@@ -8,7 +8,7 @@ class DiastereomericIndex:
 
     def get_diastereomeric_index(self, integer=True):
 
-        center = (self.current_geometry.T *
+        center = (self.idealized_geometry.T *
                   self.priorities).sum(axis=1)/sum(self.priorities)
 
         centred_geometry = self.current_geometry - center

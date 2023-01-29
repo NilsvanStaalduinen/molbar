@@ -9,23 +9,11 @@ class Convergence:
 
     def test_convergence_in_step(self):
 
-        #self.test_convergence_in_index()
-
         self.test_energy_convergence()
 
         self.test_spurious_convergence()
 
         self.test_dx_convergence()
-
-    def test_convergence_in_index(self):
-
-        differences = [np.abs(self.indices[i] - self.indices[i-1]) for i in range(1, len(self.indices))]
-
-        differences.append(np.abs(self.indices[-1] - self.indices[0]))
-
-        if (max(differences)) < self.toli:
-
-            raise OptConvergence("index")
 
     def test_spurious_convergence(self):
 
@@ -43,6 +31,8 @@ class Convergence:
 
         if test<self.tolmin:
 
+            self.idealized_geometry = self.x.reshape(-1,3)
+
             raise OptConvergence("spurious")
 
     def test_dx_convergence(self):
@@ -59,17 +49,23 @@ class Convergence:
 
         if test < self.tolx:
 
+            self.idealized_geometry = self.x.reshape(-1,3)
+
             raise OptConvergence("dx")
 
     def test_energy_convergence(self):
 
         if self.energy < self.tole:
 
-                raise OptConvergence("energy_zero")
+            self.idealized_geometry = self.x.reshape(-1,3)
+
+            raise OptConvergence("energy_zero")
 
         if np.abs(self.energy - self.old_energy) < self.tole:
 
-                raise OptConvergence("energy_difference")
+            self.idealized_geometry = self.x.reshape(-1,3)
+
+            raise OptConvergence("energy_difference")
 
 
     def test_initial_guess(self):
@@ -83,5 +79,7 @@ class Convergence:
                 test = np.abs(self.gradient[i])
 
         if test < 0.01*self.tole:
+
+            self.idealized_geometry = self.x.reshape(-1,3)
 
             raise InitialMinimum

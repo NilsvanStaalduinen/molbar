@@ -1,20 +1,18 @@
 import networkx as nx
 import numpy as np
 from molbar.idealization.indexing import Indexing
-from molbar.graph.distances import Distances
-import sys
+
 class FragmentCat:
 
-    def __init__(self, ith_fragment, core_atoms) -> None:
+    def __init__(self,) -> None:
+
+        pass
+    
+    def categorize_fragment(self, ith_fragment, core_atoms):
 
         self.ith_fragment = ith_fragment
 
         self.core_atoms = core_atoms
-
-        self.categorize_fragment()
-    
-
-    def categorize_fragment(self):
 
         n_core_atoms = len(self.core_atoms)
 
@@ -34,11 +32,7 @@ class FragmentCat:
 
         constrained_bonds, constrained_angles, constrained_dihedrals = self.index_constraints(fragment_atoms, all_atom_indices, self.core_atoms, fragment_priorities, conversion)
 
-        fragment_graph = self.get_fragment_graph(constrained_bonds)
-
-        inner_fragment_distance_matrix = Distances(n_atoms_fragment, fragment_graph).distance_matrix
-
-        Indexed_Fragment = Indexing(n_atoms_fragment, fragment_geometry, fragment_atoms, n_core_atoms, fragment_priorities, inner_fragment_distance_matrix,  constrained_bonds, constrained_angles, constrained_dihedrals, self.file, self.ith_fragment, self.debug)
+        Indexed_Fragment = Indexing(n_atoms_fragment, fragment_geometry, fragment_atoms, n_core_atoms, fragment_priorities,  constrained_bonds, constrained_angles, constrained_dihedrals, self.file, self.ith_fragment, self.debug)
 
         self.diastereomeric_indices.append(Indexed_Fragment.diastereomeric_index)
 

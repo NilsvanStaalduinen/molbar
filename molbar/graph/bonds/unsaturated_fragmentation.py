@@ -21,7 +21,19 @@ class UnsaturatedFragmentation:
         self.cn_valences = list(self.cn_matrix.sum(axis=1))
 
         self._atomic_valences = atomic_valences
-        
+
+        self.unsaturated_fragments = self.get_connected_unsaturated_atoms()
+
+        self.del_unsaturated_fragmentation_variables()
+
+    def del_unsaturated_fragmentation_variables(self):
+
+        del self.unsaturated_graph
+
+        del self.unsaturated_graph_dict
+
+        del self._atomic_valences 
+
     def get_connected_unsaturated_atoms(self):
 
         self.construct_unsaturated_graph()

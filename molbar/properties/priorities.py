@@ -31,7 +31,12 @@ class Priorities:
     def __init__(self):
 
         self.get_priorities()
-    
+        
+        self.del_priorities_variables()
+
+    def del_priorities_variables(self):
+
+        del self.distance_matrix
 
     def atomic_spheres(self, atom: int) -> list:
         """

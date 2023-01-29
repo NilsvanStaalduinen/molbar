@@ -18,6 +18,12 @@ class Fragmentation(FragmentGraph, DoubleBondFragment, RingFragment, AlleneFragm
 
         self.add_special_cases_constraints()
 
+        self.del_fragmentation_variables()
+
+    def del_fragmentation_variables(self):
+
+        del self.accepted_double_bonds
+
     
     def add_special_cases_constraints(self):
 

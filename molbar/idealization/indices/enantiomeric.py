@@ -25,7 +25,7 @@ class EnantiomericIndex:
 
     def get_odp(self):
 
-        fgeometry = np.asfortranarray(self.current_geometry)
+        fgeometry = np.asfortranarray(self.idealized_geometry)
 
         fpriorities = np.asfortranarray(self.priorities)
 
@@ -45,7 +45,7 @@ class EnantiomericIndex:
 
     def get_bannwarth_4(self):
 
-        geometry = self.current_geometry[1:] - self.current_geometry[0]
+        geometry = self.idealized_geometry[1:] - self.idealized_geometry[0]
 
         prio = np.array(self.priorities)[1:]
 
@@ -73,7 +73,7 @@ class EnantiomericIndex:
 
     def get_bannwarth_3(self):
 
-        geometry = self.current_geometry[1:] - self.current_geometry[0]
+        geometry = self.idealized_geometry[1:] - self.idealized_geometry[0]
 
         prio = np.array(self.priorities)[1:]
 
@@ -112,7 +112,7 @@ class EnantiomericIndex:
         
         R = np.zeros((self.n_atoms, self.n_atoms, 3))
 
-        for mu, r in enumerate(self.current_geometry):
+        for mu, r in enumerate(self.idealized_geometry):
 
             R[mu, mu] = r
 

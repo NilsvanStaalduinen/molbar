@@ -59,8 +59,22 @@ class BondOrderDetection:
 
     def del_bond_variables(self):
 
-        del self.best_bo_charge, self.best_bo_matrices, self.best_bo_matrix_sum, self.cn_valences, self._atomic_valence_electrons, self._atomic_valences, self._combinations_of_valences, self.final_matrix
+        del self.best_bo_charge
         
+        del self.best_bo_matrices
+        
+        del self.best_bo_matrix_sum
+        
+        del self.cn_valences
+        
+        del self._atomic_valence_electrons
+        
+        del self._atomic_valences
+        
+        del self._combinations_of_valences
+        
+        del self.final_matrix
+
 
     def collect_bond_orders(self) -> tuple:
         """

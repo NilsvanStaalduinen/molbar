@@ -4,7 +4,7 @@ from molbar.idealization.indices.enantiomeric import EnantiomericIndex
 
 class Indexing(Idealization, DiastereomericIndex, EnantiomericIndex):
 
-    def __init__(self, n_atoms, geometry, atoms, n_core_atoms, priorities, distance_matrix, bonds, angles, dihedrals, file="coord.xyz", fragment_id=0, debug=False) -> None:
+    def __init__(self, n_atoms, geometry, atoms, n_core_atoms, priorities, bonds, angles, dihedrals, file="coord.xyz", fragment_id=0, debug=False) -> None:
         
         self.file = file
         
@@ -23,8 +23,6 @@ class Indexing(Idealization, DiastereomericIndex, EnantiomericIndex):
         self.n_core_atoms = n_core_atoms
 
         self.priorities = priorities
-
-        self.distance_matrix = distance_matrix
 
         self.bonds = bonds
 

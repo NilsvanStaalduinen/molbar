@@ -9,6 +9,13 @@ class DoubleBondFragment:
 
         self.add_double_bond_constraints()
 
+        self.del_double_bond_fragment_variables()
+
+    def del_double_bond_fragment_variables(self):
+
+        del self.double_bond
+
+
     def add_double_bond_constraints(self):
 
         for double_bond in self.double_bonds:
