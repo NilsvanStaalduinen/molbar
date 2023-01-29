@@ -2,6 +2,7 @@ import numpy as np
 import os
 import json
 from molbar.helper.vector import Vector
+from molbar.graph.refinement import Refinement
 
 
 metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
@@ -34,6 +35,8 @@ class Coordination:
             self.covalent_radii = json.load(json_file)
 
         self.cn_matrix = self.calculate_coordination_number_matrix()
+
+        Refinement.__init__(self)
 
         self.del_coordination_variables()
 
