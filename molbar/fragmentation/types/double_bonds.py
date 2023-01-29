@@ -12,11 +12,12 @@ class DoubleBondFragment:
         self.del_double_bond_fragment_variables()
 
     def del_double_bond_fragment_variables(self):
-
+        
         del self.double_bond
 
-
     def add_double_bond_constraints(self):
+
+        self.double_bond = []
 
         for double_bond in self.double_bonds:
 
@@ -27,6 +28,7 @@ class DoubleBondFragment:
             if condition:
 
                 self.fragment_indices.append(double_bond)
+                
 
     def check_double_bond(self):
 

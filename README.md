@@ -62,7 +62,7 @@ options:
   -s, --save            Saving identifier(s) to files (.mb, .smi, .inc)
   -t, --time            Print out timings.
   -p, --progress        Use a progress bar to illustrate the progress.
-  -m MODE, --mode MODE  Select the calculation mode: either 'full' (whole MolBar) 'topo' (topology only), 'opt' (idealise whole molecule with force
+  -m MODE, --mode MODE  Select the calculation mode: either 'mb' (whole MolBar) 'topo' (topology only), 'opt' (idealise whole molecule with force
                         field) 'id' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only).
 ```
 ## Python Module Usage

@@ -6,12 +6,12 @@ from molbar.modes.identifier import Identifier
 from molbar.modes.clean_db import CleanDB
 
 
-def init_calc(file="coord.xyz", debug=False, save=False, timing=False, mode="full"):
+def init_calc(file="coord.xyz", debug=False, save=False, timing=False, mode="mb"):
 
     Identifier(file, debug, save, timing, mode=mode)
 
         
-def calculate(files: list, debug=False, threads=1, save=False, timing=False, progress=False, clean=False, mode="full"):
+def calculate(files: list, debug=False, threads=1, save=False, timing=False, progress=False, clean=False, mode="mb"):
 
     if clean:
 
