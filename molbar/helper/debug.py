@@ -10,6 +10,28 @@ class Debug:
     
         self.debug_data = {}
 
+    
+    def write(self):
+
+        if self.mode == "confacc":
+
+            self.write_file_confacc()
+
+        elif self.mode == "topo":
+
+            self.write_file_topo()
+
+        else:
+
+            self.write_file_full()
+
+        with open(self.debug_file_path, 'w') as debug_file:
+
+            json.dump(self.debug_data, debug_file, indent = 5)
+
+
+    def write_file_full(self):
+
         self.write_barcode()
 
         self.write_timing()
@@ -22,14 +44,21 @@ class Debug:
 
         self.write_fragment_properties()
 
-        with open(self.debug_file_path, 'w') as debug_file:
+    def write_file_confacc(self):
 
-            json.dump(self.debug_data, debug_file, indent = 5)
+        self.write_graph_properties()
 
+        self.write_priorites()
+
+        self.write_bond_properties()
+
+    def write_file_topo(self):
+
+        self.debug_data["MolBar"] = self.identifier
 
     def write_barcode(self):
 
-        self.debug_data["MolBar"] = self.molbar
+        self.debug_data["MolBar"] = self.identifier
 
         self.debug_data["diastereomeric_indices"] = {str(i+1): str(self.diastereomeric_indices[i]) for i in range(self.n_fragments)}
 
