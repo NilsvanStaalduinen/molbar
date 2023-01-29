@@ -4,6 +4,7 @@ import shutil
 import os
 from molbar.modes.fullbar import FullBar
 from molbar.modes.topobar import TopoBar
+from molbar.modes.confacc import ConfAcc
 from molbar.helper.debug import Debug
 from molbar.exceptions.error import MolBarGenerationError
 
@@ -22,7 +23,7 @@ class Identifier(FullBar, TopoBar, Debug):
 
         self.debug_path = self.file.replace(".xyz", "")
 
-        if self.debug:
+        if self.debug | (self.mode == "confacc"):
             
             if os.path.isdir(self.debug_path):
 
@@ -42,17 +43,23 @@ class Identifier(FullBar, TopoBar, Debug):
 
             raise MolBarGenerationError(self.file)
 
-        if self.save:
+        if self.debug | (self.mode == "confacc"):
 
-            output = self.file.replace(".xyz", ".mb")
+            Debug.__init__(self)
 
-            with open(output, 'w') as output_file:
+        if (self.mode != "confacc"):
 
-                print(self.identifier, file=output_file)
+            if self.save:
 
-        else:
+                output = self.file.replace(".xyz", ".mb")
 
-            print(self.identifier, file=sys.stdout)
+                with open(output, 'w') as output_file:
+
+                    print(self.identifier, file=output_file)
+
+            else:
+
+                print(self.identifier, file=sys.stdout)
 
     def calc_identifier(self):
 
@@ -72,10 +79,7 @@ class Identifier(FullBar, TopoBar, Debug):
 
             print("Timing [s]: " + str(self.duration), file=sys.stderr)
 
-        if self.debug:
-
-            Debug.__init__(self)
-
+    
     def choose_class(self):
 
         if self.mode == "full":
@@ -85,6 +89,10 @@ class Identifier(FullBar, TopoBar, Debug):
         elif self.mode == "topo":
 
             self.ClassMode = TopoBar
+
+        elif self.mode == "confacc":
+
+            self.ClassMode = ConfAcc
 
             
 
