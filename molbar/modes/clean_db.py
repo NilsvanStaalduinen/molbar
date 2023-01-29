@@ -2,7 +2,7 @@ from pathlib import Path
 import os
 from molbar.exceptions.error import NotMBFormat
 
-class MergeMB:
+class CleanDB:
 
     def __init__(self, files) -> None:
         
