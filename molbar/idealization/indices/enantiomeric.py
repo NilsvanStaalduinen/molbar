@@ -109,7 +109,7 @@ class EnantiomericIndex:
             B[bond[0],bond[1]] += 1
 
             B[bond[1],bond[0]] += 1
-        
+
         R = np.zeros((self.n_atoms, self.n_atoms, 3))
 
         for mu, r in enumerate(self.idealized_geometry):
@@ -139,6 +139,8 @@ class EnantiomericIndex:
         ae = np.einsum("ijl, jkm -> ik", K, PPP)
 
         trace = np.trace(ae)
+
+        print(trace)
     
         if trace >= 1:
 

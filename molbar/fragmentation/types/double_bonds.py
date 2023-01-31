@@ -28,7 +28,23 @@ class DoubleBondFragment:
             if condition:
 
                 self.fragment_indices.append(double_bond)
-                
+
+        for dihedral in self.pre_constraints:
+
+            self.fragment_indices.append([dihedral[1],dihedral[2]])
+
+            if dihedral[1] in self.constrained_dihedrals.keys():
+
+                self.constrained_dihedrals[dihedral[1]] += [dihedral]
+
+            else:
+
+                self.constrained_dihedrals[dihedral[1]] = [dihedral]
+
+            
+
+
+
 
     def check_double_bond(self):
 

@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import pandas as pd
 from molbar.exceptions.error import NotMBFormat
 
 class CleanDB:
@@ -8,20 +9,26 @@ class CleanDB:
         
         self.files = files
 
+        path = Path(self.files[0])
+
+        self.directory = path.parent.absolute()
+
+        self.molbar_csv = os.path.join(self.directory, "molbar.csv")
+
+        self.unique_csv = os.path.join(self.directory, "unique.csv")
+
+        self.duplicate_csv = os.path.join(self.directory, "duplicates.csv")
+
         self.merge_files()
+
+        self.remove_duplicates()
 
     
     def merge_files(self):
 
         barcodes = [self.read_barcode(file) for file in self.files]
 
-        path = Path(self.files[0])
-
-        directory = path.parent.absolute()
-
-        merged_path = os.path.join(directory, "molbar.csv")
-
-        with open(merged_path, "w") as output:
+        with open(self.molbar_csv, "w") as output:
 
             for file, barcode in zip(self.files, barcodes):
 
@@ -30,6 +37,23 @@ class CleanDB:
                 barcode = barcode.replace("\n", "")
 
                 print(f"{molecule},{barcode}", file=output)
+
+    def remove_duplicates(self):
+
+        df = pd.read_csv(self.molbar_csv, names=["file", "molbar"], dtype={"file": str, "molbar": str})
+
+        df_unique = df.drop_duplicates(subset=['molbar'])
+
+        df_unique.to_csv(self.unique_csv)
+
+        grouped_files = df.groupby('molbar').groups
+
+        duplicates = [[[df["file"].iloc[idx] for idx in indices], molbar] for molbar, indices in grouped_files.items() if len(indices) > 2]
+
+        df_duplicates = pd.DataFrame(duplicates, columns=["Duplicates", "MolBar"])
+
+        df_duplicates.to_csv(self.duplicate_csv)
+
 
     def read_barcode(self, file):
 

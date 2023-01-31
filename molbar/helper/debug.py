@@ -10,6 +10,8 @@ class Debug:
     
         self.debug_data = {}
 
+        self.write()
+
     
     def write(self):
 
@@ -23,14 +25,14 @@ class Debug:
 
         else:
 
-            self.write_file_full()
+            self.write_file_mb()
 
         with open(self.debug_file_path, 'w') as debug_file:
 
             json.dump(self.debug_data, debug_file, indent = 5)
 
 
-    def write_file_full(self):
+    def write_file_mb(self):
 
         self.write_barcode()
 

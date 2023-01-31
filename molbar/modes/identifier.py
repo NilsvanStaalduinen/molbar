@@ -12,13 +12,15 @@ from molbar.exceptions.error import MolBarGenerationError
 
 class Identifier(FullBar, TopoBar, RDKit, Debug):
 
-    def __init__(self, file="coord.xyz", debug=False, save=False, timing=False, mode="mb") -> None:
+    def __init__(self, file="coord.xyz", constraints = [], debug=False, save=False, timing=False, mode="mb") -> None:
 
         self.file = file
 
         self.debug = debug
 
         self.mode = mode
+
+        self.pre_constraints = constraints
 
         self.choose_class()
 
@@ -77,7 +79,7 @@ class Identifier(FullBar, TopoBar, RDKit, Debug):
 
         if self.debug | (self.mode == "confacc"):
 
-                Debug.__init__(self)
+            Debug.__init__(self)
 
         if (self.mode != "confacc"):
 
