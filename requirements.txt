@@ -3,5 +3,6 @@ dscribe
 networkx
 numpy
 pandas
+rdkit
 scipy
 tqdm
