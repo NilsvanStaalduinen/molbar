@@ -22,7 +22,7 @@ class Constraints:
 
         del self.ideal_geometries
 
-        
+            
     def get_constraints(self):
 
         for atom in range(self.n_atoms):

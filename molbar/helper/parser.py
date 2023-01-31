@@ -1,5 +1,6 @@
 from argparse import ArgumentParser
-
+from molbar.helper.control import Control
+import sys
 
 class MolParser(ArgumentParser):
     """
@@ -28,8 +29,11 @@ class MolParser(ArgumentParser):
 
         self.add_argument("files", type=str,  nargs='+', help="file(s)")
 
-        self.add_argument("-c", "--clean", action="store_true", default=False,
-                          help="Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -c")
+        self.add_argument("-r", "--remove", action="store_true", default=False,
+                          help="Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -r")
+
+        self.add_argument("-c", "--control", type=str,
+                          help="Path to control file to add further dihedral constraints.")
 
         self.add_argument("-d", "--debug", action="store_true", default=False,
                           help="Increase output verbosity for debugging. Creates directory 'filename/' containing opt trajectories of fragments as well as debug.json containing all necessary information about what the code calculated.")
@@ -61,4 +65,13 @@ class MolParser(ArgumentParser):
                 omb: bool, if MolBar should be stored in .mb-file.
                 time: bool, if timings should be printed out.
         """
-        return {"files": self.arguments.files, "debug": self.arguments.debug, "threads": self.arguments.threads, "save": self.arguments.save, "time": self.arguments.time, "clean": self.arguments.clean, "progress": self.arguments.progress, "mode": self.arguments.mode}
+
+        if self.arguments.control:
+
+            constraints = Control(self.arguments.control).read_file()
+
+        else:
+
+            constraints = []
+
+        return {"files": self.arguments.files, "debug": self.arguments.debug, "threads": self.arguments.threads, "save": self.arguments.save, "time": self.arguments.time, "constraints": constraints, "remove": self.arguments.remove, "progress": self.arguments.progress, "mode": self.arguments.mode}
