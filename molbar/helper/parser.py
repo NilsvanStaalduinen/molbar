@@ -51,7 +51,7 @@ class MolParser(ArgumentParser):
                           help="Use a progress bar to illustrate the progress.")
 
         self.add_argument("-m", "--mode", type=str, choices=['mb', 'topo', 'all', 'confacc'], default="mb",
-                          help="Select the calculation mode: either 'mb' (MolBar) 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'all' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only).")
+                          help="Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'all' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only). Defaults to '-m mb'.")
 
         self.arguments = self.parse_args()
 
