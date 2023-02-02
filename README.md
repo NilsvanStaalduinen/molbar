@@ -43,27 +43,27 @@ For calculating the barcode for L-alanine, simply type
 ```bash
 molbar example/l_alanine.xyz
 
-MolBar | 0.3.3 | -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 | -209 -8 130 160 354 633 | -2 0 2 4 9 | -3 0 0 0 0
+MolBar | 0.3.4 | -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 | -209 -8 130 160 354 633 | -2 0 2 4 9 | -3 0 0 0 0
 
 ```
-usage: molbar [-h] [-c] [-d] [-T THREADS] [-s] [-t] [-p] [-m MODE] files [files ...]
+usage: molbar [-h] [-r] [-c CONTROL] [-d] [-T THREADS] [-s] [-t] [-p] [-m {mb,topo,all,confacc}] files [files ...]
 
 positional arguments:
   files                 file(s)
 
 options:
   -h, --help            show this help message and exit
-  -c, --clean           Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need
-                        to be .mb files. Usage as 'molbar *.mb -c
-  -d, --debug           Increase output verbosity for debugging. Creates directory 'filename/' containing opt trajectories of fragments as well as
-                        debug.json containing all necessary information about what the code calculated.
+  -r, --remove          Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -r
+  -c CONTROL, --control CONTROL
+                        Path to control file to add further dihedral constraints.
+  -d, --debug           Increase output verbosity for debugging. Creates directory 'filename/' containing opt trajectories of fragments as well as debug.json containing all necessary information about what the code calculated.
   -T THREADS, --threads THREADS
                         Set number of threads. Useful if several files are parsed at once. Usage as 'molbar *.xyz -T n_threads
   -s, --save            Saving identifier(s) to files (.mb, .smi, .inc)
   -t, --time            Print out timings.
   -p, --progress        Use a progress bar to illustrate the progress.
-  -m MODE, --mode MODE  Select the calculation mode: either 'mb' (whole MolBar) 'topo' (topology only), 'opt' (idealise whole molecule with force
-                        field) 'id' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only).
+  -m {mb,topo,all,confacc}, --mode {mb,topo,all,confacc}
+                        Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'all' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only). Defaults to '-m mb'.
 ```
 ## Python Module Usage
 
@@ -83,12 +83,11 @@ Args:
         save (bool, optional): Saving identifier(s) to files (.mb, .smi, .inc). Defaults to False.
         timing (bool, optional): if timings should be printed out. Defaults to False.
         progress (bool, optional): Use a progress bar to illustrate the progress.
-        mode (str): Select the calculation mode: either 'full' (whole MolBar) 'topo' (topology only), 'opt' (idealise   whole molecule with force
-                        field) 'id' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only).
+        mode (str): Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'all' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only). Defaults to '-m mb'.
 ```
 ## Acknowledgements
 
-References to the following separate libraries
+MolBar relies on the following libraries
 and packages:
 
 *   [ASE](https://wiki.fysik.dtu.dk/ase/ase/atoms.html)
@@ -97,6 +96,10 @@ and packages:
 *   [NumPy](https://numpy.org)
 *   [SciPy](https://scipy.org)
 *   [tqdm](https://github.com/tqdm/tqdm)
+
+For determining SMILES and InChI:
+
+*   [RDKit](https://github.com/rdkit/rdkit)
 
 Thank you!
 
