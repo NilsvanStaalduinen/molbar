@@ -19,11 +19,11 @@ class DiastereomericIndex:
 
         z_i = centred_geometry[:, 2]
 
-        I_xx = np.sum(self.priorities*(y_i**3+z_i**3))
+        I_xx = np.sum(self.priorities*(y_i**2+z_i**2))
 
-        I_yy = np.sum(self.priorities*(z_i**3+x_i**3))
+        I_yy = np.sum(self.priorities*(z_i**2+x_i**2))
 
-        I_zz = np.sum(self.priorities*(x_i**3+y_i**3))
+        I_zz = np.sum(self.priorities*(x_i**2+y_i**2))
 
         I_xy = - np.sum(self.priorities*x_i*y_i)
 
