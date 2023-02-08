@@ -34,12 +34,13 @@ class FragProperties:
             list: priorities of atoms in a fragment.
         """
 
-        all_atoms_in_fragments = [self.fragment_indices[i] + self.fragment_adjacent_atoms[i] for i in range(self.n_fragments)]
+        masses = [[self.masses[atom] for atom in self.fragment_indices[i]] for i in range(self.n_fragments)]
 
-        priorities_of_atoms_in_fragments = [
-            list(self.priorities[atoms]) for atoms in all_atoms_in_fragments]
+        priorities = [list(rankdata([float(self.priorities[atom]) for atom in self.fragment_adjacent_atoms[i]], method="min", axis=0)) for i in range(self.n_fragments)]
 
-        self.priorities_of_atoms_in_fragment = [list(rankdata(priorities_of_atoms_in_fragment, method="min", axis=0)) for priorities_of_atoms_in_fragment in priorities_of_atoms_in_fragments]
+        self.priorities_of_atoms_in_fragment = [p+m for p, m in zip(masses, priorities)] 
+
+        #self.priorities_of_atoms_in_fragment = [list(rankdata(priorities_of_atoms_in_fragment, method="min", axis=0)) for priorities_of_atoms_in_fragment in priorities_of_atoms_in_fragments]
 
     def get_fragment_priorities(self) -> list:
         """
