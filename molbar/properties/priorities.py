@@ -29,6 +29,8 @@ atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 'Li': 6.941, 'Be':
 class Priorities:
 
     def __init__(self):
+        
+        self.masses = [atomic_masses[atom] for atom in self.atoms]
 
         self.get_priorities()
         
@@ -128,7 +130,7 @@ class Priorities:
 
         Returns:
             np.ndarray: _description_
-        """        
+        """
 
         all_mass_spheres = []
 
