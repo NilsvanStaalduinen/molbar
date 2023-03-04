@@ -155,10 +155,6 @@ setup(
     # there are some dependencies to use the library, so let's list them out.
     install_requires=install_requirements,
 
-    # extras_require = {
-    # 'build': ['ase', 'dscribe', 'networkx', 'numpy', 'scipy', 'tqdm']
-    # },
-
     # some keywords for my library.
     keywords='graph representation, permuation-invariant, molecular barcode',
 
