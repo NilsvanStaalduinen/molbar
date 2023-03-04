@@ -10,22 +10,16 @@
 This package provides an implementation of the Molecular Barcode (MolBar) as a biunique, quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic chemistry and inorganic chemistry. 
 
 ## First time setup
-At the moment, this package is not hosted on PyPi, so you will need to do a local installation on your system if you want to use it in other scripts you use. First, clone this repo to your local system. After you have cloned the repository, make sure to run setup.py so you can install any dependencies you may need. To run the setup.py file, type in the following command in your terminal. This compiles also Fortran-written extension automatically.
-
-he use of a virtual environment is strongly recommended. 
-
-NOTE: One dependency relies on 'Numba', which is not yet compatible with Python 3.11, so MolBar requires Python < 3.11 at the moment. To set up a virtual environment with a different Python version than your global environment, you can use the Python package 'virtualenv'. For example, if you want to use a virtual environment with Python 3.10 (if the corresponding executable is located somewhere on your device), run the following command:
+At the moment, this package is not hosted on PyPi, so you will need to do a local installation on your system if you want to use it in other scripts you use. First, clone this repo to your local system. After you have cloned the repository, make sure to run setup.py so you can install any dependencies you may need. To run the setup.py file, type in the following command in your terminal.
 
 ```bash
- virtualenv --python="/path/to/python3.10" "path/to/virtual/enviroment"
+ python3 -m venv path/to/venv
 ```
-
 For the installation, numpy is needed. In case it is not installed in your virtual enviroment, just install it with
 
 ```bash
 pip install numpy
 ```
-
 Then install the MolBar package with
 
 ```bash
