@@ -43,9 +43,6 @@ class DoubleBondFragment:
 
             
 
-
-
-
     def check_double_bond(self):
 
         i = self.double_bond[0]
@@ -98,10 +95,10 @@ class DoubleBondFragment:
     def check_double_bond_geometry(self, i, j):
 
         ith_geometry_class = self.geometry_classes[i] in [
-                "bent", "trigonal_planar", "linear_cn2"]
+                "bent", "trigonal_planar", "t_shaped", "linear_cn2"]
 
         jth_geometry_class = self.geometry_classes[j] in [
-                "bent", "trigonal_planar", "linear_cn2"]
+                "bent", "trigonal_planar", "t_shaped", "linear_cn2"]
 
         if (ith_geometry_class == False) | (jth_geometry_class == False):
 

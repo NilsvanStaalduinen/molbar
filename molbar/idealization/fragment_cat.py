@@ -30,9 +30,9 @@ class FragmentCat:
 
         n_atoms_fragment = len(all_atom_indices)
 
-        constrained_bonds, constrained_angles, constrained_dihedrals = self.index_constraints(fragment_atoms, all_atom_indices, self.core_atoms, fragment_priorities, conversion)
+        constrained_bonds, constrained_angles, constrained_dihedrals, repulsion = self.index_constraints(fragment_atoms, all_atom_indices, conversion)
 
-        Indexed_Fragment = Indexing(n_atoms_fragment, fragment_geometry, fragment_atoms, n_core_atoms, fragment_priorities,  constrained_bonds, constrained_angles, constrained_dihedrals, self.file, self.ith_fragment, self.debug)
+        Indexed_Fragment = Indexing(n_atoms_fragment, fragment_geometry, fragment_atoms, n_core_atoms, fragment_priorities,  constrained_bonds, constrained_angles, constrained_dihedrals, repulsion, self.file, self.ith_fragment, self.debug)
 
         self.diastereomeric_indices.append(Indexed_Fragment.diastereomeric_index)
 
@@ -42,13 +42,15 @@ class FragmentCat:
 
         self.final_energies.append(Indexed_Fragment.energy)
 
-    def index_constraints(self, atoms, all_atoms_indices, core_atoms, fragment_priorities, conversion):
+    def index_constraints(self, atoms, all_atoms_indices, conversion):
 
-        constrained_angles = [constrained_angle for core_atom in core_atoms for constrained_angle in self.index_angles(core_atom, conversion) if constrained_angle != []]
+        constrained_angles = [constrained_angle for core_atom in self.core_atoms for constrained_angle in self.index_angles(core_atom, conversion) if constrained_angle != []]
 
-        constrained_dihedrals = [constrained_dihedral for core_atom in core_atoms for constrained_dihedral in self.index_dihedrals(core_atom, conversion) if constrained_dihedral != []]
+        constrained_dihedrals = [constrained_dihedral for core_atom in  self.core_atoms for constrained_dihedral in self.index_dihedrals(core_atom, conversion) if constrained_dihedral != []]
 
-        constrained_bonds = self.define_bonds(all_atoms_indices, atoms, fragment_priorities)
+        repulsion = [repulsive_partner for core_atom in self.core_atoms for repulsive_partner in self.index_repulsion(core_atom, conversion) if repulsive_partner != []]
+
+        constrained_bonds = self.define_bonds(all_atoms_indices, atoms)
 
         self.fragment_bonds.append(constrained_bonds)
 
@@ -56,9 +58,11 @@ class FragmentCat:
 
         self.fragment_dihedrals.append(constrained_dihedrals)
 
-        return constrained_bonds, constrained_angles, constrained_dihedrals
+        self.fragment_repulsion.append(repulsion)
 
-    def define_bonds(self, all_atoms_indices, atoms, fragment_priorities):
+        return constrained_bonds, constrained_angles, constrained_dihedrals, repulsion
+
+    def define_bonds(self, all_atoms_indices, atoms):
 
         filtered_cn_matrix = self.cn_matrix[np.ix_(all_atoms_indices, all_atoms_indices)]
 
@@ -113,6 +117,20 @@ class FragmentCat:
             angles = [[conversion[angle[0]],conversion[angle[1]], conversion[angle[2]], angle[3]*np.pi/180.0] for angle in angles]
 
             return angles
+
+        except KeyError:
+
+            return []
+        
+    def index_repulsion(self, atom, conversion):
+
+        try:
+
+            partners = self.repulsion_constraints[atom] 
+
+            repulsive_partner = [[conversion[atom],conversion[partner[0]], partner[1]] for partner in partners if partner[0] in self.core_atoms ]
+
+            return repulsive_partner
 
         except KeyError:
 

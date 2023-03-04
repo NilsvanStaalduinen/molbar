@@ -8,7 +8,7 @@ __pycache__/
 
 # Distribution / packaging
 build/
-venv/
+venv*/
 structures/
 develop-eggs/
 dist/
@@ -32,3 +32,6 @@ pip-delete-this-directory.txt
 .cache
 nosetests.xml
 coverage.xml
+
+#Other
+.ipynb

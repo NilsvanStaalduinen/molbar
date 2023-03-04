@@ -2,16 +2,18 @@ import numpy as np
 
 class DiastereomericIndex:
 
-    def __init__(self) -> None:
-        
-        pass
+    def __init__(self, coord, masses) -> None:
 
+        self.coord = coord
+
+        self.masses = masses
+        
     def get_diastereomeric_index(self, integer=True):
 
-        center = (self.idealized_geometry.T *
-                  self.priorities).sum(axis=1)/sum(self.priorities)
+        center = (self.coord.T *
+                  self.masses).sum(axis=1)/sum(self.masses)
 
-        centred_geometry = self.current_geometry - center
+        centred_geometry = self.coord - center
 
         x_i = centred_geometry[:, 0]
 
@@ -19,17 +21,17 @@ class DiastereomericIndex:
 
         z_i = centred_geometry[:, 2]
 
-        I_xx = np.sum(self.priorities*(y_i**2+z_i**2))
+        I_xx = np.sum(self.masses*(y_i**2+z_i**2))
 
-        I_yy = np.sum(self.priorities*(z_i**2+x_i**2))
+        I_yy = np.sum(self.masses*(z_i**2+x_i**2))
 
-        I_zz = np.sum(self.priorities*(x_i**2+y_i**2))
+        I_zz = np.sum(self.masses*(x_i**2+y_i**2))
 
-        I_xy = - np.sum(self.priorities*x_i*y_i)
+        I_xy = - np.sum(self.masses*x_i*y_i)
 
-        I_xz = - np.sum(self.priorities*x_i*z_i)
+        I_xz = - np.sum(self.masses*x_i*z_i)
 
-        I_yz = - np.sum(self.priorities*y_i*z_i)
+        I_yz = - np.sum(self.masses*y_i*z_i)
 
         tensor = np.array([[I_xx, I_xy, I_xz],
                           [I_xy, I_yy, I_yz],

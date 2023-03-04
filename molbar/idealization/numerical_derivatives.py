@@ -135,8 +135,6 @@ class NumDerivatives:
 
         self.E_rep = self.repulsion()
 
-        print(self.E_bond, self.E_angle, self.E_dihedral) 
-
         E_sum =  self.E_bond + self.E_angle + self.E_dihedral
 
         return E_sum

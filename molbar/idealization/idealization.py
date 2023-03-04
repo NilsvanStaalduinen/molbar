@@ -1,16 +1,17 @@
 import numpy as np
 import os
 from molbar.exceptions.error import InitialMinimum, OptConvergence, NextStep
-from molbar.idealization.fortran_derivatives_wrapper import FNum_Derivatives
+from molbar.force_field.derivatives import Derivatives
 from molbar.idealization.convergence import Convergence
 from molbar.idealization.lambda_model import LambdaModel
 from molbar.helper.printer import Printer
 
-class Idealization(Convergence, LambdaModel):
+class Idealization(Convergence, LambdaModel, Derivatives):
 
     def __init__(self) -> None:
 
-        pass
+        Derivatives.__init__(self)
+
         
     def run_idealization(self):
 
@@ -59,7 +60,7 @@ class Idealization(Convergence, LambdaModel):
 
         self.tolx = 1e-15
 
-        self.tole = 1e-6
+        self.tole = 1e-4
 
         self.toli = 1e-3
 
@@ -109,7 +110,7 @@ class Idealization(Convergence, LambdaModel):
                 
     def line_search(self):
 
-        #self.scale_dx()
+        self.scale_dx()
 
         self.alam = 1.0
 
@@ -119,9 +120,7 @@ class Idealization(Convergence, LambdaModel):
 
             self.x = self.x_old + self.alam*self.dx
 
-            Derivatives = self.get_derivatives()
-
-            self.energy = Derivatives.get_energy()
+            self.get_energy()
 
             if self.alam < self.alamin:
 
@@ -145,17 +144,13 @@ class Idealization(Convergence, LambdaModel):
 
     def get_update(self):
 
-        Derivatives = self.get_derivatives()
-
-        self.gradient = Derivatives.get_gradient()
-
-        self.energy = Derivatives.get_energy()
+        self.get_derivatives()
 
         try:
 
-            hessian_inv = Derivatives.get_reg_inv_hessian()
+            self.get_reg_inv_hessian()
 
-            self.dx = -np.dot(hessian_inv, self.gradient)
+            self.dx = -np.dot(self.hessian, self.gradient)
 
         except ValueError:
 
@@ -167,11 +162,6 @@ class Idealization(Convergence, LambdaModel):
 
             self.steepest_descent()
 
-    def get_derivatives(self):
-
-        Derivatives = FNum_Derivatives(self.n_atoms, self.n_core_atoms, self.x.reshape(-1, 3), self.bonds, self.angles, self.dihedrals, self.k_bond, self.k_angle, self.k_dihedral, self.q2)
-
-        return Derivatives
 
     def steepest_descent(self):
 

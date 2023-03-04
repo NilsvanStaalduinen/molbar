@@ -1,10 +1,10 @@
 from molbar.idealization.idealization import Idealization
-from molbar.idealization.indices.diastereomeric import DiastereomericIndex
-from molbar.idealization.indices.enantiomeric import EnantiomericIndex
+from molbar.indices.diastereomeric import DiastereomericIndex
+from molbar.indices.enantiomeric import EnantiomericIndex
 
 class Indexing(Idealization, DiastereomericIndex, EnantiomericIndex):
 
-    def __init__(self, n_atoms, geometry, atoms, n_core_atoms, priorities, bonds, angles, dihedrals, file="coord.xyz", fragment_id=0, debug=False) -> None:
+    def __init__(self, n_atoms, geometry, atoms, n_core_atoms, priorities, bonds, angles, dihedrals, repulsion, file="coord.xyz", fragment_id=0, debug=False) -> None:
         
         self.file = file
         
@@ -30,11 +30,15 @@ class Indexing(Idealization, DiastereomericIndex, EnantiomericIndex):
 
         self.dihedrals = dihedrals
 
+        self.repulsion = repulsion
+
         self.run_idealization()
 
         self.get_indices()
 
     def get_indices(self):
+
+        DiastereomericIndex.__init__(self, self.idealized_geometry, self.priorities)
 
         self.diastereomeric_index = self.get_diastereomeric_index(integer=True)
 
