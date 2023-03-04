@@ -10,28 +10,27 @@
 This package provides an implementation of the Molecular Barcode (MolBar) as a biunique, quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic chemistry and inorganic chemistry. 
 
 ## First time setup
-At the moment, this package is not hosted on PyPi, so you will need to do a local installation on your system if you want to use it in other scripts you use. First, clone this repo to your local system. After you have cloned the repository, make sure to run setup.py so you can install any dependencies you may need. To run the setup.py file, type in the following command in your terminal.
+At the moment, this package is not hosted on PyPi, so you will need to do a local installation on your system if you want to use it in other scripts you use. First, clone this repo to your local system.
+Using a virtual environment is highly recommended because it allows you to create isolated environments with their own dependencies, without interfering with other Python projects or the system Python installation. This ensures that your Python environment remains consistent and reproducible across different machines and over time. To create one, type in the following command in your terminal:
 
 ```bash
  python3 -m venv path/to/venv
 ```
-For the installation, numpy is needed. In case it is not installed in your virtual enviroment, just install it with
-
+To activate the enviroment, type in this command
 ```bash
-pip install numpy
+ source path/to/venv/bin/activate
 ```
-Then install the MolBar package with
+
+ After you have cloned the repository, make sure to run setup.py so you can install any dependencies and the MolBar package. To run the setup.py file, type in the following command in your terminal:
 
 ```bash
 pip install .
 ```
-
-
 ### Commandline Usage
 
 Molbar can be used as a commandline tool.
 
-The aminoacid L-alanine is given as .xyz-file format provided in the example directory.
+The aminoacid L-alanine is given as .xyz-file format provided in 'molbar/example'.
 For calculating the barcode for L-alanine, simply type
 
 ```bash
@@ -40,8 +39,10 @@ molbar example/l_alanine.xyz
 MolBar | 0.3.4 | -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 | -209 -8 130 160 354 633 | -2 0 2 4 9 | -3 0 0 0 0
 
 ```
-usage: molbar [-h] [-r] [-c CONTROL] [-d] [-T THREADS] [-s] [-t] [-p] [-m {mb,topo,all,confacc}] files [files ...]
 
+MolBar allows you to use some commandline options:
+
+```bash
 positional arguments:
   files                 file(s)
 
@@ -59,6 +60,16 @@ options:
   -m {mb,topo,all,confacc}, --mode {mb,topo,all,confacc}
                         Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'all' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only). Defaults to '-m mb'.
 ```
+
+NOTE:
+If you need to process several molecules at once, it is recommended to pass all molecules to the code at once (e.g. with *.xyz) while specifying the number of threads the code should use:
+```bash
+molbar *.xyz -T N_threads
+
+MolBar | 0.3.4 | -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 | -209 -8 130 160 354 633 | -2 0 2 4 9 | -3 0 0 0 0
+
+```
+
 ## Python Module Usage
 
 MolBar can also be used as a Python module with:
