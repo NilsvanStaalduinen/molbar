@@ -1,5 +1,5 @@
 from molbar.io.xyzfile import XYZ
-from molbar.idealization.indices.diastereomeric import DiastereomericIndex
+from molbar.indices.diastereomeric import DiastereomericIndex
 from os import listdir
 import json
 
@@ -12,16 +12,14 @@ class GeomDetect(XYZ, DiastereomericIndex):
 
 
 def main():
-
     onlyfiles = [f for f in listdir(".") if f.endswith(".xyz")]
-
     data = {}
 
     for file in onlyfiles:
 
         data[file.replace(".xyz", "")] = GeomDetect(file).get_diastereomeric_index(integer=False)
 
-    with open("../diastereomeric_index.json", "w") as output:
+    with open("diastereomeric_index.json", "w") as output:
 
         json.dump(data, output, indent=4)
 
