@@ -1,5 +1,6 @@
 import numpy as np
 import os
+import sys
 from molbar.exceptions.error import InitialMinimum, OptConvergence, NextStep
 from molbar.force_field.derivatives import Derivatives
 from molbar.idealization.convergence import Convergence
@@ -34,7 +35,6 @@ class Idealization(Convergence, LambdaModel, Derivatives):
             self.convergence_type = excp.type
 
         self.idealized_geometry = self.x.reshape(-1,3)
-
 
     def set_up_func_parameters(self):
 
@@ -106,6 +106,8 @@ class Idealization(Convergence, LambdaModel, Derivatives):
                 self.get_update()
 
                 self.test_convergence_in_step()
+
+                #print(_, self.energy, self.alam, file=sys.stdout)
 
                 
     def line_search(self):

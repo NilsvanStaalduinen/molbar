@@ -29,7 +29,7 @@ class RingFragment:
             
             self.add_ring_constraint()
 
-            self.add_adjacent_ring_atom_constraint()
+            self.add_adjacent_ring_atom_constraints()
     
     def add_ring_constraint(self):
 
@@ -60,7 +60,7 @@ class RingFragment:
                 self.constrained_dihedrals[ring_atom] = [dihedral_constraint]
 
 
-    def add_adjacent_ring_atom_constraint(self):
+    def add_adjacent_ring_atom_constraints(self):
 
         accepted_double_bond_atoms = set([atom for db in self.accepted_double_bonds for atom in db])
 
@@ -86,21 +86,26 @@ class RingFragment:
 
                     nd_neigh_ring_atom = self.ring[0]
 
-                real_dihedral = Vector(self.geometry[[adjacent_atom, ring_atom, st_neigh_ring_atom, nd_neigh_ring_atom]]).calculate_dihedral()
+                self.add_single_adjacent_ring_atom_constraint(adjacent_atom, ring_atom, st_neigh_ring_atom, nd_neigh_ring_atom)
+                self.add_single_adjacent_ring_atom_constraint(adjacent_atom, ring_atom, nd_neigh_ring_atom,st_neigh_ring_atom)
 
-                deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral)}
+    def add_single_adjacent_ring_atom_constraint(self, i, j, k, l):
 
-                ideal_dihedral = min(deviations, key=deviations.get)
+        real_dihedral = Vector(self.geometry[[i, j, k, l]]).calculate_dihedral()
 
-                dihedral_constraint = [adjacent_atom, ring_atom, st_neigh_ring_atom, nd_neigh_ring_atom, ideal_dihedral]
+        deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral)}
 
-                if ring_atom in self.constrained_dihedrals.keys():
+        ideal_dihedral = min(deviations, key=deviations.get)
 
-                    self.constrained_dihedrals[ring_atom] += [dihedral_constraint]
+        dihedral_constraint = [i, j, k, l, ideal_dihedral]
 
-                else:
+        if j in self.constrained_dihedrals.keys():
 
-                    self.constrained_dihedrals[ring_atom] = [dihedral_constraint]
+            self.constrained_dihedrals[j] += [dihedral_constraint]
+
+        else:
+
+            self.constrained_dihedrals[j] = [dihedral_constraint]
 
     def check_ring_dihedral(self):
 

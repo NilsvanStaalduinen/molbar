@@ -62,12 +62,14 @@ class LambdaModel:
 
     def calc_alamin(self):
     
-        #test = 
+        test = 0.0
 
-        #print(self.dx)
+        for i in range(self.ndim):
 
-        #test = np.max(np.abs(self.dx-self.x_old))
+            temp = np.abs(self.dx[i])/max(np.abs(self.x_old[i]), 1.0)
 
-        #self.alamin = self.tolx/test
+            if temp > test: 
 
-        self.alamin = 1e-4
+                test = temp
+
+        self.alamin = self.tolx/test

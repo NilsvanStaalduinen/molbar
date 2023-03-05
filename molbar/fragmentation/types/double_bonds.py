@@ -90,7 +90,15 @@ class DoubleBondFragment:
                 return True
 
         return False
+    
+    def check_atom_in_double_bond(self, i):
 
+        for bond in self.double_bonds:
+
+            if i in bond:
+
+                return True
+        return False
 
     def check_double_bond_geometry(self, i, j):
 

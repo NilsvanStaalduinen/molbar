@@ -1,6 +1,6 @@
 import numpy as np
 import sys
-
+from collections import Counter
 class NumDerivatives:
 
     def __init__(self, geometry, n_atoms, bonds, angles, dihedrals, repulsion_partner, h=1e-5) -> None:
@@ -187,14 +187,27 @@ class NumDerivatives:
 
         E_att = 0
 
+        terms = []
+
         for dihedral in self.dihedrals:
 
             theta_ideal = dihedral[4]
 
             theta = self.calculate_dihedral(dihedral[0], dihedral[1], dihedral[2], dihedral[3])
 
-            E_att += self.k_dihedral*(np.sin(theta_ideal)-np.sin(theta))**2+self.k_dihedral*(np.cos(theta_ideal)-np.cos(theta))**2
-            
+            e = self.k_dihedral*(np.sin(theta_ideal)-np.sin(theta))**2+self.k_dihedral*(np.cos(theta_ideal)-np.cos(theta))**2
+
+            #if (e < 0.46) & (e > 0.44):
+            #    print(theta_ideal, theta)
+            #    print(dihedral[0], dihedral[1], dihedral[2], dihedral[3])
+
+            E_att += e
+
+            terms.append(e)
+
+        #for value in sorted(terms):
+        #    print(value)
+
         return E_att
 
     def repulsion(self):

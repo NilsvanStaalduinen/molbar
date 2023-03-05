@@ -2,7 +2,6 @@ import os
 import numpy as np
 from setuptools import setup, find_packages
 from numpy.distutils.core import setup, Extension
-import sys
 
 fortran_helper = Extension(name='molbar.force_field.fortran_helper', sources=[
     'molbar/force_field/fortran_helper.f90'])
