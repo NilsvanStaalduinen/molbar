@@ -4,8 +4,6 @@ import os
 from molbar.indices.diastereomeric import DiastereomericIndex
 from molbar.helper.vector import Vector
 
-
-
 class VSEPR(DiastereomericIndex):
     """
     A class to detect the VSEPR geometry of a atomic fragment.
@@ -30,7 +28,7 @@ class VSEPR(DiastereomericIndex):
 
             self.indices = json.load(json_file)
             
-        self.geometry_classes = [self.detect_geometry(i) for i in range(self.n_atoms)] 
+        self.geometry_classes = [self.detect_geometry(i) for i in range(self.n_atoms)]
 
         del self.indices
 
@@ -69,10 +67,18 @@ class VSEPR(DiastereomericIndex):
         elif local_n_atoms == 2:
 
             return "linear_cn1"
-
-        elif local_n_atoms == 3:
+        
+        elif (local_n_atoms == 3) & (self.check_atom_in_ring(atom) == False) & (self.check_atom_in_double_bond(atom) == False):
 
             return "linear_cn2"
+
+        elif (local_n_atoms == 3) & (self.check_atom_in_ring(atom) == False) & (self.check_atom_in_double_bond(atom) == True):
+
+            return self.find_best_fit(["linear_cn2", "bent"])
+        
+        elif (local_n_atoms == 3) & (self.check_atom_in_ring(atom) == True):
+
+            return "bent"
 
         elif (local_n_atoms == 4) & (self.atoms[atom] != "N") & (self.atoms[atom] != "C"):
 
