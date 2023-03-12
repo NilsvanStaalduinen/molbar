@@ -2,13 +2,12 @@ module repulsion_derivatives
 
 use fortran_helper, only : get_bij
 use inv_rij_derivatives, only: get_inverse_distance_derivatives
-
-public :: get_bond_derivatives
+implicit none
+public :: get_repulsion_derivatives
 integer, parameter :: wp = selected_real_kind(15)
 contains
 
 subroutine get_repulsion_derivatives(geometry, repulsive_partner, charges, gradient, hessian)
-    implicit none
     real(8), intent(in) :: geometry(:, :), charges(:)
     integer, intent(in) ::  repulsive_partner(:, :)
     real(8), intent(inout) :: gradient(:), hessian(:,:)
@@ -22,8 +21,6 @@ end subroutine get_repulsion_derivatives
 
 
 subroutine get_single_repulsion_derivative(geometry, partner, charge, gradient, hessian)
-        
-    implicit none
     real(8), intent(in) :: geometry(:, :), charge
     integer, intent(in) ::  partner(2)
     real(8), intent(inout) :: gradient(:), hessian(:,:)
@@ -81,19 +78,17 @@ subroutine get_bond_hessian(rij, d2qdxdy, charge, xhat, hessian)
         j = floor((sqrt(8*real(m) - 7) + 1) / 2)
         i = m - (j-1)*j/2
 
-        hessian(xhat(i), xhat(j)) = hessian(xhat(i), xhat(j)) + d2qdxdy(m)
+        hessian(xhat(i), xhat(j)) = hessian(xhat(i), xhat(j)) + charge*d2qdxdy(m)
 
         if (i /= j) then
 
-            hessian(xhat(j), xhat(i)) = hessian(xhat(j), xhat(i)) + d2qdxdy(m)
+            hessian(xhat(j), xhat(i)) = hessian(xhat(j), xhat(i)) + charge*d2qdxdy(m)
         endif
     enddo
 
 end subroutine get_bond_hessian
 
 subroutine get_inv_dist_derivatives(geometry, i, j, dqdx, d2qdxdy, rij)
-
-    implicit none
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j
     real(8), intent(out) :: dqdx(6), d2qdxdy(21)

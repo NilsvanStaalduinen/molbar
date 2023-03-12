@@ -7,9 +7,9 @@ contains
 
 
 subroutine get_b_dihedral_derivatives(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk, bijk, dbdx,d2bdxdy)
-    real(wp), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,bijk
-    real(wp), intent(out) :: dbdx(12),d2bdxdy(78)
-    real(wp) :: ddx, ddy, ddz
+    real(8), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,bijk
+    real(8), intent(out) :: dbdx(12),d2bdxdy(78)
+    real(8) :: ddx, ddy, ddz
 
     call get_bgradient(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk, bijk, dbdx)
     call get_bhessian(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,d2bdxdy)
@@ -18,9 +18,9 @@ end subroutine get_b_dihedral_derivatives
 
 
 subroutine get_bhessian(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,d2bdxdy)
-    real(wp), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk
-    real(wp), intent(out) :: d2bdxdy(78)
-    real(wp) :: derivative
+    real(8), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk
+    real(8), intent(out) :: d2bdxdy(78)
+    real(8) :: derivative
     integer :: ij
 
     d2bdxdy = 0.0_wp
@@ -179,9 +179,9 @@ end subroutine get_bhessian
 
 subroutine get_d2bdxidxi(xji, yji, zji, xkj, ykj, zkj, derivative)
 
-real(wp), intent(in) :: xji, yji, zji, xkj, ykj, zkj
-real(wp), intent(out) :: derivative
-real(wp) :: enumerator, denominator
+real(8), intent(in) :: xji, yji, zji, xkj, ykj, zkj
+real(8), intent(out) :: derivative
+real(8) :: enumerator, denominator
 enumerator = ((ykj**2 + zkj**2)*((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 &
                 + (yji*zkj - ykj*zji)**2) - (ykj*(xji*ykj - xkj*yji) + zkj*(xji*zkj - xkj*zji))**2)
 denominator = (((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 + (yji*zkj - ykj*zji)**2)**1.5_wp)
@@ -191,9 +191,9 @@ end subroutine get_d2bdxidxi
 
 subroutine get_d2bdxidyi(xji, yji, zji, xkj, ykj, zkj, derivative)
 
-real(wp), intent(in) :: xji, yji, zji, xkj, ykj, zkj
-real(wp), intent(out) :: derivative
-real(wp) :: enumerator, denominator
+real(8), intent(in) :: xji, yji, zji, xkj, ykj, zkj
+real(8), intent(out) :: derivative
+real(8) :: enumerator, denominator
 enumerator = - xkj*ykj*((xji*ykj - xkj*yji)**2 + (xji * zkj - xkj * zji)**2 + (yji * zkj - ykj * zji)**2) &
                 + (xkj* (xji * ykj - xkj * yji) - zkj * (yji * zkj - ykj * zji))*(ykj*(xji*ykj - xkj*yji) &
                 + zkj*(xji*zkj - xkj*zji))
@@ -204,9 +204,9 @@ end subroutine get_d2bdxidyi
 
 subroutine get_d2bdxjdxj(xji, yji, zji, xkj, ykj, zkj, derivative)
 
-real(wp), intent(in) :: xji, yji, zji, xkj, ykj, zkj
-real(wp), intent(out) :: derivative
-real(wp) :: enumerator, denominator
+real(8), intent(in) :: xji, yji, zji, xkj, ykj, zkj
+real(8), intent(out) :: derivative
+real(8) :: enumerator, denominator
 enumerator = - ((yji + ykj)*(xji*ykj - xkj*yji) + (zji + zkj)*(xji*zkj - xkj*zji))**2 + ((yji + ykj)**2 &
                 + (zji + zkj)**2)*((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 + (yji*zkj - ykj*zji)**2)
 
@@ -218,9 +218,9 @@ end subroutine get_d2bdxjdxj
 
 subroutine get_d2bdxjdyj(xji, yji, zji, xkj, ykj, zkj, derivative)
 
-real(wp), intent(in) :: xji, yji, zji, xkj, ykj, zkj
-real(wp), intent(out) :: derivative
-real(wp) :: enumerator, denominator
+real(8), intent(in) :: xji, yji, zji, xkj, ykj, zkj
+real(8), intent(out) :: derivative
+real(8) :: enumerator, denominator
 enumerator = - (xji + xkj)*(yji + ykj)*((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 + (yji*zkj - ykj*zji)**2) &
             + (- (xji + xkj)*(xji*ykj - xkj*yji) + (zji + zkj)*(yji*zkj - ykj*zji))*(- (yji + ykj)*(xji*ykj - xkj*yji) &
             - (zji + zkj)*(xji*zkj - xkj*zji))
@@ -231,9 +231,9 @@ end subroutine get_d2bdxjdyj
 
 subroutine get_d2bdxidxj(xji, yji, zji, xkj, ykj, zkj, derivative)
 
-real(wp), intent(in) :: xji, yji, zji, xkj, ykj, zkj
-real(wp), intent(out) :: derivative
-real(wp) :: enumerator, denominator
+real(8), intent(in) :: xji, yji, zji, xkj, ykj, zkj
+real(8), intent(out) :: derivative
+real(8) :: enumerator, denominator
 enumerator = - (ykj*(yji + ykj) + zkj*(zji + zkj))*((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 + (yji*zkj - ykj*zji)**2) &
                 + (ykj*(xji*ykj - xkj*yji) + zkj*(xji*zkj - xkj*zji))*((yji + ykj)*(xji*ykj - xkj*yji) + &
                  (zji + zkj)*(xji*zkj - xkj*zji))
@@ -244,9 +244,9 @@ end subroutine get_d2bdxidxj
 
 subroutine get_d2bdxidyj(xji, yji, zji, xkj, ykj, zkj, derivative)
 
-real(wp), intent(in) :: xji, yji, zji, xkj, ykj, zkj
-real(wp), intent(out) :: derivative
-real(wp) :: enumerator, denominator
+real(8), intent(in) :: xji, yji, zji, xkj, ykj, zkj
+real(8), intent(out) :: derivative
+real(8) :: enumerator, denominator
 enumerator = (ykj*(xji*ykj - xkj*yji) + zkj*(xji*zkj - xkj*zji))*(- (xji + xkj)*(xji*ykj - xkj*yji) + &
              (zji + zkj)*(yji*zkj - ykj*zji)) - (- xji*ykj + xkj*yji - ykj*(xji + xkj))*((xji*ykj - xkj*yji)**2 &
               + (xji*zkj - xkj*zji)**2 + (yji*zkj - ykj*zji)**2)
@@ -255,9 +255,9 @@ derivative = enumerator/denominator
 end subroutine get_d2bdxidyj
 
 subroutine get_d2bdxidxk(xji, yji, zji, xkj, ykj, zkj, derivative)
-real(wp), intent(in) :: xji, yji, zji, xkj, ykj, zkj
-real(wp), intent(out) :: derivative
-real(wp) :: enumerator, denominator
+real(8), intent(in) :: xji, yji, zji, xkj, ykj, zkj
+real(8), intent(out) :: derivative
+real(8) :: enumerator, denominator
 enumerator = (yji*ykj + zji*zkj)*((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 + (yji*zkj - ykj*zji)**2) &
             - (yji*(xji*ykj - xkj*yji) + zji*(xji*zkj - xkj*zji))*(ykj*(xji*ykj - xkj*yji) + zkj*(xji*zkj - xkj*zji))
 denominator = (((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 + (yji*zkj - ykj*zji)**2)**1.5_wp)
@@ -265,9 +265,9 @@ derivative = enumerator/denominator
 end subroutine get_d2bdxidxk
 
 subroutine get_d2bdxidyk(xji, yji, zji, xkj, ykj, zkj, derivative)
-real(wp), intent(in) :: xji, yji, zji, xkj, ykj, zkj
-real(wp), intent(out) :: derivative
-real(wp) :: enumerator, denominator
+real(8), intent(in) :: xji, yji, zji, xkj, ykj, zkj
+real(8), intent(out) :: derivative
+real(8) :: enumerator, denominator
 enumerator = (- 2*xji*ykj + xkj*yji)*((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 + (yji*zkj - ykj*zji)**2) &
             + (xji*(xji*ykj - xkj*yji) - zji*(yji*zkj - ykj*zji))*(ykj*(xji*ykj - xkj*yji) + zkj*(xji*zkj - xkj*zji))
 denominator = (((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 + (yji*zkj - ykj*zji)**2)**1.5_wp)
@@ -275,9 +275,9 @@ derivative = enumerator/denominator
 end subroutine get_d2bdxidyk
 
 subroutine get_d2bdxjdxk(xji, yji, zji, xkj, ykj, zkj, derivative)
-real(wp), intent(in) :: xji, yji, zji, xkj, ykj, zkj
-real(wp), intent(out) :: derivative
-real(wp) :: enumerator, denominator
+real(8), intent(in) :: xji, yji, zji, xkj, ykj, zkj
+real(8), intent(out) :: derivative
+real(8) :: enumerator, denominator
 enumerator = - (yji*(yji + ykj) + zji*(zji + zkj))*((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 & 
             + (yji*zkj - ykj*zji)**2) + (yji*(xji*ykj - xkj*yji) + zji*(xji*zkj - xkj*zji))*((yji + ykj)*(xji*ykj - xkj*yji) &
             + (zji + zkj)*(xji*zkj - xkj*zji))
@@ -286,9 +286,9 @@ derivative = enumerator/denominator
 end subroutine get_d2bdxjdxk
 
 subroutine get_d2bdxjdyk(xji, yji, zji, xkj, ykj, zkj, derivative)
-real(wp), intent(in) :: xji, yji, zji, xkj, ykj, zkj
-real(wp), intent(out) :: derivative
-real(wp) :: enumerator, denominator
+real(8), intent(in) :: xji, yji, zji, xkj, ykj, zkj
+real(8), intent(out) :: derivative
+real(8) :: enumerator, denominator
 enumerator = (xji*(xji*ykj - xkj*yji) - zji*(yji*zkj - ykj*zji))*(- (yji + ykj)*(xji*ykj - xkj*yji) - &
             (zji + zkj)*(xji*zkj - xkj*zji)) - (- xji*ykj - xji*(yji + ykj) &
             + xkj*yji)*((xji*ykj - xkj*yji)**2 + (xji*zkj - xkj*zji)**2 + (yji*zkj - ykj*zji)**2)
@@ -298,9 +298,9 @@ end subroutine get_d2bdxjdyk
 
 
 subroutine get_bgradient(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk, bijk, dbdx)
-    real(wp), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,bijk
-    real(wp), intent(out) :: dbdx(12)
-    real(wp) :: ddx, ddy, ddz
+    real(8), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,bijk
+    real(8), intent(out) :: dbdx(12)
+    real(8) :: ddx, ddy, ddz
 
     dbdx = 0.0_wp
 
@@ -333,18 +333,18 @@ end subroutine get_bgradient
 
 
 subroutine get_dbdxi(xji,yji,zji,xkj,ykj,zkj,bijk,derivative)
-    real(wp), intent(in) :: xji,yji,xkj,ykj,zkj,zji,bijk
-    real(wp), intent(out) :: derivative
-    real(wp) :: numerator, denominator
+    real(8), intent(in) :: xji,yji,xkj,ykj,zkj,zji,bijk
+    real(8), intent(out) :: derivative
+    real(8) :: numerator, denominator
     numerator = ykj*(xji*ykj - xkj*yji) - zkj*(-xji*zkj + xkj*zji)
     denominator = bijk
     derivative = -numerator / denominator
 end subroutine get_dbdxi
 
 subroutine get_dbdxj(xji,yji,zji,xkj,ykj,zkj,bijk,derivative)
-    real(wp), intent(in) :: xji,yji,xkj,ykj,zkj,zji,bijk
-    real(wp), intent(out) :: derivative
-    real(wp) :: num1, num2, den
+    real(8), intent(in) :: xji,yji,xkj,ykj,zkj,zji,bijk
+    real(8), intent(out) :: derivative
+    real(8) :: num1, num2, den
     num1 = yji*(xji*ykj - xkj*yji) - zji*(-xji*zkj + xkj*zji)
     num2 = ykj*(xji*ykj - xkj*yji) - zkj*(-xji*zkj + xkj*zji)
     den = bijk
@@ -352,8 +352,8 @@ subroutine get_dbdxj(xji,yji,zji,xkj,ykj,zkj,bijk,derivative)
 end subroutine get_dbdxj
 
 subroutine get_dbdxk(xji, yji, zji, xkj, ykj, zkj, bijk, derivative)
-    real(wp), intent(in) :: xji, yji, xkj, ykj, zkj, zji, bijk
-    real(wp), intent(out) :: derivative
+    real(8), intent(in) :: xji, yji, xkj, ykj, zkj, zji, bijk
+    real(8), intent(out) :: derivative
     derivative = (-yji*(xji*ykj - xkj*yji) - zji*(xji*zkj - xkj*zji)) / bijk
 end subroutine get_dbdxk
 

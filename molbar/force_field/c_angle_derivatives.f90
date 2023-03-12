@@ -8,9 +8,9 @@ contains
 
 subroutine get_c_angle_derivatives(xkj,ykj,zkj,cjk, dcdx, d2cdxdy)
     intrinsic :: floor, sqrt
-    real(wp), intent(in) :: xkj,ykj,zkj,cjk
-    real(wp), intent(out) :: dcdx(9), d2cdxdy(45)
-    real(wp) :: dbdx(9), d2bdxdy(45)
+    real(8), intent(in) :: xkj,ykj,zkj,cjk
+    real(8), intent(out) :: dcdx(9), d2cdxdy(45)
+    real(8) :: dbdx(9), d2bdxdy(45)
     integer :: n, m, i, j, ij
 
     dcdx = 0.0_wp

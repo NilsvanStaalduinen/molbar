@@ -9,9 +9,9 @@ contains
 subroutine get_c_dihedral_derivatives(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk, cjkl, & 
                                 dcdx, d2cdxdy)
     intrinsic :: floor, sqrt
-    real(wp), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,cjkl
-    real(wp), intent(out) :: dcdx(12), d2cdxdy(78)
-    real(wp) :: ddx, ddy, ddz, dbdx(12), d2bdxdy(78)
+    real(8), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,cjkl
+    real(8), intent(out) :: dcdx(12), d2cdxdy(78)
+    real(8) :: ddx, ddy, ddz, dbdx(12), d2bdxdy(78)
     integer :: n, m, i, j, ij
 
     dcdx = 0.0_wp

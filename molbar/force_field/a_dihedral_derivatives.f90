@@ -7,9 +7,9 @@ integer, parameter :: wp = selected_real_kind(15)
 contains
 
 subroutine get_a_dihedral_derivatives(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,dadx,d2adxdy)
-    real(wp), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk
-    real(wp), intent(out) :: dadx(12), d2adxdy(78)
-    real(wp) :: ddx, ddy, ddz
+    real(8), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk
+    real(8), intent(out) :: dadx(12), d2adxdy(78)
+    real(8) :: ddx, ddy, ddz
     integer :: i
 
     call get_agradient(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,dadx)
@@ -20,9 +20,9 @@ end subroutine get_a_dihedral_derivatives
 
 
 subroutine get_ahessian(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,d2adxdy)
-    real(wp), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk
-    real(wp), intent(out) :: d2adxdy(78)
-    real(wp) :: derivative
+    real(8), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk
+    real(8), intent(out) :: d2adxdy(78)
+    real(8) :: derivative
     integer :: ij
 
     d2adxdy = 0.0_wp
@@ -249,70 +249,70 @@ end subroutine get_ahessian
 
 
 subroutine get_d2adxjdxj(yji, zji, ykj, zkj, ylk, zlk, derivative)
-real(wp), intent(in) :: yji, zji, ykj, zkj, ylk, zlk
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: yji, zji, ykj, zkj, ylk, zlk
+real(8), intent(out) :: derivative
 derivative = -2*ylk*(yji+ykj)-2*zlk*(zji+zkj)
 end subroutine get_d2adxjdxj
 
 subroutine get_d2adxjdyj(xji, yji, xkj, ykj, xlk, ylk, derivative)
-real(wp), intent(in) :: xji, yji, xkj, ykj, xlk, ylk
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xji, yji, xkj, ykj, xlk, ylk
+real(8), intent(out) :: derivative
 derivative = xlk*(yji+ykj)+ylk*(xji+xkj)
 end subroutine get_d2adxjdyj
 
 subroutine get_d2adxidxj(ykj, zkj, ylk, zlk, derivative)
-real(wp), intent(in) :: ykj, zkj, ylk, zlk
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: ykj, zkj, ylk, zlk
+real(8), intent(out) :: derivative
 derivative = ykj*ylk+zkj*zlk
 end subroutine get_d2adxidxj
 
 subroutine get_d2adxidyj(xkj, ykj, xlk, ylk, derivative)
-real(wp), intent(in) :: xkj, ykj, xlk, ylk
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xkj, ykj, xlk, ylk
+real(8), intent(out) :: derivative
 derivative = xkj*ylk-2*xlk*ykj
 end subroutine get_d2adxidyj
 
 subroutine get_d2adxidxk(ykj, zkj, ylk, zlk, derivative)
-real(wp), intent(in) :: ykj, zkj, ylk, zlk
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: ykj, zkj, ylk, zlk
+real(8), intent(out) :: derivative
 derivative = -ykj*(ykj+ylk)-zkj*(zkj+zlk)
 end subroutine get_d2adxidxk
 
 subroutine get_d2adxidyk(xkj, ykj, xlk, ylk,derivative)
-real(wp), intent(in) :: xkj, ykj, xlk, ylk
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xkj, ykj, xlk, ylk
+real(8), intent(out) :: derivative
 derivative = -xkj*ylk+xlk*ykj+ykj*(xkj+xlk)
 end subroutine get_d2adxidyk
 
 subroutine get_d2adxidxl(ykj,zkj,derivative)
-real(wp), intent(in) :: ykj,zkj
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: ykj,zkj
+real(8), intent(out) :: derivative
 derivative = ykj**2+zkj**2
 end subroutine get_d2adxidxl
 
 subroutine get_d2adxidyl(xkj,ykj,derivative)
-real(wp), intent(in) :: xkj,ykj
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xkj,ykj
+real(8), intent(out) :: derivative
 derivative = -xkj*ykj
 end subroutine get_d2adxidyl
 
 subroutine get_d2adxjdxk(yji,zji,ykj,zkj,ylk,zlk,derivative)
-real(wp), intent(in) :: yji,zji,ykj,zkj,ylk,zlk
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: yji,zji,ykj,zkj,ylk,zlk
+real(8), intent(out) :: derivative
 derivative = yji*ylk+zji*zlk+(yji+ykj)*(ykj+ylk)+(zji+zkj)*(zkj+zlk)
 end subroutine get_d2adxjdxk
 
 subroutine get_d2adxjdyk(xji,yji,xkj,ykj,xlk,ylk,derivative)
-real(wp), intent(in) :: xji,yji,xkj,ykj,xlk,ylk
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xji,yji,xkj,ykj,xlk,ylk
+real(8), intent(out) :: derivative
 derivative = xji*ykj-xji*ylk-xkj*yji+xkj*ylk-xlk*ykj-(xkj+xlk)*(yji+ykj)
 end subroutine get_d2adxjdyk
 
 
 subroutine get_agradient(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,dadx)
-    real(wp), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk
-    real(wp), intent(out) :: dadx(12)
-    real(wp) :: ddx, ddy, ddz
+    real(8), intent(in) :: xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk
+    real(8), intent(out) :: dadx(12)
+    real(8) :: ddx, ddy, ddz
 
     dadx = 0.0_wp
 
@@ -353,15 +353,15 @@ end subroutine get_agradient
 
 
 subroutine get_dadxi(xkj,ykj,zkj,xlk,ylk,zlk,derivative)
-real(wp), intent(in) :: xkj,ykj,zkj,xlk,ylk,zlk
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xkj,ykj,zkj,xlk,ylk,zlk
+real(8), intent(out) :: derivative
 derivative = -ykj*(xkj*ylk - xlk*ykj) + zkj*(-xkj*zlk + xlk*zkj)
 end subroutine get_dadxi
 
 subroutine get_dadxj(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,derivative)
-real(wp), intent(in) :: xji,yji,xkj,ykj,zkj,zji,xlk,ylk,zlk
-real(wp), intent(out) :: derivative
-real(wp) :: term1, term2, term3, term4, term5, term6
+real(8), intent(in) :: xji,yji,xkj,ykj,zkj,zji,xlk,ylk,zlk
+real(8), intent(out) :: derivative
+real(8) :: term1, term2, term3, term4, term5, term6
     term1= yji*(xkj*ylk-xlk*ykj)
     term2 = ykj*(xkj*ylk-xlk*ykj)
     term3 = ylk*(xji*ykj-xkj*yji)
@@ -372,9 +372,9 @@ real(wp) :: term1, term2, term3, term4, term5, term6
 end subroutine get_dadxj
 
 subroutine get_dadxk(xji,yji,zji,xkj,ykj,zkj,xlk,ylk,zlk,derivative)
-real(wp), intent(in) :: xji,yji,xkj,ykj,zkj,zji,xlk,ylk,zlk
-real(wp), intent(out) :: derivative
-real(wp) :: term1, term2, term3, term4, term5, term6
+real(8), intent(in) :: xji,yji,xkj,ykj,zkj,zji,xlk,ylk,zlk
+real(8), intent(out) :: derivative
+real(8) :: term1, term2, term3, term4, term5, term6
     term1 = yji *(xkj *ylk - xlk *ykj)
     term2 = ykj *(xji* ykj - xkj* yji)
     term3 = ylk *(xji *ykj - xkj* yji)
@@ -385,8 +385,8 @@ real(wp) :: term1, term2, term3, term4, term5, term6
 end subroutine get_dadxk
 
 subroutine get_dadxl(xkj,ykj,zkj,xji,yji,zji,xlk,ylk,zlk,derivative)
-    real(wp), intent(in) :: xkj,ykj,zkj,xji,yji,zji,xlk,ylk,zlk
-    real(wp), intent(out) :: derivative
+    real(8), intent(in) :: xkj,ykj,zkj,xji,yji,zji,xlk,ylk,zlk
+    real(8), intent(out) :: derivative
     derivative = -ykj*(xji*ykj - xkj*yji) + zkj*(-xji*zkj + xkj*zji)
 end subroutine get_dadxl
 

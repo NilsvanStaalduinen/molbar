@@ -4,13 +4,12 @@ use fortran_helper, only :  get_aijk, get_bij
 use a_angle_derivatives, only: get_a_angle_derivatives
 use b_angle_derivatives, only: get_b_angle_derivatives
 use c_angle_derivatives, only: get_c_angle_derivatives
-
+implicit none
 public :: get_angle_derivatives
 integer, parameter :: wp = selected_real_kind(15)
 contains
 
 subroutine get_angle_derivatives(geometry, angles, ideal_angles, k_angles, gradient, hessian)
-    implicit none
     real(8), intent(in) :: geometry(:, :), ideal_angles(:)
     integer, intent(in) ::  angles(:, :)
     real(8), intent(in) :: k_angles
@@ -26,7 +25,6 @@ end subroutine get_angle_derivatives
 
 subroutine get_single_angle_derivative(geometry, angle, theta0, k_angles, gradient, hessian)
         
-    implicit none
     real(8), intent(in) :: geometry(:, :), theta0
     integer, intent(in) ::  angle(3)
     real(8), intent(in) :: k_angles
@@ -113,7 +111,6 @@ end subroutine get_angle_hessian
 
 subroutine get_theta_derivatives(geometry, i, j, k, dcosdx, d2cosdxdy, aijk, bij, cjk)
 
-    implicit none
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j, k
     real(8), intent(out) :: dcosdx(9), d2cosdxdy(45)
@@ -149,7 +146,7 @@ subroutine get_theta_derivatives(geometry, i, j, k, dcosdx, d2cosdxdy, aijk, bij
 end subroutine get_theta_derivatives
 
 subroutine get_theta_gradient(aijk, bij, cjk, dadx, dbdx, dcdx, dcosdx)
-    implicit none
+
     real(8), intent(in) :: aijk, bij, cjk, dadx(9), dbdx(9), dcdx(9)
     real(8) :: cosx
     real(8), intent(out) :: dcosdx(9)
@@ -179,7 +176,7 @@ subroutine get_theta_gradient(aijk, bij, cjk, dadx, dbdx, dcdx, dcosdx)
 end subroutine get_theta_gradient
 
 subroutine get_theta_hessian(aijk, bij, cjk, dadx, dbdx, dcdx, d2adxdy, d2bdxdy, d2cdxdy, d2cosdxdy)
-    implicit none
+  
     real(8), intent(in) :: aijk, bij, cjk, dadx(9), dbdx(9), dcdx(9) 
     real(8), intent(in) :: d2adxdy(45), d2bdxdy(45), d2cdxdy(45)
     real(8), intent(out) :: d2cosdxdy(45)
@@ -200,7 +197,7 @@ subroutine get_theta_hessian(aijk, bij, cjk, dadx, dbdx, dcdx, d2adxdy, d2bdxdy,
 end subroutine get_theta_hessian
 
 subroutine get_d2dxdy(aijk, bij, cjk, dadx, dady, d2adxdy, dbdx, dbdy, d2bdxdy, dcdx, dcdy, d2cdxdy, d2dxdy)
-    implicit none
+
     real(8), intent(in) :: aijk, bij, cjk, dadx, dady, d2adxdy, dbdx, dbdy, d2bdxdy, dcdx, dcdy, d2cdxdy
     real(8), intent(out) :: d2dxdy
     real(8) :: term1, term2, term3, term4, term5, term6, term7, term8, term9, term10, term11
@@ -221,7 +218,7 @@ subroutine get_d2dxdy(aijk, bij, cjk, dadx, dady, d2adxdy, dbdx, dbdy, d2bdxdy, 
 end subroutine get_d2dxdy
 
 subroutine get_dVangledx(dcosdx, k_angles, costheta0, costheta, dVangledx)
-implicit none
+
 real(8), intent(in) :: dcosdx, k_angles, costheta0, costheta
 real(8), intent(out) :: dVangledx
 
@@ -237,7 +234,7 @@ d2Vangledxdy = 2*k_angles*dcosdx*dcosdy-2*k_angles*(costheta0 - costheta)*d2cosd
 end subroutine get_d2Vangledxdy
 
 subroutine get_ddxi(aijk, bij, cjk, dadxi, dbdxi, ddxi)
-    implicit none
+
     real(8), intent(in) :: aijk, bij, cjk, dadxi, dbdxi
     real(8), intent(out) :: ddxi
 
@@ -246,7 +243,7 @@ subroutine get_ddxi(aijk, bij, cjk, dadxi, dbdxi, ddxi)
 end subroutine get_ddxi
 
 subroutine get_ddxj(aijk, bij, cjk, dadxj, dbdxj, dcdxj, ddxj)
-    implicit none
+
     real(8), intent(in) :: aijk, cjk, bij, dadxj, dbdxj,dcdxj
     real(8), intent(out) :: ddxj
 

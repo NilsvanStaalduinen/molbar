@@ -7,9 +7,9 @@ integer, parameter :: wp = selected_real_kind(15)
 contains
 
 subroutine get_a_angle_derivatives(xij,yij,zij,xkj,ykj,zkj,dadx,d2adxdy)
-    real(wp), intent(in) :: xij,yij,zij,xkj,ykj,zkj
-    real(wp), intent(out) :: dadx(9), d2adxdy(45)
-    real(wp) :: ddx, ddy, ddz
+    real(8), intent(in) :: xij,yij,zij,xkj,ykj,zkj
+    real(8), intent(out) :: dadx(9), d2adxdy(45)
+    real(8) :: ddx, ddy, ddz
     integer :: i
 
     call get_agradient(xij,yij,zij,xkj,ykj,zkj,dadx)
@@ -20,9 +20,9 @@ end subroutine get_a_angle_derivatives
 
 
 subroutine get_ahessian(xij,yij,zij,xkj,ykj,zkj,d2adxdy)
-    real(wp), intent(in) :: xij,yij,zij,xkj,ykj,zkj
-    real(wp), intent(out) :: d2adxdy(45)
-    real(wp) :: derivative
+    real(8), intent(in) :: xij,yij,zij,xkj,ykj,zkj
+    real(8), intent(out) :: d2adxdy(45)
+    real(8) :: derivative
     integer :: ij
 
     d2adxdy = 0.0_wp
@@ -68,9 +68,9 @@ end subroutine get_ahessian
 
 
 subroutine get_agradient(xij,yij,zij,xkj,ykj,zkj,dadx)
-    real(wp), intent(in) :: xij,yij,zij,xkj,ykj,zkj
-    real(wp), intent(out) :: dadx(9)
-    real(wp) :: ddx, ddy, ddz
+    real(8), intent(in) :: xij,yij,zij,xkj,ykj,zkj
+    real(8), intent(out) :: dadx(9)
+    real(8) :: ddx, ddy, ddz
 
     dadx = 0.0_wp
 
@@ -102,14 +102,14 @@ end subroutine get_agradient
 
 
 subroutine get_dadxi(xkj,derivative)
-real(wp), intent(in) :: xkj
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xkj
+real(8), intent(out) :: derivative
 derivative = xkj
 end subroutine get_dadxi
 
 subroutine get_dadxj(xij, xkj, derivative)
-real(wp), intent(in) :: xij, xkj
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xij, xkj
+real(8), intent(out) :: derivative
 derivative = -xij-xkj
 end subroutine get_dadxj
 

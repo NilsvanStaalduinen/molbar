@@ -266,7 +266,6 @@ subroutine get_d2dxdy(aijkl, bijk, cjkl, dadx, dady, d2adxdy, dbdx, dbdy, d2bdxd
 end subroutine get_d2dxdy
 
 subroutine get_dVdihedraldx(dcosdx, dsindx, k_dihedrals, cosphi0, sinphi0, cosphi, sinphi, dVdihedraldx)
-implicit none
 real(8), intent(in) :: dcosdx, dsindx, k_dihedrals, cosphi0, sinphi0, cosphi, sinphi
 real(8), intent(out) :: dVdihedraldx
 
@@ -285,7 +284,6 @@ d2Vdihedraldxdy = 2*k_dihedrals*dcosdx*dcosdy-2*k_dihedrals*(cosphi0 - cosphi)*d
 end subroutine get_d2Vdihedraldxdy
 
 subroutine get_ddxi(aijkl, bijk, cjkl, dadxi, dbdxi, ddxi)
-    implicit none
     real(8), intent(in) :: aijkl, cjkl, bijk, dadxi, dbdxi
     real(8), intent(out) :: ddxi
 
@@ -294,7 +292,6 @@ subroutine get_ddxi(aijkl, bijk, cjkl, dadxi, dbdxi, ddxi)
 end subroutine get_ddxi
 
 subroutine get_ddxj(aijkl, bijk, cjkl, dadxj, dbdxj, dcdxj, ddxj)
-    implicit none
     real(8), intent(in) :: aijkl, cjkl, bijk, dadxj, dbdxj,dcdxj
     real(8), intent(out) :: ddxj
 

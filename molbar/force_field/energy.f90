@@ -2,6 +2,7 @@ module force_field_energy
 
 use fortran_helper, only :  get_R_ij, get_theta_ijk, get_cosphi_ijkl, get_sinphi_ijkl
 
+implicit none
 public :: get_energy
 
 contains
@@ -9,14 +10,13 @@ contains
 subroutine get_energy(n_atoms, geometry, bonds, ideal_bonds, angles, ideal_angles, &
     dihedrals, ideal_dihedrals, repulsion, charges, k_bonds, k_angles, k_dihedrals, energy)
 
-    implicit none
     intrinsic :: selected_real_kind
     integer, parameter :: wp = selected_real_kind(15)
     real(8), intent(in) :: geometry(:, :), ideal_bonds(:), ideal_angles(:), ideal_dihedrals(:), charges(:)
     integer, intent(in) ::  n_atoms, bonds(:, :), angles(:, :), dihedrals(:,:), repulsion(:,:)
     real(8), intent(in) :: k_bonds, k_angles, k_dihedrals
-    real(wp), intent(out) :: energy
-    real(wp) :: Rij, thetaijk, sinphi_ijkl, cosphi_ijkl, E_bond, E_angle, E_dihedral, E_rep
+    real(8), intent(out) :: energy
+    real(8) :: Rij, thetaijk, sinphi_ijkl, cosphi_ijkl, E_bond, E_angle, E_dihedral, E_rep
     integer :: n, i, j, k,l
 
     energy = 0.0_wp
@@ -31,7 +31,7 @@ subroutine get_energy(n_atoms, geometry, bonds, ideal_bonds, angles, ideal_angle
         j = bonds(2, n)
         call get_R_ij(geometry, i, j, Rij)
 
-        energy = energy + k_bonds*(ideal_bonds(n)-Rij)**2
+        E_bond = E_bond + k_bonds*(ideal_bonds(n)-Rij)**2
 
     enddo
 
@@ -43,7 +43,8 @@ subroutine get_energy(n_atoms, geometry, bonds, ideal_bonds, angles, ideal_angle
 
         call get_theta_ijk(geometry, i, j, k, thetaijk)
 
-        energy = energy + k_angles*(cos(ideal_angles(n))-cos(thetaijk))**2
+        E_angle = E_angle + k_angles*(cos(ideal_angles(n))-cos(thetaijk))**2
+
     enddo
 
     do n=1, size(ideal_dihedrals)
@@ -56,7 +57,7 @@ subroutine get_energy(n_atoms, geometry, bonds, ideal_bonds, angles, ideal_angle
         call get_cosphi_ijkl(geometry, i, j, k,l, cosphi_ijkl)
         call get_sinphi_ijkl(geometry, i, j, k,l, sinphi_ijkl)
 
-        energy = energy + k_dihedrals*((cos(ideal_dihedrals(n))-cosphi_ijkl)**2 &
+        E_dihedral = E_dihedral + k_dihedrals*((cos(ideal_dihedrals(n))-cosphi_ijkl)**2 &
                 + (sin(ideal_dihedrals(n))-sinphi_ijkl)**2)
     enddo
 
@@ -67,9 +68,11 @@ subroutine get_energy(n_atoms, geometry, bonds, ideal_bonds, angles, ideal_angle
 
         call get_R_ij(geometry, i, j, Rij)
 
-        energy = energy + charges(n)/Rij
+        E_rep = E_rep + charges(n)/(Rij)
 
     enddo
+
+    energy = E_bond + E_angle + E_dihedral + E_rep
 
 end subroutine get_energy
 

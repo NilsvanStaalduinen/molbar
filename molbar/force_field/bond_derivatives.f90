@@ -2,13 +2,12 @@ module bond_derivatives
 
 use fortran_helper, only : get_bij
 use b_angle_derivatives, only: get_b_angle_derivatives
-
+implicit none
 public :: get_bond_derivatives
 integer, parameter :: wp = selected_real_kind(15)
 contains
 
 subroutine get_bond_derivatives(geometry, bonds, ideal_bonds, k_bonds, gradient, hessian)
-    implicit none
     real(8), intent(in) :: geometry(:, :), ideal_bonds(:)
     integer, intent(in) ::  bonds(:, :)
     real(8), intent(in) :: k_bonds
@@ -23,8 +22,6 @@ end subroutine get_bond_derivatives
 
 
 subroutine get_single_bond_derivative(geometry, bond, r0, k_bonds, gradient, hessian)
-        
-    implicit none
     real(8), intent(in) :: geometry(:, :), r0
     integer, intent(in) ::  bond(2)
     real(8), intent(in) :: k_bonds
@@ -99,7 +96,6 @@ end subroutine get_bond_hessian
 
 subroutine get_r_derivatives(geometry, i, j, drdx, d2rdxdy, rij)
 
-    implicit none
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j
     real(8), intent(out) :: drdx(6), d2rdxdy(21)
@@ -129,7 +125,6 @@ end subroutine get_r_derivatives
 
 
 subroutine get_dVbonddx(drdx, k_bonds, r0, rij, dVbonddx)
-implicit none
 real(8), intent(in) ::drdx, k_bonds, r0, rij
 real(8), intent(out) :: dVbonddx
 

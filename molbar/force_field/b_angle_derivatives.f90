@@ -6,8 +6,8 @@ integer, parameter :: wp = selected_real_kind(15)
 contains
 
 subroutine get_b_angle_derivatives(xij,yij,zij,bij,dbdx,d2bdxdy)
-    real(wp), intent(in) :: xij,yij,zij,bij
-    real(wp), intent(out) :: dbdx(9),d2bdxdy(45)
+    real(8), intent(in) :: xij,yij,zij,bij
+    real(8), intent(out) :: dbdx(9),d2bdxdy(45)
 
     call get_bgradient(xij,yij,zij,bij,dbdx)
     call get_bhessian(xij,yij,zij,bij,d2bdxdy)
@@ -16,9 +16,9 @@ end subroutine get_b_angle_derivatives
 
 
 subroutine get_bhessian(xij,yij,zij,bij,d2bdxdy)
-    real(wp), intent(in) :: xij,yij,zij, bij
-    real(wp), intent(out) :: d2bdxdy(45)
-    real(wp) :: derivative
+    real(8), intent(in) :: xij,yij,zij, bij
+    real(8), intent(out) :: d2bdxdy(45)
+    real(8) :: derivative
     integer :: ij
 
     d2bdxdy = 0.0_wp
@@ -94,37 +94,37 @@ end subroutine get_bhessian
 
 subroutine get_d2bdxidxi(yij, zij, bij, derivative)
 
-real(wp), intent(in) :: yij, zij, bij
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: yij, zij, bij
+real(8), intent(out) :: derivative
 derivative = (yij**2+zij**2)/bij**3
 end subroutine get_d2bdxidxi
 
 subroutine get_d2bdxidyi(xij, yij ,bij, derivative)
 
-real(wp), intent(in) :: xij, yij, bij
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xij, yij, bij
+real(8), intent(out) :: derivative
 derivative = -(xij*yij)/bij**3
 end subroutine get_d2bdxidyi
 
 subroutine get_d2bdxidxj(yij, zij,bij, derivative)
 
-real(wp), intent(in) :: yij, zij, bij
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: yij, zij, bij
+real(8), intent(out) :: derivative
 derivative = -(yij**2+zij**2)/bij**3
 end subroutine get_d2bdxidxj
 
 subroutine get_d2bdxidyj(xij, yij ,bij, derivative)
 
-real(wp), intent(in) :: xij, yij, bij
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xij, yij, bij
+real(8), intent(out) :: derivative
 derivative = (xij*yij)/bij**3
 end subroutine get_d2bdxidyj
 
 
 subroutine get_bgradient(xij,yij,zij,bij,dbdx)
-    real(wp), intent(in) :: xij,yij,zij, bij
-    real(wp), intent(out) :: dbdx(9)
-    real(wp) :: ddx, ddy, ddz
+    real(8), intent(in) :: xij,yij,zij, bij
+    real(8), intent(out) :: dbdx(9)
+    real(8) :: ddx, ddy, ddz
 
     dbdx = 0.0_wp
 
@@ -147,14 +147,14 @@ subroutine get_bgradient(xij,yij,zij,bij,dbdx)
 end subroutine get_bgradient
 
 subroutine get_dbdxi(xij,bij,derivative)
-    real(wp), intent(in) :: xij, bij
-    real(wp), intent(out) :: derivative
+    real(8), intent(in) :: xij, bij
+    real(8), intent(out) :: derivative
     derivative = xij/bij
 end subroutine get_dbdxi
 
 subroutine get_dbdxj(xij,bij,derivative)
-    real(wp), intent(in) :: xij, bij
-    real(wp), intent(out) :: derivative
+    real(8), intent(in) :: xij, bij
+    real(8), intent(out) :: derivative
     derivative = -xij/bij
 end subroutine get_dbdxj
 end module b_angle_derivatives

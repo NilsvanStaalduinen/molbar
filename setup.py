@@ -5,6 +5,11 @@ from numpy.distutils.core import setup, Extension
 
 fortran_helper = Extension(name='molbar.force_field.fortran_helper', sources=[
     'molbar/force_field/fortran_helper.f90'])
+#numpyf90 = Extension(name='molbar.force_field.numpy', sources=[
+#    'molbar/force_field/numpy.f90'])
+
+numerical = Extension(name='molbar.idealization.numerical_derivatives', sources=[
+    'molbar/idealization/fortran_numerical_derivatives.f90'])
 
 inv_rij_derivatives = Extension(name='molbar.force_field.inv_rij_derivatives',
                                 sources=[
@@ -74,9 +79,21 @@ dihedral_derivatives = Extension(name='molbar.force_field.dihedral_derivatives',
                                           'molbar/force_field/b_dihedral_derivatives.so',
                                           'molbar/force_field/c_dihedral_derivatives.so',
                                           'molbar/force_field/d_dihedral_derivatives.so'])
+"""
+derivatives = Extension(name='molbar.force_field.analytical_derivatives',
+                        sources=['molbar/force_field/analytical_derivatives.f90'],
+                        depends=['molbar/force_field/repulsion_derivatives.so',
+                                 'molbar/force_field/angle_derivatives.so',
+                                 'molbar/force_field/bond_derivatives.so',
+                                 'molbar/force_field/dihedral_derivatives.so'])
+"""
+ff_energy = Extension(name='molbar.force_field.energy',
+                      sources=['molbar/force_field/energy.f90'],
+                      depends=['molbar/force_field/fortran_helper.so'])
 
 derivatives = Extension(name='molbar.force_field.analytical_derivatives',
                         sources=['molbar/force_field/analytical_derivatives.f90',
+                                 'molbar/force_field/energy.f90',
                                  'molbar/force_field/bond_derivatives.f90',
                                  'molbar/force_field/fortran_helper.f90',
                                  'molbar/force_field/repulsion_derivatives.f90',
@@ -92,6 +109,7 @@ derivatives = Extension(name='molbar.force_field.analytical_derivatives',
                                  'molbar/force_field/inv_rij_derivatives.f90'],
                         depends=['molbar/force_field/fortran_helper.so',
                                  'molbar/force_field/repulsion_derivatives.so',
+                                 'molbar/force_field/angle_derivatives.so',
                                  'molbar/force_field/a_angle_derivatives.so',
                                  'molbar/force_field/b_angle_derivatives.so',
                                  'molbar/force_field/c_angle_derivatives.so',
@@ -103,15 +121,12 @@ derivatives = Extension(name='molbar.force_field.analytical_derivatives',
                                  'molbar/force_field/dihedral_derivatives.so',
                                  'molbar/force_field/inv_rij_derivatives.so'])
 
-ff_energy = Extension(name='molbar.force_field.energy',
-                      sources=['molbar/force_field/energy.f90'],
-                      depends=['molbar/force_field/fortran_helper.so'])
 
 odp = Extension(name='molbar.indices.odp',
                 sources=['molbar/indices/odp.f90'])
 
 extensions = [fortran_helper, inv_rij_derivatives, a_angle_derivatives, b_angle_derivatives, c_angle_derivatives, a_dihedral_derivatives, b_dihedral_derivatives,
-              c_dihedral_derivatives, d_dihedral_derivatives, repulsion_derivatives, bond_derivatives, angle_derivatives, dihedral_derivatives, derivatives, ff_energy, odp]
+              c_dihedral_derivatives, d_dihedral_derivatives, repulsion_derivatives, bond_derivatives, angle_derivatives, dihedral_derivatives, derivatives, ff_energy, odp, numerical]
 
 # I want my readme to be part of the setup, so let's read it.
 with open('README.md', 'r') as fh:

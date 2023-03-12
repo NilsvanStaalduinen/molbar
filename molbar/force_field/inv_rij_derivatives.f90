@@ -6,8 +6,8 @@ integer, parameter :: wp = selected_real_kind(15)
 contains
 
 subroutine get_inverse_distance_derivatives(xij,yij,zij,rij,dqdx,d2qdxdy)
-    real(wp), intent(in) :: xij,yij,zij,rij
-    real(wp), intent(out) :: dqdx(6),d2qdxdy(21)
+    real(8), intent(in) :: xij,yij,zij,rij
+    real(8), intent(out) :: dqdx(6),d2qdxdy(21)
 
     call get_qgradient(xij,yij,zij,rij,dqdx)
     call get_qhessian(xij,yij,zij,rij,d2qdxdy)
@@ -16,9 +16,9 @@ end subroutine get_inverse_distance_derivatives
 
 
 subroutine get_qhessian(xij,yij,zij,rij,d2qdxdy)
-    real(wp), intent(in) :: xij,yij,zij, rij
-    real(wp), intent(out) :: d2qdxdy(21)
-    real(wp) :: derivative
+    real(8), intent(in) :: xij,yij,zij, rij
+    real(8), intent(out) :: d2qdxdy(21)
+    real(8) :: derivative
     integer :: ij
 
     d2qdxdy = 0.0_wp
@@ -92,33 +92,33 @@ subroutine get_qhessian(xij,yij,zij,rij,d2qdxdy)
 end subroutine get_qhessian
 
 subroutine get_d2qdxidxi(xij, yij, zij, rij, derivative)
-real(wp), intent(in) :: xij,yij, zij,rij
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xij,yij, zij,rij
+real(8), intent(out) :: derivative
 derivative = (2*xij**2-yij**2-zij**2)/rij**5
 end subroutine get_d2qdxidxi
 
 subroutine get_d2qdxidyi(xij, yij, rij, derivative)
-real(wp), intent(in) :: xij, yij, rij
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xij, yij, rij
+real(8), intent(out) :: derivative
 derivative = (3*xij*yij)/rij**5
 end subroutine get_d2qdxidyi
 
 subroutine get_d2qdxidxj(xij, yij, zij,rij, derivative)
-real(wp), intent(in) :: xij, yij, zij, rij
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xij, yij, zij, rij
+real(8), intent(out) :: derivative
 derivative = (-2*xij**2+yij**2+zij**2)/rij**5
 end subroutine get_d2qdxidxj
 
 subroutine get_d2qdxidyj(xij, yij,rij, derivative)
-real(wp), intent(in) :: xij, yij, rij
-real(wp), intent(out) :: derivative
+real(8), intent(in) :: xij, yij, rij
+real(8), intent(out) :: derivative
 derivative = -(3*xij*yij)/rij**5
 end subroutine get_d2qdxidyj
 
 subroutine get_qgradient(xij,yij,zij,rij,dqdx)
-    real(wp), intent(in) :: xij,yij,zij, rij
-    real(wp), intent(out) :: dqdx(6)
-    real(wp) :: ddx, ddy, ddz
+    real(8), intent(in) :: xij,yij,zij, rij
+    real(8), intent(out) :: dqdx(6)
+    real(8) :: ddx, ddy, ddz
 
     dqdx = 0.0_wp
 
@@ -141,8 +141,8 @@ subroutine get_qgradient(xij,yij,zij,rij,dqdx)
 end subroutine get_qgradient
 
 subroutine get_dqdxi(xij,rij,derivative)
-    real(wp), intent(in) :: xij, rij
-    real(wp), intent(out) :: derivative
+    real(8), intent(in) :: xij, rij
+    real(8), intent(out) :: derivative
     derivative = -xij/rij**3
 end subroutine get_dqdxi
 

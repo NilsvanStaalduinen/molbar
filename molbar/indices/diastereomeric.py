@@ -9,7 +9,7 @@ class DiastereomericIndex:
         self.masses = np.array(masses)
         
     def get_diastereomeric_index(self, integer=True):
-        """
+        
         center = (self.coord.T *
                   self.masses).sum(axis=1)/sum(self.masses)
 
@@ -40,14 +40,7 @@ class DiastereomericIndex:
         eigenvalues = np.linalg.eigvalsh(tensor)
 
         B = np.std(eigenvalues)
-        """
 
-        diff = self.coord.T[:, np.newaxis] - self.coord.T[:, :, np.newaxis]
-        q = np.outer(self.masses, self.masses)
-        sq_dist = 1/(np.sum(diff**2, axis=0)+np.diag([1e-15]*len(self.masses)))*q
-        np.fill_diagonal(sq_dist, 0.0)
-        B = np.sum(np.triu(np.sqrt(sq_dist)))
-        
         if integer:
 
             return int(np.round(B)) 
@@ -55,3 +48,4 @@ class DiastereomericIndex:
         else:
 
             return B
+        

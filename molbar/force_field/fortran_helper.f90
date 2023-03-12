@@ -1,7 +1,8 @@
 module fortran_helper
 
+implicit none
 public :: gidx, get_R_ij, get_theta_ijk, get_cosphi_ijkl, get_sinphi_ijkl, get_aijkl, get_bijk, get_cjkl, get_dijkl
-
+integer, parameter :: wp = selected_real_kind(15)
 contains
 
 subroutine gidx(i, j, ij)
@@ -15,8 +16,6 @@ subroutine gidx(i, j, ij)
 end subroutine gidx
 
 subroutine get_R_ij(geometry, i, j, R_ij)
-
-    implicit none
 
     intrinsic :: sqrt   
 
@@ -38,13 +37,12 @@ end subroutine get_R_ij
 
 subroutine get_theta_ijk(geometry, i, j, k, theta)
 
-    implicit none
     intrinsic :: dot_product, acos
 
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j, k
     real(8), intent(out) :: theta
-    real(8) :: r_ij(3), r_kj(3), cross(3)
+    real(8) :: r_ij(3), r_kj(3)
     real(8) :: numerator,  denominator, norm_r_ij, norm_r_kj
 
     r_ij = (/ geometry(1,i)-geometry(1,j), geometry(2,i)-geometry(2,j), geometry(3,i)-geometry(3,j) /)
@@ -64,7 +62,7 @@ subroutine get_theta_ijk(geometry, i, j, k, theta)
 end subroutine get_theta_ijk
 
 subroutine get_aijk(geometry, i, j, k, aijk)
-    implicit none
+
     intrinsic :: dot_product
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j, k
@@ -80,7 +78,7 @@ subroutine get_aijk(geometry, i, j, k, aijk)
 end subroutine get_aijk
 
 subroutine get_bij(geometry, i, j, bij)
-    implicit none
+
     intrinsic :: dot_product
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j
@@ -94,7 +92,6 @@ subroutine get_bij(geometry, i, j, bij)
 end subroutine get_bij
 
 subroutine get_aijkl(geometry, i, j, k, l, aijkl)
-    implicit none
     intrinsic :: dot_product
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j, k, l
@@ -116,7 +113,6 @@ subroutine get_aijkl(geometry, i, j, k, l, aijkl)
 end subroutine get_aijkl
 
 subroutine get_bijk(geometry, i, j, k, bijk)
-    implicit none
     intrinsic :: dot_product
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j, k
@@ -134,7 +130,6 @@ subroutine get_bijk(geometry, i, j, k, bijk)
 end subroutine get_bijk
 
 subroutine get_cjkl(geometry, j, k,l, cjkl)
-    implicit none
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: j,k,l
     real(8), intent(out) :: cjkl
@@ -151,7 +146,6 @@ subroutine get_cjkl(geometry, j, k,l, cjkl)
 end subroutine get_cjkl
 
 subroutine get_dijkl(geometry, i, j, k, l, dijkl)
-    implicit none
     intrinsic :: dot_product
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j, k, l
@@ -180,7 +174,6 @@ end subroutine get_dijkl
 
 
 subroutine get_cosphi_ijkl(geometry, i, j, k, l, cosphi)
-    implicit none
     intrinsic :: dot_product
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j, k, l
@@ -211,7 +204,6 @@ subroutine get_cosphi_ijkl(geometry, i, j, k, l, cosphi)
 end subroutine get_cosphi_ijkl
 
 subroutine get_sinphi_ijkl(geometry, i, j, k, l, sinphi)
-    implicit none
     intrinsic :: dot_product
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) :: i, j, k, l
@@ -247,7 +239,6 @@ end subroutine get_sinphi_ijkl
 
 subroutine cross_product(vec1, vec2, vec3)
 
-    implicit none
     real(8), intent(in) :: vec1(3), vec2(3)
     real(8), intent(out) :: vec3(3)
 
@@ -259,7 +250,6 @@ end subroutine cross_product
 
 subroutine get_l2norm(vec1, norm)
 
-    implicit none
     intrinsic :: sqrt, selected_real_kind
     integer, parameter :: wp = selected_real_kind(15)
     real(8), intent(in) :: vec1(:)
