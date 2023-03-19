@@ -54,7 +54,6 @@ subroutine get_single_angle_derivative(geometry, angle, theta0, k_angles, gradie
 
     call get_theta_derivatives(geometry, i, j, k, dcosdx, d2cosdxdy, aijk, bij, cjk)
 
-    
     costheta0 = cos(theta0)
 
     costheta = aijk/(bij*cjk)
@@ -222,15 +221,22 @@ subroutine get_dVangledx(dcosdx, k_angles, costheta0, costheta, dVangledx)
 real(8), intent(in) :: dcosdx, k_angles, costheta0, costheta
 real(8), intent(out) :: dVangledx
 
-dVangledx = -2*k_angles*(costheta0-costheta)*dcosdx
+dVangledx = -2*k_angles*(dacos(costheta0)-dacos(costheta))*(-dcosdx/(sqrt(1-costheta**2)))
 
 end subroutine get_dVangledx
 
 subroutine get_d2Vangledxdy(dcosdx, dcosdy, d2cosdxdy, k_angles, costheta0, costheta, d2Vangledxdy)
 real(8), intent(in) :: dcosdx, dcosdy, d2cosdxdy, k_angles, costheta0, costheta
 real(8), intent(out) :: d2Vangledxdy
+real(8) :: dthetadcos, d2thetadcos2
 
-d2Vangledxdy = 2*k_angles*dcosdx*dcosdy-2*k_angles*(costheta0 - costheta)*d2cosdxdy
+dthetadcos = -1/sqrt(1-costheta**2)
+
+d2thetadcos2 = - costheta/sqrt(1-costheta**2)**1.5_wp
+
+d2Vangledxdy = 2*k_angles*(-(dacos(costheta0)-dacos(costheta))*dthetadcos*d2cosdxdy &
+            -(dacos(costheta0)-dacos(costheta))*d2thetadcos2*dcosdx*dcosdy+dthetadcos**2*dcosdx*dcosdy)
+
 end subroutine get_d2Vangledxdy
 
 subroutine get_ddxi(aijk, bij, cjk, dadxi, dbdxi, ddxi)
