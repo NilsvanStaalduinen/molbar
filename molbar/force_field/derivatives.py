@@ -1,11 +1,9 @@
+import numpy as np
 import molbar.force_field.analytical_derivatives as fder
 import molbar.force_field.energy as fen
-from molbar.force_field.numerical_derivatives import NumDerivatives as NumDer
-import numpy as np
-import sys
-from collections import Counter
+from numpy.linalg import LinAlgError
 
-class Derivatives(NumDer):
+class Derivatives:
   
     def __init__(self) -> None:
 
@@ -27,40 +25,72 @@ class Derivatives(NumDer):
 
         self.fideal_dihedrals = np.asfortranarray([dihedral[4] for dihedral in self.dihedrals])
 
-        #self.fcharges = np.asfortranarray([])
-        #self.frepulsion = np.asfortranarray([])
+        self.get_charges()
 
-        self.frepulsion = np.asfortranarray([[i,j] for i in range(1,self.n_core_atoms+1) for j in range(1,self.n_core_atoms+1) if (j > i)]).transpose()
+        """
+        self.frepulsion = np.asfortranarray([[i,j] for i in range(1,self.n_atoms+1) for j in range(1,self.n_atoms+1) if (j > i)]).transpose()
     
-        if self.n_core_atoms > 1:
+        if self.n_atoms > 1:
 
-            self.fcharges = np.asfortranarray([1.0]*self.frepulsion.shape[1])
+            self.fcharges = np.asfortranarray([self.q2]*self.frepulsion.shape[1])
         else:
             self.fcharges = np.asfortranarray([])
+        """
+    def get_charges(self):
+
+        repulsion = []
+
+        charges = []
+
+        adjacent_atoms = {atom: [] for atom in range(self.n_atoms)}
+
+        for bond in self.bonds:
+
+            adjacent_atoms[bond[0]] += bond[1]
+
+            adjacent_atoms[bond[1]] += bond[0]
+
+        for i in range(self.n_atoms):
+            for j in range(self.n_atoms):
+                if j > i:
+                    ith_adjacent_atoms = set(adjacent_atoms[i])
+                    jth_adjacent_atoms = set(adjacent_atoms[j])
+
+                    if len(ith_adjacent_atoms.intersection(jth_adjacent_atoms)) == 0:
+
+                        repulsion.append([i+1,j+1])
+
+                        charges.append(self.q2)
+
+        self.frepulsion = np.asfortranarray(repulsion).transpose()
+
+        self.fcharges = np.asfortranarray(charges).transpose()
 
     def get_energy(self):
 
-        self.prepare_fortran_array()
+        current_geometry = np.asfortranarray(self.x.reshape(-1,3)).transpose()
 
-        self.energy = fen.force_field_energy.get_energy(self.n_atoms, self.fgeometry, self.fbonds, self.fideal_bonds, self.fangles, self.fideal_angles, self.fdihedrals, self.fideal_dihedrals, self.frepulsion, self.fcharges, self.k_bond, self.k_angle, self.k_dihedral)
+        self.energy = fen.force_field_energy.get_energy(self.n_atoms, current_geometry, self.fbonds, self.fideal_bonds, self.fangles, self.fideal_angles, self.fdihedrals, self.fideal_dihedrals, self.frepulsion, self.fcharges, self.k_bond, self.k_angle, self.k_dihedral)
 
     def get_derivatives(self):
 
-        self.prepare_fortran_array()
+        current_geometry = np.asfortranarray(self.x.reshape(-1,3)).transpose()
 
-        self.energy = fen.force_field_energy.get_energy(self.n_atoms, self.fgeometry, self.fbonds, self.fideal_bonds, self.fangles, self.fideal_angles, self.fdihedrals, self.fideal_dihedrals, self.frepulsion, self.fcharges, self.k_bond, self.k_angle, self.k_dihedral)
+        self.energy = fen.force_field_energy.get_energy(self.n_atoms, current_geometry, self.fbonds, self.fideal_bonds, self.fangles, self.fideal_angles, self.fdihedrals, self.fideal_dihedrals, self.frepulsion, self.fcharges, self.k_bond, self.k_angle, self.k_dihedral)
 
-        self.gradient, self.hessian = fder.derivatives.get_derivatives(self.n_atoms, self.fgeometry,self.fbonds, self.fideal_bonds, self.fangles, self.fideal_angles, self.fdihedrals, self.fideal_dihedrals, self.frepulsion, self.fcharges, self.k_bond, self.k_angle, self.k_dihedral)
-
-        #nhessian = NumDer(self.x.reshape(-1,3), self.n_atoms, self.bonds, self.angles, self.dihedrals, [[pair[0]-1, pair[1]-1]for pair in self.frepulsion.transpose()]).get_hessian()
-
-        #print(np.max(self.hessian-nhessian))
+        self.gradient, self.hessian = fder.derivatives.get_derivatives(self.n_atoms, current_geometry, self.fbonds, self.fideal_bonds, self.fangles, self.fideal_angles, self.fdihedrals, self.fideal_dihedrals, self.frepulsion, self.fcharges, self.k_bond, self.k_angle, self.k_dihedral)
 
     def get_reg_inv_hessian(self):
 
         if np.all(np.linalg.eigvals(self.hessian) >  0):
 
-            self.hessian = np.linalg.inv(self.hessian)
+            try:
+
+                self.hessian = np.linalg.inv(self.hessian)
+                                             
+            except LinAlgError:
+
+                raise LinAlgError
 
         else:
            
@@ -80,10 +110,16 @@ class Derivatives(NumDer):
             
             if eps > eps_max:
 
-                raise ValueError
+                raise LinAlgError
 
-            hessian = self.hessian.copy()
+            try:
             
-            self.hessian = np.linalg.inv(hessian)
+                self.hessian = np.linalg.inv(self.hessian)
+
+            except LinAlgError:
+
+                raise LinAlgError
+
+        
 
        
