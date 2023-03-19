@@ -72,4 +72,11 @@ class LambdaModel:
 
                 test = temp
 
-        self.alamin = self.tolx/test
+        if test != 0.0:
+
+            self.alamin = self.tolx/test
+
+        else:
+
+            self.alamin = self.tolx
+
