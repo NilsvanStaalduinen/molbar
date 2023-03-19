@@ -1,6 +1,45 @@
 import numpy as np
+from scipy.spatial import distance_matrix
+from scipy.stats import rankdata
 
 class DiastereomericIndex:
+
+    def __init__(self, coord, masses) -> None:
+
+        self.coord = coord
+
+        self.masses = np.array(masses)
+        
+    def get_diastereomeric_index(self, integer=True):
+
+        n_atoms = self.coord.shape[1]
+
+        n_adjacent_atoms = n_atoms - self.n_core_atoms
+
+        adjacent_priorties = np.array(rankdata(self.masses[-n_adjacent_atoms:], method="min", axis=0))
+
+        rij = distance_matrix(self.coord[-n_adjacent_atoms:,:], self.coord[-n_adjacent_atoms:,:])
+
+        np.fill_diagonal(rij, 1)
+
+        p2 = np.outer(adjacent_priorties, adjacent_priorties.T)
+
+        qij = np.multiply(p2*100, 1/rij)
+
+        Q = qij[np.triu_indices(n_adjacent_atoms, k = 1)].sum()
+
+        if integer == True:
+
+            B = int(np.round(Q,3))
+        
+            return B
+        
+        else:
+
+            return Q
+        
+
+class DiastereomericIndexOld:
 
     def __init__(self, coord, masses) -> None:
 

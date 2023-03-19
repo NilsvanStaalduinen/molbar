@@ -1,15 +1,15 @@
 {
-    "bent": 67.24230945835727,
-    "trigonal_pyramidal": 58.9255613183001,
-    "octahedral": 3.2818563180946156e-14,
-    "linear_cn1": 23.570226039551585,
-    "pentagonal_bipyramidal": 23.570226039551585,
-    "linear_cn2": 94.28090415820634,
-    "tetrahedral": 5.0738108368292185e-05,
-    "seesaw": 71.33644858319884,
-    "trigonal_bipyramidal": 23.57022634854971,
-    "t_shaped": 82.4957911715375,
-    "square_pyramidal": 54.99719409228704,
-    "trigonal_planar": 70.71116287951035,
-    "square_planar": 94.28090415820634
+    "bent": 57.69384063919637,
+    "trigonal_pyramidal": 183.71173438549255,
+    "octahedral": 998.5281374238571,
+    "linear_cn1": 0.0,
+    "pentagonal_bipyramidal": 1445.2977414221336,
+    "linear_cn2": 50.000000000000014,
+    "tetrahedral": 367.4234616026946,
+    "seesaw": 390.5777396884041,
+    "trigonal_bipyramidal": 647.4691503107572,
+    "t_shaped": 191.42135646905808,
+    "square_pyramidal": 665.685424949238,
+    "trigonal_planar": 173.20536325731481,
+    "square_planar": 382.842712474619
 }

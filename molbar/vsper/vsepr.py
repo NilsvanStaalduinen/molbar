@@ -32,6 +32,8 @@ class VSEPR(DiastereomericIndex):
 
         del self.indices
 
+        del self.n_core_atoms
+
 
     def find_best_fit(self, classes):
 
@@ -56,7 +58,9 @@ class VSEPR(DiastereomericIndex):
 
         local_geometry = np.stack([Vector(local_geometry[[i,0]]).unit_vector() if i != 0 else np.zeros(3) for i in range(local_n_atoms)])
 
-        DiastereomericIndex.__init__(self, local_geometry, [100.0]*local_n_atoms)
+        self.n_core_atoms = 1
+
+        DiastereomericIndex.__init__(self, local_geometry, [1]*local_n_atoms)
 
         self.index = self.get_diastereomeric_index(integer=False)
 
@@ -91,14 +95,18 @@ class VSEPR(DiastereomericIndex):
         elif (local_n_atoms == 4) & (self.atoms[atom] == "N"):
 
             return "trigonal_planar"
+        
+        elif (local_n_atoms == 5)  & (self.atoms[atom] == "C"):
 
-        elif (local_n_atoms == 5):
+            return "tetrahedral"
+
+        elif (local_n_atoms == 5)  & (self.atoms[atom] != "C"):
 
             return self.find_best_fit(["tetrahedral", "square_planar", "seesaw"])
 
         elif (local_n_atoms == 6):
 
-            return self.find_best_fit(["trigonal_bipyramdial", "square_pyramidal"])
+            return self.find_best_fit(["trigonal_bipyramidal", "square_pyramidal"])
 
         elif (local_n_atoms == 7):
 
