@@ -88,7 +88,7 @@ derivatives = Extension(name='molbar.force_field.analytical_derivatives',
                                  'molbar/force_field/dihedral_derivatives.so'])
 """
 ff_energy = Extension(name='molbar.force_field.energy',
-                      sources=['molbar/force_field/energy.f90'],
+                      sources=['molbar/force_field/energy.f90','molbar/force_field/fortran_helper.f90'],
                       depends=['molbar/force_field/fortran_helper.so'])
 
 derivatives = Extension(name='molbar.force_field.analytical_derivatives',
