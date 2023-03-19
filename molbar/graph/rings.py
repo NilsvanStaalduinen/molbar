@@ -73,6 +73,14 @@ class Rings:
                     if (len(current_ring) > atoms_smallest_ring_length[atom]):
 
                         continue
+
+                    flexibility = np.sum([self.check_atom_in_multibond(atom) for atom in current_ring])/len(current_ring)
+
+                    test = [self.check_atom_in_multibond(atom) for atom in current_ring]
+
+                    if (len(current_ring) > 12) & (flexibility < 0.8):
+
+                        continue
                     
                     expanded_ring = list(np.concatenate((current_ring, [adjacent_atom])))
 
@@ -182,11 +190,11 @@ class Rings:
 
         rings = []
 
-        for ring in self.rings:
+        for i, ring in enumerate(self.rings):
 
             if atom in ring:
 
-                rings.append(ring)
+                rings.append(i)
         
         return rings
 
@@ -202,6 +210,18 @@ class Rings:
                 common_rings.append(ring)
 
         return min(common_rings, key=len)
+    
+    def get_bond_in_n_rings(self, bond):
+
+        n_rings = 0
+
+        for ring in self.rings:
+
+            if all([atom in ring for atom in bond]):
+
+                n_rings += 1
+
+        return n_rings
 
 
     def check_adjacent_atoms_rings(self, adjacent_atoms, atom_rings):
