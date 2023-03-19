@@ -1,6 +1,6 @@
 import numpy as np
 import os
-import sys
+from numpy.linalg import LinAlgError
 from molbar.exceptions.error import InitialMinimum, OptConvergence, NextStep
 from molbar.force_field.derivatives import Derivatives
 from molbar.idealization.convergence import Convergence
@@ -11,14 +11,15 @@ class Idealization(Convergence, LambdaModel, Derivatives):
 
     def __init__(self) -> None:
 
-        Derivatives.__init__(self)
+        super.__init__(self)
 
-        
     def run_idealization(self):
 
         self.set_up_func_parameters()
 
         self.set_up_newton_parameter()
+        
+        self.prepare_fortran_array()
 
         self.opt_path = os.path.join(self.debug_path, f"{self.fragment_id+1}.log")
 
@@ -35,6 +36,7 @@ class Idealization(Convergence, LambdaModel, Derivatives):
             self.convergence_type = excp.type
 
         self.idealized_geometry = self.x.reshape(-1,3)
+
 
     def set_up_func_parameters(self):
 
@@ -60,7 +62,7 @@ class Idealization(Convergence, LambdaModel, Derivatives):
 
         self.tolx = 1e-15
 
-        self.tole = 1e-4
+        self.tole = 1e-8
 
         self.toli = 1e-3
 
@@ -68,9 +70,7 @@ class Idealization(Convergence, LambdaModel, Derivatives):
 
         self.stpmx = 1000.0
 
-        self.alf = 1e-4
-
-        self.indices = []
+        self.alf = 1e-8
 
 
     def newton_method(self):
@@ -107,8 +107,6 @@ class Idealization(Convergence, LambdaModel, Derivatives):
 
                 self.test_convergence_in_step()
 
-                #print(_, self.energy, self.alam, file=sys.stdout)
-
                 
     def line_search(self):
 
@@ -118,7 +116,7 @@ class Idealization(Convergence, LambdaModel, Derivatives):
 
         self.calc_alamin()
 
-        for _ in range(100):
+        for _ in range(10000):
 
             self.x = self.x_old + self.alam*self.dx
 
@@ -154,7 +152,7 @@ class Idealization(Convergence, LambdaModel, Derivatives):
 
             self.dx = -np.dot(self.hessian, self.gradient)
 
-        except ValueError:
+        except LinAlgError:
 
             self.steepest_descent()
             
@@ -163,7 +161,6 @@ class Idealization(Convergence, LambdaModel, Derivatives):
         if self.slope > 0.0:
 
             self.steepest_descent()
-
 
     def steepest_descent(self):
 
