@@ -21,9 +21,11 @@ class RingFragment:
 
         self.current_dihedral_atoms = []
 
-        for ring in self.rings:      
+        for ith_ring, ring in enumerate(self.rings):      
 
             self.ring = ring
+
+            self.ith_ring = ith_ring
 
             self.fragment_indices.append(ring)
             
@@ -33,9 +35,7 @@ class RingFragment:
     
     def add_ring_constraint(self):
 
-        for i in range(len(self.ring)):
-
-            ring_atom = self.ring[i]
+        for i, ring_atom in enumerate(self.ring):
 
             self.current_dihedral_atoms = [self.ring[i-3], self.ring[i-2], self.ring[i-1], self.ring[i]]
 
@@ -87,6 +87,7 @@ class RingFragment:
                     nd_neigh_ring_atom = self.ring[0]
 
                 self.add_single_adjacent_ring_atom_constraint(adjacent_atom, ring_atom, st_neigh_ring_atom, nd_neigh_ring_atom)
+
                 self.add_single_adjacent_ring_atom_constraint(adjacent_atom, ring_atom, nd_neigh_ring_atom,st_neigh_ring_atom)
 
     def add_single_adjacent_ring_atom_constraint(self, i, j, k, l):
@@ -109,9 +110,13 @@ class RingFragment:
 
     def check_ring_dihedral(self):
 
-        condition1 = self.check_bond_for_ring_dihedral()
+        condition1 = self.check_db_bond_for_ring_dihedral()
 
-        condition2 = self.check_angle_for_ring_dihedral()
+        condition2 = self.check_bond_for_ring_dihedral()
+
+        #condition2 = self.check_angle_for_ring_dihedral()
+        
+        #condition3 = self.check_center_ring_atom_for_ring_dihedral()
 
         if any([condition1, condition2]):
 
@@ -122,7 +127,7 @@ class RingFragment:
             return True
 
 
-    def check_bond_for_ring_dihedral(self):
+    def check_db_bond_for_ring_dihedral(self):
 
         bond1 = sorted(self.current_dihedral_atoms[0:2])
 
@@ -137,6 +142,46 @@ class RingFragment:
         else:
 
             return False
+        
+    def check_bond_for_ring_dihedral(self):
+
+        all_rings = []
+
+        for i in range(4):
+
+            ring_atom = self.current_dihedral_atoms[i]
+
+            ith_ring_atom = self.ring.index(ring_atom)
+
+            first_neighbour = self.ring[ith_ring_atom-1]
+
+            if ith_ring_atom+1 < len(self.ring):
+
+                second_neighbour = self.ring[ith_ring_atom+1]
+
+            else:
+
+                second_neighbour = self.ring[0]
+
+            all_rings = []
+
+            all_rings.append(self.get_atoms_rings(ring_atom))
+
+            all_rings.append(self.get_atoms_rings(first_neighbour))
+
+            all_rings.append(self.get_atoms_rings(second_neighbour))
+
+            rings_union = [ring for rings in all_rings for ring in rings if ring != self.ith_ring]
+
+            set_rings_union = set(rings_union)
+
+            count_rings = np.array([rings_union.count(ring) for ring in set_rings_union])
+
+            if any(count_rings > 2):
+
+                return True
+
+        return False
 
     def check_angle_for_ring_dihedral(self):
 
@@ -151,6 +196,40 @@ class RingFragment:
         else:
 
             return False
+        
+    def check_center_ring_atom_for_ring_dihedral(self):
+
+        atom1 = self.current_dihedral_atoms[1]
+
+        atom2 = self.current_dihedral_atoms[2]
+
+        if self.check_neighbour_atoms(atom1) & self.check_neighbour_atoms(atom2):
+
+            return False
+        
+        else:
+
+            return True
+
+
+    def check_neighbour_atoms(self, atom):
+
+        count = 0
+
+        for adjacent_atom in self.graph[atom]:
+
+            if self.check_atom_in_ring(adjacent_atom):
+
+                count +=1 
+
+        if count >= 3:
+
+            return True
+        
+        else:
+
+            return False
+
 
 
     def check_ring_fragment(self):
