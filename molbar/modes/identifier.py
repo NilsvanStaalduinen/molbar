@@ -98,27 +98,31 @@ class Identifier(FullBar, TopoBar, RDKit, Debug):
 
     def calc_rdkit(self):
 
-        RDKit.__init__(self)
+        try:
 
-        if self.save:
+            RDKit.__init__(self)
 
-            output = self.file.replace(".xyz", "")
+            if self.save:
 
-            with open(output+".smi", 'w') as output_file:
+                output = self.file.replace(".xyz", "")
 
-                print(self.smiles, file=output_file)
+                with open(output+".smi", 'w') as output_file:
 
-            with open(output+".inc", 'w') as output_file:
+                    print(self.smiles, file=output_file)
 
-                print(self.inchi, file=output_file)
+                with open(output+".inc", 'w') as output_file:
 
-        else:
+                    print(self.inchi, file=output_file)
 
-            print(self.smiles, file=sys.stdout)
+            else:
 
-            print(self.inchi, file=sys.stdout)
+                print(self.smiles, file=sys.stdout)
 
+                print(self.inchi, file=sys.stdout)
 
+        except ValueError:
+
+            print(f"SMILES/InChI failed for molecule {self.file}")
     
     def choose_class(self):
 
