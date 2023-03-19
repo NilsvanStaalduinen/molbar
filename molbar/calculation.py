@@ -28,10 +28,6 @@ def calculate(files: list, debug=False, threads=1, save=False, timing=False, con
 
 
 def main() -> None:
-    """
-    Main function, called if MolBar is executed in commandline. Collects arguments parsed in commandline and calls the molbar function with those arguments.
-    MolBar is either printed to stdout or written to .mb-file if --omb is called.  
-    """
 
     arguments = MolParser().return_arguments()
 
