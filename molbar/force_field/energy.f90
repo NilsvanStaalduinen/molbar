@@ -43,7 +43,7 @@ subroutine get_energy(n_atoms, geometry, bonds, ideal_bonds, angles, ideal_angle
 
         call get_theta_ijk(geometry, i, j, k, thetaijk)
 
-        E_angle = E_angle + k_angles*(cos(ideal_angles(n))-cos(thetaijk))**2
+        E_angle = E_angle + k_angles*(ideal_angles(n)-thetaijk)**2
 
     enddo
 
