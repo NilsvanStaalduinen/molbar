@@ -353,7 +353,7 @@ contains
 
             call get_angle(geometry, a, b, c,  theta_real)
 
-            E_angle = E_angle + k_angles*(cos(theta_ideal)-cos(theta_real))**2
+            E_angle = E_angle + k_angles*(theta_ideal-theta_real)**2
 
         enddo
 
