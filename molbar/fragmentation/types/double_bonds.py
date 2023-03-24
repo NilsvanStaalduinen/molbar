@@ -5,55 +5,25 @@ class DoubleBondFragment:
 
     def __init__(self) -> None:
 
-        self.accepted_double_bonds = []
+        self.accepted_double_bonds = [sorted([dihedral[1], dihedral[2]]) for dihedral in self.dihedrals]
+
+        self.fragment_indices += self.accepted_double_bonds
 
         self.add_double_bond_constraints()
 
-        self.del_double_bond_fragment_variables()
-
-    def del_double_bond_fragment_variables(self):
-        
-        del self.double_bond
-
     def add_double_bond_constraints(self):
-
-        self.double_bond = []
 
         for double_bond in self.double_bonds:
 
-            self.double_bond = sorted(double_bond)
-
-            condition = self.check_double_bond()
-
-            if condition:
+            if (self.check_double_bond(double_bond)) & (sorted(double_bond) not in self.accepted_double_bonds):
 
                 self.fragment_indices.append(sorted(double_bond))
-
-        if "dihedrals" in self.pre_constraints.keys():
- 
-            for dihedral in self.pre_constraints["dihedrals"]:
-
-                sorted_dihedral = sorted([dihedral[1], dihedral[2]])
-
-                if sorted_dihedral not in self.fragment_indices:
-
-                    self.fragment_indices.append(sorted_dihedral)
-
-                if sorted_dihedral[0] in self.constrained_dihedrals.keys():
-
-                    self.constrained_dihedrals[sorted_dihedral[0]] += [dihedral]
-
-                else:
-
-                    self.constrained_dihedrals[sorted_dihedral[0]] = [dihedral]
-
             
+    def check_double_bond(self, double_bond):
 
-    def check_double_bond(self):
+        i = double_bond[0]
 
-        i = self.double_bond[0]
-
-        j = self.double_bond[1]
+        j = double_bond[1]
 
         vsepr_condition = self.check_double_bond_geometry(i, j)
 
@@ -67,19 +37,9 @@ class DoubleBondFragment:
 
         else:
 
-            dihedral_constraints = self.get_double_bond_dihedral_constraints(i,j)
+            if self.get_double_bond_dihedral_constraints(i,j):
 
-            if len(dihedral_constraints) > 0:
-
-                self.accepted_double_bonds.append(sorted(self.double_bond))
-
-                if i in self.constrained_dihedrals.keys():
-
-                    self.constrained_dihedrals[i] += dihedral_constraints
-
-                else:
-
-                    self.constrained_dihedrals[i] = dihedral_constraints
+                self.accepted_double_bonds.append(double_bond)
 
                 return True
 
@@ -114,6 +74,7 @@ class DoubleBondFragment:
         jth_geometry_class = self.geometry_classes[j] in [
                 "bent", "trigonal_planar", "t_shaped", "linear_cn2"]
 
+
         if (ith_geometry_class == False) | (jth_geometry_class == False):
 
             return 0
@@ -134,24 +95,38 @@ class DoubleBondFragment:
         jth_adjacent_atoms = [
             adjacent_atom for adjacent_atom in self.graph[j] if adjacent_atom != i]
 
-        dihedrals = []
+        new_dihedrals = []
+
+        new_ideal_dihedrals = []
 
         for ith_adjacent_atom in ith_adjacent_atoms:
 
             for jth_adjacent_atom in jth_adjacent_atoms:
 
-                real_dihedral = Vector(self.geometry[[ith_adjacent_atom, i, j, jth_adjacent_atom]]).calculate_dihedral()
+                if jth_adjacent_atom > ith_adjacent_atom:
 
-                deviations = {-180.0: np.abs(-180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral)}
+                    dihedral = [ith_adjacent_atom, i, j, jth_adjacent_atom]
 
-                ideal_dihedral = min(deviations, key=deviations.get)
+                    real_dihedral = Vector(self.geometry[dihedral]).calculate_dihedral()
 
-                abs_deviation = np.abs(ideal_dihedral-real_dihedral)
+                    deviations = {-180.0: np.abs(-180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral)}
 
-                if abs_deviation > 90.0:
+                    ideal_dihedral = min(deviations, key=deviations.get)
 
-                        return []
+                    abs_deviation = np.abs(ideal_dihedral-real_dihedral)
 
-                dihedrals.append([ith_adjacent_atom, i, j, jth_adjacent_atom, ideal_dihedral])
+                    if abs_deviation > 90.0:
 
-        return dihedrals
+                            return False
+
+                    if (any([True if (given_dihedral == dihedral) else False for given_dihedral in self.dihedrals]) == False):
+
+                        new_dihedrals.append(dihedral)
+
+                        new_ideal_dihedrals.append(ideal_dihedral)
+
+        self.dihedrals += new_dihedrals
+
+        self.ideal_dihedrals += new_ideal_dihedrals
+
+        return True
