@@ -128,10 +128,10 @@ class AlleneFragment:
         self.second_adjacent_atoms = [
             atom for atom in self.graph[self.second_trigonal_atom] if atom != self.linear_atom]
 
-    def get_ideal_allene_dihedral(self, i, j, k, l):
+    def get_ideal_allene_dihedral(self,dihedral):
 
         real_dihedral = Vector(
-            self.geometry[[i, j, k, l]]).calculate_dihedral()
+            self.geometry[dihedral]).calculate_dihedral()
 
         deviations = {90.0: np.abs(
             90.0-real_dihedral), -90.0: np.abs(-90.0-real_dihedral)}
@@ -142,31 +142,42 @@ class AlleneFragment:
 
         if abs_deviation > 30.0:
 
-            return []
-        else:
+            return None
 
-            return [i, j, k, l, ideal_dihedral]
+        return ideal_dihedral
 
     def find_dihedral_constraints(self):
 
         dihedrals = []
 
+        ideal_dihedrals = []
+
         for first_adjacent_atom in self.first_adjacent_atoms:
 
             for second_adjacent_atom in self.second_adjacent_atoms:
 
-                constraint = self.get_ideal_allene_dihedral(
-                    first_adjacent_atom, self.first_trigonal_atom, self.second_trigonal_atom, second_adjacent_atom)
+                if second_adjacent_atom > first_adjacent_atom:
 
-                if len(constraint) > 0:
+                    dihedral = [first_adjacent_atom, self.first_trigonal_atom, self.second_trigonal_atom, second_adjacent_atom]
 
-                    dihedrals.append(constraint)
+                    constraint = self.get_ideal_allene_dihedral(dihedral)
 
-                else:
+                    if constraint != None:
 
-                    return []
+                        if (any([True if (given_dihedral == dihedral) else False for given_dihedral in self.dihedrals]) == False):
+                            
+                            dihedrals.append(dihedral)
 
-        return dihedrals
+                            ideal_dihedrals.append(constraint)
+                    else:
+
+                        return False
+                    
+        self.dihedrals += dihedrals
+
+        self.ideal_dihedrals = ideal_dihedrals
+
+        return True
 
     def add_allene_constraints(self):
 
@@ -182,14 +193,4 @@ class AlleneFragment:
 
                         self.get_adjacent_atoms_to_allene_core()
 
-                        dihedrals = self.find_dihedral_constraints()
-
-                        if len(dihedrals) > 0:
-
-                            if self.first_trigonal_atom in self.constrained_dihedrals.keys():
-
-                                self.constrained_dihedrals[self.first_trigonal_atom] += dihedrals
-
-                            else:
-
-                                self.constrained_dihedrals[self.first_trigonal_atom] = dihedrals
+                        self.find_dihedral_constraints()
