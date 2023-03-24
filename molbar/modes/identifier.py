@@ -6,13 +6,14 @@ from molbar.modes.fullbar import FullBar
 from molbar.modes.topobar import TopoBar
 from molbar.modes.confacc import ConfAcc
 from molbar.modes.rdkit import RDKit
+from molbar.modes.opt import FullOpt
 from molbar.helper.debug import Debug
 from molbar.exceptions.error import MolBarGenerationError
 
 
 class Identifier(FullBar, TopoBar, RDKit, Debug):
 
-    def __init__(self, file="coord.xyz", constraints = [], debug=False, save=False, timing=False, mode="mb") -> None:
+    def __init__(self, file="coord.xyz", constraints = {}, debug=False, save=False, timing=False, mode="mb") -> None:
 
         self.file = file
 

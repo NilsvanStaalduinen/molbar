@@ -4,7 +4,7 @@ from molbar.indices.enantiomeric import EnantiomericIndex
 
 class Indexing(ScipyIdealization, DiastereomericIndex, EnantiomericIndex):
 
-    def __init__(self, n_atoms, geometry, atoms, n_core_atoms, priorities, bonds, angles, dihedrals, file="coord.xyz", fragment_id=0, debug=False) -> None:
+    def __init__(self, n_atoms, geometry, atoms, n_core_atoms, priorities, bonds, angles, dihedrals, repulsion, file="coord.xyz", fragment_id=0, debug=False, get_index=True) -> None:
 
         self.file = file
         
@@ -30,6 +30,8 @@ class Indexing(ScipyIdealization, DiastereomericIndex, EnantiomericIndex):
 
         self.dihedrals = dihedrals
 
+        self.repulsion = repulsion
+
         self.k_bond = 1e6
 
         self.k_angle = 2e3
@@ -42,7 +44,9 @@ class Indexing(ScipyIdealization, DiastereomericIndex, EnantiomericIndex):
 
         self.run_idealization()
 
-        self.get_indices()
+        if get_index:
+
+            self.get_indices()
 
     def get_indices(self):
 

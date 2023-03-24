@@ -1,4 +1,4 @@
-
+from molbar.exceptions.error import NotControlFormat
 class Control:
     """
     A class to read a control file. 
@@ -37,7 +37,11 @@ class Control:
 
             start = False
 
-            constraints = []
+            bonds = []
+
+            angles = []
+
+            dihedrals = []
 
             for line in file.readlines():
                 
@@ -51,17 +55,38 @@ class Control:
 
                 if start:
 
-                    splitted_line = line.split(",")
+                    splitted_line = line.split()
 
-                    if len(splitted_line) == 5:
+                    try:
 
-                        constraint = [self.convert_information(atom, i)for i, atom in enumerate(splitted_line)]
+                        if splitted_line[0] == "distance:":
 
-                        constraints.append(constraint)
+                            constraint = [int(splitted_line[1]), int(splitted_line[2]), float(splitted_line[3])]
+
+                            bonds.append(constraint)
+
+                        elif splitted_line[0] == "angle:":
+
+                            constraint = [int(splitted_line[1]), int(splitted_line[2]),int(splitted_line[3]), float(splitted_line[4])]
+
+                            angles.append(constraint)
+
+                        elif splitted_line[0] == "dihedral:":
+
+                            constraint = [int(splitted_line[1]), int(splitted_line[2]),int(splitted_line[3]), int(splitted_line[4]), float(splitted_line[5])]
+
+                            dihedrals.append(constraint)
+                    
+                    except:
+
+                        raise NotControlFormat(self._path)
+
+        constraints = {"bonds": bonds, "angles": angles, "dihedrals": dihedrals}
 
         return constraints
 
     def convert_information(self, string, i):
+
 
         info = string.replace(" ", "").replace("\n", "")
 

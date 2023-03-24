@@ -90,6 +90,28 @@ class NotMBFormat(Exception):
         else:
             return 'NotMBFormat, MolBar could not be read from file {0} as it is not an .mb-file!'.format(self.file)
 
+class NotControlFormat(Exception):
+    """
+    NotMBFormat, Exception, when Molbar could not be read from given sfile.
+
+    Args:
+        file(str): path to file
+    """    
+
+    def __init__ (self, file, *args):
+        
+        self.file = file
+        if args:
+            self.message = args[0]
+        else:
+            self.message = None
+
+    def __str__(self):
+        if self.message:
+            return 'NotControlFormat, {0} '.format(self.message)
+        else:
+            return 'NotControlFormat, control file {0} is not in right format'.format(self.file)
+        
 
 class UnusualValence(Exception):
     """

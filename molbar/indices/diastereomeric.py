@@ -14,14 +14,10 @@ class DiastereomericIndex:
 
         n_atoms = self.coord.shape[0]
 
-        if (n_atoms == 1) & integer == True:
-
-            return 0
-        
-        elif (n_atoms == 1) & integer == False:
+        if (n_atoms == 1):
 
             return 0.0
-        
+
         else:
 
             n_adjacent_atoms = n_atoms - self.n_core_atoms
@@ -36,17 +32,15 @@ class DiastereomericIndex:
 
             qij = np.multiply(p2*100, 1/rij)
 
-            Q = qij[np.triu_indices(n_adjacent_atoms, k = 1)].sum()
+            B = qij[np.triu_indices(n_adjacent_atoms, k = 1)].sum()
 
-            if integer == True:
+        if integer == True:
 
-                B = int(np.round(Q,3))
-            
-                return B
-            
-            else:
+            return int(np.round(B,3))
+        
+        else:
 
-                return Q
+            return B
         
 
 class DiastereomericIndexOld:
