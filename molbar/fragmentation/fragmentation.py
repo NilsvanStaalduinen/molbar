@@ -68,7 +68,7 @@ class Fragmentation(FragmentGraph, DoubleBondFragment, RingFragment, AlleneFragm
         
         for atom in sorted_single_atoms:
 
-            if len(self.graph[atom]) >= 2:
+            if len(self.graph[atom]) > 1:
 
                 self.fragment_indices.append([atom])
 

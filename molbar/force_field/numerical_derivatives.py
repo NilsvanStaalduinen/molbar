@@ -1,9 +1,27 @@
 import numpy as np
 import sys
-
+from collections import Counter
 class NumDerivatives:
 
-    def __init__(self,h=1e-3) -> None:
+    def __init__(self, geometry, n_atoms, bonds, angles, dihedrals, repulsion_partner, h=1e-5) -> None:
+
+        self.current_geometry = geometry
+
+        self.n_atoms = n_atoms
+
+        self.bonds = bonds
+        
+        self.angles = angles
+
+        self.k_bond = 1e6
+
+        self.k_angle = 2e3
+
+        self.k_dihedral = 2e3 
+
+        self.dihedrals = dihedrals
+
+        self.repulsion_partner = repulsion_partner
         
         self.h = h
 
@@ -16,8 +34,6 @@ class NumDerivatives:
         #self.hessian = self.get_hessian()
 
 
-
-        
     def get_gradient(self):
 
         gradient = []
@@ -135,13 +151,9 @@ class NumDerivatives:
 
         self.E_rep = self.repulsion()
 
-        print(self.E_bond, self.E_angle, self.E_dihedral) 
-
-        E_sum =  self.E_bond + self.E_angle + self.E_dihedral
+        E_sum = self.E_bond+self.E_dihedral+self.E_angle +self.E_rep 
 
         return E_sum
-
-        #return E_bond+E_dihedral+E_angle
 
     def bond_attraction(self):
 
@@ -167,7 +179,7 @@ class NumDerivatives:
 
             theta = self.calculate_angle(angle[0], angle[1], angle[2])
 
-            E_att += self.k_angle*(theta_ideal-theta)**2
+            E_att += self.k_angle*(np.cos(theta_ideal)-np.cos(theta))**2
             
         return E_att
 
@@ -175,29 +187,42 @@ class NumDerivatives:
 
         E_att = 0
 
+        terms = []
+
         for dihedral in self.dihedrals:
 
             theta_ideal = dihedral[4]
 
             theta = self.calculate_dihedral(dihedral[0], dihedral[1], dihedral[2], dihedral[3])
 
-            E_att += self.k_dihedral*(theta_ideal-theta)**2
-            
+            e = self.k_dihedral*(np.sin(theta_ideal)-np.sin(theta))**2+self.k_dihedral*(np.cos(theta_ideal)-np.cos(theta))**2
+
+            #if (e < 0.46) & (e > 0.44):
+            #    print(theta_ideal, theta)
+            #    print(dihedral[0], dihedral[1], dihedral[2], dihedral[3])
+
+            E_att += e
+
+            terms.append(e)
+
+        #for value in sorted(terms):
+        #    print(value)
+
         return E_att
 
     def repulsion(self):
 
         E_nuc = 0
 
-        for i in range(self.n_core_atoms):
+        for repulsion_partner in self.repulsion_partner:
 
-            for j in range(self.n_atoms):
+            i = repulsion_partner[0]
 
-                if (j > i):
+            j = repulsion_partner[1]
 
-                    E_rep_ij = self.q2/(np.linalg.norm(self.current_geometry[i] - self.current_geometry[j])+0.001)
+            E_rep_ij = 1.0/(np.linalg.norm(self.current_geometry[i] - self.current_geometry[j]))
 
-                    E_nuc += E_rep_ij
+            E_nuc += E_rep_ij
 
         return E_nuc
 
@@ -217,7 +242,7 @@ class NumDerivatives:
 
         theta = np.arctan2(sin_theta, cos_theta)
 
-        return 180.0 * theta / np.pi
+        return theta
 
     def calculate_dihedral(self, i, j, k, l):
         """Praxeolitic formula
@@ -248,15 +273,5 @@ class NumDerivatives:
         x = np.dot(v, w)
         y = np.dot(np.cross(b1, v), w)
 
-        return np.degrees(np.arctan2(y, x))
-
-
-
-
-
-
-
-
-
-        
+        return np.arctan2(y, x)      
         

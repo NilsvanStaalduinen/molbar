@@ -3,6 +3,8 @@ import networkx as nx
 
 class Rings:
 
+    # Improve the performance of this class
+  
     def __init__(self) -> None:
         
         self.detect_rings()
@@ -14,25 +16,10 @@ class Rings:
         del self.cycle_basis
 
     def detect_rings(self) -> list:
-        """
-        Detects all possible atomic rings in a molecular graph. Definition of ring: A shortest path from an initial ring atom back to itself with a minimum ring size of 3. 
-        Note that rings with metall elements are not allowed. 
 
-        Returns:
-            list: list of list, representing a ring and the atoms in that ring with their indices. 
-        """
-        
         shorter_ring_basis  = []
-
-        artificial_atoms = np.array(np.where(self.atoms == "X")).flatten()
-
-        nx_graph_for_ring_detection = self.nx_graph.copy()
-
-        for atom in artificial_atoms:
-
-            nx_graph_for_ring_detection.remove_node(atom)
             
-        self.cycle_basis = nx.cycle_basis(nx_graph_for_ring_detection)
+        self.cycle_basis = nx.cycle_basis(self.nx_graph)
 
         ring_atoms = list(set([atom for cycle in self.cycle_basis for atom in cycle]))
 
@@ -71,6 +58,12 @@ class Rings:
                         continue
 
                     if (len(current_ring) > atoms_smallest_ring_length[atom]):
+
+                        continue
+
+                    flexibility = np.sum([self.check_atom_in_multibond(atom) for atom in current_ring])/len(current_ring)
+
+                    if (len(current_ring) > 12) & (flexibility < 0.8):
 
                         continue
                     
@@ -182,11 +175,11 @@ class Rings:
 
         rings = []
 
-        for ring in self.rings:
+        for i, ring in enumerate(self.rings):
 
             if atom in ring:
 
-                rings.append(ring)
+                rings.append(i)
         
         return rings
 
@@ -202,6 +195,18 @@ class Rings:
                 common_rings.append(ring)
 
         return min(common_rings, key=len)
+    
+    def get_bond_in_n_rings(self, bond):
+
+        n_rings = 0
+
+        for ring in self.rings:
+
+            if all([atom in ring for atom in bond]):
+
+                n_rings += 1
+
+        return n_rings
 
 
     def check_adjacent_atoms_rings(self, adjacent_atoms, atom_rings):

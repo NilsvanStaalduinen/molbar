@@ -38,6 +38,6 @@ class Topography:
         barcode_matrix = off_diagonal_barcode_matrix * \
             self.fragment_cn_matrix+diagonal_barcode_matrix
 
-        spectrum = np.array([int(x) for x in np.linalg.eigh(barcode_matrix)[0]])
+        spectrum = np.round(np.linalg.eigvalsh(barcode_matrix)).astype(int)
 
         return spectrum

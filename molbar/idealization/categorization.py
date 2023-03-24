@@ -27,6 +27,8 @@ class Categorization(FragmentCat):
         
         self.fragment_dihedrals = []
 
+        self.fragment_repulsion = []
+
         self.categorize_fragments()
 
         self.del_categorization()

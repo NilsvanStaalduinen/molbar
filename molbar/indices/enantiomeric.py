@@ -1,5 +1,5 @@
 import numpy as np
-import molbar.idealization.indices.odp as odp
+import molbar.indices.odp as odp
 import time
 
 
@@ -31,11 +31,11 @@ class EnantiomericIndex:
 
         G_os= odp.odp.get_index(self.n_atoms, fgeometry, fpriorities)
 
-        if G_os > 0.1:
+        if G_os > 0.01:
 
             return 1
 
-        elif G_os < -0.1:
+        elif G_os < -0.01:
 
             return -1 
 
@@ -139,8 +139,6 @@ class EnantiomericIndex:
         ae = np.einsum("ijl, jkm -> ik", K, PPP)
 
         trace = np.trace(ae)
-
-        print(trace)
     
         if trace >= 1:
 

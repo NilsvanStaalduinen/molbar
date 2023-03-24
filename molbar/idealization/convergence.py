@@ -37,17 +37,7 @@ class Convergence:
 
     def test_dx_convergence(self):
 
-        test = 0.0
-
-        for i in range(self.ndim):
-
-            temp = np.abs(self.x[i]-self.x_old[i])/max(np.abs(self.x[i]), 1.0)
-
-            if temp > test:
-
-                test = temp
-
-        if test < self.tolx:
+        if np.max(np.abs((self.x-self.x_old))) < self.tolx:
 
             self.idealized_geometry = self.x.reshape(-1,3)
 

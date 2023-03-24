@@ -57,6 +57,14 @@ class Coordination:
 
         matrix_int = np.around(matrix)
 
+        if "bonds" in self.pre_constraints.keys():
+
+            for bond in self.pre_constraints["bonds"]:
+
+                matrix_int[bond[0], bond[1]] = 1
+
+                matrix_int[bond[1], bond[0]] = 1
+
         return matrix_int
             
 

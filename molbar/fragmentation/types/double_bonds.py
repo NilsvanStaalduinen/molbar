@@ -21,30 +21,33 @@ class DoubleBondFragment:
 
         for double_bond in self.double_bonds:
 
-            self.double_bond = double_bond
+            self.double_bond = sorted(double_bond)
 
             condition = self.check_double_bond()
 
             if condition:
 
-                self.fragment_indices.append(double_bond)
+                self.fragment_indices.append(sorted(double_bond))
 
-        for dihedral in self.pre_constraints:
+        if "dihedrals" in self.pre_constraints.keys():
+ 
+            for dihedral in self.pre_constraints["dihedrals"]:
 
-            self.fragment_indices.append([dihedral[1],dihedral[2]])
+                sorted_dihedral = sorted([dihedral[1], dihedral[2]])
 
-            if dihedral[1] in self.constrained_dihedrals.keys():
+                if sorted_dihedral not in self.fragment_indices:
 
-                self.constrained_dihedrals[dihedral[1]] += [dihedral]
+                    self.fragment_indices.append(sorted_dihedral)
 
-            else:
+                if sorted_dihedral[0] in self.constrained_dihedrals.keys():
 
-                self.constrained_dihedrals[dihedral[1]] = [dihedral]
+                    self.constrained_dihedrals[sorted_dihedral[0]] += [dihedral]
+
+                else:
+
+                    self.constrained_dihedrals[sorted_dihedral[0]] = [dihedral]
 
             
-
-
-
 
     def check_double_bond(self):
 
@@ -93,15 +96,23 @@ class DoubleBondFragment:
                 return True
 
         return False
+    
+    def check_atom_in_double_bond(self, i):
 
+        for bond in self.double_bonds:
+
+            if i in bond:
+
+                return True
+        return False
 
     def check_double_bond_geometry(self, i, j):
 
         ith_geometry_class = self.geometry_classes[i] in [
-                "bent", "trigonal_planar", "linear_cn2"]
+                "bent", "trigonal_planar", "t_shaped", "linear_cn2"]
 
         jth_geometry_class = self.geometry_classes[j] in [
-                "bent", "trigonal_planar", "linear_cn2"]
+                "bent", "trigonal_planar", "t_shaped", "linear_cn2"]
 
         if (ith_geometry_class == False) | (jth_geometry_class == False):
 

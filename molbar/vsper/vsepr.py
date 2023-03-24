@@ -1,12 +1,10 @@
 import numpy as np
-import os
 import json
-from ase import Atoms
+import os
+from molbar.indices.diastereomeric import DiastereomericIndex
 from molbar.helper.vector import Vector
-from dscribe.descriptors import SOAP
 
-
-class VSEPR:
+class VSEPR(DiastereomericIndex):
     """
     A class to detect the VSEPR geometry of a atomic fragment.
 
@@ -26,26 +24,22 @@ class VSEPR:
 
         """
 
-        with open(os.path.join(os.path.dirname(__file__), "..", 'data', 'ideal_geometries','soap_ideal_geometry.json')) as json_file:
+        with open(os.path.join(os.path.dirname(__file__), "..", "data", 'diastereomeric_index.json')) as json_file:
 
-            self.ideal_soap = json.load(json_file)
+            self.indices = json.load(json_file)
+            
+        self.geometry_classes = [self.detect_geometry(i) for i in range(self.n_atoms)]
 
-        self.geometry_classes = [self.detect_geometry(i) for i in range(self.n_atoms)] 
+        del self.indices
 
-        self.del_vsepr_variables()
+        del self.n_core_atoms
 
-    def del_vsepr_variables(self):
 
-        del self.ideal_soap
+    def find_best_fit(self, classes):
 
-    def rescale_bonds(self, local_geometry, local_n_atoms):
-        """
-        Sets bond length of geometry to 1 Angstrom but keeps angles and dihedral the same. 
+        deviations = {key: np.abs(self.indices[key]-self.index) for key in classes}
 
-        Returns:
-            np.ndarray: cartesian coordinates of molecule with all bond lenght to 1 Angstrom
-        """
-        return np.stack([Vector(local_geometry[[i,0]]).unit_vector() if i != 0 else np.zeros(3) for i in range(local_n_atoms)])
+        return min(deviations, key=deviations.get)
 
 
     def detect_geometry(self, atom) -> str:
@@ -56,49 +50,79 @@ class VSEPR:
             str: most resembling ideal local geometry class
         """
 
-        adjacent_atoms = self.graph[atom]
+        local_atoms = [atom] + self.graph[atom]
 
-        local_n_atoms = len(adjacent_atoms) + 1 
+        local_n_atoms = len(local_atoms)
 
-        if (self.atoms[atom] == "N") & (len(adjacent_atoms) == 3) & (all([self.check_atom_in_ring(adjacent_atom) for adjacent_atom in adjacent_atoms]) == False):
+        local_geometry = self.geometry[local_atoms]
 
-            return "trigonal_planar"
+        local_geometry = np.stack([Vector(local_geometry[[i,0]]).unit_vector() if i != 0 else np.zeros(3) for i in range(local_n_atoms)])
 
-        elif (len(adjacent_atoms) == 2) & (self.check_atom_in_ring(atom) == False) & (self.check_atom_in_multibond(atom) == False):
+        self.n_core_atoms = 1
+
+        DiastereomericIndex.__init__(self, local_geometry, [1]*local_n_atoms)
+
+        self.index = self.get_diastereomeric_index(integer=False)
+
+        if local_n_atoms == 1:
+
+            return "dot"
+
+        elif local_n_atoms == 2:
+
+            return "linear_cn1"
+        
+        elif (local_n_atoms == 3) & (self.check_atom_in_ring(atom) == False) & (self.check_atom_in_double_bond(atom) == False):
 
             return "linear_cn2"
 
-        elif local_n_atoms > 1:
+        elif (local_n_atoms == 3) & (self.check_atom_in_ring(atom) == False) & (self.check_atom_in_double_bond(atom) == True):
 
-            local_atoms = [atom] + adjacent_atoms
-
-            local_geometry = self.geometry[local_atoms]
-
-            element_dummies = ["H"] * len(local_geometry)
-
-            element_dummies[0] = "C"
-
-            soap_desc = SOAP(species=["C", "H"], rcut=2,
-                             nmax=5, lmax=4, crossover=False)
-
-            rescaled_geometry = self.rescale_bonds(local_geometry, local_n_atoms)
+            return self.find_best_fit(["linear_cn2", "bent"])
         
-            molecule = Atoms("".join(element_dummies), rescaled_geometry)
+        elif (local_n_atoms == 3) & (self.check_atom_in_ring(atom) == True):
 
-            soap = soap_desc.create(molecule, positions=[0])[0]
+            return "bent"
 
-            comparison_to_soaps = {key: Vector([soap, self.ideal_soap[key]["soap"]]).calculate_distance(
-            ) for key in self.ideal_soap if int(len(self.ideal_soap[key]["geometry"])/3) == local_n_atoms}
+        elif (local_n_atoms == 4) & (self.atoms[atom] != "N") & (self.atoms[atom] != "C"):
 
-            if len(comparison_to_soaps) > 0:
+            return self.find_best_fit(["trigonal_planar", "trigonal_pyramidal", "t_shaped"])
 
-                best_fit = min(comparison_to_soaps,
-                               key=comparison_to_soaps.get)
+        elif (local_n_atoms == 4) & (self.atoms[atom] == "C"):
 
-                return best_fit.replace(".xyz", "")
+            return "trigonal_planar"
 
-            else:
-                return "None"
+        elif (local_n_atoms == 4) & (self.atoms[atom] == "N"):
 
-        else:
-            return "dot"
+            return "trigonal_planar"
+        
+        elif (local_n_atoms == 5)  & (self.atoms[atom] == "C"):
+
+            return "tetrahedral"
+
+        elif (local_n_atoms == 5)  & (self.atoms[atom] != "C"):
+
+            return self.find_best_fit(["tetrahedral", "square_planar", "seesaw"])
+
+        elif (local_n_atoms == 6):
+
+            return self.find_best_fit(["trigonal_bipyramidal", "square_pyramidal"])
+
+        elif (local_n_atoms == 7):
+
+            return "octahedral"
+
+        elif (local_n_atoms == 8):
+
+            return "pentagonal_bipyramidal"
+
+
+
+
+        
+
+
+
+
+
+

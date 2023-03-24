@@ -3,12 +3,19 @@ from tqdm import tqdm
 from joblib import Parallel, delayed
 from molbar.helper.parser import MolParser
 from molbar.modes.identifier import Identifier
+from molbar.modes.opt import FullOpt
 from molbar.modes.clean_db import CleanDB
 
 
-def init_calc(file="coord.xyz", constraints=[], debug=False, save=False, timing=False, mode="mb"):
+def init_calc(file="coord.xyz", constraints={}, debug=False, save=False, timing=False, mode="mb"):
 
-    Identifier(file, constraints, debug, save, timing, mode=mode)
+    if mode != "opt":
+
+        Identifier(file, constraints, debug, save, timing, mode=mode)
+
+    else:
+
+        FullOpt(file, constraints)
 
         
 def calculate(files: list, debug=False, threads=1, save=False, timing=False, constraints = [], progress=False, remove=False, mode="mb"):
@@ -16,6 +23,7 @@ def calculate(files: list, debug=False, threads=1, save=False, timing=False, con
     if remove:
 
         CleanDB(files)
+        
     
     elif progress:
 
@@ -28,10 +36,6 @@ def calculate(files: list, debug=False, threads=1, save=False, timing=False, con
 
 
 def main() -> None:
-    """
-    Main function, called if MolBar is executed in commandline. Collects arguments parsed in commandline and calls the molbar function with those arguments.
-    MolBar is either printed to stdout or written to .mb-file if --omb is called.  
-    """
 
     arguments = MolParser().return_arguments()
 

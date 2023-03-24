@@ -1,8 +1,7 @@
-ase
-dscribe
 networkx
 numpy
 pandas
 rdkit
 scipy
 tqdm
+joblib

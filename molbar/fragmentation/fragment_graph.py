@@ -21,8 +21,9 @@ class FragmentGraph:
 
             merged_fragment_indices.append(merged_core_atoms)
 
+        merged_fragment_indices.sort(key=len, reverse=True)
+
         self.fragment_indices = merged_fragment_indices
-        
 
     def prepare_fragment_graph(self) -> nx.Graph:
 

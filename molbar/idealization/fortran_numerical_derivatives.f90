@@ -5,7 +5,7 @@ module derivatives
 contains
 
     subroutine get_derivatives(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, angle_partner, ideal_angles, &
-    dihedral_partner, ideal_dihedrals, k_bonds, k_angles, k_dihedrals, q2, energy, gradient, hessian)
+    dihedral_partner, ideal_dihedrals, k_bonds, k_angles, k_dihedrals, q2, gradient, hessian)
 
         implicit none
 
@@ -14,12 +14,8 @@ contains
         real(8), intent(in) :: geometry(:, :), ideal_bonds(:), ideal_angles(:), ideal_dihedrals(:)
         integer, intent(in) ::  n_atoms, n_core_atoms, bonding_partner(:, :), angle_partner(:, :), dihedral_partner(:,:)
         real(8), intent(in) :: k_bonds, k_angles, k_dihedrals, q2
-        real(8), intent(out) :: gradient(n_atoms*3), hessian(((n_atoms*3+1)*n_atoms*3)/2), energy
-        integer :: i,j
-
-        call get_energy(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, & 
-                        angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, & 
-                        k_bonds, k_angles, k_dihedrals, q2, energy)
+        real(8), intent(out) :: gradient(n_atoms*3), hessian(((n_atoms*3+1)*n_atoms*3)/2)
+        integer :: i,j, m
 
         call get_gradient(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, & 
                         angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, & 
@@ -28,7 +24,6 @@ contains
         call get_hessian(n_atoms, n_core_atoms, geometry, bonding_partner, ideal_bonds, &
                            angle_partner, ideal_angles, dihedral_partner, ideal_dihedrals, &
                             k_bonds, k_angles, k_dihedrals, q2, hessian)
-
 
     end subroutine get_derivatives
 
@@ -297,7 +292,7 @@ contains
 
                 call get_distance(geometry, a, b, d_real)
 
-                E_rep = E_rep + q2/(d_real+eps)
+                E_rep = E_rep + q2/(d_real)
 
             endif
             enddo
