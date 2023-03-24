@@ -75,13 +75,13 @@ class MolParser(ArgumentParser):
                     "Number of files and control files do not match.")
 
             self.arguments.files = sorted(
-                self.arguments.files, key=lambda x: x.split(".")[0])
+                self.arguments.files, key=lambda x: x.split(".")[-2])
 
             self.arguments.control = sorted(
-                self.arguments.control, key=lambda x: x.split(".")[0])
+                self.arguments.control, key=lambda x: x.split(".")[-2])
 
             for i in range(len(self.arguments.files)):
-                if self.arguments.files[i].split(".")[0] != self.arguments.control[i].split(".")[0]:
+                if self.arguments.files[i].split(".")[-2] != self.arguments.control[i].split(".")[-2]:
                     raise ValueError(
                         "Number of files and control files do not match.")
 
