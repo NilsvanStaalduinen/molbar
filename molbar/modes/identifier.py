@@ -6,7 +6,6 @@ from molbar.modes.fullbar import FullBar
 from molbar.modes.topobar import TopoBar
 from molbar.modes.confacc import ConfAcc
 from molbar.modes.rdkit import RDKit
-from molbar.modes.opt import FullOpt
 from molbar.helper.debug import Debug
 from molbar.exceptions.error import MolBarGenerationError
 
@@ -21,8 +20,18 @@ class Identifier(FullBar, TopoBar, RDKit, Debug):
 
         self.mode = mode
 
-        self.pre_constraints = constraints
+        self.bonds = constraints["bonds"]
 
+        self.angles = constraints["angles"]
+
+        self.dihedrals = constraints["dihedrals"]
+
+        self.ideal_bonds = constraints["ideal_bonds"]
+
+        self.ideal_angles = constraints["ideal_angles"]
+
+        self.ideal_dihedrals = constraints["ideal_dihedrals"]
+        
         self.choose_class()
 
         self.prepare_debug()
@@ -101,7 +110,7 @@ class Identifier(FullBar, TopoBar, RDKit, Debug):
 
         try:
 
-            RDKit.__init__(self)
+            #RDKit.__init__(self)
 
             if self.save:
 

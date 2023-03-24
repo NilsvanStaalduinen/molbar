@@ -5,65 +5,19 @@ import molbar.force_field.analytical_derivatives as fder
 import molbar.force_field.energy as fen
 from molbar.helper.printer import Printer
 
-class ScipyIdealization:
+class NetwonCG:
 
     def __init__(self) -> None:
 
-        self.prepare_fortran_array()
+        if self.debug:
 
-        self.opt_path = os.path.join(self.debug_path, f"{self.fragment_id+1}.log")
+            self.opt_path = os.path.join(self.debug_path, f"{self.fragment_id+1}.log")
 
-        if os.path.isfile(self.opt_path):
+            if os.path.isfile(self.opt_path):
 
-            os.remove(self.opt_path)
+                os.remove(self.opt_path)
         
-    def prepare_fortran_array(self):
-
-        self.fbonds = np.asfortranarray([[bond[0]+1, bond[1]+1] for bond in self.bonds]).transpose()
-
-        self.fideal_bonds = np.asfortranarray([bond[2] for bond in self.bonds])
-
-        self.fangles = np.asfortranarray([[angle[0]+1, angle[1]+1, angle[2]+1] for angle in self.angles] ).transpose()
-
-        self.fideal_angles = np.asfortranarray([angle[3] for angle in self.angles])
-
-        self.fdihedrals = np.asfortranarray([[dihedral[0]+1, dihedral[1]+1, dihedral[2]+1, dihedral[3]+1] for dihedral in self.dihedrals]).transpose()
-
-        self.fideal_dihedrals = np.asfortranarray([dihedral[4] for dihedral in self.dihedrals])
-
-        self.get_charges()
-
-    def get_charges(self):
-
-        repulsion = []
-
-        charges = []
-
-        adjacent_atoms = {atom: [] for atom in range(self.n_atoms)}
-
-        for bond in self.bonds:
-
-            adjacent_atoms[bond[0]] += bond[1]
-
-            adjacent_atoms[bond[1]] += bond[0]
-
-        for i in range(self.n_atoms):
-            for j in range(self.n_atoms):
-                if j > i:
-                    ith_adjacent_atoms = set(adjacent_atoms[i])
-                    jth_adjacent_atoms = set(adjacent_atoms[j])
-
-                    if len(ith_adjacent_atoms.intersection(jth_adjacent_atoms)) == 0:
-
-                        repulsion.append([i+1,j+1])
-
-                        charges.append(self.q2)
-
-        self.frepulsion = np.asfortranarray(repulsion).transpose()
-
-        self.fcharges = np.asfortranarray(charges).transpose()
-
-        self.args = (self.n_atoms, self.fbonds, self.fideal_bonds, self.fangles, self.fideal_angles, self.fdihedrals, self.fideal_dihedrals, self.frepulsion, self.fcharges, self.k_bond, self.k_angle, self.k_dihedral)
+        self.args = (self.n_atoms, self.bonds, self.ideal_bonds, self.angles, self.ideal_angles, self.dihedrals, self.ideal_dihedrals, self.repulsion, self.charges, self.k_bond, self.k_angle, self.k_dihedral)
 
     def run_idealization(self):
 
@@ -89,7 +43,7 @@ class ScipyIdealization:
 
         current_geometry = log.reshape(-1, 3)
 
-        energy = get_energy(log, self.n_atoms, self.fbonds, self.fideal_bonds, self.fangles, self.fideal_angles, self.fdihedrals, self.fideal_dihedrals, self.frepulsion, self.fcharges, self.k_bond, self.k_angle, self.k_dihedral)
+        energy = get_energy(log, self.n_atoms, self.bonds, self.ideal_bonds, self.angles, self.ideal_angles, self.dihedrals, self.ideal_dihedrals, self.repulsion, self.charges, self.k_bond, self.k_angle, self.k_dihedral)
 
         Printer(self.n_atoms, energy, current_geometry, self.atoms, self.opt_path, update="a").print()
 

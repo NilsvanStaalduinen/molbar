@@ -1,48 +1,14 @@
-import numpy as np
-import os
-from numpy.linalg import LinAlgError
-from molbar.exceptions.error import InitialMinimum, OptConvergence, NextStep
-from molbar.force_field.derivatives import Derivatives
-from molbar.idealization.convergence import Convergence
-from molbar.idealization.lambda_model import LambdaModel
-from molbar.helper.printer import Printer
+from molbar.idealization.newton_cg import NetwonCG
+from molbar.indices.diastereomeric import DiastereomericIndex
+from molbar.indices.enantiomeric import EnantiomericIndex
 
-class Idealization(Convergence, LambdaModel, Derivatives):
+class Idealization(NetwonCG, DiastereomericIndex, EnantiomericIndex):
 
-    def __init__(self) -> None:
+    def __init__(self,  debug=False, get_index=True) -> None:
 
-        super.__init__(self)
+        self.debug = debug
 
-    def run_idealization(self):
-
-        self.set_up_func_parameters()
-
-        self.set_up_newton_parameter()
-        
-        self.prepare_fortran_array()
-
-        self.opt_path = os.path.join(self.debug_path, f"{self.fragment_id+1}.log")
-
-        if os.path.isfile(self.opt_path):
-
-            os.remove(self.opt_path)
-
-        try:
-
-            self.newton_method()
-
-        except (InitialMinimum, OptConvergence) as excp:
-
-            self.convergence_type = excp.type
-
-        self.idealized_geometry = self.x.reshape(-1,3)
-
-
-    def set_up_func_parameters(self):
-
-        self.current_geometry = self.geometry.copy()
-
-        self.x = self.geometry.flatten()
+        self.get_index = get_index
 
         self.k_bond = 1e6
 
@@ -50,147 +16,26 @@ class Idealization(Convergence, LambdaModel, Derivatives):
 
         self.k_dihedral = 2e3
 
-        self.eps = 1e-6
+        self.charge = 1e2
 
-        self.q2 = 1e2
+    
+    def start(self):
 
-    def set_up_newton_parameter(self):
+        NetwonCG.__init__(self)
 
-        self.ndim = len(self.x)
+        self.run_idealization()
 
-        self.maxits = 20000
+        if self.get_index:
 
-        self.tolx = 1e-15
+            self.get_indices()
 
-        self.tole = 1e-8
+    def get_indices(self):
 
-        self.toli = 1e-3
+        EnantiomericIndex.__init__(self)
 
-        self.tolmin = 1e-12
+        DiastereomericIndex.__init__(self)
 
-        self.stpmx = 1000.0
+        self.diastereomeric_index = self.get_diastereomeric_index(self.idealized_geometry, self.priorities)
 
-        self.alf = 1e-8
-
-
-    def newton_method(self):
-        
-        self.get_update()
-
-        if self.debug:
-
-            Printer(self.n_atoms, self.energy, self.geometry, self.atoms, self.opt_path, update="a").print()
-
-        self.test_initial_guess()
-
-        self.calc_maxstep_size()
-
-        for _ in range(self.maxits):
-
-            self.x_old = self.x.copy()
-
-            self.old_energy = self.energy
-
-            try:
-
-                self.line_search()
-
-            except NextStep:
-
-                self.current_geometry = self.x.reshape(-1, 3)
-
-                if self.debug:
-
-                    Printer(self.n_atoms, self.energy, self.current_geometry, self.atoms, self.opt_path, update="a").print()
-
-                self.get_update()
-
-                self.test_convergence_in_step()
-
-                
-    def line_search(self):
-
-        self.scale_dx()
-
-        self.alam = 1.0
-
-        self.calc_alamin()
-
-        for _ in range(10000):
-
-            self.x = self.x_old + self.alam*self.dx
-
-            self.get_energy()
-
-            if self.alam < self.alamin:
-
-                self.idealized_geometry = self.x.reshape(-1,3)
-
-                raise OptConvergence("lambda")
-
-            elif self.energy < self.old_energy + self.alf*self.alam*self.slope:
-
-                raise NextStep
-
-            else:
-
-                tmplam = self.model_lambda()
-
-            self.alam2 = self.alam
-
-            self.energy2 = self.energy
-
-            self.alam = max(tmplam, 0.1*self.alam)
-
-    def get_update(self):
-
-        self.get_derivatives()
-
-        try:
-
-            self.get_reg_inv_hessian()
-
-            self.dx = -np.dot(self.hessian, self.gradient)
-
-        except LinAlgError:
-
-            self.steepest_descent()
-            
-        self.slope = np.dot(self.gradient,self.dx)
-
-        if self.slope > 0.0:
-
-            self.steepest_descent()
-
-    def steepest_descent(self):
-
-        self.dx = -self.gradient
-
-    def calc_maxstep_size(self):
-        
-        summe = np.sum(self.x**2)
-
-        self.stpmax = self.stpmx*max(np.sqrt(summe), float(self.ndim))
-
-
-    def scale_dx(self):
-
-        sigma_p2 = np.sum(self.dx**2)
-
-        if sigma_p2 > self.stpmax:
-
-            self.dx *= self.stpmax/sigma_p2
-
-
-
-        
-
-
-
-
-
-
-
-
-
+        self.enantiomeric_index = self.get_enantiomeric_index()
 

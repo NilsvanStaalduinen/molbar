@@ -1,5 +1,5 @@
 from molbar.graph.tdgraph import TDGraph
-from molbar.idealization.indexing import Indexing
+from molbar.idealization.idealization import Idealization
 from molbar.fragmentation.types.allene import AlleneFragment
 from molbar.fragmentation.types.rings import RingFragment
 from molbar.fragmentation.types.double_bonds import DoubleBondFragment

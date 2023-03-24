@@ -89,19 +89,9 @@ class Control:
 
         """
 
-        constraint = [int(self.splitted_line[0]), int(self.splitted_line[1])]
+        constraint = sorted([int(self.splitted_line[0])-1, int(self.splitted_line[1])-1])
 
-        if constraint[0] > constraint[1]:
-
-            constraint = [constraint[1], constraint[0]]
-
-        if len(self.splitted_line) == 3:
-
-            ideal_value = float(self.splitted_line[2])
-
-        else:
-
-            ideal_value = None
+        ideal_value = float(self.splitted_line[2])
 
         self.bonds.append(constraint)
 
@@ -118,20 +108,14 @@ class Control:
 
         """
 
-        constraint = [int(self.splitted_line[0]), int(
-            self.splitted_line[1]), int(self.splitted_line[2])]
+        constraint = [int(self.splitted_line[0])-1, int(
+            self.splitted_line[1])-1, int(self.splitted_line[2])-1]
 
         if constraint[0] > constraint[2]:
 
             constraint = [constraint[2], constraint[1], constraint[0]]
 
-        if len(self.splitted_line) >= 4:
-
-            ideal_value = float(self.splitted_line[3])
-
-        else:
-
-            ideal_value = None
+        ideal_value = float(self.splitted_line[3])
 
         self.angles.append(constraint)
 
@@ -148,21 +132,16 @@ class Control:
 
         """
 
-        constraint = [int(self.splitted_line[0]), int(self.splitted_line[1]), int(
-            self.splitted_line[2]), int(self.splitted_line[3])]
+        constraint = [int(self.splitted_line[0])-1, int(self.splitted_line[1])-1, int(
+            self.splitted_line[2])-1, int(self.splitted_line[3])-1]
 
         if constraint[0] > constraint[3]:
 
             constraint = [constraint[3], constraint[2],
                           constraint[1], constraint[0]]
 
-        if len(self.splitted_line) >= 5:
 
-            ideal_value = float(self.splitted_line[4])
-
-        else:
-
-            ideal_value = None
+        ideal_value = float(self.splitted_line[4])
 
         self.dihedrals.append(constraint)
 
