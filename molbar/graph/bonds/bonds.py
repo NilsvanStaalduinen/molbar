@@ -10,6 +10,8 @@ class Bonds(UnsaturatedFragmentation):
         Determines the bonding nature in the molecule wether two atoms form a single, double or triple bond. 
         """
 
+        self.single_bonds = []
+
         self.double_bonds = []
 
         self.triple_bonds = []
@@ -34,9 +36,13 @@ class Bonds(UnsaturatedFragmentation):
 
             Detector = BondOrderDetection(fragment, self.cn_matrix, self.atoms)
 
+            sb = Detector.single_bonds
+
             db = Detector.double_bonds
 
             tb = Detector.triple_bonds
+
+            self.single_bonds += sb
 
             self.double_bonds += db
 

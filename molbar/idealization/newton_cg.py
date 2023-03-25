@@ -11,7 +11,7 @@ class NetwonCG:
 
         if self.debug:
 
-            self.opt_path = os.path.join(self.debug_path, f"{self.fragment_id+1}.log")
+            self.opt_path = os.path.join(self.debug_path, f"{self.optfilename}.log")
 
             if os.path.isfile(self.opt_path):
 

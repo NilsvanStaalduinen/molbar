@@ -12,7 +12,7 @@ class FragmentCat:
 
         self.IdealizationObject = Idealization(self.debug, get_index = True)
 
-        self.IdealizationObject.ith_fragment = ith_fragment
+        self.IdealizationObject.optfilename = str(ith_fragment + 1)
 
         self.IdealizationObject.n_core_atoms = len(core_atoms)
 

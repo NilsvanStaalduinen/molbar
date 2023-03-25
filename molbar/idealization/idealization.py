@@ -16,8 +16,6 @@ class Idealization(NetwonCG, DiastereomericIndex, EnantiomericIndex):
 
         self.k_dihedral = 2e3
 
-        self.charge = 1e2
-
     
     def start(self):
 
