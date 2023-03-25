@@ -92,9 +92,14 @@ class BondOrderDetection:
         Goes through final bond order matrix and collects double and triple bonds.
         """
 
+        single_bonds_unsorted = np.argwhere(self.final_matrix == 1)
+
         double_bonds_unsorted = np.argwhere(self.final_matrix == 2)
 
         triple_bonds_unsorted = np.argwhere(self.final_matrix == 3)
+
+        self.single_bonds = [self.all_atoms[list(sb)].tolist() for sb in set(
+            tuple(sorted(sb)) for sb in single_bonds_unsorted)]
 
         self.double_bonds = [self.all_atoms[list(db)].tolist() for db in set(
             tuple(sorted(db)) for db in double_bonds_unsorted)]

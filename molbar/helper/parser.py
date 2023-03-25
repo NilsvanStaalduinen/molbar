@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 from molbar.helper.control import Control
 import sys
 
+
 class MolParser(ArgumentParser):
     """
     ArgumentParser-derived objects to collect the arguments given by the commandline. 
@@ -32,7 +33,7 @@ class MolParser(ArgumentParser):
         self.add_argument("-r", "--remove", action="store_true", default=False,
                           help="Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -r")
 
-        self.add_argument("-c", "--control", type=str,
+        self.add_argument("-c", "--control", type=str, nargs='+',
                           help="Path to control file to add further dihedral constraints.")
 
         self.add_argument("-d", "--debug", action="store_true", default=False,
@@ -68,10 +69,29 @@ class MolParser(ArgumentParser):
 
         if self.arguments.control:
 
-            constraints = Control(self.arguments.control).read_file()
+            if len(self.arguments.files) != len(self.arguments.control):
 
+                raise ValueError(
+                    "Number of files and control files do not match.")
+
+            self.arguments.files = sorted(
+                self.arguments.files, key=lambda x: x.split(".")[-2])
+
+            self.arguments.control = sorted(
+                self.arguments.control, key=lambda x: x.split(".")[-2])
+
+            for i in range(len(self.arguments.files)):
+                if self.arguments.files[i].split(".")[-2] != self.arguments.control[i].split(".")[-2]:
+                    raise ValueError(
+                        "Number of files and control files do not match.")
+
+            constraints = [Control(cfile).read_file()
+                           for cfile in self.arguments.control]
+        
         else:
 
-            constraints = {}
+            empty_constraints = {"bonds": [], "ideal_bonds": [], "angles": [], "ideal_angles": [], "dihedrals": [], "ideal_dihedrals": []}
+
+            constraints = [empty_constraints]*len(self.arguments.files)
 
         return {"files": self.arguments.files, "debug": self.arguments.debug, "threads": self.arguments.threads, "save": self.arguments.save, "time": self.arguments.time, "constraints": constraints, "remove": self.arguments.remove, "progress": self.arguments.progress, "mode": self.arguments.mode}

@@ -97,7 +97,7 @@ subroutine get_vector(geometry, i, j, vec, mag)
 
     do n=1, 3
 
-        vec(n) = geometry(i,n)-geometry(j,n)
+        vec(n) = geometry(n,i)-geometry(n,j)
 
     enddo
 

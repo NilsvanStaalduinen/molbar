@@ -4,7 +4,7 @@ import numpy as np
 import json
 from molbar.helper.vector import Vector
 
-class Constraints:
+class Angles:
 
     def __init__(self) -> None:
 
@@ -31,18 +31,16 @@ class Constraints:
 
             try:
 
-                ideal_angles = self.ideal_geometries[self.geometry_classes[atom]]["angles"]
+                ideal_values = self.ideal_geometries[self.geometry_classes[atom]]["angles"]
 
-                self.get_atomic_constraints(atom, adjacent_atoms, ideal_angles)
+                self.get_ideal_angles_for_atom(atom, adjacent_atoms, ideal_values)
 
             except KeyError:
 
                 continue
 
             
-    def get_atomic_constraints(self, atom, adjacent_atoms, ideal_angles):
-
-        constraints = []
+    def get_ideal_angles_for_atom(self, atom, adjacent_atoms, ideal_angles):
 
         for i, first_adjacent_atom in enumerate(adjacent_atoms):
 
@@ -50,25 +48,26 @@ class Constraints:
 
                 if j > i:
 
-                    atoms = [first_adjacent_atom, atom, second_adjacent_atom]
+                    angle = [first_adjacent_atom, atom, second_adjacent_atom]
 
-                    constraint = self.add_vsper_constraint(atoms, ideal_angles)
+                    if (any([True if (given_angle == angle) else False for given_angle in self.angles]) == False):
 
-                    constraints.append(constraint)
+                        ideal_angle = self.get_ideal_angle(angle, ideal_angles)
 
-            self.constrained_angles[atom] = constraints
+                        self.angles.append(angle)
 
-                
+                        self.ideal_angles.append(ideal_angle)
 
-    def add_vsper_constraint(self, atoms, ideal_angles):
 
-        real_angle = Vector(self.geometry[atoms]).calculate_angle()
+    def get_ideal_angle(self, angle, ideal_angles):
+
+        real_angle = Vector(self.geometry[angle]).calculate_angle()
 
         smallest_deviation = np.argmin([np.abs(ideal_angle-real_angle) for ideal_angle in ideal_angles])
 
         ideal_value = ideal_angles[smallest_deviation]
     
-        return atoms + [ideal_value]
+        return ideal_value
 
 
 

@@ -4,13 +4,15 @@ from scipy.stats import rankdata
 
 class DiastereomericIndex:
 
-    def __init__(self, coord, masses) -> None:
+    def __init__(self) -> None:
+
+        pass
+
+    def get_diastereomeric_index(self, coord, masses, integer=True):
 
         self.coord = coord
 
         self.masses = np.array(masses)
-        
-    def get_diastereomeric_index(self, integer=True):
 
         n_atoms = self.coord.shape[0]
 

@@ -25,11 +25,11 @@ class EnantiomericIndex:
 
     def get_odp(self):
 
-        fgeometry = np.asfortranarray(self.idealized_geometry)
+        fgeometry = np.asfortranarray(self.idealized_geometry).transpose()
 
         fpriorities = np.asfortranarray(self.priorities)
 
-        G_os= odp.odp.get_index(self.n_atoms, fgeometry, fpriorities)
+        G_os = odp.odp.get_index(self.n_atoms, fgeometry, fpriorities)
 
         if G_os > 0.01:
 

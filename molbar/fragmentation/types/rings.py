@@ -37,27 +37,21 @@ class RingFragment:
 
         for i, ring_atom in enumerate(self.ring):
 
-            self.current_dihedral_atoms = [self.ring[i-3], self.ring[i-2], self.ring[i-1], self.ring[i]]
+            self.current_dihedral_atoms = [self.ring[i-3], self.ring[i-2], self.ring[i-1], ring_atom]
+
+            if self.ring[i-3] > self.ring[i]:
+
+                 self.current_dihedral_atoms = [ring_atom, self.ring[i-1], self.ring[i-2], self.ring[i-3]]
 
             if self.check_ring_dihedral():
 
-                dihedral_constraint = self.current_dihedral_atoms + [0.0]
+                self.dihedrals.append(self.current_dihedral_atoms)
+
+                self.ideal_dihedrals.append(0.0)
 
             else:
 
                 continue
-
-            if ring_atom in self.constrained_dihedrals.keys():
-
-                existing_dihedrals = self.constrained_dihedrals[ring_atom]
-
-                existing_dihedrals.append(dihedral_constraint)
-
-                self.constrained_dihedrals[ring_atom] = existing_dihedrals
-
-            else:
-
-                self.constrained_dihedrals[ring_atom] = [dihedral_constraint]
 
 
     def add_adjacent_ring_atom_constraints(self):
@@ -65,6 +59,9 @@ class RingFragment:
         accepted_double_bond_atoms = set([atom for db in self.accepted_double_bonds for atom in db])
 
         for i, ring_atom in enumerate(self.ring):
+
+            if ring_atom == 13:
+                pass
 
             if ring_atom in accepted_double_bond_atoms:
 
@@ -88,25 +85,30 @@ class RingFragment:
 
                 self.add_single_adjacent_ring_atom_constraint(adjacent_atom, ring_atom, st_neigh_ring_atom, nd_neigh_ring_atom)
 
-                self.add_single_adjacent_ring_atom_constraint(adjacent_atom, ring_atom, nd_neigh_ring_atom,st_neigh_ring_atom)
+                self.add_single_adjacent_ring_atom_constraint(adjacent_atom, ring_atom, nd_neigh_ring_atom, st_neigh_ring_atom)
 
     def add_single_adjacent_ring_atom_constraint(self, i, j, k, l):
 
-        real_dihedral = Vector(self.geometry[[i, j, k, l]]).calculate_dihedral()
+        if i < l:
+
+            dihedral = [i, j, k, l]
+
+        else:
+                
+            dihedral = [l, k, j, i]
+
+        real_dihedral = Vector(self.geometry[dihedral]).calculate_dihedral()
 
         deviations = {-180.0: np.abs(-180.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral)}
 
         ideal_dihedral = min(deviations, key=deviations.get)
 
-        dihedral_constraint = [i, j, k, l, ideal_dihedral]
+        if (any([True if (given_dihedral == dihedral) else False for given_dihedral in self.dihedrals]) == False):
 
-        if j in self.constrained_dihedrals.keys():
+            self.dihedrals.append(dihedral)
 
-            self.constrained_dihedrals[j] += [dihedral_constraint]
-
-        else:
-
-            self.constrained_dihedrals[j] = [dihedral_constraint]
+            self.ideal_dihedrals.append(ideal_dihedral)
+     
 
     def check_ring_dihedral(self):
 
@@ -118,7 +120,9 @@ class RingFragment:
         
         #condition3 = self.check_center_ring_atom_for_ring_dihedral()
 
-        if any([condition1, condition2]):
+        condition4 = (any([True if (given_dihedral == self.current_dihedral_atoms) else False for given_dihedral in self.dihedrals]) == False)
+
+        if any([condition1, condition2, condition4]):
 
             return False
 

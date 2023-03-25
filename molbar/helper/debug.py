@@ -130,11 +130,11 @@ class Debug:
 
                 fragment_properties["VSEPR"] = {str(conversion[atom]+1): self.geometry_classes[atom] for atom in all_atom_indices}
 
-                fragment_properties["bond_constraints"] = [[str(bond[0]+1), str(bond[1]+1), str(bond[2])] for bond in self.fragment_bonds[i]]
+                fragment_properties["bond_constraints"] = [[str(bond[0]), str(bond[1]), str(bond[2])] for bond in self.fragment_bonds[i]]
 
-                fragment_properties["angle_constraints"] = [[str(angle[0]+1), str(angle[1]+1),str(angle[2]+1), str(angle[3])] for angle in self.fragment_angles[i]]
+                fragment_properties["angle_constraints"] = [[str(angle[0]), str(angle[1]),str(angle[2]), str(angle[3])] for angle in self.fragment_angles[i]]
 
-                fragment_properties["dihedral_constraints"] = [[str(angle[0]+1), str(angle[1]+1),str(angle[2]+1), str(angle[3]+1), str(angle[4]) ]for angle in self.fragment_dihedrals[i]]
+                fragment_properties["dihedral_constraints"] = [[str(angle[0]), str(angle[1]),str(angle[2]), str(angle[3]), str(angle[4]) ]for angle in self.fragment_dihedrals[i]]
 
                 debug_fragments[str(i+1)] = fragment_properties
 

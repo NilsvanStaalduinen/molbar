@@ -2,8 +2,6 @@ import numpy as np
 import networkx as nx
 
 class Rings:
-
-    # Improve the performance of this class
   
     def __init__(self) -> None:
         

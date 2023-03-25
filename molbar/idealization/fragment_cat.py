@@ -1,140 +1,143 @@
 import networkx as nx
 import numpy as np
-from molbar.idealization.indexing import Indexing
+from molbar.idealization.idealization import Idealization
 
 class FragmentCat:
 
-    def __init__(self,) -> None:
+    def __init__(self) -> None:
 
         pass
     
     def categorize_fragment(self, ith_fragment, core_atoms):
 
-        self.ith_fragment = ith_fragment
+        self.IdealizationObject = Idealization(self.debug, get_index = True)
 
-        self.core_atoms = core_atoms
+        self.IdealizationObject.optfilename = str(ith_fragment + 1)
 
-        n_core_atoms = len(self.core_atoms)
+        self.IdealizationObject.n_core_atoms = len(core_atoms)
 
-        adjacent_atoms = self.fragment_adjacent_atoms[self.ith_fragment]
+        adjacent_atoms = self.fragment_adjacent_atoms[ith_fragment]
 
-        all_atom_indices = self.core_atoms + adjacent_atoms
+        self.all_atom_indices = core_atoms + adjacent_atoms
 
-        fragment_priorities = self.priorities_of_atoms_in_fragment[self.ith_fragment]
+        self.IdealizationObject.atoms = self.atoms[self.all_atom_indices]
 
-        conversion = {atom: j for j, atom in enumerate(all_atom_indices)}
+        self.IdealizationObject.geometry = self.geometry[self.all_atom_indices]
 
-        fragment_geometry = self.geometry[all_atom_indices]
+        self.IdealizationObject.priorities = self.priorities_of_atoms_in_fragment[ith_fragment]
 
-        fragment_atoms = self.atoms[all_atom_indices]
+        self.IdealizationObject.n_atoms = len(self.all_atom_indices)
 
-        self.n_atoms_fragment = len(all_atom_indices)
+        self.IdealizationObject.fragment_id = ith_fragment
 
-        constrained_bonds, constrained_angles, constrained_dihedrals = self.index_constraints(fragment_atoms, all_atom_indices, conversion)
+        self.IdealizationObject.debug_path = self.debug_path
+  
+        self.conversion = {atom: j+1 for j, atom in enumerate(self.all_atom_indices)}
 
-        repulsion = self.get_charges()
+        self.get_frag_constraints()
 
-        Indexed_Fragment = Indexing(self.n_atoms_fragment, fragment_geometry, fragment_atoms, n_core_atoms, fragment_priorities,  constrained_bonds, constrained_angles, constrained_dihedrals, repulsion, self.file, self.ith_fragment, self.debug)
+        self.IdealizationObject.start()
 
-        self.diastereomeric_indices.append(Indexed_Fragment.diastereomeric_index)
+        self.diastereomeric_indices.append(self.IdealizationObject.diastereomeric_index)
 
-        self.enantiomeric_indices.append(Indexed_Fragment.enantiomeric_index)
+        self.enantiomeric_indices.append(self.IdealizationObject.enantiomeric_index)
 
-        self.convergence_types.append(Indexed_Fragment.convergence_type)
+        self.convergence_types.append(self.IdealizationObject.convergence_type)
 
-        self.final_energies.append(Indexed_Fragment.energy)
+        self.final_energies.append(self.IdealizationObject.energy)
 
-    def index_constraints(self, atoms, all_atoms_indices, conversion):
+    def get_frag_constraints(self):
 
-        constrained_angles = [constrained_angle for core_atom in self.core_atoms for constrained_angle in self.index_angles(core_atom, conversion) if constrained_angle != []]
+        self.get_frag_bond_constraints()
 
-        constrained_dihedrals = [constrained_dihedral for core_atom in  self.core_atoms for constrained_dihedral in self.index_dihedrals(core_atom, conversion) if constrained_dihedral != []]
+        self.get_frag_angle_constraints()
 
-        constrained_bonds = self.define_bonds(all_atoms_indices, atoms)
+        self.get_frag_dihedral_constraints()
 
-        self.fragment_bonds.append(constrained_bonds)
+        self.get_frag_charges()
 
-        self.fragment_angles.append(constrained_angles)
+    def get_frag_bond_constraints(self):
+         
+        constrained_bonds = []
 
-        self.fragment_dihedrals.append(constrained_dihedrals)
+        constraints = []
 
-        return constrained_bonds, constrained_angles, constrained_dihedrals
+        for i, bond in enumerate(self.bonds):
 
-    def define_bonds(self, all_atoms_indices, atoms):
+            if (bond[0] in self.all_atom_indices) & (bond[1] in self.all_atom_indices):
 
-        filtered_cn_matrix = self.cn_matrix[np.ix_(all_atoms_indices, all_atoms_indices)]
+                constrained_bonds.append([self.conversion[bond[0]], self.conversion[bond[1]]])
 
-        bonds = [[bond[0], bond[1]] for bond in np.argwhere(filtered_cn_matrix == 1) if bond[1] > bond[0]]
+                constraints.append(self.ideal_bonds[i])
 
-        bonds_with_constrain = [[bond[0], bond[1], self.get_bond_length(atoms, bond)] for n, bond in enumerate(bonds)]
+        self.IdealizationObject.bonds = np.asfortranarray(constrained_bonds).transpose()
 
-        return bonds_with_constrain
+        self.IdealizationObject.ideal_bonds = np.asfortranarray(constraints)
 
-    def get_bond_length(self, atoms, bond):
+        self.fragment_bonds.append([bond + [constraints[i]] for i, bond in enumerate(constrained_bonds)])
 
-        ith_atom = bond[0]
+    def get_frag_angle_constraints(self):
+             
+            constrained_angles = []
 
-        jth_atom = bond[1]
-
-        d0 = self.covalent_radii[atoms[ith_atom]] + self.covalent_radii[atoms[jth_atom]]
-
-        return d0
-
-    def index_dihedrals(self, atom, conversion):
-
-        try:
-
-            dihedrals = self.constrained_dihedrals[atom] 
-
-        except KeyError:
-
-            return []
-
-        indexed_dihedrals = []
-
-        for dihedral in dihedrals:
-
-            try:
-
-                indexed_dihedral = [conversion[dihedral[0]],conversion[dihedral[1]], conversion[dihedral[2]],conversion[dihedral[3]], dihedral[4]*np.pi/180.0]
-
-                indexed_dihedrals.append(indexed_dihedral)
-                
-            except KeyError:
-
-                continue
-
-        return indexed_dihedrals
-
-    def index_angles(self, atom, conversion):
-
-        try:
-
-            angles = self.constrained_angles[atom] 
-
-            angles = [[conversion[angle[0]],conversion[angle[1]], conversion[angle[2]], angle[3]*np.pi/180.0] for angle in angles]
-
-            return angles
-
-        except KeyError:
-
-            return []
-        
-    def get_charges(self):
-
-        repulsion = []
+            constraints = []
     
-        for i in range(self.n_atoms_fragment):
+            for i, angle in enumerate(self.angles):
+                    
+                    if angle == [14,13,19]:
+                         pass
+                    
+                    if (angle[0] in self.all_atom_indices) & (angle[1] in self.all_atom_indices) & (angle[2] in self.all_atom_indices):
+        
+                        constrained_angles.append([self.conversion[angle[0]], self.conversion[angle[1]], self.conversion[angle[2]]])
+    
+                        constraints.append(self.ideal_angles[i]*np.pi/180.0)
 
-            for j in range(self.n_atoms_fragment):
+            self.IdealizationObject.angles = np.asfortranarray(constrained_angles).transpose()
 
-                if j > i:
+            self.IdealizationObject.ideal_angles = constraints
 
-                        repulsion.append([i, j, 1e2])
+            self.fragment_angles.append([angle + [constraints[i]] for i, angle in enumerate(constrained_angles)])
 
-        return repulsion
+    def get_frag_dihedral_constraints(self):
+         
+        constrained_dihedrals = []
 
-            
+        constraints = []
+
+        for i, dihedral in enumerate(self.dihedrals):
+                
+                if (dihedral[0] in self.all_atom_indices) & (dihedral[1] in self.all_atom_indices) & (dihedral[2] in self.all_atom_indices) & (dihedral[3] in self.all_atom_indices):
+    
+                    constrained_dihedrals.append([self.conversion[dihedral[0]], self.conversion[dihedral[1]], self.conversion[dihedral[2]], self.conversion[dihedral[3]]])
+
+                    constraints.append(self.ideal_dihedrals[i]*np.pi/180.0)
+
+        self.IdealizationObject.dihedrals =  np.asfortranarray(constrained_dihedrals).transpose()
+
+        self.IdealizationObject.ideal_dihedrals =  np.asfortranarray(constraints)
+
+        self.fragment_dihedrals.append([dihedral + [constraints[i]] for i, dihedral in enumerate(constrained_dihedrals)])
+
+
+    def get_frag_charges(self):
+
+        constrained_repulsion = []
+
+        constrained_charges = []
+
+        for i, repulsive in enumerate(self.repulsion):
+                
+                if (repulsive[0] in self.all_atom_indices) & (repulsive[1] in self.all_atom_indices):
+                     
+                    constrained_repulsion.append([self.conversion[repulsive[0]], self.conversion[repulsive[1]]])
+
+                    constrained_charges.append(self.charges[i])
+                     
+        self.IdealizationObject.repulsion = np.asfortranarray(constrained_repulsion).transpose()
+
+        self.IdealizationObject.charges = np.asfortranarray(constrained_charges)
+         
 
     def get_fragment_graph(self, bonds):
 

@@ -36,6 +36,8 @@ class Coordination:
 
         self.cn_matrix = self.calculate_coordination_number_matrix()
 
+        self.get_bond_constraints()
+
         Refinement.__init__(self)
 
         self.del_coordination_variables()
@@ -43,6 +45,26 @@ class Coordination:
     def del_coordination_variables(self):
 
         del self.covalent_radii
+
+    def get_bond_constraints(self):
+
+        bonds = [sorted(bond) for bond in np.argwhere(self.cn_matrix == 1).tolist() if (bond[1] > bond[0]) &  (any([True if (given_bond == bond) else False for given_bond in self.bonds]) != True)]
+
+        self.bonds = self.bonds + bonds
+
+        ideal_bonds = [self.get_bond_length(bond) for bond in bonds]
+
+        self.ideal_bonds = self.ideal_bonds + ideal_bonds
+    
+    def get_bond_length(self, bond):
+
+        ith_atom = bond[0]
+
+        jth_atom = bond[1]
+
+        d0 = self.covalent_radii[self.atoms[ith_atom]] + self.covalent_radii[self.atoms[jth_atom]]
+
+        return d0
 
     def calculate_coordination_number_matrix(self) -> np.ndarray:
         """
@@ -57,9 +79,7 @@ class Coordination:
 
         matrix_int = np.around(matrix)
 
-        if "bonds" in self.pre_constraints.keys():
-
-            for bond in self.pre_constraints["bonds"]:
+        for bond in self.bonds:
 
                 matrix_int[bond[0], bond[1]] = 1
 

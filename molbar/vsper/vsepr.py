@@ -24,6 +24,8 @@ class VSEPR(DiastereomericIndex):
 
         """
 
+        #DiastereomericIndex.__init__(self)
+
         with open(os.path.join(os.path.dirname(__file__), "..", "data", 'diastereomeric_index.json')) as json_file:
 
             self.indices = json.load(json_file)
@@ -60,9 +62,7 @@ class VSEPR(DiastereomericIndex):
 
         self.n_core_atoms = 1
 
-        DiastereomericIndex.__init__(self, local_geometry, [1]*local_n_atoms)
-
-        self.index = self.get_diastereomeric_index(integer=False)
+        self.index = self.get_diastereomeric_index(local_geometry, [1]*local_n_atoms, integer=False)
 
         if local_n_atoms == 1:
 
