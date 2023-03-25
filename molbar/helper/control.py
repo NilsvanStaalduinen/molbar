@@ -64,7 +64,7 @@ class Control:
                     except:
                         raise NotControlFormat(self._path)
 
-                if "$constraint" in line:
+                if "$constrain" in line:
                     start = True
 
         constraints = {
