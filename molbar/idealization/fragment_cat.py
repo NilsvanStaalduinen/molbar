@@ -84,6 +84,9 @@ class FragmentCat:
     
             for i, angle in enumerate(self.angles):
                     
+                    if angle == [14,13,19]:
+                         pass
+                    
                     if (angle[0] in self.all_atom_indices) & (angle[1] in self.all_atom_indices) & (angle[2] in self.all_atom_indices):
         
                         constrained_angles.append([self.conversion[angle[0]], self.conversion[angle[1]], self.conversion[angle[2]]])
@@ -118,10 +121,22 @@ class FragmentCat:
 
 
     def get_frag_charges(self):
-         
-        self.IdealizationObject.repulsion = np.asfortranarray([]).transpose()
 
-        self.IdealizationObject.charges = np.asfortranarray([])
+        constrained_repulsion = []
+
+        constrained_charges = []
+
+        for i, repulsive in enumerate(self.repulsion):
+                
+                if (repulsive[0] in self.all_atom_indices) & (repulsive[1] in self.all_atom_indices):
+                     
+                    constrained_repulsion.append([self.conversion[repulsive[0]], self.conversion[repulsive[1]]])
+
+                    constrained_charges.append(self.charges[i])
+                     
+        self.IdealizationObject.repulsion = np.asfortranarray(constrained_repulsion).transpose()
+
+        self.IdealizationObject.charges = np.asfortranarray(constrained_charges)
          
 
     def get_fragment_graph(self, bonds):

@@ -87,5 +87,11 @@ class MolParser(ArgumentParser):
 
             constraints = [Control(cfile).read_file()
                            for cfile in self.arguments.control]
+        
+        else:
+
+            empty_constraints = {"bonds": [], "ideal_bonds": [], "angles": [], "ideal_angles": [], "dihedrals": [], "ideal_dihedrals": []}
+
+            constraints = [empty_constraints]*len(self.arguments.files)
 
         return {"files": self.arguments.files, "debug": self.arguments.debug, "threads": self.arguments.threads, "save": self.arguments.save, "time": self.arguments.time, "constraints": constraints, "remove": self.arguments.remove, "progress": self.arguments.progress, "mode": self.arguments.mode}

@@ -175,7 +175,7 @@ class AlleneFragment:
                     
         self.dihedrals += dihedrals
 
-        self.ideal_dihedrals = ideal_dihedrals
+        self.ideal_dihedrals += ideal_dihedrals
 
         return True
 
@@ -185,7 +185,7 @@ class AlleneFragment:
 
             self.current_fragment = fragment
 
-            if self.check_elements() & self.check_elements():
+            if (len(self.current_fragment) == 3) & (self.check_elements()):
 
                 if self.check_geometry():
 

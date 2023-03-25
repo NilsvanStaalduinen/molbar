@@ -1,9 +1,11 @@
 
-class RepulsionConstraints:
+class Repulsion:
 
     def __init__(self) -> None:
 
-        self.repulsion_constraints = {}
+        self.repulsion = []
+
+        self.q2 = 1e2
 
         self.add_repulsion_constraints()
 
@@ -13,12 +15,10 @@ class RepulsionConstraints:
 
             for j in range(self.n_atoms):
 
-                if (j > i) &  (self.distance_matrix[i,j] > 2):
+                if (j > i):
 
-                    if i in self.repulsion_constraints.keys():
+                    self.repulsion.append([i, j])
 
-                        self.repulsion_constraints[i] += [[j, 1000.0]]
+        self.charges = [self.q2]*len(self.repulsion)
 
-                    else:
-
-                        self.repulsion_constraints[i] = [[j, 1000.0]]
+                

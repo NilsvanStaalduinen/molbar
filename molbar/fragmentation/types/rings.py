@@ -60,6 +60,9 @@ class RingFragment:
 
         for i, ring_atom in enumerate(self.ring):
 
+            if ring_atom == 13:
+                pass
+
             if ring_atom in accepted_double_bond_atoms:
 
                 continue
