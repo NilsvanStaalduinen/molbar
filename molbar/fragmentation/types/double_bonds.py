@@ -15,7 +15,7 @@ class DoubleBondFragment:
 
         for double_bond in self.double_bonds:
 
-            if (self.check_double_bond(double_bond)) & (sorted(double_bond) not in self.accepted_double_bonds):
+            if (sorted(double_bond) not in self.accepted_double_bonds) & (self.check_double_bond(double_bond)):
 
                 self.fragment_indices.append(sorted(double_bond))
             
@@ -47,11 +47,11 @@ class DoubleBondFragment:
 
                 return False 
 
-    def check_if_bond_in_ring(self, i, j):
+    def check_if_bond_in_ring(self, bond):
 
         for ring in self.rings:
 
-            if (i in ring) & (j in ring):
+            if (bond[0] in ring) & (bond[1] in ring):
 
                 return True
 

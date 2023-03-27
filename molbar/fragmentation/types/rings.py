@@ -60,9 +60,6 @@ class RingFragment:
 
         for i, ring_atom in enumerate(self.ring):
 
-            if ring_atom == 13:
-                pass
-
             if ring_atom in accepted_double_bond_atoms:
 
                 continue
@@ -122,7 +119,7 @@ class RingFragment:
 
         condition4 = (any([True if (given_dihedral == self.current_dihedral_atoms) else False for given_dihedral in self.dihedrals]) == False)
 
-        if any([condition1, condition2, condition4]):
+        if any(np.array([condition1, condition2, condition4]) == False):
 
             return False
 
@@ -141,11 +138,11 @@ class RingFragment:
 
         if (bond1 in self.accepted_double_bonds) | (bond2 in self.accepted_double_bonds) | (bond3 in self.accepted_double_bonds):
 
-            return True
+            return False
 
         else:
 
-            return False
+            return True
         
     def check_bond_for_ring_dihedral(self):
 
@@ -183,9 +180,9 @@ class RingFragment:
 
             if any(count_rings > 2):
 
-                return True
+                return False
 
-        return False
+        return True
 
     def check_angle_for_ring_dihedral(self):
 

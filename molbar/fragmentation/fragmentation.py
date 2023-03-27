@@ -29,7 +29,6 @@ class Fragmentation(FragmentGraph, DoubleBondFragment, RingFragment, AlleneFragm
 
         AlleneFragment.__init__(self)
 
-    
     def fragmentate(self) -> tuple:
 
         self.add_double_bonds()
