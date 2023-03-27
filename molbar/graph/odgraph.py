@@ -15,6 +15,12 @@ class ODGraph(Coordination, Bonds, Rings):
 
         Bonds.__init__(self)
 
+        #self.single_bonds = []
+
+        #self.double_bonds = []
+
+        #self.triple_bonds = []
+
         self.get_graph_dict()
 
         self.construct_graph(self.graph)

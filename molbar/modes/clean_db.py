@@ -61,7 +61,7 @@ class CleanDB:
 
             barcode = f.readline()
 
-            if barcode.startswith("MolBar"):
+            if barcode.startswith("MolBar") | barcode.startswith("TopoBar"):
 
                 return barcode
 
