@@ -12,7 +12,7 @@ from molbar.exceptions.error import MolBarGenerationError
 
 class Identifier(FullBar, TopoBar, RDKit, Debug):
 
-    def __init__(self, file="coord.xyz", constraints = {}, debug=False, save=False, timing=False, mode="mb") -> None:
+    def __init__(self, file="coord.xyz", start_constraints = {}, debug=False, save=False, timing=False, mode="mb") -> None:
 
         self.file = file
 
@@ -20,17 +20,17 @@ class Identifier(FullBar, TopoBar, RDKit, Debug):
 
         self.mode = mode
 
-        self.bonds = constraints["bonds"]
+        self.bonds = start_constraints["bonds"]
 
-        self.angles = constraints["angles"]
+        self.angles = start_constraints["angles"]
 
-        self.dihedrals = constraints["dihedrals"]
+        self.dihedrals = start_constraints["dihedrals"]
 
-        self.ideal_bonds = constraints["ideal_bonds"]
+        self.ideal_bonds = start_constraints["ideal_bonds"]
 
-        self.ideal_angles = constraints["ideal_angles"]
+        self.ideal_angles = start_constraints["ideal_angles"]
 
-        self.ideal_dihedrals = constraints["ideal_dihedrals"]
+        self.ideal_dihedrals = start_constraints["ideal_dihedrals"]
         
         self.choose_class()
 

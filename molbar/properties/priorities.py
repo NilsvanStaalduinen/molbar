@@ -2,7 +2,7 @@ import numpy as np
 from scipy.stats import rankdata
 from molbar.helper.rank import Rank
 
-atomic_masses = {'X': 0, 'H': 1.008, 'D': 1.008, 'He': 4.003, 'Li': 6.941, 'Be': 9.012,
+atomic_masses = {'X': 0, 'H': 1.008, 'D': 2.008, 'He': 4.003, 'Li': 6.941, 'Be': 9.012,
                  'B': 10.811, 'C': 12.011, 'N': 14.007, 'O': 15.999,
                  'F': 18.998, 'Ne': 20.180, 'Na': 22.990, 'Mg': 24.305,
                  'Al': 26.982, 'Si': 28.086, 'P': 30.974, 'S': 32.066,

@@ -1,5 +1,5 @@
 import numpy as np
-import molbar.indices.odp as odp
+import molbar.indices.opd as opd
 import time
 
 
@@ -29,7 +29,7 @@ class EnantiomericIndex:
 
         fpriorities = np.asfortranarray(self.priorities)
 
-        G_os = odp.odp.get_index(self.n_atoms, fgeometry, fpriorities)
+        G_os = opd.opd.get_index(self.n_atoms, fgeometry, fpriorities)
 
         if G_os > 0.01:
 

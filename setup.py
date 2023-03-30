@@ -6,8 +6,8 @@ from numpy.distutils.core import setup, Extension
 fortran_helper = Extension(name='molbar.force_field.fortran_helper', sources=[
     'molbar/force_field/fortran_helper.f90'])
 
-numerical = Extension(name='molbar.idealization.numerical_derivatives', sources=[
-    'molbar/idealization/fortran_numerical_derivatives.f90'])
+bond_order = Extension(name='molbar.graph.bond_order', sources=[
+    'molbar/graph/bond_order.f90'])
 
 inv_rij_derivatives = Extension(name='molbar.force_field.inv_rij_derivatives',
                                 sources=[
@@ -120,11 +120,11 @@ derivatives = Extension(name='molbar.force_field.analytical_derivatives',
                                  'molbar/force_field/inv_rij_derivatives.so'])
 
 
-odp = Extension(name='molbar.indices.odp',
-                sources=['molbar/indices/odp.f90'])
+odp = Extension(name='molbar.indices.opd',
+                sources=['molbar/indices/opd.f90'])
 
-extensions = [fortran_helper, inv_rij_derivatives, a_angle_derivatives, b_angle_derivatives, c_angle_derivatives, a_dihedral_derivatives, b_dihedral_derivatives,
-              c_dihedral_derivatives, d_dihedral_derivatives, repulsion_derivatives, bond_derivatives, angle_derivatives, dihedral_derivatives, derivatives, ff_energy, odp, numerical]
+extensions = [fortran_helper,bond_order, inv_rij_derivatives, a_angle_derivatives, b_angle_derivatives, c_angle_derivatives, a_dihedral_derivatives, b_dihedral_derivatives,
+              c_dihedral_derivatives, d_dihedral_derivatives, repulsion_derivatives, bond_derivatives, angle_derivatives, dihedral_derivatives, derivatives, ff_energy, odp]
 
 # I want my readme to be part of the setup, so let's read it.
 with open('README.md', 'r') as fh:

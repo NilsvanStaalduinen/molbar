@@ -58,12 +58,6 @@ class Rings:
                     if (len(current_ring) > atoms_smallest_ring_length[atom]):
 
                         continue
-
-                    flexibility = np.sum([self.check_atom_in_multibond(atom) for atom in current_ring])/len(current_ring)
-
-                    if (len(current_ring) > 12) & (flexibility < 0.8):
-
-                        continue
                     
                     expanded_ring = list(np.concatenate((current_ring, [adjacent_atom])))
 

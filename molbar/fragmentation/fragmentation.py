@@ -16,7 +16,7 @@ class Fragmentation(FragmentGraph, DoubleBondFragment, RingFragment, AlleneFragm
 
         FragmentGraph.__init__(self)
 
-        self.add_special_cases_constraints()
+        #self.add_special_cases_constraints()
 
         self.del_fragmentation_variables()
 

@@ -1,16 +1,12 @@
-module odp
-
-    implicit none
+module opd
+implicit none
+public :: get_index
+integer, parameter :: wp = selected_real_kind(15)
 
 contains
 
-
 subroutine get_index(n_atoms, geometry, priorities, G_os)
 
-    implicit none
-
-    intrinsic             :: selected_real_kind
-    integer, parameter    :: wp = selected_real_kind(15)
     real(8), intent(in) :: geometry(:, :), priorities(:)
     integer, intent(in) ::  n_atoms
     real(8), intent(out) :: G_os
@@ -44,10 +40,6 @@ end subroutine
 
 subroutine get_G_ijkl(i,j,k,l, geometry, priorities, G_ijkl)
 
-    implicit none
-
-    intrinsic             :: selected_real_kind
-    integer, parameter    :: wp = selected_real_kind(15)
     real(8), intent(in) :: geometry(:, :), priorities(:)
     integer, intent(in) ::  i, j, k, l
     real(8), intent(out) :: G_ijkl
@@ -85,10 +77,6 @@ end subroutine
 
 subroutine get_vector(geometry, i, j, vec, mag)
 
-    implicit none
-
-    intrinsic             :: selected_real_kind, sqrt
-    integer, parameter    :: wp = selected_real_kind(15)
     real(8), intent(in) :: geometry(:, :)
     integer, intent(in) ::  i,j
     real(8), intent(out) :: vec(3), mag
@@ -115,10 +103,6 @@ end subroutine
 
 subroutine get_cross(a, b, c)
 
-    implicit none
-
-    intrinsic             :: selected_real_kind, sqrt
-    integer, parameter    :: wp = selected_real_kind(15)
     real(8), intent(in) :: a(3), b(3)
     real(8), intent(out) :: c(3)
 
@@ -129,10 +113,6 @@ end subroutine
 
 subroutine get_dot(a, b, c)
 
-    implicit none
-
-    intrinsic             :: selected_real_kind, sqrt
-    integer, parameter    :: wp = selected_real_kind(15)
     real(8), intent(in) :: a(3), b(3)
     real(8), intent(out) :: c
 
