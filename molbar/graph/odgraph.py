@@ -3,29 +3,24 @@ import networkx as nx
 from molbar.graph.coordination import Coordination
 from molbar.graph.distances import Distances
 from molbar.graph.rings import Rings
-from molbar.graph.bonds.bonds import Bonds
-# from molbar.helper.dummyatoms import DummyAtoms
-
+from molbar.graph.bonds import Bonds
 
 class ODGraph(Coordination, Bonds, Rings):
 
     def __init__(self) -> None:
 
         Coordination.__init__(self)
-
+        
         Bonds.__init__(self)
-
-        #self.single_bonds = []
-
-        #self.double_bonds = []
-
-        #self.triple_bonds = []
 
         self.get_graph_dict()
 
+        self.get_bond_orders()
+
         self.construct_graph(self.graph)
 
-        self.distance_matrix = Distances(self.n_atoms, self.nx_graph).distance_matrix
+        self.distance_matrix = Distances(
+            self.n_atoms, self.nx_graph).distance_matrix
 
         Rings.__init__(self)
 
