@@ -1,5 +1,5 @@
 import numpy as np
-import molbar.graph.bonds.bond_order as bo
+import molbar.graph.bond_order as bo
 import itertools
 # from molbar.helper.dummyatoms import DummyAtoms
 

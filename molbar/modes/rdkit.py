@@ -1,3 +1,5 @@
+from rdkit import Chem
+from rdkit.Chem import rdDetermineBonds
 
 class RDKit:
 
@@ -5,7 +7,7 @@ class RDKit:
         
         mol = Chem.MolFromXYZFile(self.file)
 
-        Chem.rdDetermineBonds.DetermineBonds(mol, charge=0)
+        rdDetermineBonds.DetermineBonds(mol, charge=0)
 
         mol = Chem.RemoveAllHs(mol)
 

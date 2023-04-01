@@ -110,7 +110,7 @@ class Identifier(FullBar, TopoBar, RDKit, Debug):
 
         try:
 
-            #RDKit.__init__(self)
+            RDKit.__init__(self)
 
             if self.save:
 
