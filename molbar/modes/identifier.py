@@ -1,16 +1,14 @@
-import sys
 import time
 import shutil
 import os
 from molbar.modes.fullbar import FullBar
 from molbar.modes.topobar import TopoBar
 from molbar.modes.confacc import ConfAcc
-from molbar.modes.rdkit import RDKit
 from molbar.helper.debug import Debug
 from molbar.exceptions.error import MolBarGenerationError
 
 
-class Identifier(FullBar, TopoBar, RDKit, Debug):
+class Identifier(FullBar, TopoBar, Debug):
 
     def __init__(self, file="coord.xyz", start_constraints = {}, debug=False, save=False, timing=False, mode="mb") -> None:
 
@@ -31,31 +29,33 @@ class Identifier(FullBar, TopoBar, RDKit, Debug):
         self.ideal_angles = start_constraints["ideal_angles"]
 
         self.ideal_dihedrals = start_constraints["ideal_dihedrals"]
-        
-        self.choose_class()
-
-        self.prepare_debug()
 
         self.save = save
         
         self.timing = timing
+    
+    def calc_identifier(self):
+
+        self.choose_class()
+
+        self.prepare_debug()
 
         try:
 
-            self.calc_identifier()
+            self.init_calculation()
 
         except:
 
             raise MolBarGenerationError(self.file)
 
-        self.printout()
+        if self.debug | (self.mode == "confacc"):
 
-        if self.mode == "all":
+            Debug.__init__(self)
 
-            self.calc_rdkit()
+        return self.identifier
+    
 
-        
-    def calc_identifier(self):
+    def init_calculation(self):
 
         if self.timing | self.debug:
 
@@ -69,10 +69,6 @@ class Identifier(FullBar, TopoBar, RDKit, Debug):
 
             self.duration = round(end-start, 4)
 
-        if (self.timing):
-
-            print("Timing [s]: " + str(self.duration), file=sys.stderr)
-
     def prepare_debug(self):
 
         self.debug_path = self.file.replace(".xyz", "")
@@ -83,57 +79,8 @@ class Identifier(FullBar, TopoBar, RDKit, Debug):
 
                 shutil.rmtree(self.debug_path, ignore_errors=True)
 
-            os.mkdir(self.debug_path)
+            os.mkdir(self.debug_path) 
 
-    def printout(self):
-
-        if self.debug | (self.mode == "confacc"):
-
-            Debug.__init__(self)
-
-        if (self.mode != "confacc"):
-
-            if self.save:
-
-                output = self.file.replace(".xyz", ".mb")
-
-                with open(output, 'w') as output_file:
-
-                    print(self.identifier, file=output_file)
-
-            else:
-
-                print(self.identifier, file=sys.stdout)
-
-
-    def calc_rdkit(self):
-
-        try:
-
-            RDKit.__init__(self)
-
-            if self.save:
-
-                output = self.file.replace(".xyz", "")
-
-                with open(output+".smi", 'w') as output_file:
-
-                    print(self.smiles, file=output_file)
-
-                with open(output+".inc", 'w') as output_file:
-
-                    print(self.inchi, file=output_file)
-
-            else:
-
-                print(self.smiles, file=sys.stdout)
-
-                print(self.inchi, file=sys.stdout)
-
-        except ValueError:
-
-            print(f"SMILES/InChI failed for molecule {self.file}")
-    
     def choose_class(self):
 
         if self.mode == "topo":
