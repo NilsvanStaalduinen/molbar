@@ -1,4 +1,4 @@
-from molbar.io.xyzfile import XYZ
+from molbar.io.filereader import FileReader
 from molbar.graph.coordination import Coordination
 from molbar.graph.tdgraph import TDGraph
 from molbar.idealization.idealization import Idealization
@@ -10,7 +10,7 @@ from molbar.helper.printer import Printer
 import numpy as np
 import os 
 
-class FullOpt(XYZ, Coordination, TDGraph, Priorities, RingFragment,DoubleBondFragment, AlleneFragment, Idealization):
+class FullOpt(FileReader, Coordination, TDGraph, Priorities, RingFragment,DoubleBondFragment, AlleneFragment, Idealization):
 
     def __init__(self, file:str, constraints:dict) -> None:
         """
