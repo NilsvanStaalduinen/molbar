@@ -6,7 +6,7 @@ use b_dihedral_derivatives, only: get_b_dihedral_derivatives
 use c_dihedral_derivatives, only: get_c_dihedral_derivatives
 use d_dihedral_derivatives, only: get_d_dihedral_derivatives
 implicit none
-public :: get_dihedral_derivatives
+public :: get_dihedral_derivatives, get_dihedral_gradient, get_dihedral_hessian
 integer, parameter :: wp = selected_real_kind(15)
 contains
 
@@ -23,6 +23,35 @@ subroutine get_dihedral_derivatives(geometry, dihedrals, ideal_dihedrals, k_dihe
         
     enddo
 end subroutine get_dihedral_derivatives
+
+subroutine get_dihedral_gradient(geometry, dihedrals, ideal_dihedrals, k_dihedrals, gradient)
+    real(8), intent(in) :: geometry(:, :), ideal_dihedrals(:)
+    integer, intent(in) ::  dihedrals(:, :)
+    real(8), intent(in) :: k_dihedrals
+    real(8), intent(inout) :: gradient(:)
+    integer :: n
+
+    do n=1, size(ideal_dihedrals)
+
+        call get_single_dihedral_gradient(geometry, dihedrals(:,n), ideal_dihedrals(n), k_dihedrals, gradient)
+        
+    enddo
+end subroutine get_dihedral_gradient
+
+
+subroutine get_dihedral_hessian(geometry, dihedrals, ideal_dihedrals, k_dihedrals, hessian)
+    real(8), intent(in) :: geometry(:, :), ideal_dihedrals(:)
+    integer, intent(in) ::  dihedrals(:, :)
+    real(8), intent(in) :: k_dihedrals
+    real(8), intent(inout) :: hessian(:,:)
+    integer :: n
+
+    do n=1, size(ideal_dihedrals)
+
+        call get_single_dihedral_hessian(geometry, dihedrals(:,n), ideal_dihedrals(n), k_dihedrals, hessian)
+        
+    enddo
+end subroutine get_dihedral_hessian
 
 
 subroutine get_single_dihedral_derivative(geometry, dihedral, phi0, k_dihedrals, gradient, hessian)
@@ -70,15 +99,113 @@ subroutine get_single_dihedral_derivative(geometry, dihedral, phi0, k_dihedrals,
     sinphi = dijkl/(bijk*cjkl)
 
 
-    call get_dihedral_gradient(phi0, cosphi0,sinphi0,sinphi, cosphi, dcosdx, dsindx,k_dihedrals,xhat, gradient)
+    call build_dihedral_gradient(phi0, cosphi0,sinphi0,sinphi, cosphi, dcosdx, dsindx,k_dihedrals,xhat, gradient)
 
-    call get_dihedral_hessian(phi0, cosphi0,sinphi0,sinphi, cosphi, dcosdx, d2cosdxdy, &
+    call build_dihedral_hessian(phi0, cosphi0,sinphi0,sinphi, cosphi, dcosdx, d2cosdxdy, &
                                  dsindx, d2sindxdy, k_dihedrals, xhat, hessian)
 
 
 end subroutine get_single_dihedral_derivative
 
-subroutine get_dihedral_gradient(phi0, cosphi0,sinphi0,sinphi, cosphi,dcosdx, dsindx, k_dihedrals,xhat, gradient)
+subroutine get_single_dihedral_gradient(geometry, dihedral, phi0, k_dihedrals, gradient)
+        
+    real(8), intent(in) :: geometry(:, :), phi0
+    integer, intent(in) ::  dihedral(4)
+    real(8), intent(in) :: k_dihedrals
+    real(8), intent(inout) :: gradient(:)
+    real(8) :: cosphi0, sinphi0, cosphi, sinphi
+    integer :: i,j,k,l, x_hat_i, y_hat_i, z_hat_i, x_hat_j, y_hat_j, z_hat_j
+    integer :: xhat(12)
+    real(8) :: gxi, gyi, gzi, gxj, gyj, gzj, gxk, gyk, gzk, gxl, gyl, gzl
+    real(8) :: dcosdx(12), dsindx(12), d2cosdxdy(78), d2sindxdy(78), aijkl, bijk, cjkl, dijkl
+    integer :: m
+
+    i = dihedral(1)
+
+    xhat(1) = 1+3*(i-1)
+    xhat(2) = 2+3*(i-1)
+    xhat(3) = 3+3*(i-1)
+
+    j = dihedral(2)
+
+    xhat(4) = 1+3*(j-1)
+    xhat(5) = 2+3*(j-1)
+    xhat(6) = 3+3*(j-1)
+
+    k = dihedral(3)
+
+    xhat(7) = 1+3*(k-1)
+    xhat(8) = 2+3*(k-1)
+    xhat(9)= 3+3*(k-1)
+
+    l = dihedral(4)
+
+    xhat(10) = 1+3*(l-1)
+    xhat(11) = 2+3*(l-1)
+    xhat(12) = 3+3*(l-1)
+
+    call get_phi_derivatives(geometry, i, j, k, l, dcosdx, d2cosdxdy,dsindx, d2sindxdy, aijkl, bijk, cjkl, dijkl)
+
+    cosphi0 = cos(phi0)
+    sinphi0 = sin(phi0)
+    cosphi = aijkl/(bijk*cjkl)
+    sinphi = dijkl/(bijk*cjkl)
+
+    call build_dihedral_gradient(phi0, cosphi0,sinphi0,sinphi, cosphi, dcosdx, dsindx,k_dihedrals,xhat, gradient)
+
+end subroutine get_single_dihedral_gradient
+
+subroutine get_single_dihedral_hessian(geometry, dihedral, phi0, k_dihedrals, hessian)
+        
+    real(8), intent(in) :: geometry(:, :), phi0
+    integer, intent(in) ::  dihedral(4)
+    real(8), intent(in) :: k_dihedrals
+    real(8), intent(inout) :: hessian(:,:)
+    real(8) :: cosphi0, sinphi0, cosphi, sinphi
+    integer :: i,j,k,l, x_hat_i, y_hat_i, z_hat_i, x_hat_j, y_hat_j, z_hat_j
+    integer :: xhat(12)
+    real(8) :: gxi, gyi, gzi, gxj, gyj, gzj, gxk, gyk, gzk, gxl, gyl, gzl
+    real(8) :: dcosdx(12), dsindx(12), d2cosdxdy(78), d2sindxdy(78), aijkl, bijk, cjkl, dijkl
+    integer :: m
+
+    i = dihedral(1)
+
+    xhat(1) = 1+3*(i-1)
+    xhat(2) = 2+3*(i-1)
+    xhat(3) = 3+3*(i-1)
+
+    j = dihedral(2)
+
+    xhat(4) = 1+3*(j-1)
+    xhat(5) = 2+3*(j-1)
+    xhat(6) = 3+3*(j-1)
+
+    k = dihedral(3)
+
+    xhat(7) = 1+3*(k-1)
+    xhat(8) = 2+3*(k-1)
+    xhat(9)= 3+3*(k-1)
+
+    l = dihedral(4)
+
+    xhat(10) = 1+3*(l-1)
+    xhat(11) = 2+3*(l-1)
+    xhat(12) = 3+3*(l-1)
+
+    call get_phi_derivatives(geometry, i, j, k, l, dcosdx, d2cosdxdy,dsindx, d2sindxdy, aijkl, bijk, cjkl, dijkl)
+
+    cosphi0 = cos(phi0)
+    sinphi0 = sin(phi0)
+    cosphi = aijkl/(bijk*cjkl)
+    sinphi = dijkl/(bijk*cjkl)
+
+    call build_dihedral_hessian(phi0, cosphi0,sinphi0,sinphi, cosphi, dcosdx, d2cosdxdy, &
+                                 dsindx, d2sindxdy, k_dihedrals, xhat, hessian)
+
+
+end subroutine get_single_dihedral_hessian
+
+subroutine build_dihedral_gradient(phi0, cosphi0,sinphi0,sinphi, cosphi,dcosdx, dsindx, k_dihedrals,xhat, gradient)
 
     real(8), intent(in) :: phi0, cosphi0, sinphi0, sinphi, cosphi, dcosdx(12), dsindx(12), k_dihedrals
     integer, intent(in) :: xhat(12)
@@ -92,9 +219,9 @@ subroutine get_dihedral_gradient(phi0, cosphi0,sinphi0,sinphi, cosphi,dcosdx, ds
         gradient(xhat(n)) = gradient(xhat(n)) + g
 
     enddo
-end subroutine get_dihedral_gradient
+end subroutine build_dihedral_gradient
 
-subroutine get_dihedral_hessian(phi0, cosphi0,sinphi0,sinphi, cosphi, dcosdx, d2cosdxdy, dsindx, d2sindxdy, k_dihedrals, xhat, & 
+subroutine build_dihedral_hessian(phi0, cosphi0,sinphi0,sinphi, cosphi, dcosdx, d2cosdxdy, dsindx, d2sindxdy, k_dihedrals, xhat, & 
                                 hessian)
 
     real(8), intent(in) :: phi0, cosphi0,sinphi0,sinphi, cosphi, dcosdx(12),d2cosdxdy(78), dsindx(12), d2sindxdy(78)
@@ -121,7 +248,7 @@ subroutine get_dihedral_hessian(phi0, cosphi0,sinphi0,sinphi, cosphi, dcosdx, d2
         endif
     enddo
 
-end subroutine get_dihedral_hessian
+end subroutine build_dihedral_hessian
 
 subroutine get_phi_derivatives(geometry, i, j, k, l, dcosdx, d2cosdxdy, dsindx, d2sindxdy, aijkl, bijk, cjkl, dijkl)
 

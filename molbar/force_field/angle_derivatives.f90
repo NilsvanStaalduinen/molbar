@@ -5,7 +5,7 @@ use a_angle_derivatives, only: get_a_angle_derivatives
 use b_angle_derivatives, only: get_b_angle_derivatives
 use c_angle_derivatives, only: get_c_angle_derivatives
 implicit none
-public :: get_angle_derivatives
+public :: get_angle_derivatives, get_angle_gradient, get_angle_hessian
 integer, parameter :: wp = selected_real_kind(15)
 contains
 
@@ -22,6 +22,32 @@ subroutine get_angle_derivatives(geometry, angles, ideal_angles, k_angles, gradi
 
 end subroutine get_angle_derivatives
 
+
+subroutine get_angle_gradient(geometry, angles, ideal_angles, k_angles, gradient)
+    real(8), intent(in) :: geometry(:, :), ideal_angles(:)
+    integer, intent(in) ::  angles(:, :)
+    real(8), intent(in) :: k_angles
+    real(8), intent(inout) :: gradient(:)
+    integer :: n
+
+    do n=1, size(ideal_angles)
+        call get_single_angle_gradient(geometry, angles(:,n), ideal_angles(n), k_angles, gradient)
+    enddo
+
+end subroutine get_angle_gradient
+
+subroutine get_angle_hessian(geometry, angles, ideal_angles, k_angles, hessian)
+    real(8), intent(in) :: geometry(:, :), ideal_angles(:)
+    integer, intent(in) ::  angles(:, :)
+    real(8), intent(in) :: k_angles
+    real(8), intent(inout) :: hessian(:,:)
+    integer :: n
+
+    do n=1, size(ideal_angles)
+        call get_single_angle_hessian(geometry, angles(:,n), ideal_angles(n), k_angles, hessian)
+    enddo
+
+end subroutine get_angle_hessian
 
 subroutine get_single_angle_derivative(geometry, angle, theta0, k_angles, gradient, hessian)
         
@@ -58,14 +84,92 @@ subroutine get_single_angle_derivative(geometry, angle, theta0, k_angles, gradie
 
     costheta = aijk/(bij*cjk)
 
-    call get_angle_gradient(costheta0, costheta, dcosdx, k_angles, xhat, gradient)
+    call build_angle_gradient(costheta0, costheta, dcosdx, k_angles, xhat, gradient)
 
-    call get_angle_hessian(costheta0, costheta, dcosdx, d2cosdxdy, k_angles, xhat, hessian)
-
+    call build_angle_hessian(costheta0, costheta, dcosdx, d2cosdxdy, k_angles, xhat, hessian)
 
 end subroutine get_single_angle_derivative
 
-subroutine get_angle_gradient(costheta0, costheta, dcosdx, k_angles, xhat, gradient)
+subroutine get_single_angle_gradient(geometry, angle, theta0, k_angles, gradient)
+        
+    real(8), intent(in) :: geometry(:, :), theta0
+    integer, intent(in) ::  angle(3)
+    real(8), intent(in) :: k_angles
+    real(8), intent(inout) :: gradient(:)
+    real(8) :: costheta0, costheta
+    integer :: i,j,k,l,m
+    integer :: xhat(9)
+    real(8) :: dcosdx(9), d2cosdxdy(45), aijk , bij, cjk
+
+    i = angle(1)
+
+    xhat(1) = 1+3*(i-1)
+    xhat(2) = 2+3*(i-1)
+    xhat(3) = 3+3*(i-1)
+
+    j = angle(2)
+
+    xhat(4) = 1+3*(j-1)
+    xhat(5) = 2+3*(j-1)
+    xhat(6) = 3+3*(j-1)
+
+    k = angle(3)
+
+    xhat(7) = 1+3*(k-1)
+    xhat(8) = 2+3*(k-1)
+    xhat(9)= 3+3*(k-1)
+
+    call get_theta_derivatives(geometry, i, j, k, dcosdx, d2cosdxdy, aijk, bij, cjk)
+
+    costheta0 = cos(theta0)
+
+    costheta = aijk/(bij*cjk)
+
+    call build_angle_gradient(costheta0, costheta, dcosdx, k_angles, xhat, gradient)
+
+end subroutine get_single_angle_gradient
+
+subroutine get_single_angle_hessian(geometry, angle, theta0, k_angles, hessian)
+        
+    real(8), intent(in) :: geometry(:, :), theta0
+    integer, intent(in) ::  angle(3)
+    real(8), intent(in) :: k_angles
+    real(8), intent(inout) ::  hessian(:,:)
+    real(8) :: costheta0, costheta
+    integer :: i,j,k,l,m
+    integer :: xhat(9)
+    real(8) :: dcosdx(9), d2cosdxdy(45), aijk , bij, cjk
+
+    i = angle(1)
+
+    xhat(1) = 1+3*(i-1)
+    xhat(2) = 2+3*(i-1)
+    xhat(3) = 3+3*(i-1)
+
+    j = angle(2)
+
+    xhat(4) = 1+3*(j-1)
+    xhat(5) = 2+3*(j-1)
+    xhat(6) = 3+3*(j-1)
+
+    k = angle(3)
+
+    xhat(7) = 1+3*(k-1)
+    xhat(8) = 2+3*(k-1)
+    xhat(9)= 3+3*(k-1)
+
+    call get_theta_derivatives(geometry, i, j, k, dcosdx, d2cosdxdy, aijk, bij, cjk)
+
+    costheta0 = cos(theta0)
+
+    costheta = aijk/(bij*cjk)
+
+    call build_angle_hessian(costheta0, costheta, dcosdx, d2cosdxdy, k_angles, xhat, hessian)
+    
+end subroutine get_single_angle_hessian
+
+
+subroutine build_angle_gradient(costheta0, costheta, dcosdx, k_angles, xhat, gradient)
 
     real(8), intent(in) :: costheta0, costheta, dcosdx(9), k_angles
     integer, intent(in) :: xhat(9)
@@ -79,9 +183,9 @@ subroutine get_angle_gradient(costheta0, costheta, dcosdx, k_angles, xhat, gradi
         gradient(xhat(n)) = gradient(xhat(n)) + g
 
     enddo
-end subroutine get_angle_gradient
+end subroutine build_angle_gradient
 
-subroutine get_angle_hessian(costheta0, costheta, dcosdx, d2cosdxdy, k_angles, xhat, hessian)
+subroutine build_angle_hessian(costheta0, costheta, dcosdx, d2cosdxdy, k_angles, xhat, hessian)
 
     real(8), intent(in) :: costheta0, costheta, dcosdx(9), d2cosdxdy(45)
     real(8), intent(in) :: k_angles
@@ -106,7 +210,7 @@ subroutine get_angle_hessian(costheta0, costheta, dcosdx, d2cosdxdy, k_angles, x
         endif
     enddo
 
-end subroutine get_angle_hessian
+end subroutine build_angle_hessian
 
 subroutine get_theta_derivatives(geometry, i, j, k, dcosdx, d2cosdxdy, aijk, bij, cjk)
 

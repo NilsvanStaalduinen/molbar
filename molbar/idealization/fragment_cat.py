@@ -3,19 +3,76 @@ import numpy as np
 from molbar.idealization.idealization import Idealization
 
 class FragmentCat:
-
-    def __init__(self) -> None:
-
-        pass
     
-    def categorize_fragment(self, ith_fragment, core_atoms):
+    def categorize_fragment(self, ith_fragment: int, core_atoms: list):
+        """
+        Categorizes a fragment based on absolute and relative configuration after idealization
+
+        Parameters
+        ----------
+        ith_fragment : int
+            Index of fragment to be categorized
+        core_atoms : list
+            List of core atoms in fragment
+            
+        Returns
+        -------
+        None
+        """
+
+        # Initialize Idealization object for each fragment
+        self.init_IdealizationObject(ith_fragment, core_atoms)
+
+        # Create dictionary to convert atom indices to fragment indices (Renumbering atoms to start from 1 and go to number of atoms in fragment)
+
+        self.conversion = {atom: j+1 for j, atom in enumerate(self.all_atom_indices)}
+
+        # Get fragment constraints by converting atom indices to fragment indices, converting to fortran arrays, and appending to Idealization object
+        self.get_frag_constraints()
+
+        # Idealize fragment with force field, and get absolute and relative configuration indices
+        self.IdealizationObject.idealize()
+
+        # Store fragment categorization results
+
+        self.final_geometries.append(self.IdealizationObject.idealized_geometry)
+        
+        self.relconf_indices.append(self.IdealizationObject.relconf_index)
+
+        self.absconf_indices.append(self.IdealizationObject.absconf_index)
+
+        self.convergence_types.append(self.IdealizationObject.convergence_type)
+
+        self.final_energies.append(self.IdealizationObject.energy)
+
+    def init_IdealizationObject(self, ith_fragment: int, core_atoms: list):
+        """
+        Initializes Idealization object for each fragment
+        
+        Parameters
+        ----------
+        ith_fragment : int
+            Index of fragment to be categorized
+        core_atoms : list
+            List of core atoms in fragment
+            
+        Returns
+        -------
+        None
+
+        """
 
         self.IdealizationObject = Idealization(self.debug, get_index = True)
 
-        self.IdealizationObject.optfilename = str(ith_fragment + 1)
+        # Initialize Idealization object for each fragment
+        self.IdealizationObject = Idealization(self.debug, get_index = True)
 
+        # Set Idealization object parameters
+        self.IdealizationObject.optfilename = str(ith_fragment + 1)
+        
         self.IdealizationObject.n_core_atoms = len(core_atoms)
 
+        # Get list of adjacent atoms in fragment by adding core and adjacent atoms
         adjacent_atoms = self.fragment_adjacent_atoms[ith_fragment]
 
         self.all_atom_indices = core_atoms + adjacent_atoms
@@ -31,120 +88,123 @@ class FragmentCat:
         self.IdealizationObject.fragment_id = ith_fragment
 
         self.IdealizationObject.debug_path = self.debug_path
-  
-        self.conversion = {atom: j+1 for j, atom in enumerate(self.all_atom_indices)}
 
-        self.get_frag_constraints()
-
-        self.IdealizationObject.start()
-
-        self.diastereomeric_indices.append(self.IdealizationObject.diastereomeric_index)
-
-        self.enantiomeric_indices.append(self.IdealizationObject.enantiomeric_index)
-
-        self.convergence_types.append(self.IdealizationObject.convergence_type)
-
-        self.final_energies.append(self.IdealizationObject.energy)
 
     def get_frag_constraints(self):
-
+        """
+        Gets fragment constraints by converting atom indices to fragment indices, converting to fortran arrays, and appending to Idealization object
+        """
+        # Get fragment bond constraints
         self.get_frag_bond_constraints()
-
+        # Get fragment angle constraints
         self.get_frag_angle_constraints()
-
+        # Get fragment dihedral constraints
         self.get_frag_dihedral_constraints()
-
+        # Get fragment repulsion constraints
         self.get_frag_charges()
 
     def get_frag_bond_constraints(self):
+
+        """
+        Gets fragment bond constraints by converting atom indices to fragment indices, converting to fortran arrays, and appending to Idealization object
+        """
          
         constrained_bonds = []
 
         constraints = []
 
+        # Iterate through bonds and check if all atoms in bond are in fragment
         for i, bond in enumerate(self.bonds):
-
-            if (bond[0] in self.all_atom_indices) & (bond[1] in self.all_atom_indices):
-
-                constrained_bonds.append([self.conversion[bond[0]], self.conversion[bond[1]]])
-
+            
+            # If all atoms in bond are in fragment, add bond to constrained_bonds and add constraint to constraints
+            if all(atom in self.all_atom_indices for atom in bond):
+                # Convert atom indices to fragment indices
+                constrained_bonds.append([self.conversion[atom] for atom in bond])
+                # Add constraint to constraints
                 constraints.append(self.ideal_bonds[i])
 
-        self.IdealizationObject.bonds = np.asfortranarray(constrained_bonds).transpose()
-
+        # Convert constrained_bonds and constraints to fortran arrays and add to Idealization object
+        self.IdealizationObject.bonds = np.asfortranarray(constrained_bonds).T
+        # Convert constraints to fortran array and add to Idealization object
         self.IdealizationObject.ideal_bonds = np.asfortranarray(constraints)
 
-        self.fragment_bonds.append([bond + [constraints[i]] for i, bond in enumerate(constrained_bonds)])
+        # Used list comprehension to populate fragment_bonds with the original bonds and their corresponding constraint values. 
+        # Also, used the * operator to unpack the bond tuple into its two constituent atoms.
+        self.fragment_bonds.append([[*bond, constraints[i]] for i, bond in enumerate(constrained_bonds)])
 
     def get_frag_angle_constraints(self):
+        """
+        Gets fragment angle constraints by converting atom indices to fragment indices, converting to fortran arrays, and appending to Idealization object
+        """
              
-            constrained_angles = []
+        constrained_angles = []
 
-            constraints = []
-    
-            for i, angle in enumerate(self.angles):
-                    
-                    if angle == [14,13,19]:
-                         pass
-                    
-                    if (angle[0] in self.all_atom_indices) & (angle[1] in self.all_atom_indices) & (angle[2] in self.all_atom_indices):
-        
-                        constrained_angles.append([self.conversion[angle[0]], self.conversion[angle[1]], self.conversion[angle[2]]])
-    
-                        constraints.append(self.ideal_angles[i]*np.pi/180.0)
+        constraints = []
 
-            self.IdealizationObject.angles = np.asfortranarray(constrained_angles).transpose()
+        # Iterate through angles and check if all atoms in angle are in fragment
+        for i, angle in enumerate(self.angles):
+                # If all atoms in angle are in fragment, add angle to constrained_angles and add constraint to constraints
+                if all(atom in self.all_atom_indices for atom in angle):
+                    # Convert atom indices to fragment indices
+                    constrained_angles.append([self.conversion[atom] for atom in angle])
+                    # Add constraint to constraints
+                    constraints.append(self.ideal_angles[i]*np.pi/180.0)
 
-            self.IdealizationObject.ideal_angles = constraints
+        # Convert constrained_angles and constraints to fortran arrays and add to Idealization object
+        self.IdealizationObject.angles = np.asfortranarray(constrained_angles).T
 
-            self.fragment_angles.append([angle + [constraints[i]] for i, angle in enumerate(constrained_angles)])
+        self.IdealizationObject.ideal_angles = constraints
+
+        # Used list comprehension to populate fragment_angles with the original angles and their corresponding constraint values.
+        # Also, used the * operator to unpack the angle tuple into its three constituent atoms.
+        self.fragment_angles.append([[*angle ,constraints[i]] for i, angle in enumerate(constrained_angles)])
 
     def get_frag_dihedral_constraints(self):
+
+        """
+        Gets fragment dihedral constraints by converting atom indices to fragment indices, converting to fortran arrays, and appending to Idealization object
+        """
          
         constrained_dihedrals = []
 
         constraints = []
-
+        # Iterate through dihedrals and check if all atoms in dihedral are in fragment
         for i, dihedral in enumerate(self.dihedrals):
-                
-                if (dihedral[0] in self.all_atom_indices) & (dihedral[1] in self.all_atom_indices) & (dihedral[2] in self.all_atom_indices) & (dihedral[3] in self.all_atom_indices):
-    
-                    constrained_dihedrals.append([self.conversion[dihedral[0]], self.conversion[dihedral[1]], self.conversion[dihedral[2]], self.conversion[dihedral[3]]])
+                # If all atoms in dihedral are in fragment, add dihedral to constrained_dihedrals and add constraint to constraints
+                if all(atom in self.all_atom_indices for atom in dihedral):
+                    # Convert atom indices to fragment indices
+                    constrained_dihedrals.append([self.conversion[atom] for atom in dihedral])
 
                     constraints.append(self.ideal_dihedrals[i]*np.pi/180.0)
 
-        self.IdealizationObject.dihedrals =  np.asfortranarray(constrained_dihedrals).transpose()
+        self.IdealizationObject.dihedrals =  np.asfortranarray(constrained_dihedrals).T
 
         self.IdealizationObject.ideal_dihedrals =  np.asfortranarray(constraints)
-
-        self.fragment_dihedrals.append([dihedral + [constraints[i]] for i, dihedral in enumerate(constrained_dihedrals)])
+        # Used list comprehension to populate fragment_dihedrals with the original dihedrals and their corresponding constraint values.
+        # Also, used the * operator to unpack the dihedral tuple into its four constituent atoms.
+        self.fragment_dihedrals.append([[*dihedral ,constraints[i]] for i, dihedral in enumerate(constrained_dihedrals)])
 
 
     def get_frag_charges(self):
+        """
+        Gets fragment repulsion constraints by converting atom indices to fragment indices, converting to fortran arrays, and appending to Idealization object
+        """
 
         constrained_repulsion = []
 
         constrained_charges = []
 
+        # Iterate through repulsion and check if all atoms in repulsion are in fragment
         for i, repulsive in enumerate(self.repulsion):
-                
-                if (repulsive[0] in self.all_atom_indices) & (repulsive[1] in self.all_atom_indices):
+                #  If all atoms in repulsion are in fragment, add repulsion to constrained_repulsion and add constraint to constrained_charges
+                if all(atom in self.all_atom_indices for atom in repulsive):
                      
-                    constrained_repulsion.append([self.conversion[repulsive[0]], self.conversion[repulsive[1]]])
+                    constrained_repulsion.append([self.conversion[atom] for atom in repulsive])
 
                     constrained_charges.append(self.charges[i])
                      
-        self.IdealizationObject.repulsion = np.asfortranarray(constrained_repulsion).transpose()
+        self.IdealizationObject.repulsion = np.asfortranarray(constrained_repulsion).T
 
         self.IdealizationObject.charges = np.asfortranarray(constrained_charges)
-         
-
-    def get_fragment_graph(self, bonds):
-
-        nx_graph = nx.Graph()
-
-        nx_graph.add_edges_from([bond[:2] for bond in bonds])
-
-        return nx_graph
 
 

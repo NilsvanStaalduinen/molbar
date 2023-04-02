@@ -1,49 +1,50 @@
 import numpy as np
 import networkx as nx
-from molbar.graph.coordination import Coordination
 from molbar.graph.distances import Distances
-from molbar.graph.rings import Rings
+from molbar.graph.cycle import Cycles
 from molbar.graph.bonds import Bonds
 
-class ODGraph(Coordination, Bonds, Rings):
+class ODGraph(Bonds, Distances, Cycles):
 
-    def __init__(self) -> None:
-
-        Coordination.__init__(self)
-        
-        Bonds.__init__(self)
-
+    def define_molecular_graph(self) -> None:
+        """
+        Defines the one-dimensional molecular graph of the molecule.
+        """
+        # get the graph dictionary
         self.get_graph_dict()
-
+        # get the bond orders aka edge weights
         self.get_bond_orders()
-
-        self.construct_graph(self.graph)
-
-        self.distance_matrix = Distances(
-            self.n_atoms, self.nx_graph).distance_matrix
-
-        Rings.__init__(self)
-
-        self.del_od_graph_variables()
-
-    def del_od_graph_variables(self):
-
+        # construct the graph as nx graph object
+        self.construct_graph()
+        # calculate the graph distance matrix
+        self.calculate_distance_matrix()
+        # detect cycles in the graph
+        self.detect_cycles()
+        # get the shortest path between all atoms
         del self.nx_graph
 
     def get_graph_dict(self):
+        """
+        Constructs a graph dictionary from the connectivity matrix.
+        """
 
         self.graph = {i: [x[0] for x in np.argwhere(
             self.cn_matrix[i] == 1)] for i in range(self.n_atoms)}
 
-    def construct_graph(self, graph: dict) -> nx.Graph:
+    def construct_graph(self):
+        """
+        Constructs a NetworkX graph object using the graph dictionary.
+        """
 
         nx_graph = nx.Graph()
 
-        nx_graph.add_nodes_from(graph.keys())
+        # add nodes aka atoms from the graph dictionary
+        nx_graph.add_nodes_from(self.graph.keys())
 
-        edges = [(i, j) for i in graph.keys()
-                 for j in graph[i] if (j > i) & (j in graph.keys())]
-
+        # add edges from the graph dictionary
+        edges = [(i, j) for i in self.graph.keys()
+                 for j in self.graph[i] if (j > i) & (j in self.graph.keys())]
+        # add edges to the graph
         nx_graph.add_edges_from(edges)
-
+        # store the nx graph as an attribute
         self.nx_graph = nx_graph

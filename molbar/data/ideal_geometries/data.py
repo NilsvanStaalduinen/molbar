@@ -1,5 +1,5 @@
 from molbar.io.xyzfile import XYZ
-from molbar.indices.diastereomeric import DiastereomericIndex2
+from molbar.indices.relative_conf import DiastereomericIndex2
 from os import listdir
 import json
 

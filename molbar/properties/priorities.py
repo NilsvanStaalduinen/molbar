@@ -2,43 +2,36 @@ import numpy as np
 from scipy.stats import rankdata
 from molbar.helper.rank import Rank
 
-atomic_masses = {'X': 0, 'H': 1.008, 'D': 2.008, 'He': 4.003, 'Li': 6.941, 'Be': 9.012,
-                 'B': 10.811, 'C': 12.011, 'N': 14.007, 'O': 15.999,
-                 'F': 18.998, 'Ne': 20.180, 'Na': 22.990, 'Mg': 24.305,
-                 'Al': 26.982, 'Si': 28.086, 'P': 30.974, 'S': 32.066,
-                 'Cl': 35.453, 'Ar': 39.948, 'K': 39.098, 'Ca': 40.078,
-                 'Sc': 44.956, 'Ti': 47.867, 'V': 50.942, 'Cr': 51.996,
-                 'Mn': 54.938, 'Fe': 55.845, 'Co': 58.933, 'Ni': 58.693,
-                 'Cu': 63.546, 'Zn': 65.38, 'Ga': 69.723, 'Ge': 72.631,
-                 'As': 74.922, 'Se': 78.971, 'Br': 79.904, 'Kr': 84.798,
-                 'Rb': 84.468, 'Sr': 87.62, 'Y': 88.906, 'Zr': 91.224,
-                 'Nb': 92.906, 'Mo': 95.95, 'Tc': 98.907, 'Ru': 101.07,
-                 'Rh': 102.906, 'Pd': 106.42, 'Ag': 107.868, 'Cd': 112.414,
-                 'In': 114.818, 'Sn': 118.711, 'Sb': 121.760, 'Te': 126.7,
-                 'I': 126.904, 'Xe': 131.294, 'Cs': 132.905, 'Ba': 137.328,
-                 'La': 138.905, 'Ce': 140.116, 'Pr': 140.908, 'Nd': 144.243,
-                 'Pm': 144.913, 'Sm': 150.36, 'Eu': 151.964, 'Gd': 157.25,
-                 'Tb': 158.925, 'Dy': 162.500, 'Ho': 164.930, 'Er': 167.259,
-                 'Tm': 168.934, 'Yb': 173.055, 'Lu': 174.967, 'Hf': 178.49,
-                 'Ta': 180.948, 'W': 183.84, 'Re': 186.207, 'Os': 190.23,
-                 'Ir': 192.217, 'Pt': 195.085, 'Au': 196.967, 'Hg': 200.592,
-                 'Tl': 204.383, 'Pb': 207.2, 'Bi': 208.980, 'Po': 208.982,
-                 'At': 209.987, 'Rn': 222.081, 'Fr': 223.020, 'Ra': 226.025,
-                 'Ac': 227.028, 'Th': 232.038, 'Pa': 231.036, 'U': 238.029, }
-
 class Priorities:
 
-    def __init__(self):
-        
-        self.masses = [atomic_masses[atom] for atom in self.atoms]
+    def calculate_priorities(self) -> np.ndarray:
+        """
+        Returns the priority of each atom based on the mass spheres around it. 
 
-        self.get_priorities()
+        Returns:
+            np.ndarray: Array of priority values for each atom.
+        """
         
-        self.del_priorities_variables()
+        all_mass_spheres = []
 
-    def del_priorities_variables(self):
+        # Calculate the mass spheres for each atom
+        for atom_idx in range(self.n_atoms):
+            atomic_spheres = self.atomic_spheres(atom_idx)
+            mass_spheres = [sorted([self.masses[k] for k in sphere], reverse=True) for sphere in atomic_spheres]
+            all_mass_spheres.append(mass_spheres)
+            
+        # Calculate the mass spheres of same size
+        mass_spheres_same_size = self.same_size_mass_spheres(all_mass_spheres)
+        
+        # Calculate the rank matrix
+        rank_matrix = np.apply_along_axis(rankdata, axis=0, arr=mass_spheres_same_size, method="min")
+        
+        # Calculate the priorities based on the rank matrix
+        priorities = Rank(rank_matrix).priorities
+        self.priorities = priorities
 
         del self.distance_matrix
+
 
     def atomic_spheres(self, atom: int) -> list:
         """
@@ -50,11 +43,15 @@ class Priorities:
             list: atomic spheres for atom, nth row -> atoms in molecule with distance n to atom.
         """        
 
+        # Get the distances of all the atoms in the molecule from the given atom.
+
         distances = self.distance_matrix[atom]
 
+        # Create the atomic spheres for the given atom.
         spheres = [[i for i in range(self.n_atoms) if distances[i] == value]
                    for value in np.unique(distances) if value != 9999999]
 
+        # Update the atomic spheres based on the double and triple bonds.
         for i in range(len(spheres)-1):
 
             for double_bond in self.double_bonds:
@@ -121,36 +118,6 @@ class Priorities:
 
             final_mass_spheres.append(
                 [atom for sphere in mass_spheres_for_each_atom[j] for atom in sphere])
-
-        return final_mass_spheres
-
-    def get_priorities(self) -> np.ndarray:
-        """
-        Returns priority of each atom based on mass spheres around this atom. 
-
-        Returns:
-            np.ndarray: _description_
-        """
-
-        all_mass_spheres = []
-
-        for j in range(self.n_atoms):
-
-            atomic_spheres = self.atomic_spheres(j)
-
-            mass_spheres_unsorted = [[atomic_masses[self.atoms[k]]
-                                      for k in sphere] for sphere in atomic_spheres]
-
-            mass_spheres = [sorted(sphere, reverse=True)
-                            for sphere in mass_spheres_unsorted]
-
-            all_mass_spheres.append(mass_spheres)
             
-        mass_spheres_of_same_size = self.same_size_mass_spheres(
-            all_mass_spheres)
-
-        rank_matrix = np.array(
-            rankdata(mass_spheres_of_same_size, method="min", axis=0))
-
-        self.priorities = Rank(rank_matrix).priorities
+        return final_mass_spheres
 

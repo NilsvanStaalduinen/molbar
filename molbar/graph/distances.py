@@ -3,34 +3,16 @@ import networkx as nx
 
 class Distances:
 
-    def __init__(self, n_atoms, nx_graph) -> None:
-
-        self.n_atoms = n_atoms
-
-        self.nx_graph = nx_graph
-        
-        self.calculate_distance_matrix()
-
-        self.del_distances_properties()
-
-    def del_distances_properties(self):
-
-        del self.distances
-
     def calculate_distance_matrix(self) -> np.ndarray:
         """
         Calculates the graph distance matrix based on self._nx_graph including all atoms in the molecular graph.
-
-        Args:
-            vertices (np.ndarray): list of vertices to include in the graph.
-        
-        Returns: 
-
-            np.ndarray: distance matrix
+    
         """
 
+        # Calculates distances between all vertices in the molecular graph and stores them in a dictionary
         self.distances = dict(nx.all_pairs_shortest_path_length(self.nx_graph))
 
+        # Creates a distance matrix from the dictionary
         distance_matrix = np.array([[self.get_distance(vertex, i) for i in range(self.n_atoms)] for vertex in sorted(self.distances.keys())])
 
         self.distance_matrix = distance_matrix

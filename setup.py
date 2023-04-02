@@ -1,90 +1,15 @@
 import os
 import numpy as np
-from setuptools import setup, find_packages
+from setuptools import find_packages
 from numpy.distutils.core import setup, Extension
 
-fortran_helper = Extension(name='molbar.force_field.fortran_helper', sources=[
-    'molbar/force_field/fortran_helper.f90'])
-
-bond_order = Extension(name='molbar.graph.bond_order', sources=[
-    'molbar/graph/bond_order.f90'])
-
-inv_rij_derivatives = Extension(name='molbar.force_field.inv_rij_derivatives',
-                                sources=[
-                                    'molbar/force_field/inv_rij_derivatives.f90'],
-                                depends=['molbar/force_field/fortran_helper.so'])
-
-a_angle_derivatives = Extension(name='molbar.force_field.a_angle_derivatives',
-                                sources=[
-                                    'molbar/force_field/a_angle_derivatives.f90'],
-                                depends=['molbar/force_field/fortran_helper.so'])
-
-
-b_angle_derivatives = Extension(name='molbar.force_field.b_angle_derivatives',
-                                sources=[
-                                    'molbar/force_field/b_angle_derivatives.f90'],
-                                depends=['molbar/force_field/fortran_helper.so'])
-
-c_angle_derivatives = Extension(name='molbar.force_field.c_angle_derivatives',
-                                sources=[
-                                    'molbar/force_field/c_angle_derivatives.f90'],
-                                depends=['molbar/force_field/fortran_helper.so',
-                                         'molbar/force_field/b_angle_derivatives.so'])
-
-a_dihedral_derivatives = Extension(name='molbar.force_field.a_dihedral_derivatives',
-                                   sources=[
-                                       'molbar/force_field/a_dihedral_derivatives.f90'],
-                                   depends=['molbar/force_field/fortran_helper.so'])
-
-
-b_dihedral_derivatives = Extension(name='molbar.force_field.b_dihedral_derivatives',
-                                   sources=[
-                                       'molbar/force_field/b_dihedral_derivatives.f90'],
-                                   depends=['molbar/force_field/fortran_helper.so'])
-
-c_dihedral_derivatives = Extension(name='molbar.force_field.c_dihedral_derivatives',
-                                   sources=[
-                                       'molbar/force_field/c_dihedral_derivatives.f90'],
-                                   depends=['molbar/force_field/fortran_helper.so',
-                                            'molbar/force_field/b_dihedral_derivatives.so'])
-
-d_dihedral_derivatives = Extension(name='molbar.force_field.d_dihedral_derivatives',
-                                   sources=[
-                                       'molbar/force_field/d_dihedral_derivatives.f90'],
-                                   depends=['molbar/force_field/fortran_helper.so'])
-
-repulsion_derivatives = Extension(name='molbar.force_field.repulsion_derivatives',
-                                sources=[
-                                    'molbar/force_field/repulsion_derivatives.f90'],
-                                depends=['molbar/force_field/fortran_helper.so'])
-
-bond_derivatives = Extension(name='molbar.force_field.bond_derivatives',
-                             sources=['molbar/force_field/bond_derivatives.f90'])
-
-angle_derivatives = Extension(name='molbar.force_field.angle_derivatives',
+bond_order = Extension(name='molbar.graph.bond_order',
                               sources=[
-                                  'molbar/force_field/angle_derivatives.f90'],
-                              depends=['molbar/force_field/fortran_helper.so',
-                                       'molbar/force_field/a_angle_derivatives.so',
-                                       'molbar/force_field/b_angle_derivatives.so',
-                                       'molbar/force_field/c_angle_derivatives.so'])
+                                    'molbar/graph/bond_order.f90',
+                                    'molbar/graph/unsaturated_graph.f90',
+                                    'molbar/graph/unsaturated_edges.f90',
+                                    'molbar/graph/valence_conditions.f90'])
 
-dihedral_derivatives = Extension(name='molbar.force_field.dihedral_derivatives',
-                                 sources=[
-                                     'molbar/force_field/dihedral_derivatives.f90'],
-                                 depends=['molbar/force_field/fortran_helper.so',
-                                          'molbar/force_field/a_dihedral_derivatives.so',
-                                          'molbar/force_field/b_dihedral_derivatives.so',
-                                          'molbar/force_field/c_dihedral_derivatives.so',
-                                          'molbar/force_field/d_dihedral_derivatives.so'])
-"""
-derivatives = Extension(name='molbar.force_field.analytical_derivatives',
-                        sources=['molbar/force_field/analytical_derivatives.f90'],
-                        depends=['molbar/force_field/repulsion_derivatives.so',
-                                 'molbar/force_field/angle_derivatives.so',
-                                 'molbar/force_field/bond_derivatives.so',
-                                 'molbar/force_field/dihedral_derivatives.so'])
-"""
 ff_energy = Extension(name='molbar.force_field.energy',
                       sources=['molbar/force_field/energy.f90','molbar/force_field/fortran_helper.f90'],
                       depends=['molbar/force_field/fortran_helper.so'])
@@ -119,12 +44,10 @@ derivatives = Extension(name='molbar.force_field.analytical_derivatives',
                                  'molbar/force_field/dihedral_derivatives.so',
                                  'molbar/force_field/inv_rij_derivatives.so'])
 
-
 odp = Extension(name='molbar.indices.opd',
                 sources=['molbar/indices/opd.f90'])
 
-extensions = [fortran_helper,bond_order, inv_rij_derivatives, a_angle_derivatives, b_angle_derivatives, c_angle_derivatives, a_dihedral_derivatives, b_dihedral_derivatives,
-              c_dihedral_derivatives, d_dihedral_derivatives, repulsion_derivatives, bond_derivatives, angle_derivatives, dihedral_derivatives, derivatives, ff_energy, odp]
+extensions = [bond_order,derivatives, ff_energy, odp]
 
 # I want my readme to be part of the setup, so let's read it.
 with open('README.md', 'r') as fh:
@@ -147,7 +70,7 @@ setup(
 
     version='0.4.0',
 
-    description='Molecular Barcode (MolBar): Hückel-inspired spectral representation of chiral and achiral as well as inorganic and organic molecules.',
+    description='Molecular Barcode (MolBar): Molecular Identifier for Organic and Inorganic Molecules',
 
     long_description=long_description,
 

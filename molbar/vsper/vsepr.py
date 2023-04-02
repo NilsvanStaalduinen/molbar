@@ -1,46 +1,42 @@
 import numpy as np
 import json
 import os
-from molbar.indices.diastereomeric import DiastereomericIndex
+from molbar.indices.relative_conf import RelativeConfIndex
 from molbar.helper.vector import Vector
 
-class VSEPR(DiastereomericIndex):
-    """
-    A class to detect the VSEPR geometry of a atomic fragment.
+class VSEPR(RelativeConfIndex):
 
-    Args:
-        
-    Methods:
-        detect_geometry(): Identifies the most resembling ideal local geometry class for one atom.
-
-    """
-
-    def __init__(self) -> None:
+    def classify_vsepr_geometries(self):
         """
-        Constructs all the necassary attributes for the VSEPR object. 
-
-        Args:
-            fragment_geometry (np.ndarray): cartesian coordinates of the fragment atoms
-
+        Classifies local geometries of all atoms in the molecule.
         """
-
-        #DiastereomericIndex.__init__(self)
-
+        # Load diastereomeric index for ideal geometries
         with open(os.path.join(os.path.dirname(__file__), "..", "data", 'diastereomeric_index.json')) as json_file:
 
             self.indices = json.load(json_file)
-            
+        # Classify local geometries
         self.geometry_classes = [self.detect_geometry(i) for i in range(self.n_atoms)]
 
+        # Delete diastereomeric index
         del self.indices
 
         del self.n_core_atoms
 
+    def find_best_fit(self, classes: str):
+        """
+        Finds the most resembling ideal local geometry class for one atom.
 
-    def find_best_fit(self, classes):
+        Args:
+            classes (str): geometry classes to choose from
 
+        Returns:
+            str: best fitting geometry class
+        """
+
+        # Calculate deviations from ideal local geometries
         deviations = {key: np.abs(self.indices[key]-self.index) for key in classes}
 
+        # Return geometry class with smallest deviation
         return min(deviations, key=deviations.get)
 
 
@@ -62,7 +58,7 @@ class VSEPR(DiastereomericIndex):
 
         self.n_core_atoms = 1
 
-        self.index = self.get_diastereomeric_index(local_geometry, [1]*local_n_atoms, integer=False)
+        self.index = self.get_relconf_index(local_geometry, charges=[1]*local_n_atoms, n_core_atoms=1, integer=False)
 
         if local_n_atoms == 1:
 

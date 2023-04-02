@@ -1,32 +1,21 @@
 import pkg_resources
-from molbar.io.xyzfile import XYZ
-from molbar.graph.coordination import Coordination
-from molbar.barcodes.topology import Topology
 
-class TopoBar(XYZ, Coordination, Topology):
+class TopoBar:
 
-    def __init__(self) -> None:
+    def get_topobar(self):
+        """
+        Calculates the TopoBar of the molecule.
+        """
 
-        XYZ.__init__(self,self.file)
+        topology_barcode = " ".join([str(eps)
+                                    for eps in self.topology_spectrum])
 
-        Coordination.__init__(self)
+        tautomer_barcode = " ".join([str(eps)
+                                    for eps in self.tautomer_spectrum])
 
-        Topology.__init__(self)
+        version = pkg_resources.require("molbar")[0].version
 
-        self.concat_topobar()
-
-
-    def concat_topobar(self):
-
-            topology_barcode = " ".join([str(eps)
-                                        for eps in self.topology_spectrum])
-
-            tautomer_barcode = " ".join([str(eps)
-                                        for eps in self.tautomer_spectrum])
-
-            version = pkg_resources.require("molbar")[0].version
-
-            self.identifier = f"TopoBar | {version} | {topology_barcode} | {tautomer_barcode}"
+        self.identifier = f"TopoBar | {version} | {topology_barcode} | {tautomer_barcode}"
 
             
 

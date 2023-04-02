@@ -2,8 +2,6 @@ import numpy as np
 import os
 import json
 from molbar.helper.vector import Vector
-from molbar.graph.refinement import Refinement
-
 
 metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
                    "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
@@ -12,51 +10,56 @@ metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn
                    "Db", "Sg","Bh","Hs","Mt","Ds","Rg","Cn","Uut","Fl","Lv"}
 
 class Coordination:
-    """
-    A class to represent the coordination of atoms in a molecule.
 
-    Methods:
-        calculate_coordination_number_matrix(): Calculates coordination number matrix, where each matrix element is the coordination number between atom i and j.
-        calculate_coordination_number_between_two_atoms(): Calculates the coordination number between ith and all other atoms.
-        coordination(i: int, j: int, a=16, integer=True)
-    """
-
-    def __init__(self) -> None:
+    def classify_coordination(self):
         """
-        Constructs all the necessary attributes for the coordination object.
-
-        Args:
-            coordination_geometry (np.ndarray): cartesian coordinates of the molecule
-            coordination_elements (np.ndarray): chemical elements of the atoms in the molecule
+        Classifies the coordination of each atom in the molecule.
         """
 
+        # Opens the covalent radii json file
         with open(os.path.join(os.path.dirname(__file__), "..", "data", 'covalent_radii.json')) as json_file:
 
             self.covalent_radii = json.load(json_file)
 
+        # Calculates the coordination number matrix
         self.cn_matrix = self.calculate_coordination_number_matrix()
 
+        # Calculates the coordination number of each atom
+        self.coordination_number = np.sum(self.cn_matrix, axis=1)
+
+        # Calculates the ideal bond lengths
         self.get_bond_constraints()
-
-        Refinement.__init__(self)
-
-        self.del_coordination_variables()
-
-    def del_coordination_variables(self):
 
         del self.covalent_radii
 
     def get_bond_constraints(self):
+        """
+        Gets the ideal bond lengths for each bond in the molecule.
+        """
 
+
+        # Gets the bonds from the connectivity matrix
         bonds = [sorted(bond) for bond in np.argwhere(self.cn_matrix == 1).tolist() if (bond[1] > bond[0]) &  (any([True if (given_bond == bond) else False for given_bond in self.bonds]) != True)]
 
+        # Adds the bonds to the list of bonds (which might be already given by .inp file)
         self.bonds = self.bonds + bonds
 
+        # Calculates the ideal bond lengths
         ideal_bonds = [self.get_bond_length(bond) for bond in bonds]
 
+        # Adds the ideal bond lengths to the list of ideal bond lengths
         self.ideal_bonds = self.ideal_bonds + ideal_bonds
     
-    def get_bond_length(self, bond):
+    def get_bond_length(self, bond: list) -> float:
+        """
+        Calculates the ideal bond length between two atoms.
+
+        Args:
+            bond (list): list of two atomic indices
+
+        Returns:
+            float:    ideal bond length
+        """
 
         ith_atom = bond[0]
 

@@ -1,7 +1,5 @@
 from argparse import ArgumentParser
 from molbar.helper.control import Control
-import sys
-
 
 class MolParser(ArgumentParser):
     """
@@ -51,8 +49,8 @@ class MolParser(ArgumentParser):
         self.add_argument("-p", "--progress", action="store_true", default=False,
                           help="Use a progress bar to illustrate the progress.")
 
-        self.add_argument("-m", "--mode", type=str, choices=['mb', 'topo', 'all', 'confacc', 'opt'], default="mb",
-                          help="Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'all' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only) 'opt' idealization of whole molecule. Defaults to '-m mb'.")
+        self.add_argument("-m", "--mode", type=str, choices=['mb', 'topo', 'confacc', 'opt'], default="mb",
+                          help="Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'confacc' (graph, ring and priorities only) 'opt' idealization of whole molecule. Defaults to '-m mb'.")
 
         self.arguments = self.parse_args()
 

@@ -24,11 +24,7 @@ class AlleneFragment:
 
         self.current_fragment = []
 
-        self.current_geometry_classes = []
-
-        self.add_allene_constraints()
-
-        self.del_allene_variables()
+        self.current_geometry_classes = []        
 
     def del_allene_variables(self):
 
@@ -194,3 +190,5 @@ class AlleneFragment:
                         self.get_adjacent_atoms_to_allene_core()
 
                         self.find_dihedral_constraints()
+
+        self.del_allene_variables()
