@@ -22,86 +22,95 @@ metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn
                    "Tl", "PB", "Bi", "Po", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf", "Es", "Fm", "Md", "No", "Lr", "Rf",
                    "Db", "Sg", "Bh", "Hs", "Mt", "Ds", "Rg", "Cn", "Uut", "Fl", "Lv"}
 
+atomic_masses = {'X': 0, 'H': 1.008, 'D': 2.008, 'He': 4.003, 'Li': 6.941, 'Be': 9.012,
+                 'B': 10.811, 'C': 12.011, 'N': 14.007, 'O': 15.999,
+                 'F': 18.998, 'Ne': 20.180, 'Na': 22.990, 'Mg': 24.305,
+                 'Al': 26.982, 'Si': 28.086, 'P': 30.974, 'S': 32.066,
+                 'Cl': 35.453, 'Ar': 39.948, 'K': 39.098, 'Ca': 40.078,
+                 'Sc': 44.956, 'Ti': 47.867, 'V': 50.942, 'Cr': 51.996,
+                 'Mn': 54.938, 'Fe': 55.845, 'Co': 58.933, 'Ni': 58.693,
+                 'Cu': 63.546, 'Zn': 65.38, 'Ga': 69.723, 'Ge': 72.631,
+                 'As': 74.922, 'Se': 78.971, 'Br': 79.904, 'Kr': 84.798,
+                 'Rb': 84.468, 'Sr': 87.62, 'Y': 88.906, 'Zr': 91.224,
+                 'Nb': 92.906, 'Mo': 95.95, 'Tc': 98.907, 'Ru': 101.07,
+                 'Rh': 102.906, 'Pd': 106.42, 'Ag': 107.868, 'Cd': 112.414,
+                 'In': 114.818, 'Sn': 118.711, 'Sb': 121.760, 'Te': 126.7,
+                 'I': 126.904, 'Xe': 131.294, 'Cs': 132.905, 'Ba': 137.328,
+                 'La': 138.905, 'Ce': 140.116, 'Pr': 140.908, 'Nd': 144.243,
+                 'Pm': 144.913, 'Sm': 150.36, 'Eu': 151.964, 'Gd': 157.25,
+                 'Tb': 158.925, 'Dy': 162.500, 'Ho': 164.930, 'Er': 167.259,
+                 'Tm': 168.934, 'Yb': 173.055, 'Lu': 174.967, 'Hf': 178.49,
+                 'Ta': 180.948, 'W': 183.84, 'Re': 186.207, 'Os': 190.23,
+                 'Ir': 192.217, 'Pt': 195.085, 'Au': 196.967, 'Hg': 200.592,
+                 'Tl': 204.383, 'Pb': 207.2, 'Bi': 208.980, 'Po': 208.982,
+                 'At': 209.987, 'Rn': 222.081, 'Fr': 223.020, 'Ra': 226.025,
+                 'Ac': 227.028, 'Th': 232.038, 'Pa': 231.036, 'U': 238.029, }
+
+
 class XYZ:
     """
     A class to read a xyz file for a molecule. 
-    
+
     Methods:
         read_file(): Reads number of atoms in the molecule and geometry from .xyz file.
 
-    """    
+    """
 
-    def __init__(self, file="coord.xyz") -> None:
-        """
-        Constructs all the necassary attributes for the XYZ object. 
-
-        Args:
-            path (str): path to xyz file.
-        """        
-
-        self._file = file
-
-        self.read_file()
-
-        self.get_nuclei_charges()
-
-        self.get_metall_indices()
-
-        
     def read_file(self) -> tuple:
-
         """
-
         Reads number of atoms in the molecule, cartesian coordinates and present atoms from .xyz file.
 
         Returns:
+            Tuple containing the number of atoms in the molecule (int), cartesian coordinates (np.ndarray) and present atoms (np.ndarray).
 
-            _type_: number of atoms in the molecule (int), cartesian coordinates (np.ndarray) and present atoms (np.ndarray).
-        
         Raises:
+            XYZNotFound: If the file does not exist.
+            NotXYZFormat: If the input geometry is not in .xyz format.
+        """
 
-            OSError: File does not exist.
-
-            ValueError: Input Geometry is not in .xyz format.
-
-        """        
-
+        # Open the file for reading
         try:
-            
-            file = open(self._file, 'r')
-
+            with open(self.file, 'r') as f:
+                lines = [re.sub('\s+', ' ', line).strip().split()
+                         for line in f]
         except OSError:
+            raise XYZNotFound(self.file)
 
-            raise XYZNotFound(self._file)
-            
-        with file:
-
-            lines = [[element for element in re.sub('\s+',' ',line).split(" ") if element != ""] for line in file.readlines()]
-                
         try:
+            # Extract the number of atoms
             n_atoms = int(lines[0][0])
 
-            lines_with_cartesian_coordinates = lines[2:n_atoms+2]
+            # Extract the atom symbols and cartesian coordinates
+            atoms = np.array(lines[2:n_atoms+2])[:, 0]
+            geometry = np.array(lines[2:n_atoms+2])[:, 1:].astype(float)
 
-            atoms = np.array([line[0] for line in lines_with_cartesian_coordinates])
+        except (ValueError, IndexError):
+            raise NotXYZFormat(self.file)
 
-            geometry = np.array([[float(xyz) for xyz in line[1:]] for line in lines_with_cartesian_coordinates])
-
-        except ValueError:
-
-            raise NotXYZFormat(self._file)
-
+        # Store the extracted data as instance attributes
         self.n_atoms = n_atoms
-        
         self.geometry = geometry
-        
         self.atoms = atoms
 
     def get_nuclei_charges(self):
+        """
+        Gets the nuclear charges of the atoms in the molecule.
+        """
 
-        self.nuclei_charges = np.array([Z[atom] for atom in self.atoms if atom != "X"])
+        self.nuclei_charges = np.array(
+            [Z[atom] for atom in self.atoms if atom != "X"])
 
     def get_metall_indices(self):
+        """
+        Gets the indices of the metall atoms in the molecule.
+        """
 
         self.metall_indices = [i for i in range(
             self.n_atoms) if self.atoms[i] in metall_elements]
+
+    def get_masses(self):
+        """
+        Gets the masses of the atoms in the molecule.
+        """
+
+        self.masses = np.array([atomic_masses[atom] for atom in self.atoms])
