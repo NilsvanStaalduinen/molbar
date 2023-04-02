@@ -7,7 +7,17 @@
 </div>
 
 
-This package provides an implementation of the Molecular Barcode (MolBar) as a biunique, quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic chemistry and inorganic chemistry. 
+This package provides an implementation of the Molecular Barcode (MolBar) as quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic chemistry and inorganic molecules describing relative and absolute configuration including centric, axial/helical and planar chirality.
+
+## Current Limitations 
+
+So far, it should work well for organic and inorganic molecules with normal 2c2e bonding. It can describe molecules based on their relative and absolute configuration, including centric, axial/helical and planar chirality.
+
+Problems can occur if the bond is not easy to determine, especially for metal complexes with η-bonds. If you are not sure, just use the -d option (command line) or debug=True (Python package) to look at the optimized trajectories. If something is unclear to you or something unusual happens, I would appreciate if you report it (by email or by posting issues).
+
+The calculation of the bond orders is not yet fully finalized, limitations can occur for example for supramolecular molecules with many double bonds. This needs some work. 
+
+So far, only .xyz and .coord files are supported. 
 
 ## First time setup
 At the moment, this package is not hosted on PyPi, so you will need to do a local installation on your system if you want to use it in other scripts you use. First, clone this repo to your local system.
@@ -36,8 +46,19 @@ For calculating the barcode for L-alanine, simply type
 ```bash
 molbar example/l_alanine.xyz
 
-MolBar | 0.3.4 | -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 | -209 -8 130 160 354 633 | -2 0 2 4 9 | -3 0 0 0 0
+MolBar | 0.5.0 | C3H7NO2 | -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 | -170 -16 75 90 252 518 | -824 -4 441 657 2838 | -3 0 0 0 1  
 
+```
+
+MolBar is constructed as follows: 
+
+```bash
+Version: 0.5.0
+Molecular Formula: C3H7NO2 
+Topology Spectrum: -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 (Encoding atomic connectivity)
+Tautomer Spectrum: -170 -16 75 90 252 518 (Encoding atomic onnectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
+Relative Configuration: -824 -4 441 657 2838 (Encoding relative configuration for each fragment)
+Absolute Configuration: -3 0 0 0 1 (Encoding absolute configuration for each fragment)
 ```
 
 MolBar allows you to use some commandline options:
@@ -49,26 +70,33 @@ positional arguments:
 options:
   -h, --help            show this help message and exit
   -r, --remove          Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -r
-  -c CONTROL, --control CONTROL
-                        Path to control file to add further dihedral constraints.
+  -i CONTROL, --inp CONTROL
+                        Path to input file to add further dihedral constraints.
   -d, --debug           Increase output verbosity for debugging. Creates directory 'filename/' containing opt trajectories of fragments as well as debug.json containing all necessary information about what the code calculated.
   -T THREADS, --threads THREADS
                         Set number of threads. Useful if several files are parsed at once. Usage as 'molbar *.xyz -T n_threads
   -s, --save            Saving identifier(s) to files (.mb, .smi, .inc)
   -t, --time            Print out timings.
   -p, --progress        Use a progress bar to illustrate the progress.
-  -m {mb,topo,all,confacc}, --mode {mb,topo,all,confacc}
-                        Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'all' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only). Defaults to '-m mb'.
+  -m {mb,topo, opt}, --mode {mb,topo,opt}
+                        Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only) or 'opt' (idealise whole molecule with force field). Defaults to '-m mb'.
+```
+
+Example for input file. Starts with $constraint, ends with $end. 
+```bash
+$constraint
+distance: 19,18, 1.50 #Atomic Index 1, Atomic Index 2, Bond length
+angle: 19, 18, 14, 120.0 # Atomic Index 1, Atomic Index 2, Atomic Index 3, angle in degrees 
+dihedral: 19,18,14,13, 90.0 # Atomic Index 1, Atomic Index 2, Atomic Index 3, Atomic Index 4, dihedral in degrees 
+$end
 ```
 
 NOTE:
 If you need to process several molecules at once, it is recommended to pass all molecules to the code at once (e.g. with *.xyz) while specifying the number of threads the code should use:
 ```bash
-molbar *.xyz -T N_threads
-
-MolBar | 0.3.4 | -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 | -209 -8 130 160 354 633 | -2 0 2 4 9 | -3 0 0 0 0
-
+molbar *.xyz -T N_threads -s
 ```
+The latter option is used to store the identifers to .mb files. 
 
 ## Python Module Usage
 
@@ -79,32 +107,31 @@ import molbar
 
 molbar.calculation.calculate(file=["path/to/file1.xyz","path/to/file2.xyz"])
 ```
+```bash
+  Args:
+      files (list): A list of input file paths to be processed.
+      debug (bool): Whether to print debugging information.
+      threads (int): The number of threads to use for parallel processing.
+      save (bool): Whether to save the result to a file. (.mb file)
+      timing (bool): Whether to print the duration of the calculation.
+      all_constraints (list): A list of dictionaries containing the constraints for the calculations. 
+      With  [{"bonds": [19,18], "ideal_bonds": [1.50], "angles": [19,18,14], "ideal_angles": [120.0], "dihedrals": [19,18,14,13], "ideal_dihedrals": [90.0]}, # Constraint for the first file
+             {....}] # Constraint for the first file
+      progress (bool): Whether to display a progress bar during processing.
+      mode (str): The mode to use for the calculations. Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only) or 'opt' (idealise whole molecule with force field). Defaults to '-m mb'.  
 ```
-Args:
-        files (list): list of file paths. 
-        debug (bool, optional): Increase output verbosity for debugging. Creates directory 'filename/' containing opt trajectories of fragments as well as
-                        debug.json containing all necessary information about what the code calculated.
-        threads (int, optional): number of threads (if several .xyz should be handled in parallel). Defaults to 1.
-        save (bool, optional): Saving identifier(s) to files (.mb, .smi, .inc). Defaults to False.
-        timing (bool, optional): if timings should be printed out. Defaults to False.
-        progress (bool, optional): Use a progress bar to illustrate the progress.
-        mode (str): Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'all' (all identifiers MolBar, SMILES and InChI) 'confacc' (graph, ring and priorities only). Defaults to '-m mb'.
-```
+
+
 ## Acknowledgements
 
 MolBar relies on the following libraries
 and packages:
 
-*   [ASE](https://wiki.fysik.dtu.dk/ase/ase/atoms.html)
-*   [DScribe](https://singroup.github.io/dscribe/latest/)
 *   [networkx](https://networkx.org/)
 *   [NumPy](https://numpy.org)
 *   [SciPy](https://scipy.org)
 *   [tqdm](https://github.com/tqdm/tqdm)
-
-For determining SMILES and InChI:
-
-*   [RDKit](https://github.com/rdkit/rdkit)
+*   [joblib](https://joblib.readthedocs.io/en/latest/)
 
 Thank you!
 
@@ -112,7 +139,7 @@ Thank you!
 
 MIT License
 
-Copyright (c) 2022 Nils van Staalduinen
+Copyright (c) 2022 Nils van Staalduinen, Christoph Bannwarth
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
