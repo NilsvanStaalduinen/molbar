@@ -3,18 +3,6 @@ from molbar.helper.vector import Vector
 
 class RingFragment:
 
-    def __init__(self) -> None:
-
-        self.add_all_ring_constraints()
-
-        self.del_ring_fragment_variables()
-
-    def del_ring_fragment_variables(self):
-
-        del self.ring
-
-        del self.current_dihedral_atoms
-
     def add_all_ring_constraints(self):
 
         self.ring = []
@@ -32,6 +20,10 @@ class RingFragment:
             self.add_ring_constraint()
 
             self.add_adjacent_ring_atom_constraints()
+
+        del self.ring
+
+        del self.current_dihedral_atoms
     
     def add_ring_constraint(self):
 
