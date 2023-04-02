@@ -28,7 +28,12 @@ def _init_calc(file="coord.xyz", single_constraint={}, debug=False, save=False, 
     if mode != "opt":
         # If we're not in optimization mode, calculate the molecular barcode using the Identifier class.
         Id = Identifier(file, single_constraint, debug, save, timing, mode=mode)
+        
         mb = Id.calc_identifier()
+
+        if mode  == "confacc":
+            # If we're in confacc mode, no identifier is calculated.
+            return
 
         if timing:
             # Print the duration of the calculation if `timing` is True.
@@ -53,7 +58,9 @@ def _init_calc(file="coord.xyz", single_constraint={}, debug=False, save=False, 
     
     else:
         # If we're in optimization mode, run FullOpt and return None.
-        FullOpt(file, single_constraint)
+        Opt = FullOpt(file, single_constraint)
+
+        Opt.run_opt()
     
 
 def calculate(files: list, debug=False, threads=1, save=False, timing=False, all_constraints = [], progress=False, remove=False, mode="mb", _commandline=False):
@@ -103,4 +110,4 @@ def main() -> None:
 
 if __name__ == '__main__':
 
-    main(__name__)
+    main()
