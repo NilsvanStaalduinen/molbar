@@ -3,15 +3,11 @@ from molbar.helper.vector import Vector
 
 class DoubleBondFragment:
 
-    def __init__(self) -> None:
+    def add_double_bond_constraints(self):
 
         self.accepted_double_bonds = [sorted([dihedral[1], dihedral[2]]) for dihedral in self.dihedrals]
 
         self.fragment_indices += self.accepted_double_bonds
-
-        self.add_double_bond_constraints()
-
-    def add_double_bond_constraints(self):
 
         for double_bond in self.double_bonds:
 
