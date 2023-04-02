@@ -2,18 +2,6 @@ from molbar.exceptions.error import NotControlFormat
 
 
 class Control:
-    """
-    A class to read a control file.
-
-    Args:
-        path (str): path to file.
-
-    Methods:
-        read_file(): Reads in the fixed atoms.
-        get_bond_constraint(): Reads in the bond constraints.
-        get_angle_constraint(): Reads in the angle constraints.
-        get_dihedral_constraint(): Reads in the dihedral constraints.
-    """
 
     def __init__(self, path: str) -> None:
         """
