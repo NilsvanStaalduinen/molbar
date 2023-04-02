@@ -9,11 +9,8 @@ class Debug:
         self.debug_file_path = os.path.join(self.debug_path, "debug.json")
     
         self.debug_data = {}
-
-        self.write()
-
     
-    def write(self):
+    def write_debug_file(self):
 
         if self.mode == "confacc":
 
@@ -62,9 +59,9 @@ class Debug:
 
         self.debug_data["MolBar"] = self.identifier
 
-        self.debug_data["diastereomeric_indices"] = {str(i+1): str(self.diastereomeric_indices[i]) for i in range(self.n_fragments)}
+        self.debug_data["relative_configuration_indices"] = {str(i+1): str(self.relconf_indices[i]) for i in range(self.n_fragments)}
 
-        self.debug_data["enantiomeric_indices"] = {str(i+1): str(self.enantiomeric_indices[i]) for i in range(self.n_fragments)}
+        self.debug_data["absolute_configuration_indices"] = {str(i+1): str(self.absconf_indices[i]) for i in range(self.n_fragments)}
 
     
     def write_timing(self):
