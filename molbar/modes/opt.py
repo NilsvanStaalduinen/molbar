@@ -1,3 +1,5 @@
+from molbar.io.xyzfile import XYZ
+from molbar.graph.coordination import Coordination
 from molbar.graph.tdgraph import TDGraph
 from molbar.idealization.idealization import Idealization
 from molbar.fragmentation.types.allene import AlleneFragment
@@ -7,16 +9,29 @@ from molbar.properties.priorities import Priorities
 from molbar.helper.printer import Printer
 import numpy as np
 import os 
-import shutil
 
-class FullOpt(TDGraph, Priorities, RingFragment,DoubleBondFragment, AlleneFragment, Idealization):
+class FullOpt(XYZ, Coordination, TDGraph, Priorities, RingFragment,DoubleBondFragment, AlleneFragment, Idealization):
 
-    def __init__(self, file, constraints) -> None:
+    def __init__(self, file:str, constraints:dict) -> None:
+        """
+        A class for full optimization of a molecule.
+        
+        Args:
+            file (str): file path
+            constraints (dict): preset constraints
+        """
+        TDGraph.__init__(self)
 
+        RingFragment.__init__(self)
+        
+        AlleneFragment.__init__(self)
+
+        # Set the file path.
         self.file = file
-
+        # Set the file name for optimized geometry.
         self.optfilename = os.path.splitext(os.path.basename(self.file))[0]
 
+        # Set the constraints.
         self.bonds = constraints["bonds"]
 
         self.angles = constraints["angles"]
@@ -31,30 +46,46 @@ class FullOpt(TDGraph, Priorities, RingFragment,DoubleBondFragment, AlleneFragme
 
         self.debug_path = os.path.dirname(self.file)
 
-        TDGraph.__init__(self)
-
-        Priorities.__init__(self)
-
-        self.get_single_bond_repulsion()
-
         self.fragment_indices = []
-
-        DoubleBondFragment.__init__(self)
-
-        AlleneFragment.__init__(self)
-
-        RingFragment.__init__(self)
-
-        self.convert_constraint()
 
         Idealization.__init__(self, True, get_index = False)
 
-        self.start()
 
-        self.idealized_geometry
+    def run_opt(self):
+        
+        # Read the file for geometry and atoms
+        self.read_file()
+
+        # Get the coordination of the atoms.
+        self.classify_coordination()
+
+        # Get the atomic masses.
+        self.get_masses()
+
+        # Get the geometry classes and constraints
+        self.define_TDgraph()
+
+        # Get the priorities of the atoms.
+        self.calculate_priorities()
+
+        # Add the constraints.
+        self.add_double_bond_constraints()
+
+        self.add_all_ring_constraints()
+
+        self.add_allene_constraints()
+
+        # Define the constraints for the single bonds.
+        self.get_single_bond_repulsion()
+
+        self.convert_constraint()
+
+        # Idealize the geometry.
+        self.idealize()
 
         Printer(self.n_atoms, 0, self.idealized_geometry, self.atoms, os.path.join(self.debug_path, self.optfilename +".opt"), update="w").print()
-    
+
+
     def convert_constraint(self):
 
         self.bonds = np.asfortranarray([[bond[0]+1, bond[1]+1] for bond in self.bonds]).transpose()
