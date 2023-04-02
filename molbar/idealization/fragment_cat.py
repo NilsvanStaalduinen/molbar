@@ -45,6 +45,8 @@ class FragmentCat:
 
         self.final_energies.append(self.IdealizationObject.energy)
 
+        del self.IdealizationObject
+
     def init_IdealizationObject(self, ith_fragment: int, core_atoms: list):
         """
         Initializes Idealization object for each fragment
