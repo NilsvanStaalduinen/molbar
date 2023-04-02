@@ -1,14 +1,16 @@
 import time
 import shutil
 import os
+from molbar.io.xyzfile import XYZ
+from molbar.graph.coordination import Coordination
+from molbar.barcodes.topology import Topology
 from molbar.modes.fullbar import FullBar
 from molbar.modes.topobar import TopoBar
-from molbar.modes.confacc import ConfAcc
 from molbar.helper.debug import Debug
 from molbar.exceptions.error import MolBarGenerationError
 
 
-class Identifier(FullBar, TopoBar, Debug):
+class Identifier(XYZ, Coordination, Topology, FullBar, TopoBar, Debug):
 
     def __init__(self, file="coord.xyz", start_constraints = {}, debug=False, save=False, timing=False, mode="mb") -> None:
 
@@ -32,7 +34,12 @@ class Identifier(FullBar, TopoBar, Debug):
             timing (bool): Whether to print the duration of the calculation.
             identifier (str): The calculated molecular barcode.
     """
-            
+        XYZ.__init__(self)
+        Coordination.__init__(self)
+        Topology.__init__(self)
+        FullBar.__init__(self)
+        TopoBar.__init__(self)
+
         self.file = file
 
         self.debug = debug
@@ -44,6 +51,7 @@ class Identifier(FullBar, TopoBar, Debug):
         self.save = save
         
         self.timing = timing
+
 
     def setup_constraints(self):
         """
@@ -76,13 +84,27 @@ class Identifier(FullBar, TopoBar, Debug):
             str: The molecular barcode as a string.
         """
 
-        self.setup_constraints()
+        if self.timing | self.debug:
 
-        self.choose_class()
+            start = time.time()
+
+        self.setup_constraints()
 
         self.prepare_debug()
 
+        self.read_file()
+
+        self.get_nuclei_charges()
+
+        self.get_masses()
+
+        self.classify_coordination()
+
         try:
+
+            self.topology_spectrum = self.get_topology_spectrum()
+
+            self.tautomer_spectrum = self.get_tautomer_spectrum()
 
             self.init_calculation()
 
@@ -90,33 +112,42 @@ class Identifier(FullBar, TopoBar, Debug):
 
             raise MolBarGenerationError(self.file)
 
-        if self.debug | (self.mode == "confacc"):
-
-            Debug.__init__(self)
-
-        return self.identifier
-    
-
-    def init_calculation(self):
-        """
-        Initializes the calculation by initializing the `ClassMode` object and
-        recording the duration of the initialization if `timing` or `debug` is True.
-
-        Returns:
-            None
-        """
-
-        if self.timing | self.debug:
-
-            start = time.time()
-
-        self.ClassMode.__init__(self)
-
         if self.timing | self.debug:
 
             end = time.time()
 
             self.duration = round(end-start, 4)
+
+        if self.debug | (self.mode == "confacc"):
+
+            self.write_debug_file()
+
+        if self.mode != "confacc":
+
+            return self.identifier
+    
+
+    def init_calculation(self):
+        """
+        Initializes the calculation by initializing the `ClassMode` object.
+        Returns:
+            None
+        """
+
+        if self.mode == "topo":
+
+            self.get_topobar()
+
+        elif self.mode == "mb":
+
+            self.get_fullbar()
+
+        elif self.mode == "confacc":
+
+            self.define_molecular_graph()
+
+            self.calculate_priorities()
+
 
     def prepare_debug(self):
         """
@@ -136,24 +167,8 @@ class Identifier(FullBar, TopoBar, Debug):
 
             os.mkdir(self.debug_path) 
 
-    def choose_class(self):
-        """
-        Chooses the class to use for the calculation based on the `mode` attribute.
-        """
+        Debug.__init__(self)
 
-        if self.mode == "topo":
-
-            self.ClassMode = TopoBar
-
-        elif self.mode == "confacc":
-
-            self.ClassMode = ConfAcc
-
-        else:
-
-            self.ClassMode = FullBar
-
-            
 
 
 
