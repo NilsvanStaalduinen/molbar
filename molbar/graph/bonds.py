@@ -1,7 +1,7 @@
 import numpy as np
-import molbar.graph.bond_order as bo
 import itertools
-# from molbar.helper.dummyatoms import DummyAtoms
+import molbar.graph.bond_order as bo
+
 
 atomic_number = {'H': 1, 'He': 2,
                  'Li': 3, 'Be': 4, 'B': 5, 'C': 6, 'N': 7, 'O': 8, 'F': 9, 'Ne': 10,
@@ -43,25 +43,36 @@ atomic_valence_electrons = {'H': 1, 'D': 1, 'He': 2,
 
 
 class Bonds:
-        
+
     def get_bo_matrix(self):
+        """
+        Returns bond order matrix.
 
-        atomic_numbers = np.asfortranarray([atomic_number[atom] for atom in self.atoms])
+        Returns:
+            np.ndarray: Bond order matrix.
+        """
 
+        # Determines atomic numbers of each element as Fortran array
+        atomic_numbers = np.asfortranarray(
+            [atomic_number[atom] for atom in self.atoms])
+
+        # Determines connectivity matrix as Fortran array
         cn_matrix = np.asfortranarray(self.cn_matrix)
 
+        # Determines valences of each atom
         self.cn_valences = list(self.cn_matrix.sum(axis=1))
 
+        # Determines all possible valence combinations of all atoms
         all_possible_valences = self.get_combinations_of_valences()
 
         return bo.bond_order_detection.get_best_bo_matrix(self.n_atoms, cn_matrix, self.cn_valences, atomic_numbers, all_possible_valences)
-
 
     def get_bond_orders(self) -> None:
         """
         Goes through final bond order matrix and collects double and triple bonds.
         """
 
+        # Determines bond order matrix
         bo_matrix = self.get_bo_matrix()
 
         self.single_bonds = np.argwhere(np.triu(bo_matrix) == 1).tolist()
@@ -78,33 +89,25 @@ class Bonds:
         Returns:
             itertools.product: all atomic valence combinations
         """
-
         all_possible_valences = []
 
         for atom, cn_valence in zip(self.atoms, self.cn_valences):
 
+            # For each atom, gets all possible valences
             possible_valences = atomic_valences[atom]
 
-            if  (0 not in atomic_valences[atom]) & (cn_valence <= max(possible_valences)):
+            # If atom has no valence of 0 and coordination number is less than maximum possible valence, then all select all possible valences.
+            if (0 not in atomic_valences[atom]) & (cn_valence <= max(possible_valences)):
 
                 possible_valence_for_atom = [
                     valence for valence in atomic_valences[atom] if valence >= cn_valence]
 
             else:
-
+                # If atom has valence of 0 or coordination number is greater than maximum possible valence, then only select coordination number as possible valence.
+                # This refers to being only singly bonded.
                 possible_valence_for_atom = [cn_valence]
 
             all_possible_valences.append(possible_valence_for_atom)
 
+        # Creates itertools.product of all possible valences
         return np.asfortranarray([list for list in itertools.product(*all_possible_valences)]).transpose()
-
-
-
-
-
-
-
-
-
-
-    
