@@ -40,6 +40,10 @@ class Cycles:
 
         del self.cycle_basis
 
+        del self.smallest_ring_size_per_atom
+
+        del self.shorter_ring_basis
+
     def find_smallest_ring_for_atom(self, atom):
         """
         Find the smallest ring for a given atom.

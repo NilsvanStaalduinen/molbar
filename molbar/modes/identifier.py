@@ -1,7 +1,7 @@
 import time
 import shutil
 import os
-from molbar.io.xyzfile import XYZ
+from molbar.io.filereader import FileReader
 from molbar.graph.coordination import Coordination
 from molbar.barcodes.topology import Topology
 from molbar.modes.fullbar import FullBar
@@ -10,7 +10,7 @@ from molbar.helper.debug import Debug
 from molbar.exceptions.error import MolBarGenerationError
 
 
-class Identifier(XYZ, Coordination, Topology, FullBar, TopoBar, Debug):
+class Identifier(FileReader, Coordination, Topology, FullBar, TopoBar, Debug):
 
     def __init__(self, file="coord.xyz", start_constraints = {}, debug=False, save=False, timing=False, mode="mb") -> None:
 
@@ -34,7 +34,7 @@ class Identifier(XYZ, Coordination, Topology, FullBar, TopoBar, Debug):
             timing (bool): Whether to print the duration of the calculation.
             identifier (str): The calculated molecular barcode.
     """
-        XYZ.__init__(self)
+        FileReader.__init__(self)
         Coordination.__init__(self)
         Topology.__init__(self)
         FullBar.__init__(self)

@@ -47,7 +47,7 @@ atomic_masses = {'X': 0, 'H': 1.008, 'D': 2.008, 'He': 4.003, 'Li': 6.941, 'Be':
                  'Ac': 227.028, 'Th': 232.038, 'Pa': 231.036, 'U': 238.029, }
 
 
-class XYZ:
+class FileReader:
     """
     A class to read a xyz file for a molecule. 
 
@@ -68,28 +68,17 @@ class XYZ:
             NotXYZFormat: If the input geometry is not in .xyz format.
         """
 
-        # Open the file for reading
-        try:
-            with open(self.file, 'r') as f:
-                lines = [re.sub('\s+', ' ', line).strip().split()
-                         for line in f]
-        except OSError:
-            raise XYZNotFound(self.file)
+        if self.file.endswith(".xyz"):
+            n_atoms, geometry, atoms = self.read_xyz_file()
 
-        try:
-            # Extract the number of atoms
-            n_atoms = int(lines[0][0])
+        elif self.file.endswith(".coord"):
 
-            # Extract the atom symbols and cartesian coordinates
-            atoms = np.array(lines[2:n_atoms+2])[:, 0]
-            geometry = np.array(lines[2:n_atoms+2])[:, 1:].astype(float)
+            n_atoms, geometry, atoms = self.read_coord_file()
 
-        except (ValueError, IndexError):
-            raise NotXYZFormat(self.file)
-
-        # Store the extracted data as instance attributes
         self.n_atoms = n_atoms
+
         self.geometry = geometry
+        
         self.atoms = atoms
 
     def get_nuclei_charges(self):
@@ -114,3 +103,68 @@ class XYZ:
         """
 
         self.masses = np.array([atomic_masses[atom] for atom in self.atoms])
+
+
+    def read_xyz_file(self):
+        try:
+            with open(self.file, 'r') as f:
+                n_atoms = int(f.readline())
+                comment = f.readline().strip()
+
+                atoms, geometry = [], []
+                for _ in range(n_atoms):
+                    line = f.readline().split()
+                    atoms.append(line[0])
+                    geometry.append([float(xyz) for xyz in line[1:]])
+
+        except OSError:
+            raise XYZNotFound(self.file)
+            
+        except (ValueError, IndexError):
+            raise NotXYZFormat(self.file)
+            
+        return n_atoms, np.array(geometry), np.array(atoms)
+
+
+    def read_coord_file(self):
+        try:
+            with open(self.file, 'r') as f:
+                lines = f.readlines()
+
+            geometry = []
+            atoms = []
+            flag = False
+            bohr = True
+
+            for line in lines:
+                if line.startswith('$end'):
+                    break
+
+                if flag:
+                    parts = line.split()
+                    x, y, z, atom = parts
+
+                    if not bohr:
+                        xyz = [float(x), float(y), float(z)]
+                    else:
+                        xyz = [float(x) * 0.529177, float(y) * 0.529177, float(z) * 0.529177]
+                    
+                    geometry.append(xyz)
+                    atoms.append(atom.capitalize())
+
+                elif line.startswith('$coord'):
+                    flag = True
+                    if "angs" in line:
+                        bohr = False
+
+        except OSError:
+            raise XYZNotFound(self.file)
+        
+        except (ValueError, IndexError):
+            raise NotXYZFormat(self.file)
+
+        n_atoms = len(atoms)
+        
+        return n_atoms, np.array(geometry), np.array(atoms)
+
+            
