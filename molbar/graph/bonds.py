@@ -1,7 +1,7 @@
 import numpy as np
 import itertools
 import molbar.graph.bond_order as bo
-
+import networkx as nx
 
 atomic_number = {'H': 1, 'He': 2,
                  'Li': 3, 'Be': 4, 'B': 5, 'C': 6, 'N': 7, 'O': 8, 'F': 9, 'Ne': 10,
@@ -60,12 +60,41 @@ class Bonds:
         cn_matrix = np.asfortranarray(self.cn_matrix)
 
         # Determines valences of each atom
-        self.cn_valences = list(self.cn_matrix.sum(axis=1))
+        self.cn_valences = self.cn_matrix.sum(axis=1)
 
         # Determines all possible valence combinations of all atoms
-        all_possible_valences = self.get_combinations_of_valences()
+        
+        connected_unsatured_atoms = self.get_connected_unsaturated_atoms()
 
-        return bo.bond_order_detection.get_best_bo_matrix(self.n_atoms, cn_matrix, self.cn_valences, atomic_numbers, all_possible_valences)
+        bo_matrix = np.zeros((self.n_atoms, self.n_atoms), dtype=np.intc)
+
+        for core_atoms in connected_unsatured_atoms:
+
+            core_atoms = list(core_atoms)
+
+            adjacent_atoms = [adjacent_atom for core_atom in core_atoms for adjacent_atom in self.graph[core_atom] if adjacent_atom not in core_atoms]
+
+            atomic_indices = core_atoms + adjacent_atoms
+
+            fragment_n_atoms = len(atomic_indices)
+
+            fragment_atoms = self.atoms[atomic_indices]
+
+            fragment_cn_matrix = cn_matrix[atomic_indices][:, atomic_indices]
+
+            fragment_atomic_numbers = atomic_numbers[atomic_indices]
+
+            fragment_cn_valences = np.concatenate((self.cn_valences[core_atoms], np.array([1]*len(adjacent_atoms))))
+
+            fragments_all_possible_valences = self.get_combinations_of_valences(fragment_atoms, fragment_cn_valences, len(core_atoms))
+
+            fragment_bo_matrix = bo.bond_order_detection.get_best_bo_matrix(fragment_n_atoms, fragment_cn_matrix, fragment_cn_valences, fragment_atomic_numbers, fragments_all_possible_valences)
+
+            # Updates bond order matrix
+            bo_matrix[np.ix_(atomic_indices, atomic_indices)] = fragment_bo_matrix
+
+        return bo_matrix
+
 
     def get_bond_orders(self) -> None:
         """
@@ -81,7 +110,7 @@ class Bonds:
 
         self.triple_bonds = np.argwhere(np.triu(bo_matrix) == 3).tolist()
 
-    def get_combinations_of_valences(self):
+    def get_combinations_of_valences(self, atoms: list, cn_valences: list, n_core_atoms: int) -> list:
         """
         Checks for each which valences are possible (valence must be greater than actual coordination number) and creates itertools.product
         representing all atomic valence combinations.
@@ -91,8 +120,9 @@ class Bonds:
         """
         all_possible_valences = []
 
-        for atom, cn_valence in zip(self.atoms, self.cn_valences):
-
+        for n in range(n_core_atoms):
+            atom = atoms[n]
+            cn_valence = cn_valences[n]
             # For each atom, gets all possible valences
             possible_valences = atomic_valences[atom]
 
@@ -108,6 +138,32 @@ class Bonds:
                 possible_valence_for_atom = [cn_valence]
 
             all_possible_valences.append(possible_valence_for_atom)
+        
+        # For each adjacent atom, aka saturated atom, only select coordination number as possible valence 
+        # (we cut the graph, and its coordination number is only one while already beeing saturated)
+        for cn_valence in cn_valences[n_core_atoms:]:
+
+            all_possible_valences.append([cn_valence])
 
         # Creates itertools.product of all possible valences
-        return np.asfortranarray([list for list in itertools.product(*all_possible_valences)]).transpose()
+        return np.asfortranarray([list for list in itertools.product(*all_possible_valences)]).T
+
+    def get_connected_unsaturated_atoms(self):
+
+        unsaturated_atoms = np.array([i for i, atom in enumerate(self.atoms) if (self.cn_valences[i] < atomic_valences[atom][0])])
+
+        unsaturated_edges = np.array([edge for edge in np.argwhere(self.cn_matrix == 1) if all([atom in unsaturated_atoms for atom in edge])])
+
+        nx_graph = nx.Graph()
+        
+        nx_graph.add_nodes_from(unsaturated_atoms)
+
+        nx_graph.add_edges_from(unsaturated_edges)
+
+        connected_components = nx.connected_components(nx_graph)
+
+        return [fragment for fragment in connected_components if len(fragment) >= 2]
+
+
+
+

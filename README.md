@@ -13,7 +13,7 @@ This package provides an implementation of the Molecular Barcode (MolBar) as qua
 
 So far, it should work well for organic and inorganic molecules with normal 2c2e bonding. It can describe molecules based on their relative and absolute configuration, including centric, axial/helical and planar chirality.
 
-Problems can occur if the bond is not easy to determine, especially for metal complexes with η-bonds. If you are not sure, just use the -d option (command line) or debug=True (Python package) to look at the optimized trajectories. If something is unclear to you or something unusual happens, I would appreciate if you report it (by email or by posting issues).
+Problems can occur if the bond is not easy to determine, especially for metal complexes with η-bonds. If you are not sure, just use the -d option (command line) or debug=True (Python package) to look at the optimized trajectories. If something is unclear to you or something unusual happens, I would appreciate if you report it (by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de)).
 
 The calculation of the bond orders is not yet fully finalized, limitations can occur for example for supramolecular molecules with many double bonds. This needs some work. 
 
@@ -70,8 +70,7 @@ positional arguments:
 options:
   -h, --help            show this help message and exit
   -r, --remove          Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -r
-  -i CONTROL, --inp CONTROL
-                        Path to input file to add further dihedral constraints.
+  -i CONTROL, --inp CONTROL Path to input file to add further constraints. Example file is given below. (Not fully tested, but I hope it works fine)
   -d, --debug           Increase output verbosity for debugging. Creates directory 'filename/' containing opt trajectories of fragments as well as debug.json containing all necessary information about what the code calculated.
   -T THREADS, --threads THREADS
                         Set number of threads. Useful if several files are parsed at once. Usage as 'molbar *.xyz -T n_threads
@@ -82,7 +81,8 @@ options:
                         Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only) or 'opt' (idealise whole molecule with force field). Defaults to '-m mb'.
 ```
 
-Example for input file. Starts with $constraint, ends with $end. 
+Example for input file. Starts with $constraint, ends with $end. Should preferably be used only for force field use (-m opt), since the barcode itself should be used more as a black box. However, it may be useful to constrain bonds for the barcode that are normally considered single bonds but whose rotation is hindered (e.g., binol systems with bulky substituents).
+
 ```bash
 $constraint
 distance: 19,18, 1.50 #Atomic Index 1, Atomic Index 2, Bond length
@@ -99,6 +99,8 @@ molbar *.xyz -T N_threads -s
 The latter option is used to store the identifers to .mb files. 
 
 ## Python Module Usage
+
+(Not working right now, due to memory leak).
 
 MolBar can also be used as a Python module with:
 
