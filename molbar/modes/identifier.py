@@ -61,18 +61,33 @@ class Identifier(FileReader, Coordination, Topology, FullBar, TopoBar, Debug):
             None
         """
 
-        self.bonds = self.start_constraints["bonds"]
+        if self.start_constraints == {}:
 
-        self.angles = self.start_constraints["angles"]
+            self.bonds = []
 
-        self.dihedrals = self.start_constraints["dihedrals"]
+            self.angles = []
 
-        self.ideal_bonds = self.start_constraints["ideal_bonds"]
+            self.dihedrals = []
 
-        self.ideal_angles = self.start_constraints["ideal_angles"]
+            self.ideal_bonds = []
 
-        self.ideal_dihedrals = self.start_constraints["ideal_dihedrals"]
-    
+            self.ideal_angles = []
+
+            self.ideal_dihedrals = []
+
+        else:
+            self.bonds = self.start_constraints["bonds"]
+
+            self.angles = self.start_constraints["angles"]
+
+            self.dihedrals = self.start_constraints["dihedrals"]
+
+            self.ideal_bonds = self.start_constraints["ideal_bonds"]
+
+            self.ideal_angles = self.start_constraints["ideal_angles"]
+
+            self.ideal_dihedrals = self.start_constraints["ideal_dihedrals"]
+        
     def calc_identifier(self):
         """
         Calculate the molecular identifier for the given molecule with the specified constraints.
@@ -93,7 +108,7 @@ class Identifier(FileReader, Coordination, Topology, FullBar, TopoBar, Debug):
         self.prepare_debug()
 
         self.read_file()
-
+        
         self.get_nuclei_charges()
 
         self.get_masses()

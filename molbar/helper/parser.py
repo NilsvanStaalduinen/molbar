@@ -31,8 +31,8 @@ class MolParser(ArgumentParser):
         self.add_argument("-r", "--remove", action="store_true", default=False,
                           help="Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -r")
 
-        self.add_argument("-c", "--control", type=str, nargs='+',
-                          help="Path to control file to add further dihedral constraints.")
+        self.add_argument("-i", "--inp", type=str, nargs='+',
+                          help="Path to input file to add further constraints.")
 
         self.add_argument("-d", "--debug", action="store_true", default=False,
                           help="Increase output verbosity for debugging. Creates directory 'filename/' containing opt trajectories of fragments as well as debug.json containing all necessary information about what the code calculated.")
@@ -65,9 +65,9 @@ class MolParser(ArgumentParser):
                 time: bool, if timings should be printed out.
         """
 
-        if self.arguments.control:
+        if self.arguments.inp:
 
-            if len(self.arguments.files) != len(self.arguments.control):
+            if len(self.arguments.files) != len(self.arguments.inp):
 
                 raise ValueError(
                     "Number of files and control files do not match.")
@@ -75,16 +75,16 @@ class MolParser(ArgumentParser):
             self.arguments.files = sorted(
                 self.arguments.files, key=lambda x: x.split(".")[-2])
 
-            self.arguments.control = sorted(
-                self.arguments.control, key=lambda x: x.split(".")[-2])
+            self.arguments.inp = sorted(
+                self.arguments.inp, key=lambda x: x.split(".")[-2])
 
             for i in range(len(self.arguments.files)):
-                if self.arguments.files[i].split(".")[-2] != self.arguments.control[i].split(".")[-2]:
+                if self.arguments.files[i].split(".")[-2] != self.arguments.inp[i].split(".")[-2]:
                     raise ValueError(
                         "Number of files and control files do not match.")
 
             constraints = [Control(cfile).read_file()
-                           for cfile in self.arguments.control]
+                           for cfile in self.arguments.inp]
         
         else:
 

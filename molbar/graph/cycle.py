@@ -76,8 +76,8 @@ class Cycles:
                     for new_ring_atom in current_ring:
                         if self.smallest_ring_size_per_atom[new_ring_atom] > len(current_ring):
                             self.smallest_ring_size_per_atom[new_ring_atom] = len(current_ring)
-
-                    shorter_ring_basis.add(tuple(current_ring))
+                    if tuple(sorted(current_ring)) not in [tuple(sorted(ring)) for ring in shorter_ring_basis]:
+                        shorter_ring_basis.add(tuple(current_ring))
 
                 # If the adjacent atom is not a ring atom, skip it
                 elif (adjacent_atom not in self.ring_atoms):
@@ -86,6 +86,7 @@ class Cycles:
                 
                 # If the adjacent atom is already part of the current ring, skip it
                 elif adjacent_atom in current_ring:
+
                     continue
                 
                 # If the ring size exceeds 12 atoms, skip it. And if the ring size is larger than the smallest ring size of the startung atom, skip it. (we want the smallest ring)
@@ -96,13 +97,15 @@ class Cycles:
                     # Expand the current ring with the adjacent atom and add it to the queue
                     expanded_ring = current_ring + [adjacent_atom]
 
-                    if tuple(expanded_ring) not in shorter_ring_basis:
+                    if tuple(sorted(expanded_ring)) not in [tuple(sorted(ring)) for ring in shorter_ring_basis]:
 
                         atoms_queue.add(tuple(expanded_ring))
 
         # Convert the set back to a list before returning
         
-        self.shorter_ring_basis += [list(ring) for ring in shorter_ring_basis]
+        for ring in shorter_ring_basis:
+            if tuple(sorted(ring)) not in [tuple(sorted(ring)) for ring in self.shorter_ring_basis]:
+                self.shorter_ring_basis.append(list(ring))
 
 
     def get_ring_atoms(self) -> set:

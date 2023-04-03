@@ -6,6 +6,7 @@ from molbar.modes.identifier import Identifier
 from molbar.modes.opt import FullOpt
 from molbar.modes.clean_db import CleanDB
 import copy
+import signal
 
 def _init_calc(file="coord.xyz", single_constraint={}, debug=False, save=False, timing=False, mode="mb", commandline=False):
     """
@@ -25,6 +26,7 @@ def _init_calc(file="coord.xyz", single_constraint={}, debug=False, save=False, 
         the path to the input file, and the molecular barcode as a string.
     """
 
+    
     if mode != "opt":
         # If we're not in optimization mode, calculate the molecular barcode using the Identifier class.
         Id = Identifier(file, single_constraint, debug, save, timing, mode=mode)
@@ -61,7 +63,8 @@ def _init_calc(file="coord.xyz", single_constraint={}, debug=False, save=False, 
         Opt = FullOpt(file, single_constraint)
 
         Opt.run_opt()
-    
+        
+
 
 def calculate(files: list, debug=False, threads=1, save=False, timing=False, all_constraints = [], progress=False, remove=False, mode="mb", _commandline=False):
     """
@@ -87,18 +90,31 @@ def calculate(files: list, debug=False, threads=1, save=False, timing=False, all
     if remove:
 
         CleanDB(files)
+
+    elif all_constraints:
         
-    elif progress:
+        if progress:
 
-        results = Parallel(n_jobs=threads)(delayed(_init_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in tqdm(zip(all_constraints, files), file=sys.stdout))
+            Parallel(n_jobs=threads)(delayed(_init_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in tqdm(zip(all_constraints, files), file=sys.stdout))
 
+        else:
+
+            Parallel(n_jobs=threads)(delayed(_init_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in zip(all_constraints, files))
+    
     else:
 
-        results = Parallel(n_jobs=threads)(delayed(_init_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in zip(all_constraints, files))
+        if progress:
+
+            Parallel(n_jobs=threads)(delayed(_init_calc)(file=file, single_constraint={}, debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for file in tqdm(files, file=sys.stdout))
+
+        else:
+
+            Parallel(n_jobs=threads)(delayed(_init_calc)(file=file, single_constraint={}, debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for file in files)
     
+
     if _commandline == False:
 
-        return results
+        return []
 
 
 def main() -> None:
