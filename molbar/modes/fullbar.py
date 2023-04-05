@@ -46,17 +46,18 @@ class FullBar(TDGraph, Fragments, Priorities, Categorization, Topography):
         # Create the tautomer barcode
         tautomer_barcode = " ".join([str(eps)
                                     for eps in self.tautomer_spectrum])
+        
+        # Create the relative configuration barcode
+        topography_barcode = " ".join(
+            [str(eps) for eps in self.topography_spectrum])
+        
         # Create the absolute configuration barcode
         absconf_barcode = " ".join(
             [str(eps) for eps in self.absolute_configuration_spectrum])
 
-        # Create the relative configuration barcode
-        relconf_barcode = " ".join(
-            [str(eps) for eps in self.relative_configuration_spectrum])
-
         version = pkg_resources.require("molbar")[0].version
 
-        return f"MolBar | {version} | {molecular_formula} | {topology_barcode} | {tautomer_barcode} | {relconf_barcode} | {absconf_barcode} "
+        return f"MolBar | {version} | {molecular_formula} | {topology_barcode} | {tautomer_barcode} | {topography_barcode} | {absconf_barcode} "
 
     def prepare_fullbar(self):
         
@@ -70,16 +71,17 @@ class FullBar(TDGraph, Fragments, Priorities, Categorization, Topography):
             self.define_fragments()
             # Compute the indices after idealization
             self.categorize_fragments()
+             # Compute the topography spectrum
+            self.topography_spectrum = self.calc_topography_spectrum_coulomb()
             # Compute the absolute configuration spectrum
-            self.absolute_configuration_spectrum = self.calc_topography_spectrum(self.absconf_indices, with_priorities=True)
-            # Compute the relative configuration spectrum
-            self.relative_configuration_spectrum = self.calc_topography_spectrum(self.relconf_indices, with_priorities=False)
+            self.absolute_configuration_spectrum = self.calc_topography_spectrum_configuration(self.absconf_indices)
+            #self.relative_configuration_spectrum = self.calc_topography_spectrum(self.relconf_indices, with_priorities=False)
 
         except NoFragments:
 
             self.absolute_configuration_spectrum = []
 
-            self.relative_configuration_spectrum  = []
+            self.topography_spectrum  = []
 
             
     def sort_element_counts(self, element_counts):
