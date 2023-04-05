@@ -19,18 +19,18 @@ integer, parameter :: valence_electrons(118) = (/ 1, 2, &
 contains
 
 
-subroutine get_total_charge(n_atoms, atoms, bo_matrix, energy, sum_abs_charge, abs_sum_charge)
-    integer, intent(in) :: n_atoms
+subroutine get_total_charge(n_atoms, n_core_atoms, atoms, bo_matrix, energy, sum_abs_charge, abs_sum_charge)
+    integer, intent(in) :: n_atoms, n_core_atoms
     integer, intent(in) :: bo_matrix(:,:)
     integer, intent(in) :: atoms(:)
     integer, intent(out) :: energy, sum_abs_charge, abs_sum_charge
-    integer :: current_valences(n_atoms)
+    integer :: current_valences(n_core_atoms)
     integer :: current_valence,sum_charge
     integer :: i, j, k, l, q
     
     current_valences = 0
     energy = 0 
-    do k = 1, n_atoms
+    do k = 1, n_core_atoms
         current_valence = 0
         do l = 1, n_atoms
             current_valence = current_valence + bo_matrix(k,l)
@@ -42,7 +42,7 @@ subroutine get_total_charge(n_atoms, atoms, bo_matrix, energy, sum_abs_charge, a
     sum_abs_charge = 0
     sum_charge = 0
 
-    do i=1, n_atoms
+    do i=1, n_core_atoms
         call get_atomic_charge(atoms(i), current_valences(i), q)
         sum_abs_charge = sum_abs_charge + abs(q)
         sum_charge = sum_charge + q
