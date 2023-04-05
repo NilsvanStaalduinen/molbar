@@ -88,7 +88,7 @@ class Bonds:
 
             fragments_all_possible_valences = self.get_combinations_of_valences(fragment_atoms, fragment_cn_valences, len(core_atoms))
 
-            fragment_bo_matrix = bo.bond_order_detection.get_best_bo_matrix(fragment_n_atoms, fragment_cn_matrix, fragment_cn_valences, fragment_atomic_numbers, fragments_all_possible_valences)
+            fragment_bo_matrix = bo.bond_order_detection.get_best_bo_matrix(fragment_n_atoms, len(core_atoms), fragment_cn_matrix, fragment_cn_valences, fragment_atomic_numbers, fragments_all_possible_valences)
 
             # Updates bond order matrix
             bo_matrix[np.ix_(atomic_indices, atomic_indices)] = fragment_bo_matrix
