@@ -69,9 +69,9 @@ class Topology:
         barcode_matrix = off_diagonal_barcode_matrix * cn_matrix + diagonal_barcode_matrix
 
         # Calculate the eigenvalues of the barcode matrix and round them to one decimal point
-        eigenvalues = np.linalg.eigh(barcode_matrix)[0]
-        rounded_eigenvalues = np.array([int(np.round(x,1)*10) for x in eigenvalues])
+        
+        spectrum = np.round(np.linalg.eigvalsh(barcode_matrix)*10).astype(int)
 
-        return rounded_eigenvalues
+        return spectrum
 
 
