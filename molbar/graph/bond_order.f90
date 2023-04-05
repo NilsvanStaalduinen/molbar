@@ -8,8 +8,8 @@ public :: get_best_bo_matrix
 integer, parameter :: wp = selected_real_kind(15)
 contains
 
-subroutine get_best_bo_matrix(n_atoms, cn_matrix, cn, atoms, all_possible_valences, best_bo_matrix)
-    integer, intent(in) :: n_atoms
+subroutine get_best_bo_matrix(n_atoms, n_core_atoms, cn_matrix, cn, atoms, all_possible_valences, best_bo_matrix)
+    integer, intent(in) :: n_atoms,n_core_atoms
     integer, intent(in) :: cn_matrix(:,:)
     integer, intent(in) :: cn(:)
     integer, intent(in) :: all_possible_valences(:,:)
@@ -22,7 +22,8 @@ subroutine get_best_bo_matrix(n_atoms, cn_matrix, cn, atoms, all_possible_valenc
 
     do i=1, size(all_possible_valences, dim=2)
 
-        call get_bo_matrix_for_valence(n_atoms, atoms, cn_matrix, cn, all_possible_valences(:,i), bo_matrix, bo_charge, energy)
+        call get_bo_matrix_for_valence(n_atoms,n_core_atoms,  atoms, cn_matrix, cn, & 
+                                        all_possible_valences(:,i), bo_matrix, bo_charge, energy)
 
         if (i == 1) then
             best_bo_matrix = bo_matrix
@@ -50,8 +51,9 @@ subroutine get_best_bo_matrix(n_atoms, cn_matrix, cn, atoms, all_possible_valenc
 
 end subroutine get_best_bo_matrix
 
-subroutine get_bo_matrix_for_valence(n_atoms, atoms, cn_matrix, cn, valences, best_bo_matrix, best_bo_charge, best_energy)
-    integer, intent(in) :: n_atoms
+subroutine get_bo_matrix_for_valence(n_atoms, n_core_atoms, atoms, cn_matrix, cn, valences,&
+                                         best_bo_matrix, best_bo_charge, best_energy)
+    integer, intent(in) :: n_atoms, n_core_atoms
     integer, intent(in) :: cn_matrix(:,:)
     integer, intent(in) :: cn(:)
     integer, intent(in) :: valences(:)
@@ -61,16 +63,16 @@ subroutine get_bo_matrix_for_valence(n_atoms, atoms, cn_matrix, cn, valences, be
     integer, intent(out) :: best_energy
     integer :: bo_matrix(n_atoms,n_atoms)
     integer :: unsaturated_atoms(n_atoms), degree_unsaturation(n_atoms), unsaturated_bond_matrix(n_atoms,n_atoms)
-    integer :: i, j, k, l, n_bonds
+    integer :: i, j, k, l,x,y,n_bonds
     integer, allocatable :: unsaturated_bonds(:,:)
     integer, allocatable :: combinations(:,:,:)
     integer, allocatable :: pairs(:,:)
-    integer :: energy, sum_abs_charge, abs_sum_charge, bo_charge
+    integer :: energy, sum_abs_charge, abs_sum_charge, bo_charge, summe
     logical :: healthy
 
     best_bo_matrix = cn_matrix
 
-    call get_total_charge(n_atoms, atoms, cn_matrix, energy, sum_abs_charge, abs_sum_charge)
+    call get_total_charge(n_atoms, n_core_atoms, atoms, cn_matrix, energy, sum_abs_charge, abs_sum_charge)
 
     best_energy = energy
 
@@ -103,14 +105,25 @@ subroutine get_bo_matrix_for_valence(n_atoms, atoms, cn_matrix, cn, valences, be
     do i=1, n_bonds
 
         pairs = combinations(:,:,i)
-
+        
         call get_bo_matrix(n_atoms, cn_matrix, unsaturated_atoms, degree_unsaturation, valences, & 
                             pairs, bo_matrix)
 
-        call get_total_charge(n_atoms, atoms, bo_matrix, energy, sum_abs_charge, abs_sum_charge)
+        do x=1, n_core_atoms
+            do y=n_core_atoms+1, n_atoms
+                if (y > x) then
+                    if (cn_matrix(x,y) == 1) then
+                        bo_matrix(y,x) = cn_matrix(y,x)
+                        bo_matrix(x,y) = cn_matrix(x,y)
+                    endif
+                endif
+            enddo
+        enddo
+        
+        call get_total_charge(n_atoms, n_core_atoms, atoms, bo_matrix, energy, sum_abs_charge, abs_sum_charge)
 
         call check_valence(bo_matrix, valences, healthy)
-
+        
         if (energy > best_energy .and. sum_abs_charge < best_bo_charge .and. healthy) then
             best_bo_charge = sum_abs_charge
             best_energy = energy
