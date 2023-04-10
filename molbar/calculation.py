@@ -1,7 +1,6 @@
 import sys
 from tqdm import tqdm
 from joblib import Parallel, delayed
-from molbar.helper.parser import MolParser
 from molbar.modes.identifier import Identifier
 from molbar.modes.opt import FullOpt
 from molbar.modes.clean_db import CleanDB
@@ -147,21 +146,3 @@ class MolBar:
 
         return CleanedDB.clean_up(files)
 
-def main() -> None:
-
-    arguments = MolParser().return_arguments()
-
-    MB = MolBar()
-
-    if arguments["remove"]:
-
-        MB._clean_up(files=arguments["files"])
-
-    else:
-
-        MB.calculate(files=arguments["files"],  debug=arguments["debug"], threads=arguments["threads"],
-            save=arguments["save"],  timing=arguments["time"],  constraints=arguments["constraints"], progress=arguments["progress"], mode=arguments["mode"], _commandline=True)
-    
-if __name__ == '__main__':
-
-    main()

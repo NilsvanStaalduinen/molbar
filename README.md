@@ -31,10 +31,15 @@ To activate the enviroment, type in:
 ```bash
  source path/to/venv/bin/activate
 ```
-After activation, the only package you need BEFORE installation is numpy, as it is needed for the installation process itself (compiling Fortran). The other dependencies are installed automatically.
+After activation, you need two packages BEFORE installation, as it is needed for the installation process itself (compiling Fortran). The other dependencies are installed automatically.
 
 ```bash
 pip install numpy
+```
+Further, using wheel is recommended. 
+
+```bash
+pip install wheel
 ```
 For the installation, type in the following command in your terminal:
 
