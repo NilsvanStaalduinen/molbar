@@ -12,7 +12,7 @@ import os
 
 class FullOpt(FileReader, Coordination, TDGraph, Priorities, RingFragment,DoubleBondFragment, AlleneFragment, Idealization):
 
-    def __init__(self, file:str, constraints:dict) -> None:
+    def __init__(self, file:str, start_constraints:dict) -> None:
         """
         A class for full optimization of a molecule.
         
@@ -32,17 +32,32 @@ class FullOpt(FileReader, Coordination, TDGraph, Priorities, RingFragment,Double
         self.optfilename = os.path.splitext(os.path.basename(self.file))[0]
 
         # Set the constraints.
-        self.bonds = constraints["bonds"]
+        if start_constraints == {}:
 
-        self.angles = constraints["angles"]
+            self.bonds = []
 
-        self.dihedrals = constraints["dihedrals"]
+            self.angles = []
 
-        self.ideal_bonds = constraints["ideal_bonds"]
+            self.dihedrals = []
 
-        self.ideal_angles = constraints["ideal_angles"]
+            self.ideal_bonds = []
 
-        self.ideal_dihedrals = constraints["ideal_dihedrals"]
+            self.ideal_angles = []
+
+            self.ideal_dihedrals = []
+
+        else:
+            self.bonds = self.start_constraints["bonds"]
+
+            self.angles = self.start_constraints["angles"]
+
+            self.dihedrals = self.start_constraints["dihedrals"]
+
+            self.ideal_bonds = self.start_constraints["ideal_bonds"]
+
+            self.ideal_angles = self.start_constraints["ideal_angles"]
+
+            self.ideal_dihedrals = self.start_constraints["ideal_dihedrals"]
 
         self.debug_path = os.path.dirname(self.file)
 
