@@ -59,21 +59,23 @@ class Debug:
 
         self.debug_data["MolBar"] = self.identifier
 
-        self.debug_data["relative_configuration_indices"] = {str(i+1): str(self.relconf_indices[i]) for i in range(self.n_fragments)}
+        self.debug_data["relative_configuration_indices"] = {int(i+1): self.relconf_indices[i] for i in range(self.n_fragments)}
 
-        self.debug_data["absolute_configuration_indices"] = {str(i+1): str(self.absconf_indices[i]) for i in range(self.n_fragments)}
+        self.debug_data["absolute_configuration_indices"] = {int(i+1): self.absconf_indices[i] for i in range(self.n_fragments)}
 
     
     def write_timing(self):
 
-        self.debug_data["Timing"] = str(self.duration)
+        self.debug_data["Timing"] = float(self.duration)
 
         
     def write_graph_properties(self):
 
-        debug_graph = {str(key+1): [str(adjacent_atom+1) for adjacent_atom in adjacent_atoms] for key, adjacent_atoms in self.graph.items()}
+        debug_graph = {int(key+1): [int(adjacent_atom+1) for adjacent_atom in adjacent_atoms] for key, adjacent_atoms in self.graph.items()}
 
-        debug_rings = [[str(atom+1) for atom in ring] for ring in self.rings]
+        debug_rings = [[int(atom+1) for atom in ring] for ring in self.rings]
+
+        self.debug_data["elements"] = [atom for atom in self.atoms]
 
         self.debug_data["graph"] = debug_graph
 
@@ -81,20 +83,24 @@ class Debug:
 
     def write_priorites(self):
 
-        debug_priorities = {str(atom+1): str(prio) for atom, prio in enumerate(self.priorities)}
+        debug_priorities = {int(atom+1): int(prio) for atom, prio in enumerate(self.priorities)}
 
         self.debug_data["priorities"] = debug_priorities
 
 
     def write_bond_properties(self):
 
-        debug_db = [[str(bond[0]+1), str(bond[1]+1)] for bond in self.double_bonds]
+        debug_sb = [[int(bond[0]+1), int(bond[1]+1)] for bond in self.single_bonds]
 
-        debug_tb = [[str(bond[0]+1), str(bond[1]+1)] for bond in self.triple_bonds]
+        debug_db = [[int(bond[0]+1), int(bond[1]+1)] for bond in self.double_bonds]
 
-        self.debug_data["double_bond"] = debug_db
+        debug_tb = [[int(bond[0]+1), int(bond[1]+1)] for bond in self.triple_bonds]
 
-        self.debug_data["triple_bond"] = debug_tb
+        self.debug_data["single_bonds"] = debug_sb
+
+        self.debug_data["double_bonds"] = debug_db
+
+        self.debug_data["triple_bonds"] = debug_tb
 
 
     def write_fragment_properties(self):
@@ -103,9 +109,9 @@ class Debug:
 
         if self.n_fragments > 0:
 
-            debug_fragments["fragment_priorities"] = [str(priority) for priority in self.fragment_priorities]
+            debug_fragments["fragment_priorities"] = [int(priority) for priority in self.fragment_priorities]
 
-            debug_fragments["adjacent_fragments"] = {str(i): [str(j) for j, cn in enumerate(row) if cn == 1] for i, row in enumerate(self.fragment_cn_matrix)}
+            debug_fragments["adjacent_fragments"] = {int(i): [int(j) for j, cn in enumerate(row) if cn == 1] for i, row in enumerate(self.fragment_cn_matrix)}
             
             for i in range(self.n_fragments):
 
@@ -119,21 +125,21 @@ class Debug:
 
                 fragment_properties["final_energy"] = self.final_energies[i]
 
-                fragment_properties["core_atoms"] = [str(atom+1) for atom in self.fragment_indices[i]]
+                fragment_properties["core_atoms"] = [int(atom+1) for atom in self.fragment_indices[i]]
 
-                fragment_properties["adjacent_atoms"] = [str(atom+1) for atom in self.fragment_adjacent_atoms[i]]
+                fragment_properties["adjacent_atoms"] = [int(atom+1) for atom in self.fragment_adjacent_atoms[i]]
 
-                fragment_properties["priorities_of_atoms"] = {str(j+1): str(prio) for j, prio in enumerate(self.priorities_of_atoms_in_fragment[i])}
+                fragment_properties["priorities_of_atoms"] = {int(j+1): int(prio) for j, prio in enumerate(self.priorities_of_atoms_in_fragment[i])}
 
-                fragment_properties["VSEPR"] = {str(conversion[atom]+1): self.geometry_classes[atom] for atom in all_atom_indices}
+                fragment_properties["VSEPR"] = {int(conversion[atom]+1): self.geometry_classes[atom] for atom in all_atom_indices}
 
-                fragment_properties["bond_constraints"] = [[str(bond[0]), str(bond[1]), str(bond[2])] for bond in self.fragment_bonds[i]]
+                fragment_properties["bond_conintaints"] = [[int(bond[0]), int(bond[1]), int(bond[2])] for bond in self.fragment_bonds[i]]
 
-                fragment_properties["angle_constraints"] = [[str(angle[0]), str(angle[1]),str(angle[2]), str(angle[3])] for angle in self.fragment_angles[i]]
+                fragment_properties["angle_conintaints"] = [[int(angle[0]), int(angle[1]),int(angle[2]), int(angle[3])] for angle in self.fragment_angles[i]]
 
-                fragment_properties["dihedral_constraints"] = [[str(angle[0]), str(angle[1]),str(angle[2]), str(angle[3]), str(angle[4]) ]for angle in self.fragment_dihedrals[i]]
+                fragment_properties["dihedral_conintaints"] = [[int(angle[0]), int(angle[1]),int(angle[2]), int(angle[3]), int(angle[4]) ]for angle in self.fragment_dihedrals[i]]
 
-                debug_fragments[str(i+1)] = fragment_properties
+                debug_fragments[int(i+1)] = fragment_properties
 
             self.debug_data["fragments"] = debug_fragments
 
