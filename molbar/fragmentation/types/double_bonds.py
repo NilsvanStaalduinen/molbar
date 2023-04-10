@@ -103,23 +103,27 @@ class DoubleBondFragment:
 
                     dihedral = [ith_adjacent_atom, i, j, jth_adjacent_atom]
 
-                    real_dihedral = Vector(self.geometry[dihedral]).calculate_dihedral()
+                else:
+                        
+                    dihedral = [jth_adjacent_atom, j, i, ith_adjacent_atom]
 
-                    deviations = {-180.0: np.abs(-180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral)}
+                real_dihedral = Vector(self.geometry[dihedral]).calculate_dihedral()
 
-                    ideal_dihedral = min(deviations, key=deviations.get)
+                deviations = {-180.0: np.abs(-180.0-real_dihedral), 0.0: np.abs(0.0-real_dihedral), 180.0: np.abs(180.0-real_dihedral)}
 
-                    abs_deviation = np.abs(ideal_dihedral-real_dihedral)
+                ideal_dihedral = min(deviations, key=deviations.get)
 
-                    if abs_deviation > 90.0:
+                abs_deviation = np.abs(ideal_dihedral-real_dihedral)
+                
+                if abs_deviation > 60.0:
 
-                            return False
+                        return False
 
-                    if (any([True if (given_dihedral == dihedral) else False for given_dihedral in self.dihedrals]) == False):
+                if (any([True if (given_dihedral == dihedral) else False for given_dihedral in self.dihedrals]) == False):
 
-                        new_dihedrals.append(dihedral)
+                    new_dihedrals.append(dihedral)
 
-                        new_ideal_dihedrals.append(ideal_dihedral)
+                    new_ideal_dihedrals.append(ideal_dihedral)
 
         self.dihedrals += new_dihedrals
 

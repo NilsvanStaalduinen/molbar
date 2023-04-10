@@ -32,16 +32,16 @@ class MolParser(ArgumentParser):
                           help="Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -r")
 
         self.add_argument("-i", "--inp", type=str, nargs='+',
-                          help="Path to input file to add further constraints.")
+                          help="Path to input file to add further constraints. Example input can be found in the documentation.")
 
         self.add_argument("-d", "--debug", action="store_true", default=False,
-                          help="Increase output verbosity for debugging. Creates directory 'filename/' containing opt trajectories of fragments as well as debug.json containing all necessary information about what the code calculated.")
+                          help="Whether to print debugging information. Writes a \"filename/\" directory containing a json file with important information that defines MolBar. Writes idealization trajectories of each fragment to same directory. ")
 
         self.add_argument("-T", "--threads", type=int, default=1,
-                          help="Set number of threads. Useful if several files are parsed at once. Usage as 'molbar *.xyz -T n_threads")
+                          help="The number of threads to use for parallel processing of several files. MolBar generation for a single file is not parallelized. Usage as molbar *.xyz -T 8 -s")
 
         self.add_argument("-s", "--save", action="store_true", default=False,
-                          help="Saving identifier(s) to files (.mb, .smi, .inc)")
+                          help="Whether to save the result to a file of type \"filename.mb\"")
 
         self.add_argument("-t", "--time", action="store_true", default=False,
                           help="Print out timings.")
@@ -50,7 +50,7 @@ class MolParser(ArgumentParser):
                           help="Use a progress bar to illustrate the progress.")
 
         self.add_argument("-m", "--mode", type=str, choices=['mb', 'topo', 'confacc', 'opt'], default="mb",
-                          help="Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only), 'opt' (idealise whole molecule with force field) 'confacc' (graph, ring and priorities only) 'opt' idealization of whole molecule. Defaults to '-m mb'.")
+                          help="The mode to use for the calculations (either \"mb\" (default, calculates MolBar), \"topo\" (topology part only) or \"opt\" (using stand-aloneforce field idealization, writes \".log\" with trajectory and \".opt\" with final structure)")
 
         self.arguments = self.parse_args()
 

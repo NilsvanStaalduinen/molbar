@@ -5,7 +5,7 @@ from molbar.exceptions.error import NotMBFormat
 
 class CleanDB:
 
-    def __init__(self, files) -> None:
+    def clean_up(self, files) -> None:
         
         self.files = files
 
@@ -23,7 +23,11 @@ class CleanDB:
 
         self.remove_duplicates()
 
-    
+        self.df_duplicates.to_csv(self.duplicate_csv)
+
+        self.df_unique.to_csv(self.unique_csv)
+
+
     def merge_files(self):
 
         barcodes = [self.read_barcode(file) for file in self.files]
@@ -42,19 +46,15 @@ class CleanDB:
 
         df = pd.read_csv(self.molbar_csv, names=["file", "molbar"], dtype={"file": str, "molbar": str})
 
-        df_unique = df.drop_duplicates(subset=['molbar'])
-
-        df_unique.to_csv(self.unique_csv)
+        self.df_unique = df.drop_duplicates(subset=['molbar'])
 
         grouped_files = df.groupby('molbar').groups
 
         duplicates = [[[df["file"].iloc[idx] for idx in indices], molbar] for molbar, indices in grouped_files.items() if len(indices) > 2]
 
-        df_duplicates = pd.DataFrame(duplicates, columns=["Duplicates", "MolBar"])
+        self.df_duplicates = pd.DataFrame(duplicates, columns=["Duplicates", "MolBar"])
 
-        df_duplicates.to_csv(self.duplicate_csv)
-
-
+        
     def read_barcode(self, file):
 
         with open(file, "r") as f:
