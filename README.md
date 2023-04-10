@@ -7,34 +7,39 @@
 </div>
 
 
-This package provides an implementation of the Molecular Barcode (MolBar) as quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic chemistry and inorganic molecules describing relative and absolute configuration including centric, axial/helical and planar chirality.
+This package provides an implementation of the Molecular Barcode (MolBar) as quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic chemistry and inorganic molecules while trying to describe relative and absolute configuration including centric, axial/helical and planar chirality.
+
+It does so by a rigidity analysis to fragmentate a molecule into stiff parts, which are idealized with a special-use force field. The molecule is then described by different matrices encoding topology (connectivity), topography (3D positions of atoms after idealization) and absolute configuration (by calculating a chirality index). 
 
 ## Current Limitations 
 
-So far, it should work well for organic and inorganic molecules with normal 2c2e bonding. It can describe molecules based on their relative and absolute configuration, including centric, axial/helical and planar chirality.
+So far, it should work well for organic and inorganic molecules with typical 2c2e bonding. It can describe molecules based on their relative and absolute configuration, including centric, axial/helical and planar chirality.
 
-Problems can occur if the bond is not easy to determine, especially for metal complexes with η-bonds. If you are not sure, just use the -d option (command line) or debug=True (Python package) to look at the optimized trajectories. If something is unclear to you or something unusual happens, I would appreciate if you report it (by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de)).
+Problems can occur if the nature and stability of a bond is not easy to determine, especially for metal complexes with η-bonds. If you are not sure, just use the -d option (command line) or debug=True (Python module usage) to look at the optimized trajectories of each fragments. If something is unclear to you or something unusual happens, I would appreciate if you report it (by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de)).
 
-The calculation of the bond orders is not yet fully finalized, limitations can occur for example for supramolecular molecules with many double bonds. This needs some work. 
+For rigidity analysis, MolBar only considers multiple bonds to be rigid. For example, an obstacle to rotation due to bulkiness is not taken into account, but can be added manually from the input file (additional dihedral constraint, but should be used as an exception).
 
 So far, only .xyz and .coord files are supported. 
 
 ## First time setup
-At the moment, this package is not hosted on PyPi, so you will need to do a local installation on your system if you want to use it in other scripts you use. First, clone this repo to your local system.
 Using a virtual environment is highly recommended because it allows you to create isolated environments with their own dependencies, without interfering with other Python projects or the system Python installation. This ensures that your Python environment remains consistent and reproducible across different machines and over time. To create one, type in the following command in your terminal:
 
 ```bash
  python3 -m venv path/to/venv
 ```
-To activate the enviroment, type in this command
+To activate the enviroment, type in:
 ```bash
  source path/to/venv/bin/activate
 ```
-
- After you have cloned the repository, make sure to run setup.py so you can install any dependencies and the MolBar package. To run the setup.py file, type in the following command in your terminal:
+After activation, the only package you need BEFORE installation is numpy, as it is needed for the installation process itself (compiling Fortran). The other dependencies are installed automatically.
 
 ```bash
-pip install .
+pip install numpy
+```
+For the installation, type in the following command in your terminal:
+
+```bash
+pip install git+https://git.rwth-aachen.de/bannwarthlab/molbar.git
 ```
 ### Commandline Usage
 
@@ -43,86 +48,129 @@ Molbar can be used as a commandline tool.
 The aminoacid L-alanine is given as .xyz-file format provided in 'molbar/example'.
 For calculating the barcode for L-alanine, simply type
 
-```bash
+```text
 molbar example/l_alanine.xyz
 
-MolBar | 0.5.0 | C3H7NO2 | -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 | -170 -16 75 90 252 518 | -824 -4 441 657 2838 | -3 0 0 0 1  
+MolBar | 0.6.0 | C3H7NO2 | -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 | -170 -16 75 90 252 518 | -824 -4 441 657 2838 | -3 0 0 0 1  
 
 ```
 
 MolBar is constructed as follows: 
 
-```bash
+```text
 Version: 0.5.0
 Molecular Formula: C3H7NO2 
 Topology Spectrum: -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 (Encoding atomic connectivity)
 Tautomer Spectrum: -170 -16 75 90 252 518 (Encoding atomic onnectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
-Relative Configuration: -824 -4 441 657 2838 (Encoding relative configuration for each fragment)
+Topography Spetcrum : -824 -4 441 657 2838 (3D arrangement of atoms in Cartesian space, also describes diastereomerism)
 Absolute Configuration: -3 0 0 0 1 (Encoding absolute configuration for each fragment)
 ```
 
 MolBar allows you to use some commandline options:
 
-```bash
+```text
+usage: molbar [-h] [-r] [-i INP [INP ...]] [-d] [-T THREADS] [-s] [-t] [-p] [-m {mb,topo,confacc,opt}] files [files ...]
+
 positional arguments:
   files                 file(s)
 
 options:
-  -h, --help            show this help message and exit
-  -r, --remove          Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -r
-  -i CONTROL, --inp CONTROL Path to input file to add further constraints. Example file is given below. (Not fully tested, but I hope it works fine)
-  -d, --debug           Increase output verbosity for debugging. Creates directory 'filename/' containing opt trajectories of fragments as well as debug.json containing all necessary information about what the code calculated.
+  -m {mb,topo,opt}, --mode {mb,topo,opt}
+                      The mode to use for the calculations (either "mb" (default, calculates MolBar), "topo" (topology part only)
+                      or "opt" (using stand-aloneforce field idealization, writes ".log" with trajectory and ".opt" with final structure))
+
+  -i INP [INP ...], --inp INP [INP ...]
+                        Path to input file to add further constraints. Example input can be found below.
+
+  -d, --debug           Whether to print debugging information. 
+                        Writes a "filename/" directory containing a json file with
+                        important information that defines MolBar. Writes idealization trajectories of each fragment to same directory.
+
   -T THREADS, --threads THREADS
-                        Set number of threads. Useful if several files are parsed at once. Usage as 'molbar *.xyz -T n_threads
-  -s, --save            Saving identifier(s) to files (.mb, .smi, .inc)
+                        The number of threads to use for parallel processing of several files. MolBar generation for a single file is not parallelized. Usage as molbar *.xyz -T 8 -s
+
+  -s, --save            Whether to save the result to a file of type "filename.mb"
   -t, --time            Print out timings.
+
   -p, --progress        Use a progress bar to illustrate the progress.
-  -m {mb,topo, opt}, --mode {mb,topo,opt}
-                        Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only) or 'opt' (idealise whole molecule with force field). Defaults to '-m mb'.
+
+  -r, --remove          Detects duplicates and merge unqiue .mb files to one unique.csv. 
+                        Duplicates are saved to    duplicates.csv.
+                        Parsed files need to be .mb files. Usage as 'molbar *.mb -r
 ```
 
-Example for input file. Starts with $constraint, ends with $end. Should preferably be used only for force field use (-m opt), since the barcode itself should be used more as a black box. However, it may be useful to constrain bonds for the barcode that are normally considered single bonds but whose rotation is hindered (e.g., binol systems with bulky substituents).
+Example for input file. Starts with $constraint, ends with $end. Should preferably be used only for stand-alone force field use (-m opt), since the barcode itself should be used more in a black box manner. However, it may be useful to constrain bonds with a additional dihedral (90°) for the barcode that are normally considered single bonds but whose rotation is hindered (e.g., binol systems with bulky substituents).
 
-```bash
+```text
 $constraint
 distance: 19,18, 1.50 #Atomic Index 1, Atomic Index 2, Bond length
 angle: 19, 18, 14, 120.0 # Atomic Index 1, Atomic Index 2, Atomic Index 3, angle in degrees 
 dihedral: 19,18,14,13, 90.0 # Atomic Index 1, Atomic Index 2, Atomic Index 3, Atomic Index 4, dihedral in degrees 
 $end
 ```
-
 NOTE:
 If you need to process several molecules at once, it is recommended to pass all molecules to the code at once (e.g. with *.xyz) while specifying the number of threads the code should use:
 ```bash
 molbar *.xyz -T N_threads -s
 ```
-The latter option is used to store the identifers to .mb files. 
+The latter option (-s) is used to store the barcode to .mb files. 
 
 ## Python Module Usage
 
-(Not working right now, due to memory leak).
+MolBar can also be used as a Python module. 
 
-MolBar can also be used as a Python module with:
+```python
+  from molbar.calculation import MolBar
+  import os
 
-```bash
-import molbar
+  path = "path/to/dir"
 
-molbar.calculation.calculate(file=["path/to/file1.xyz","path/to/file2.xyz"])
-```
-```bash
-  Args:
-      files (list): A list of input file paths to be processed.
-      debug (bool): Whether to print debugging information.
-      threads (int): The number of threads to use for parallel processing.
-      save (bool): Whether to save the result to a file. (.mb file)
-      timing (bool): Whether to print the duration of the calculation.
-      all_constraints (list): A list of dictionaries containing the constraints for the calculations. 
-      With  [{"bonds": [19,18], "ideal_bonds": [1.50], "angles": [19,18,14], "ideal_angles": [120.0], "dihedrals": [19,18,14,13], "ideal_dihedrals": [90.0]}, # Constraint for the first file
-             {....}] # Constraint for the first file
-      progress (bool): Whether to display a progress bar during processing.
-      mode (str): The mode to use for the calculations. Select the calculation mode: either 'mb' (MolBar), 'topo' (topology only) or 'opt' (idealise whole molecule with force field). Defaults to '-m mb'.  
+  files = [os.path.join(path, file) for file in os.listdir(path) if (file.endswith(".xyz"))] 
+
+  MolBar().calculate(files, threads=8, save=True)
 ```
 
+Arguments:
+```text
+  files (list(str)): A list of input file paths to be processed (either .xyz or .coord files).
+```
+```text
+mode (str): The mode to use for the calculations (either "mb" (default, calculates MolBar), "topo" (topology part only) or "opt" (using stand-aloneforce field idealization, writes ".log" with trajectory and ".opt" with final structure))
+```
+```text
+threads (int): The number of threads to use for parallel processing of several files. MolBar generation fo a single file is not parallelized. 
+```
+```text       
+save (bool): Whether to save the result to a file of type "filename.mb"
+```
+```text
+debug (bool): Whether to print debugging information. Writes a "filename/" directory containing a json file with important information that defines MolBar. Writes idealization trajectories of each fragment to same directory. 
+```
+```text
+timing (bool): Whether to print the duration of the calculation (to stdout).
+```
+```text
+constraints (list(dict)): A list of dictionaries containing the constraints for the calculations. Should be used mainly for stand-alone force field optimization and only in exceptional cases for MolBar. Atom index counting starts at 1. Angles and dihedrals are given in degrees.
+Example:
+
+constraints = [constraint_file1, constraint_file2, ...]
+
+constraint_file1 = [{
+    "bonds": [[atom_index1, atom_index2]...],
+    "ideal_bonds": [bond_length,...],
+    "angles": [[atom_index1, atom_index2, atom_index3]...],
+    "ideal_angles": [angle,...],
+    "dihedrals": [[atom_index1, atom_index2, atom_index3, atom_index4]...],
+    "ideal_dihedrals": [dihedral,...] }]
+ ```
+```text                                    
+progress (bool): Whether to display a progress bar during processing.
+```
+```text      
+Returns:
+    Returns a 2-by-n array where the first row contains the input file paths and the second row contains the
+    molecular barcodes as strings.
+```
 
 ## Acknowledgements
 
