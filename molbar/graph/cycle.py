@@ -30,6 +30,8 @@ class Cycles:
         # get the size of the smallest ring each ring atom is part of 
         self.smallest_ring_size_per_atom = self.get_minimum_ring_size_per_atom()
 
+        self.double_bond_atoms = set(atom for bond in self.double_bonds for atom in bond)
+
         # find the smallest ring for each ring atom, updates self.smallest_ring_size_per_atom if smaller ring is found.
         for atom in self.ring_atoms:
 
@@ -90,7 +92,7 @@ class Cycles:
                     continue
                 
                 # If the ring size exceeds 12 atoms, skip it. And if the ring size is larger than the smallest ring size of the startung atom, skip it. (we want the smallest ring)
-                elif (len(current_ring) > self.smallest_ring_size_per_atom[atom]) | (len(current_ring) > 12):
+                elif (len(current_ring) > self.smallest_ring_size_per_atom[atom]):
                     continue
 
                 else:
@@ -104,8 +106,19 @@ class Cycles:
         # Convert the set back to a list before returning
         
         for ring in shorter_ring_basis:
-            if tuple(sorted(ring)) not in [tuple(sorted(ring)) for ring in self.shorter_ring_basis]:
+            
+            # If ring is larger than 8, is should be too flexible. Measure for now: number of ring atoms that are part of double bonds. 
+            # If less than 60% of the ring atoms are part of double bonds, skip it.
+            if (len(ring) > 8) & (sum([True for atom in ring if atom in self.double_bond_atoms])/len(ring) < 0.6):
+
+                continue
+
+            elif tuple(sorted(ring)) not in [tuple(sorted(ring)) for ring in self.shorter_ring_basis]:
                 self.shorter_ring_basis.append(list(ring))
+
+            else:
+
+                continue
 
 
     def get_ring_atoms(self) -> set:
@@ -193,6 +206,11 @@ class Cycles:
         Returns:
             bool: True if the atom is part of a ring, False otherwise.
         """
+
+        if len(self.rings):
+
+            return False
+        
         return any(atom in ring for ring in self.rings)
 
     def number_of_atoms_in_ring(self, atom_list: list, ring: list):

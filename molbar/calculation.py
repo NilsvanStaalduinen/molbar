@@ -62,7 +62,6 @@ class MolBar:
             the first row contains the input file paths and the second row contains the
             molecular barcodes as strings.
         """
-
         if constraints:
             
             if progress:
@@ -105,7 +104,6 @@ class MolBar:
             the path to the input file, and the molecular barcode as a string.
         """
 
-        
         if mode != "opt":
             # If we're not in optimization mode, calculate the molecular barcode using the Identifier class.
             Id = Identifier(file, single_constraint, debug, save, timing, mode=mode)
@@ -122,7 +120,7 @@ class MolBar:
 
             if save:
                 # If `save` is True, save the result to a file.
-                output = file.replace(".xyz", ".mb")
+                output = file.replace(".xyz", ".mb").replace(".coord", ".mb")
                 with open(output, 'w') as output_file:
                     print(mb, file=output_file)
 

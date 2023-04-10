@@ -107,7 +107,9 @@ class Bonds:
 
         self.triple_bonds = np.argwhere(np.triu(bo_matrix) == 3).tolist()
 
-        #self.add_amide_double_bond()
+        self.add_amide_double_bond()
+
+        self.refine_bonds()
 
     def add_amide_double_bond(self) -> None:
         """
@@ -116,7 +118,7 @@ class Bonds:
         for double_bond in self.double_bonds:
             if self.atoms[double_bond[0]] == 'C' and self.atoms[double_bond[1]] == 'O':
                 for adjacent_atom in self.graph[double_bond[0]]:
-                    if self.atoms[adjacent_atom] == 'N' and self.cn_valences[adjacent_atom] == 3:
+                    if (self.atoms[adjacent_atom] == 'N') and (self.cn_valences[adjacent_atom] == 3):
                         first_atom, second_atom = sorted([double_bond[0], adjacent_atom])
                         bond = [first_atom, second_atom]
                         if bond not in self.double_bonds:
@@ -125,13 +127,48 @@ class Bonds:
                             self.single_bonds.remove(bond)
             elif self.atoms[double_bond[1]] == 'C' and self.atoms[double_bond[0]] == 'O':
                 for adjacent_atom in self.graph[double_bond[1]]:
-                    if self.atoms[adjacent_atom] == 'N' and self.cn_valences[adjacent_atom] == 3:
+                    if (self.atoms[adjacent_atom] == 'N') and (self.cn_valences[adjacent_atom] == 3):
                         first_atom, second_atom = sorted([double_bond[1], adjacent_atom])
                         bond = [first_atom, second_atom]
                         if bond not in self.double_bonds:
                             self.double_bonds.append(bond)
                         if bond in self.single_bonds:
                             self.single_bonds.remove(bond)
+
+    def refine_bonds(self):
+        """
+        Refines the bond orders of the molecule as long chains of CC bonds are not easy to determine for algo.
+        Sets all CC bonds to double bonds if each are adjacent to only two atoms.
+        """
+
+        refined_single_bonds = self.single_bonds.copy()
+
+        for bond in self.single_bonds:
+
+            if (self.atoms[bond[0]] == 'C') & (self.atoms[bond[1]] == 'C'):
+
+                if (self.cn_valences[bond[0]] == 2) & (self.cn_valences[bond[1]] == 2):
+
+                    self.double_bonds.append(bond)
+
+                    refined_single_bonds.remove(bond)
+        
+        self.single_bonds = refined_single_bonds
+
+        refined_triple_bonds = self.triple_bonds.copy()
+
+        for bond in self.triple_bonds:
+
+            if (self.atoms[bond[0]] == 'C') & (self.atoms[bond[1]] == 'C'):
+
+                if (self.cn_valences[bond[0]] == 2) & (self.cn_valences[bond[1]] == 2):
+
+                    self.double_bonds.append(bond)
+
+                    refined_triple_bonds.remove(bond)
+        
+        self.triple_bonds = refined_triple_bonds
+
 
     def get_combinations_of_valences(self, atoms: list, cn_valences: list, n_core_atoms: int) -> list:
         """

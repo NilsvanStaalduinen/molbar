@@ -1,7 +1,7 @@
 import re
 import numpy as np
-from molbar.exceptions.error import XYZNotFound
-from molbar.exceptions.error import NotXYZFormat
+from molbar.exceptions.error import XYZNotFound, NotXYZFormat, NotCoordFormat
+
 
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
      'Li': 3, 'Be': 4, 'B': 5, 'C': 6, 'N': 7, 'O': 8, 'F': 9, 'Ne': 10,
@@ -74,6 +74,10 @@ class FileReader:
         elif self.file.endswith(".coord"):
 
             n_atoms, geometry, atoms = self.read_coord_file()
+
+        else:  
+            raise NotXYZFormat(
+                "The input geometry is not in .xyz or .coord format.")
 
         self.n_atoms = n_atoms
 
@@ -157,11 +161,15 @@ class FileReader:
                     if "angs" in line:
                         bohr = False
 
+            if len(geometry) == 0:
+
+                raise NotCoordFormat(self.file)
+
         except OSError:
-            raise XYZNotFound(self.file)
+            raise NotCoordFormat(self.file)
         
         except (ValueError, IndexError):
-            raise NotXYZFormat(self.file)
+            raise NotCoordFormat(self.file)
 
         n_atoms = len(atoms)
         
