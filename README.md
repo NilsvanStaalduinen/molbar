@@ -9,7 +9,7 @@
 
 This package provides an implementation of the Molecular Barcode (MolBar) as quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic chemistry and inorganic molecules while trying to describe relative and absolute configuration including centric, axial/helical and planar chirality.
 
-It does so by a rigidity analysis to fragmentate a molecule into stiff parts, which are idealized with a special-use force field. The molecule is then described by different matrices encoding topology (connectivity), topography (3D positions of atoms after idealization) and absolute configuration (by calculating a chirality index). 
+It does this by performing a rigidity analysis to fragment a molecule into stiff parts, which are idealized with a specific force field. The molecule is then described by different matrices encoding topology (connectivity), topography (3D positions of atoms after idealization), and absolute configuration (by calculating a chirality index). The barcode is the concatenated spectra of these matrices.
 
 ## Current Limitations 
 
@@ -17,7 +17,7 @@ So far, it should work well for organic and inorganic molecules with typical 2c2
 
 Problems can occur if the nature and stability of a bond is not easy to determine, especially for metal complexes with η-bonds. If you are not sure, just use the -d option (command line) or debug=True (Python module usage) to look at the optimized trajectories of each fragments. If something is unclear to you or something unusual happens, I would appreciate if you report it (by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de)).
 
-For rigidity analysis, MolBar only considers multiple bonds to be rigid. For example, an obstacle to rotation due to bulkiness is not taken into account, but can be added manually from the input file (additional dihedral constraint, but should be used as an exception).
+For rigidity analysis, MolBar only considers multiple bonds to be rigid. For example, an obstacle to rotation due to bulkiness of substituents is not taken into account, but can be added manually from the input file (additional dihedral constraint, but should be used as an exception).
 
 So far, only .xyz and .coord files are supported. 
 
@@ -41,7 +41,7 @@ For the installation, type in the following command in your terminal:
 ```bash
 pip install git+https://git.rwth-aachen.de/bannwarthlab/molbar.git
 ```
-### Commandline Usage
+## Commandline Usage
 
 Molbar can be used as a commandline tool.
 
