@@ -19,9 +19,10 @@ integer, parameter :: valence_electrons(118) = (/ 1, 2, &
 contains
 
 
-subroutine get_total_charge(n_atoms, n_core_atoms, atoms, bo_matrix, energy, sum_abs_charge, abs_sum_charge)
+subroutine get_total_charge(n_atoms, n_core_atoms, atoms, ideal_valence, bo_matrix, energy, sum_abs_charge, abs_sum_charge)
     integer, intent(in) :: n_atoms, n_core_atoms
     integer, intent(in) :: bo_matrix(:,:)
+    integer, intent(in) :: ideal_valence(:)
     integer, intent(in) :: atoms(:)
     integer, intent(out) :: energy, sum_abs_charge, abs_sum_charge
     integer :: current_valences(n_core_atoms)
@@ -43,7 +44,9 @@ subroutine get_total_charge(n_atoms, n_core_atoms, atoms, bo_matrix, energy, sum
     sum_charge = 0
 
     do i=1, n_core_atoms
-        call get_atomic_charge(atoms(i), current_valences(i), q)
+        !call get_atomic_charge(atoms(i), current_valences(i), q)
+        !write(*,*) i, current_valences(i), q
+        q = ideal_valence(i) - current_valences(i)
         sum_abs_charge = sum_abs_charge + abs(q)
         sum_charge = sum_charge + q
     enddo
@@ -74,7 +77,8 @@ subroutine get_atomic_charge(atom, current_valence, charge)
 
 end subroutine get_atomic_charge
 
-subroutine check_bo_matrix(cn_matrix, bo_matrix, valence, degree_unsaturation, healthy)
+subroutine check_bo_matrix(n_core_atoms, cn_matrix, bo_matrix, valence, degree_unsaturation, healthy)
+    integer :: n_core_atoms
     integer, intent(in) :: cn_matrix(:,:), bo_matrix(:,:)
     integer, intent(in) :: valence(:)
     integer, intent(in) :: degree_unsaturation(:)
@@ -82,7 +86,7 @@ subroutine check_bo_matrix(cn_matrix, bo_matrix, valence, degree_unsaturation, h
     logical :: checked_valence
     integer :: degree, i, j, sum_of_additional_bo
 
-    call check_valence(bo_matrix, valence, checked_valence)
+    call check_valence(n_core_atoms, bo_matrix, valence, checked_valence)
 
     if (checked_valence .eqv. .false.) then
         healthy = .false.
@@ -106,18 +110,18 @@ subroutine check_bo_matrix(cn_matrix, bo_matrix, valence, degree_unsaturation, h
 
 end subroutine check_bo_matrix
 
-subroutine check_valence(bo_matrix, valence, healthy)
+subroutine check_valence(n_core_atoms, bo_matrix, valence, healthy)
+    integer :: n_core_atoms
     integer, intent(in) :: bo_matrix(:,:)
     integer, intent(in) :: valence(:)
     logical, intent(out) :: healthy
     integer :: i
-    integer :: actual_valence_per_atom(size(bo_matrix,dim=1))
+    integer :: actual_valence_per_atom(n_core_atoms)
 
-    do i=1, size(bo_matrix,dim=2)
+    do i=1, n_core_atoms
         actual_valence_per_atom(i) = sum(bo_matrix(:,i))
     enddo
-
-    do i=1, size(bo_matrix,dim=2)
+    do i=1, n_core_atoms
         if (actual_valence_per_atom(i) > valence(i)) then
             healthy = .false.
             return

@@ -92,7 +92,7 @@ subroutine get_next_edge(start, bonds, visited, next_bond, found)
     final_next_atom = 0
     final_next_next_atom_found = 0
     lowest_degree = 9999
-    call get_degree_for_atoms(bonds, degrees)
+    call get_degree_for_atoms(bonds, visited, degrees)
 
     do i = 1, size(bonds, dim=2)
         trial_bond = bonds(:,i)
@@ -149,26 +149,30 @@ subroutine get_next_edge(start, bonds, visited, next_bond, found)
     end if
 end subroutine get_next_edge
 
-subroutine get_degree_for_atoms(bonds, degrees)
+subroutine get_degree_for_atoms(bonds, visited, degrees)
     integer, dimension(:, :), intent(in) :: bonds
     integer, dimension(:), intent(out) :: degrees
+    integer, dimension(:), intent(in) :: visited
     integer :: i
     degrees = 0
     do i=1, size(degrees)
-        call get_degree_for_atom(i, bonds, degrees(i))
+        call get_degree_for_atom(i, bonds, visited, degrees(i))
     end do
 end subroutine get_degree_for_atoms
 
-subroutine get_degree_for_atom(atom, bonds, degree)
+subroutine get_degree_for_atom(atom, bonds, visited, degree)
     integer, intent(in) :: atom
     integer, dimension(:, :), intent(in) :: bonds
+    integer, dimension(:), intent(in) :: visited
     integer, intent(out) :: degree
     integer :: i
 
     degree = 0
 
     do i=1, size(bonds, dim=2)
-        if (atom == bonds(1,i) .or. atom == bonds(2,i)) then
+        if (atom == bonds(1,i) .and. visited(bonds(2,i)) == 0) then
+            degree = degree + 1
+        else if (atom == bonds(2,i) .and. visited(bonds(1,i)) == 0) then
             degree = degree + 1
         end if
     end do
@@ -186,32 +190,42 @@ subroutine get_random_edge(bonds, visited, random_bond, found)
     random_bond = 0
     next_atom = 0
     next_next_atom = 0
-    call get_degree_for_atoms(bonds, degrees)
+    call get_degree_for_atoms(bonds, visited, degrees)
     lowest_degree = 9999
+
     do i=1, size(visited)
         if (visited(i) == 0 .and. degrees(i) /= 0) then
             if (degrees(i) < lowest_degree) then
+                lowest_degree = degrees(i)
                 next_atom = i
-                do j=1, size(bonds, dim=2)
-                    if (bonds(1,j) == next_atom .and. visited(bonds(2,j)) == 0) then
-                        next_next_atom = bonds(2,j)
-                        if (degrees(next_next_atom) < lowest_degree) then
-                            random_bond(1) = next_atom
-                            random_bond(2) = next_next_atom
-                            found = .true.
-                        endif
-                    else if (bonds(2,j) == next_atom .and. visited(bonds(1,j)) == 0) then
-                        next_next_atom = bonds(1,j)
-                        if (degrees(next_next_atom) < lowest_degree) then
-                            random_bond(1) = next_atom
-                            random_bond(2) = next_next_atom
-                            found = .true.
-                        endif
-                    endif
-                enddo
-            end if
-        end if
-    end do
+            endif
+        endif
+    enddo
+
+    if (next_atom == 0) then
+        return
+    endif
+
+    lowest_degree = 9999
+
+    do j=1, size(bonds, dim=2)
+        if (bonds(1,j) == next_atom .and. visited(bonds(2,j)) == 0) then
+            next_next_atom = bonds(2,j)
+            if (degrees(next_next_atom) < lowest_degree) then
+                random_bond(1) = next_atom
+                random_bond(2) = next_next_atom
+                found = .true.
+            endif
+        else if (bonds(2,j) == next_atom .and. visited(bonds(1,j)) == 0) then
+            next_next_atom = bonds(1,j)
+            if (degrees(next_next_atom) < lowest_degree) then
+                random_bond(1) = next_atom
+                random_bond(2) = next_next_atom
+                found = .true.
+            endif
+        endif
+    enddo
+
 end subroutine get_random_edge
 
 end module unsaturated_graph

@@ -18,13 +18,12 @@ subroutine get_best_bo_matrix(n_atoms, n_core_atoms, cn_matrix, cn, atoms, all_p
     integer :: bo_matrix(n_atoms,n_atoms)
     integer :: bo_charge, energy
     integer :: best_bo_charge, best_energy
-    integer :: i, j, k
+    integer :: i, j, k, x, y
 
     do i=1, size(all_possible_valences, dim=2)
 
         call get_bo_matrix_for_valence(n_atoms,n_core_atoms,  atoms, cn_matrix, cn, & 
                                         all_possible_valences(:,i), bo_matrix, bo_charge, energy)
-
         if (i == 1) then
             best_bo_matrix = bo_matrix
             best_bo_charge = bo_charge
@@ -72,7 +71,7 @@ subroutine get_bo_matrix_for_valence(n_atoms, n_core_atoms, atoms, cn_matrix, cn
 
     best_bo_matrix = cn_matrix
 
-    call get_total_charge(n_atoms, n_core_atoms, atoms, cn_matrix, energy, sum_abs_charge, abs_sum_charge)
+    call get_total_charge(n_atoms, n_core_atoms, atoms, valences, cn_matrix, energy, sum_abs_charge, abs_sum_charge)
 
     best_energy = energy
 
@@ -89,7 +88,7 @@ subroutine get_bo_matrix_for_valence(n_atoms, n_core_atoms, atoms, cn_matrix, cn
     allocate(unsaturated_bonds(2,n_bonds))
 
     call get_unsaturated_bonds(unsaturated_bond_matrix, unsaturated_bonds)
-
+    
     k = count(unsaturated_atoms == 1)/2
 
     if (k == 0) then
@@ -120,16 +119,18 @@ subroutine get_bo_matrix_for_valence(n_atoms, n_core_atoms, atoms, cn_matrix, cn
             enddo
         enddo
         
-        call get_total_charge(n_atoms, n_core_atoms, atoms, bo_matrix, energy, sum_abs_charge, abs_sum_charge)
+        call get_total_charge(n_atoms, n_core_atoms, atoms, valences, bo_matrix, energy, sum_abs_charge, abs_sum_charge)
 
-        call check_valence(bo_matrix, valences, healthy)
-        
+        call check_valence(n_core_atoms, bo_matrix, valences, healthy)
+
         if (energy > best_energy .and. sum_abs_charge < best_bo_charge .and. healthy) then
+
             best_bo_charge = sum_abs_charge
             best_energy = energy
             best_bo_matrix = bo_matrix
 
         else if (energy == best_energy .and. sum_abs_charge == best_bo_charge .and. healthy) then
+
             do j=1, n_atoms
                 do k=1, n_atoms
                     if (k > j .and. bo_matrix(j,k) > best_bo_matrix(j,k)) then
