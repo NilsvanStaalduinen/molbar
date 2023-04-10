@@ -17,8 +17,8 @@ atomic_number = {'H': 1, 'He': 2,
 
 
 atomic_valences = {'H': [0], 'D': [0], 'He': [0],
-                   'Li': [0], 'Be': [0], 'B': [3, 4], 'C': [4], 'N': [3, 4], 'O': [2, 1], 'F': [1], 'Ne': [0],
-                   'Na': [0], 'Mg': [0], 'Al': [3, 4], 'Si': [4], 'P': [5, 3], 'S': [6, 3, 2], 'Cl': [0], 'Ar': [0],
+                   'Li': [0], 'Be': [0], 'B': [3, 4], 'C': [4], 'N': [3], 'O': [2], 'F': [1], 'Ne': [0],
+                   'Na': [0], 'Mg': [0], 'Al': [3, 4], 'Si': [4], 'P': [5, 3], 'S': [6, 4, 2], 'Cl': [0], 'Ar': [0],
                    'K': [0], 'Ca': [0], 'Sc': [0], 'Ti': [0], 'V': [0], 'Cr': [0], 'Mn': [0], 'Fe': [0], 'Co': [0], 'Ni': [0], 'Cu': [0], 'Zn': [0], 'Ga': [0], 'Ge': [0], 'As': [0], 'Se': [0], 'Br': [0], 'Kr': [0],
                    'Rb': [0], 'Sr': [0], 'Y': [0], 'Zr': [0], 'Nb': [0], 'Mo': [0], 'Tc': [0], 'Ru': [0], 'Rh': [0], 'Pd': [0], 'Ag': [0], 'Cd': [0], 'In': [0], 'Sn': [0], 'Sb': [0], 'Te': [0], 'I':  [0], 'Xe': [0],
                    'Cs': [0], 'Ba': [0],
@@ -56,9 +56,6 @@ class Bonds:
         atomic_numbers = np.asfortranarray(
             [atomic_number[atom] for atom in self.atoms])
 
-        # Determines connectivity matrix as Fortran array
-        cn_matrix = np.asfortranarray(self.cn_matrix)
-
         # Determines valences of each atom
         self.cn_valences = self.cn_matrix.sum(axis=1)
 
@@ -72,7 +69,7 @@ class Bonds:
 
             core_atoms = list(core_atoms)
 
-            adjacent_atoms = [adjacent_atom for core_atom in core_atoms for adjacent_atom in self.graph[core_atom] if adjacent_atom not in core_atoms]
+            adjacent_atoms = list(set([adjacent_atom for core_atom in core_atoms for adjacent_atom in self.graph[core_atom] if adjacent_atom not in core_atoms]))
 
             atomic_indices = core_atoms + adjacent_atoms
 
@@ -80,7 +77,7 @@ class Bonds:
 
             fragment_atoms = self.atoms[atomic_indices]
 
-            fragment_cn_matrix = cn_matrix[atomic_indices][:, atomic_indices]
+            fragment_cn_matrix = np.asfortranarray(self.cn_matrix[np.ix_(atomic_indices, atomic_indices)])
 
             fragment_atomic_numbers = atomic_numbers[atomic_indices]
 
@@ -110,6 +107,32 @@ class Bonds:
 
         self.triple_bonds = np.argwhere(np.triu(bo_matrix) == 3).tolist()
 
+        #self.add_amide_double_bond()
+
+    def add_amide_double_bond(self) -> None:
+        """
+        Adds an amine bond to the molecule if a suitable nitrogen atom is found adjacent to a double bond between a carbon and an oxygen atom.
+        """
+        for double_bond in self.double_bonds:
+            if self.atoms[double_bond[0]] == 'C' and self.atoms[double_bond[1]] == 'O':
+                for adjacent_atom in self.graph[double_bond[0]]:
+                    if self.atoms[adjacent_atom] == 'N' and self.cn_valences[adjacent_atom] == 3:
+                        first_atom, second_atom = sorted([double_bond[0], adjacent_atom])
+                        bond = [first_atom, second_atom]
+                        if bond not in self.double_bonds:
+                            self.double_bonds.append(bond)
+                        if bond in self.single_bonds:
+                            self.single_bonds.remove(bond)
+            elif self.atoms[double_bond[1]] == 'C' and self.atoms[double_bond[0]] == 'O':
+                for adjacent_atom in self.graph[double_bond[1]]:
+                    if self.atoms[adjacent_atom] == 'N' and self.cn_valences[adjacent_atom] == 3:
+                        first_atom, second_atom = sorted([double_bond[1], adjacent_atom])
+                        bond = [first_atom, second_atom]
+                        if bond not in self.double_bonds:
+                            self.double_bonds.append(bond)
+                        if bond in self.single_bonds:
+                            self.single_bonds.remove(bond)
+
     def get_combinations_of_valences(self, atoms: list, cn_valences: list, n_core_atoms: int) -> list:
         """
         Checks for each which valences are possible (valence must be greater than actual coordination number) and creates itertools.product
@@ -126,12 +149,29 @@ class Bonds:
             # For each atom, gets all possible valences
             possible_valences = atomic_valences[atom]
 
+            if (atom == "S"):
+                
+                if (cn_valence == 2):
+                
+                    possible_valence_for_atom = [2]
+
+                elif (cn_valence == 3):
+
+                    possible_valence_for_atom = [4]
+
+                elif ((cn_valence == 4) | (cn_valence == 5) | (cn_valence == 6)):
+
+                    possible_valence_for_atom = [6]
+
+                else:
+                        
+                    possible_valence_for_atom = [cn_valence]
+
             # If atom has no valence of 0 and coordination number is less than maximum possible valence, then all select all possible valences.
-            if (0 not in atomic_valences[atom]) & (cn_valence <= max(possible_valences)):
+            elif (0 not in atomic_valences[atom]) & (cn_valence <= max(possible_valences)):
 
                 possible_valence_for_atom = [
                     valence for valence in atomic_valences[atom] if valence >= cn_valence]
-
             else:
                 # If atom has valence of 0 or coordination number is greater than maximum possible valence, then only select coordination number as possible valence.
                 # This refers to being only singly bonded.
