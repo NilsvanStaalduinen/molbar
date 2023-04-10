@@ -196,7 +196,7 @@ setup(
 
     entry_points={
         'console_scripts': [
-            'molbar = molbar.calculation:main']
+            'molbar = molbar.main:main']
     }
 
 )
