@@ -1,4 +1,4 @@
-import pkg_resources
+from importlib.metadata import version 
 from molbar.graph.tdgraph import TDGraph
 from molbar.fragmentation.fragments import Fragments
 from molbar.properties.priorities import Priorities
@@ -55,9 +55,9 @@ class FullBar(TDGraph, Fragments, Priorities, Categorization, Topography):
         absconf_barcode = " ".join(
             [str(eps) for eps in self.absolute_configuration_spectrum])
 
-        version = pkg_resources.require("molbar")[0].version
-
-        return f"MolBar | {version} | {molecular_formula} | {topology_barcode} | {tautomer_barcode} | {topography_barcode} | {absconf_barcode} "
+        mb_version = version('molbar')
+        
+        return f"MolBar | {mb_version} | {molecular_formula} | {topology_barcode} | {tautomer_barcode} | {topography_barcode} | {absconf_barcode} "
 
     def prepare_fullbar(self):
         

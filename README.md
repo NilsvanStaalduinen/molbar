@@ -44,7 +44,7 @@ pip install wheel
 For the installation, type in the following command in your terminal:
 
 ```bash
-pip install git+https://git.rwth-aachen.de/bannwarthlab/molbar.git
+pip install git+https://git.rwth-aachen.de/bannwarthlab/molbar.git#egg=molbar
 ```
 ## Commandline Usage
 
@@ -63,7 +63,7 @@ MolBar | 0.6.0 | C3H7NO2 | -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 | -
 MolBar is constructed as follows: 
 
 ```text
-Version: 0.5.0
+Version: 0.6.0
 Molecular Formula: C3H7NO2 
 Topology Spectrum: -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 (Encoding atomic connectivity)
 Tautomer Spectrum: -170 -16 75 90 252 518 (Encoding atomic onnectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
@@ -137,7 +137,7 @@ MolBar can also be used as a Python module.
 
 Arguments:
 ```text
-  files (list(str)): A list of input file paths to be processed (either .xyz or .coord files).
+files (list(str)): A list of input file paths to be processed (either .xyz or .coord files).
 ```
 ```text
 mode (str): The mode to use for the calculations (either "mb" (default, calculates MolBar), "topo" (topology part only) or "opt" (using stand-aloneforce field idealization, writes ".log" with trajectory and ".opt" with final structure))
