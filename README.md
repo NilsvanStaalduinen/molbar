@@ -34,14 +34,11 @@ To activate the enviroment, type in:
 After activation, you need two packages BEFORE installation, as it is needed for the installation process itself (compiling Fortran). The other dependencies are installed automatically.
 
 ```bash
+pip install wheel
 pip install numpy
 ```
-Further, using wheel is recommended. 
 
-```bash
-pip install wheel
-```
-For the installation, type in the following command in your terminal:
+To install Molbar, enter the following command in your terminal:
 
 ```bash
 pip install -e git+https://git.rwth-aachen.de/bannwarthlab/molbar.git#egg=molbar
