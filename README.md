@@ -48,15 +48,15 @@ pip install -e git+https://git.rwth-aachen.de/bannwarthlab/molbar.git#egg=molbar
 ```
 ## Commandline Usage
 
-Molbar can be used as a commandline tool.
+MolBar can be used as a command line tool.
 
 The aminoacid L-alanine is given as .xyz-file format provided in 'molbar/example'.
-For calculating the barcode for L-alanine, simply type
+To calculate the barcode for L-Alanine, simply enter
 
 ```text
 molbar example/l_alanine.xyz
 
-MolBar | 0.6.0 | C3H7NO2 | -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 | -170 -16 75 90 252 518 | -824 -4 441 657 2838 | -3 0 0 0 1  
+MolBar | 0.6.0 | C3NO2H7 | -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 | -170 -16 75 90 252 518 | -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 | -3 0 0 0 1 
 
 ```
 
@@ -67,11 +67,11 @@ Version: 0.6.0
 Molecular Formula: C3H7NO2 
 Topology Spectrum: -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 (Encoding atomic connectivity)
 Tautomer Spectrum: -170 -16 75 90 252 518 (Encoding atomic onnectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
-Topography Spetcrum : -824 -4 441 657 2838 (3D arrangement of atoms in Cartesian space, also describes diastereomerism)
+Topography Spetcrum : -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 (3D arrangement of atoms in Cartesian space, also describes diastereomerism)
 Absolute Configuration: -3 0 0 0 1 (Encoding absolute configuration for each fragment)
 ```
 
-MolBar allows you to use some commandline options:
+MolBar allows you to use some command line options:
 
 ```text
 usage: molbar [-h] [-r] [-i INP [INP ...]] [-d] [-T THREADS] [-s] [-t] [-p] [-m {mb,topo,confacc,opt}] files [files ...]
