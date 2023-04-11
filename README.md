@@ -27,7 +27,7 @@ Using a virtual environment is highly recommended because it allows you to creat
 ```bash
  python3 -m venv path/to/venv
 ```
-To activate the enviroment, type in:
+To activate the enviroment, type in (not needed for windows):
 ```bash
  source path/to/venv/bin/activate
 ```
@@ -37,7 +37,7 @@ After activation, you need two packages BEFORE installation, as it is needed for
 pip install wheel
 pip install numpy
 ```
-
+Further, git needs to be installed. 
 To install Molbar, enter the following command in your terminal:
 
 ```bash
@@ -64,7 +64,7 @@ Version: 0.6.0
 Molecular Formula: C3H7NO2 
 Topology Spectrum: -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 (Encoding atomic connectivity)
 Tautomer Spectrum: -170 -16 75 90 252 518 (Encoding atomic onnectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
-Topography Spetcrum : -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 (3D arrangement of atoms in Cartesian space, also describes diastereomerism)
+Topography Spectrum : -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 (3D arrangement of atoms in Cartesian space, also describes diastereomerism)
 Absolute Configuration: -3 0 0 0 1 (Encoding absolute configuration for each fragment)
 ```
 
@@ -79,7 +79,7 @@ positional arguments:
 options:
   -m {mb,topo,opt}, --mode {mb,topo,opt}
                       The mode to use for the calculations (either "mb" (default, calculates MolBar), "topo" (topology part only)
-                      or "opt" (using stand-aloneforce field idealization, writes ".log" with trajectory and ".opt" with final structure))
+                      or "opt" (using stand-alone force field idealization, writes ".log" with trajectory and ".opt" with final structure))
 
   -i INP [INP ...], --inp INP [INP ...]
                         Path to input file to add further constraints. Example input can be found below.
