@@ -6,10 +6,9 @@
 <img src="logo.png" alt="logo" width="400" />
 </div>
 
+This package provides an implementation of the Molecular Barcode (MolBar) as a quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic chemistry and inorganic molecules while attempting to describe relative and absolute configuration including centric, axial/helical and planar chirality.
 
-This package provides an implementation of the Molecular Barcode (MolBar) as quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic chemistry and inorganic molecules while trying to describe relative and absolute configuration including centric, axial/helical and planar chirality.
-
-It does this by performing a rigidity analysis to fragment a molecule into stiff parts, which are idealized with a specific force field. The molecule is then described by different matrices encoding topology (connectivity), topography (3D positions of atoms after idealization), and absolute configuration (by calculating a chirality index). The barcode is the concatenated spectra of these matrices.
+It does this by performing a rigidity analysis to fragment a molecule into rigid parts idealized with a specific force field. The molecule is then described by different matrices encoding topology (connectivity), topography (3D positions of atoms after idealization), and absolute configuration (by calculating a chirality index). The barcode is the concatenated spectra of these matrices.
 
 ## Current Limitations 
 
@@ -21,7 +20,8 @@ For rigidity analysis, MolBar only considers multiple bonds to be rigid. For exa
 
 So far, only .xyz and .coord files are supported. 
 
-## First time setup
+## Getting started (tested on Linux and macOS, compiling will probably not work on Windows)
+
 Using a virtual environment is highly recommended because it allows you to create isolated environments with their own dependencies, without interfering with other Python projects or the system Python installation. This ensures that your Python environment remains consistent and reproducible across different machines and over time. To create one, type in the following command in your terminal:
 
 ```bash
@@ -97,7 +97,7 @@ options:
   -p, --progress        Use a progress bar to illustrate the progress.
 
   -r, --remove          Detects duplicates and merge unqiue .mb files to one unique.csv. 
-                        Duplicates are saved to    duplicates.csv.
+                        Duplicates are saved to duplicates.csv.
                         Parsed files need to be .mb files. Usage as 'molbar *.mb -r
 ```
 
