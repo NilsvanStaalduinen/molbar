@@ -44,7 +44,7 @@ pip install wheel
 For the installation, type in the following command in your terminal:
 
 ```bash
-pip install git+https://git.rwth-aachen.de/bannwarthlab/molbar.git#egg=molbar
+pip install -e git+https://git.rwth-aachen.de/bannwarthlab/molbar.git#egg=molbar
 ```
 ## Commandline Usage
 
