@@ -70,6 +70,9 @@ class FileReader:
 
         if self.file.endswith(".xyz"):
             n_atoms, geometry, atoms = self.read_xyz_file()
+        
+        elif self.file.endswith(".mol")|self.file.endswith(".sdf"):
+            n_atoms, geometry, atoms = self.read_mol_file()
 
         elif self.file.endswith(".coord"):
 
@@ -128,6 +131,30 @@ class FileReader:
             raise NotXYZFormat(self.file)
             
         return n_atoms, np.array(geometry), np.array(atoms)
+    
+    def read_mol_file(self):
+        try: 
+            with open(self.file, 'r') as f:
+                for _ in range(3):
+                    comment = f.readline().split()
+
+                n_atoms = int(f.readline().split()[0])
+
+                atoms, geometry = [], []
+                for _ in range(n_atoms):
+                    line = f.readline().split()
+                    geometry.append([float(xyz) for xyz in line[:3]])
+                    atoms.append(line[3])
+
+        except OSError:
+            raise XYZNotFound(self.file)
+            
+        except (ValueError, IndexError):
+            raise NotXYZFormat(self.file)
+            
+        return n_atoms, np.array(geometry), np.array(atoms)
+
+
 
 
     def read_coord_file(self):
