@@ -47,17 +47,17 @@ class FullOpt(FileReader, Coordination, TDGraph, Priorities, RingFragment,Double
             self.ideal_dihedrals = []
 
         else:
-            self.bonds = self.start_constraints["bonds"]
+            self.bonds = start_constraints["bonds"]
 
-            self.angles = self.start_constraints["angles"]
+            self.angles = start_constraints["angles"]
 
-            self.dihedrals = self.start_constraints["dihedrals"]
+            self.dihedrals = start_constraints["dihedrals"]
 
-            self.ideal_bonds = self.start_constraints["ideal_bonds"]
+            self.ideal_bonds = start_constraints["ideal_bonds"]
 
-            self.ideal_angles = self.start_constraints["ideal_angles"]
+            self.ideal_angles = start_constraints["ideal_angles"]
 
-            self.ideal_dihedrals = self.start_constraints["ideal_dihedrals"]
+            self.ideal_dihedrals = start_constraints["ideal_dihedrals"]
 
         self.debug_path = os.path.dirname(self.file)
 
