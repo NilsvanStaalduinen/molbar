@@ -1,6 +1,6 @@
 import re
 import numpy as np
-from molbar.exceptions.error import XYZNotFound, NotXYZFormat, NotCoordFormat, NotMolFormat
+from molbar.exceptions.error import FileNotFound, NotXYZFormat, NotCoordFormat, NotMolFormat, NotV2000Format
 
 
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -125,7 +125,7 @@ class FileReader:
                     geometry.append([float(xyz) for xyz in line[1:]])
 
         except OSError:
-            raise XYZNotFound(self.file)
+            raise FileNotFound(self.file)
             
         except (ValueError, IndexError):
             raise NotXYZFormat(self.file)
@@ -137,8 +137,14 @@ class FileReader:
             with open(self.file, 'r') as f:
                 for _ in range(3):
                     comment = f.readline().split()
+                
+                checkline = f.readline()
+                if not checkline.endswith('V2000\n'):
+                    raise NotV2000Format(self.file)
+                
+                line_natom = checkline.split()
 
-                n_atoms = int(f.readline().split()[0])
+                n_atoms = int(line_natom[0])
 
                 atoms, geometry = [], []
                 for _ in range(n_atoms):
@@ -147,14 +153,12 @@ class FileReader:
                     atoms.append(line[3])
 
         except OSError:
-            raise XYZNotFound(self.file)
+            raise FileNotFound(self.file)
             
         except (ValueError, IndexError):
             raise NotMolFormat(self.file)
             
         return n_atoms, np.array(geometry), np.array(atoms)
-
-
 
 
     def read_coord_file(self):
@@ -193,7 +197,7 @@ class FileReader:
                 raise NotCoordFormat(self.file)
 
         except OSError:
-            raise NotCoordFormat(self.file)
+            raise FileNotFound(self.file)
         
         except (ValueError, IndexError):
             raise NotCoordFormat(self.file)
