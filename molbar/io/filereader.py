@@ -1,6 +1,6 @@
 import re
 import numpy as np
-from molbar.exceptions.error import XYZNotFound, NotXYZFormat, NotCoordFormat
+from molbar.exceptions.error import XYZNotFound, NotXYZFormat, NotCoordFormat, NotMolFormat
 
 
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -150,7 +150,7 @@ class FileReader:
             raise XYZNotFound(self.file)
             
         except (ValueError, IndexError):
-            raise NotXYZFormat(self.file)
+            raise NotMolFormat(self.file)
             
         return n_atoms, np.array(geometry), np.array(atoms)
 

@@ -67,6 +67,30 @@ class NotXYZFormat(Exception):
             return 'NotXYZFormat, {0} '.format(self.message)
         else:
             return 'NotXYZFormat, MolBar could not be generated for file {0} as it is not a .xyz!'.format(self.file)
+        
+        
+class NotMolFormat(Exception):
+    """
+    NotMolFormat, Exception, when Molbar could not be generated for specific file due to input file format not as .mol.
+
+    Args:
+        file(str): path to file 
+    """
+
+    def __init__(self, file, *args):
+
+        self.file = file 
+        if args:
+            self.message = args[0]
+        else:
+            self.message = None
+
+    def __str__(self):
+        if self.message:
+            return 'NotMolFormat, {0}'.format(self.message)
+        else:
+            return 'NotMolFormat, Molbar could not be generated for file {0} as it is not a .mol'.format(self.file)
+
 
 class NotCoordFormat(Exception):
     """
