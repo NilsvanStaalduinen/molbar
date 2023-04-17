@@ -23,9 +23,9 @@ class MolBarGenerationError(Exception):
             return 'MolBarGenerationError, MolBar could not be generated for file {0}.'.format(self.file)
 
 
-class XYZNotFound(Exception):
+class FileNotFound(Exception):
     """
-    NotXYZFormat, Exception, file with cartesian coordinates was not found.
+    FileNotFound, Exception, input file was not found.
 
     Args:
         file(str): path to file
@@ -41,9 +41,10 @@ class XYZNotFound(Exception):
 
     def __str__(self):
         if self.message:
-            return 'XYZNotFound, {0} '.format(self.message)
+            return 'FileNotFound, {0} '.format(self.message)
         else:
-            return 'XYZNotFound, File {0} does not exist.'.format(self.file)
+            return 'FileNotFound, File {0} does not exist.'.format(self.file)
+
 
 
 class NotXYZFormat(Exception):
@@ -89,7 +90,30 @@ class NotMolFormat(Exception):
         if self.message:
             return 'NotMolFormat, {0}'.format(self.message)
         else:
-            return 'NotMolFormat, Molbar could not be generated for file {0} as it is not a .mol'.format(self.file)
+            return 'NotMolFormat, Molbar could not be generated for file {0} as it is not a .mol!'.format(self.file)
+        
+
+class NotV2000Format(Exception):
+    """
+    NotV2000Format, Exception, when MolBar could not be genrated for specific file due to .mol input file format not as V2000.
+
+    Args:
+        file(str): path to file 
+
+    """
+    def __init__(self, file, *args):
+
+        self.file = file 
+        if args:
+            self.message = args[0]
+        else:
+            self.message = None
+
+    def __str__(self):
+        if self.message:
+            return 'NotV2000Format, {0}'.format(self.message)
+        else:
+            return 'NotV2000Format, MolBar could not be generated for file {0} as it is not a .mol file in the V2000 format!'.format(self.file)
 
 
 class NotCoordFormat(Exception):
