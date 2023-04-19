@@ -1,6 +1,6 @@
 import re
 import numpy as np
-from molbar.exceptions.error import XYZNotFound, NotXYZFormat, NotCoordFormat
+from molbar.exceptions.error import XYZNotFound, NotXYZFormat, NotCoordFormat, FileFormatNotSupported
 
 
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -71,13 +71,12 @@ class FileReader:
         if self.file.endswith(".xyz"):
             n_atoms, geometry, atoms = self.read_xyz_file()
 
-        elif self.file.endswith(".coord"):
+        elif self.file.endswith(".coord") | self.file.endswith(".tmol"):
 
             n_atoms, geometry, atoms = self.read_coord_file()
 
         else:  
-            raise NotXYZFormat(
-                "The input geometry is not in .xyz or .coord format.")
+            raise FileFormatNotSupported(self.file)
 
         self.n_atoms = n_atoms
 
