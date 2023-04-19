@@ -142,16 +142,8 @@ class FileReader:
             for line in lines:
                 if line.startswith('$end'):
                     break
-                
-                elif line.startswith('$coord'):
-                    flag = True
-                    if "angs" in line:
-                        bohr = False
-                elif line.startswith('$'):
-                    
-                    continue
 
-                elif flag:
+                if flag:
                     parts = line.split()
                     x, y, z, atom = parts
 
@@ -163,8 +155,10 @@ class FileReader:
                     geometry.append(xyz)
                     atoms.append(atom.capitalize())
 
-                else:
-                    continue
+                elif line.startswith('$coord'):
+                    flag = True
+                    if "angs" in line:
+                        bohr = False
 
             if len(geometry) == 0:
 
