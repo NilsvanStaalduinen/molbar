@@ -17,7 +17,7 @@ atomic_number = {'H': 1, 'He': 2,
 
 
 atomic_valences = {'H': [0], 'D': [0], 'He': [0],
-                   'Li': [0], 'Be': [0], 'B': [3, 4], 'C': [4], 'N': [3], 'O': [2], 'F': [1], 'Ne': [0],
+                   'Li': [0], 'Be': [0], 'B': [3, 4], 'C': [4], 'N': [4,3], 'O': [2], 'F': [1], 'Ne': [0],
                    'Na': [0], 'Mg': [0], 'Al': [3, 4], 'Si': [4], 'P': [5, 3], 'S': [6, 4, 2], 'Cl': [0], 'Ar': [0],
                    'K': [0], 'Ca': [0], 'Sc': [0], 'Ti': [0], 'V': [0], 'Cr': [0], 'Mn': [0], 'Fe': [0], 'Co': [0], 'Ni': [0], 'Cu': [0], 'Zn': [0], 'Ga': [0], 'Ge': [0], 'As': [0], 'Se': [0], 'Br': [0], 'Kr': [0],
                    'Rb': [0], 'Sr': [0], 'Y': [0], 'Zr': [0], 'Nb': [0], 'Mo': [0], 'Tc': [0], 'Ru': [0], 'Rh': [0], 'Pd': [0], 'Ag': [0], 'Cd': [0], 'In': [0], 'Sn': [0], 'Sb': [0], 'Te': [0], 'I':  [0], 'Xe': [0],
@@ -63,7 +63,7 @@ class Bonds:
         
         connected_unsatured_atoms = self.get_connected_unsaturated_atoms()
 
-        bo_matrix = np.zeros((self.n_atoms, self.n_atoms), dtype=np.intc)
+        bo_matrix = self.cn_matrix.copy()
 
         for core_atoms in connected_unsatured_atoms:
 
@@ -185,7 +185,6 @@ class Bonds:
             cn_valence = cn_valences[n]
             # For each atom, gets all possible valences
             possible_valences = atomic_valences[atom]
-
             if (atom == "S"):
                 
                 if (cn_valence == 2):
