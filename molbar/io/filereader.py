@@ -1,6 +1,6 @@
 import re
 import numpy as np
-from molbar.exceptions.error import XYZNotFound, NotXYZFormat, NotCoordFormat
+from molbar.exceptions.error import XYZNotFound, NotXYZFormat, NotCoordFormat, FileFormatNotSupported
 
 
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -71,13 +71,12 @@ class FileReader:
         if self.file.endswith(".xyz"):
             n_atoms, geometry, atoms = self.read_xyz_file()
 
-        elif self.file.endswith(".coord"):
+        elif self.file.endswith(".coord") | self.file.endswith(".tmol"):
 
             n_atoms, geometry, atoms = self.read_coord_file()
 
         else:  
-            raise NotXYZFormat(
-                "The input geometry is not in .xyz or .coord format.")
+            raise FileFormatNotSupported(self.file)
 
         self.n_atoms = n_atoms
 
@@ -143,8 +142,16 @@ class FileReader:
             for line in lines:
                 if line.startswith('$end'):
                     break
+                
+                elif line.startswith('$coord'):
+                    flag = True
+                    if "angs" in line:
+                        bohr = False
+                elif line.startswith('$'):
+                    
+                    continue
 
-                if flag:
+                elif flag:
                     parts = line.split()
                     x, y, z, atom = parts
 
@@ -156,10 +163,8 @@ class FileReader:
                     geometry.append(xyz)
                     atoms.append(atom.capitalize())
 
-                elif line.startswith('$coord'):
-                    flag = True
-                    if "angs" in line:
-                        bohr = False
+                else:
+                    continue
 
             if len(geometry) == 0:
 
