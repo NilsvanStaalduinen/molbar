@@ -46,7 +46,6 @@ atomic_masses = {'X': 0, 'H': 1.008, 'D': 2.008, 'He': 4.003, 'Li': 6.941, 'Be':
                  'At': 209.987, 'Rn': 222.081, 'Fr': 223.020, 'Ra': 226.025,
                  'Ac': 227.028, 'Th': 232.038, 'Pa': 231.036, 'U': 238.029, }
 
-
 class FileReader:
     """
     A class to read a xyz file for a molecule. 
@@ -55,6 +54,17 @@ class FileReader:
         read_file(): Reads number of atoms in the molecule and geometry from .xyz file.
 
     """
+
+    def __init__(self, file = None):
+        """
+        Initializes the FileReader class.
+        Args:
+            file (str): Path to file.
+        """
+
+        if not hasattr(self, 'file'):
+        
+            self.file = file
 
     def read_file(self) -> tuple:
         """
