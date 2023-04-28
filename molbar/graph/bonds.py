@@ -85,6 +85,9 @@ class Bonds:
 
             fragments_all_possible_valences = self.get_combinations_of_valences(fragment_atoms, fragment_cn_valences, len(core_atoms))
 
+            #print(core_atoms)
+            #print(fragments_all_possible_valences)
+
             fragment_bo_matrix = bo.bond_order_detection.get_best_bo_matrix(fragment_n_atoms, len(core_atoms), fragment_cn_matrix, fragment_cn_valences, fragment_atomic_numbers, fragments_all_possible_valences)
 
             # Updates bond order matrix
@@ -101,15 +104,19 @@ class Bonds:
         # Determines bond order matrix
         bo_matrix = self.get_bo_matrix()
 
-        self.single_bonds = np.argwhere(np.triu(bo_matrix) == 1).tolist()
+        self.single_bonds = np.argwhere(np.triu(bo_matrix) ==  1).tolist()
 
         self.double_bonds = np.argwhere(np.triu(bo_matrix) == 2).tolist()
 
+        #print(np.array(self.double_bonds)+1)
+
         self.triple_bonds = np.argwhere(np.triu(bo_matrix) == 3).tolist()
+
+        #print(np.array(self.triple_bonds)+1)
 
         self.add_amide_double_bond()
 
-        self.refine_bonds()
+        #self.refine_bonds()
 
     def add_amide_double_bond(self) -> None:
         """
@@ -187,10 +194,10 @@ class Bonds:
             possible_valences = atomic_valences[atom]
             if (atom == "S"):
                 
-                if (cn_valence == 2):
+                if (cn_valence <= 2):
                 
                     possible_valence_for_atom = [2]
-
+                
                 elif (cn_valence == 3):
 
                     possible_valence_for_atom = [4]
