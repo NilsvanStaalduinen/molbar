@@ -24,13 +24,23 @@ subroutine get_best_bo_matrix(n_atoms, n_core_atoms, cn_matrix, cn, atoms, all_p
 
         call get_bo_matrix_for_valence(n_atoms,n_core_atoms,  atoms, cn_matrix, cn, & 
                                         all_possible_valences(:,i), bo_matrix, bo_charge, energy)
+
+        !write(*,*) all_possible_valences(1,1),all_possible_valences(2,1),all_possible_valences(3,1)
+        !write(*,*) bo_matrix(1,2), bo_matrix(1,3), bo_matrix(2,3), energy, bo_charge
+
+
         if (i == 1) then
             best_bo_matrix = bo_matrix
             best_bo_charge = bo_charge
             best_energy = energy
         
         else
-            if (energy > best_energy .and. bo_charge < best_bo_charge) then
+            if (bo_charge < best_bo_charge) then
+                best_bo_charge = bo_charge
+                best_energy = energy
+                best_bo_matrix = bo_matrix
+
+            else if (energy > best_energy .and. bo_charge == best_bo_charge) then
                 best_bo_charge = bo_charge
                 best_energy = energy
                 best_bo_matrix = bo_matrix
@@ -122,7 +132,9 @@ subroutine get_bo_matrix_for_valence(n_atoms, n_core_atoms, atoms, cn_matrix, cn
         call get_total_charge(n_atoms, n_core_atoms, atoms, valences, bo_matrix, energy, sum_abs_charge, abs_sum_charge)
 
         call check_valence(n_core_atoms, bo_matrix, valences, healthy)
-
+        
+       
+        
         if (energy > best_energy .and. sum_abs_charge < best_bo_charge .and. healthy) then
 
             best_bo_charge = sum_abs_charge
