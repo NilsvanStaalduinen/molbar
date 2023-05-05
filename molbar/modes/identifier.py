@@ -1,6 +1,6 @@
 import time
-import shutil
 import os
+from pathlib import Path
 from molbar.io.filereader import FileReader
 from molbar.graph.coordination import Coordination
 from molbar.barcodes.topology import Topology
@@ -172,7 +172,11 @@ class Identifier(FileReader, Coordination, Topology, FullBar, TopoBar, Debug):
             None
         """
 
-        self.debug_path = self.file.replace(".xyz", "")
+        parent = Path(self.file).parent
+        stem = Path(self.file).stem
+        ext = Path(self.file).suffix
+
+        self.debug_path = f"{parent}/{stem}_{ext}"
 
         if self.debug | (self.mode == "confacc"):
             
