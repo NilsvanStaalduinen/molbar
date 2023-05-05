@@ -1,6 +1,6 @@
 import re
 import numpy as np
-from molbar.exceptions.error import FileNotFound, NotXYZFormat, NotCoordFormat, NotMolFormat, NotV2000Format
+from molbar.exceptions.error import FileNotFound, NotXYZFormat, NotCoordFormat, NotMolFormat, NotV2000orV3000Format
 
 
 Z = {'X': 0, 'H': 1, 'D': 1, 'He': 2,
@@ -139,18 +139,34 @@ class FileReader:
                     comment = f.readline().split()
                 
                 checkline = f.readline()
-                if not checkline.endswith('V2000\n'):
-                    raise NotV2000Format(self.file)
+                if not checkline.endswith('V2000\n') and not checkline.endswith('V3000\n'):
+                    raise NotV2000orV3000Format(self.file)
                 
-                line_natom = checkline.split()
+                if checkline.endswith('V2000\n'):                
+                    line_natoms = checkline.split()
 
-                n_atoms = int(line_natom[0])
+                    n_atoms = int(line_natoms[0])
 
-                atoms, geometry = [], []
-                for _ in range(n_atoms):
-                    line = f.readline().split()
-                    geometry.append([float(xyz) for xyz in line[:3]])
-                    atoms.append(line[3])
+                    atoms, geometry = [], []
+                    for _ in range(n_atoms):
+                        line = f.readline().split()
+                        geometry.append([float(xyz) for xyz in line[:3]])
+                        atoms.append(line[3])
+                
+                if checkline.endswith('V3000\n'):
+                    comment = f.readline()
+                    line_natoms = f.readline().split()
+
+                    n_atoms = int(line_natoms[3])
+
+                    begin_atom_line = f.readline()
+
+                    atoms, geometry = [], []
+                    for _ in range(n_atoms):
+                        line = f.readline().split()
+                        atoms.append(line[3])
+                        geometry.append([float(xyz) for xyz in line[4:7]])
+
 
         except OSError:
             raise FileNotFound(self.file)
@@ -159,6 +175,34 @@ class FileReader:
             raise NotMolFormat(self.file)
             
         return n_atoms, np.array(geometry), np.array(atoms)
+
+
+    def read_molV3000_file(self):
+        try:
+            with open(self.file, 'r') as f:
+                for _ in range(4):
+                    comment = f.readline().split()
+                
+                count_line = f.readline().split
+
+                n_atoms = int(count_line[3])
+
+                begin_atom_line = f.readline()
+
+                atoms, geometry = [], []
+                for _ in range(n_atoms):
+                    line = f.readline.split()
+                    atoms.append(line[3])
+                    geometry.append(float(xyz) for xyz in line[4:6])
+        
+        except OSError:
+            raise FileNotFound(self.file)
+            
+        except (ValueError, IndexError):
+            raise NotMolFormat(self.file)
+            
+        return n_atoms, np.array(geometry), np.array(atoms)
+            
 
 
     def read_coord_file(self):

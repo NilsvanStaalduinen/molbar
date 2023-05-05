@@ -93,9 +93,9 @@ class NotMolFormat(Exception):
             return 'NotMolFormat, Molbar could not be generated for file {0} as it is not a .mol!'.format(self.file)
         
 
-class NotV2000Format(Exception):
+class NotV2000orV3000Format(Exception):
     """
-    NotV2000Format, Exception, when MolBar could not be genrated for specific file due to .mol input file format not as V2000.
+    NotV2000orV3000Format, Exception, when MolBar could not be genrated for specific file due to .mol input file format not as V2000 or as V3000.
 
     Args:
         file(str): path to file 
