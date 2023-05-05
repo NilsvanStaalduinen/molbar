@@ -44,9 +44,9 @@ subroutine get_total_charge(n_atoms, n_core_atoms, atoms, ideal_valence, bo_matr
     sum_charge = 0
 
     do i=1, n_core_atoms
-        !call get_atomic_charge(atoms(i), current_valences(i), q)
-        !write(*,*) i, current_valences(i), q
-        q = ideal_valence(i) - current_valences(i)
+        call get_atomic_charge(atoms(i), current_valences(i), q)
+        !write(*,*) i, atoms(i), current_valences(i), q
+        !q = ideal_valence(i) - current_valences(i)
         sum_abs_charge = sum_abs_charge + abs(q)
         sum_charge = sum_charge + q
     enddo
@@ -65,6 +65,10 @@ subroutine get_atomic_charge(atom, current_valence, charge)
         charge = 1 - current_valence
     else if (atom == 5) then
         charge = 3 - current_valence
+    else if (atom == 7 .and. current_valence==3) then
+        charge = 0
+    else if (atom == 7 .and. current_valence==4) then
+        charge = 1
     else if (atom == 15 .and. current_valence==5) then
         charge = 0
     else if (atom == 16 .and. current_valence==6) then

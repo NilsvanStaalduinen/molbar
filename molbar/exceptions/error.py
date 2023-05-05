@@ -46,6 +46,27 @@ class FileNotFound(Exception):
             return 'FileNotFound, File {0} does not exist.'.format(self.file)
 
 
+class FileFormatNotSupported(Exception):
+    """
+    FileFormatNotSupported, Exception, when Molbar could not be generated for specific file type. Must be either .xyz, .coord/.tmol or .sdf/.mol (for the latter two: it must be 3D coordinates).
+    Args:
+        file(str): path to file
+    """    
+
+    def __init__ (self, file, *args):
+        
+        self.file = file
+        if args:
+            self.message = args[0]
+        else:
+            self.message = None
+
+    def __str__(self):
+        if self.message:
+            return 'FileFormatNotSupported, {0} '.format(self.message)
+        else:
+            return 'FileFormatNotSupported, MolBar could not be generated for file {0} as it is not a supported file format! The input file is not supported. Please specify the file type with the extensions .xyz, .coord/.tmol and .sdf/.mol (for the latter two: it must be 3D coordinates).'.format(self.file)
+
 
 class NotXYZFormat(Exception):
     """
