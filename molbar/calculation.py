@@ -119,7 +119,7 @@ class MolBar:
 
             if save:
                 # If `save` is True, save the result to a file.
-                output = file.replace(".xyz", ".mb").replace(".coord", ".mb")
+                output = file.replace(".xyz", ".mb").replace(".coord", ".mb").replace(".sdf", ".mb").replace(".mol", ".mb")
                 with open(output, 'w') as output_file:
                     print(mb, file=output_file)
 
