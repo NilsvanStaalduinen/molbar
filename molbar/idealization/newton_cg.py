@@ -7,10 +7,13 @@ from molbar.helper.printer import Printer
 
 class NetwonCG:
 
-    def __init__(self) -> None:
+    def __init__(self, write_trj=False) -> None:
         """
         Initializes instance variables for storing idealization results
         """
+        if not hasattr(self, "write_trj"):
+
+            self.write_trj = write_trj
 
         # If true, the idealization trajectory will be written to a file
         if self.write_trj:
@@ -24,7 +27,7 @@ class NetwonCG:
     def run_idealization(self):
 
         # Flatten geometry array for optimization (needs to be 1D array)
-        x0 = self.geometry.flatten()
+        x0 = np.asfortranarray(self.geometry.flatten())
 
         # Arguments for optimization such as bond, angle, dihedral parameters etc.
         self.args = (self.n_atoms, self.bonds, self.ideal_bonds, self.angles, self.ideal_angles, self.dihedrals, self.ideal_dihedrals, self.repulsion, self.charges, self.k_bond, self.k_angle, self.k_dihedral)
