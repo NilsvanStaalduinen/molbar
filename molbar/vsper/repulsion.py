@@ -9,7 +9,7 @@ class Repulsion:
         """
         self.repulsion = []
 
-        self.q2 = 1e2
+        self.q2 = 2e3
 
     def add_repulsion_constraints(self):
         """
