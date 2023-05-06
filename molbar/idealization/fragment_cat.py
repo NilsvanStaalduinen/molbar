@@ -63,14 +63,8 @@ class FragmentCat:
         None
 
         """
-
-        self.IdealizationObject = Idealization(self.debug, get_index = True)
-
         # Initialize Idealization object for each fragment
-        self.IdealizationObject = Idealization(self.debug, get_index = True)
-
-        # Set Idealization object parameters
-        self.IdealizationObject.optfilename = str(ith_fragment + 1)
+        self.IdealizationObject = Idealization(write_trj=self.debug, get_index = True, mkdir_debug_path=False)
         
         self.IdealizationObject.n_core_atoms = len(core_atoms)
 
