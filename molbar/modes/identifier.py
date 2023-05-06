@@ -174,9 +174,9 @@ class Identifier(FileReader, Coordination, Topology, FullBar, TopoBar, Debug):
 
         parent = Path(self.file).parent
         stem = Path(self.file).stem
-        ext = Path(self.file).suffix
+        ext = Path(self.file).suffix.replace(".", "")
 
-        self.debug_path = f"{parent}/{stem}_{ext}"
+        self.debug_path = f"{parent}/debug_{stem}_{ext}"
 
         if self.debug | (self.mode == "confacc"):
             

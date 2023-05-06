@@ -20,6 +20,9 @@ class FullOpt(FileReader, Coordination, TDGraph, Priorities, RingFragment,Double
             file (str): file path
             constraints (dict): preset constraints
         """
+        
+        FileReader.__init__(self)
+
         TDGraph.__init__(self)
 
         RingFragment.__init__(self)
@@ -63,7 +66,7 @@ class FullOpt(FileReader, Coordination, TDGraph, Priorities, RingFragment,Double
 
         self.fragment_indices = []
 
-        Idealization.__init__(self, True, get_index = False)
+        Idealization.__init__(self, write_trj=True, get_index = False, mkdir_debug_path=False)
 
 
     def run_opt(self):

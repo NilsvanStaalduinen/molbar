@@ -1,8 +1,7 @@
 
-import os
 import numpy as np
-import json
 from molbar.helper.vector import Vector
+from molbar.data.parameter import Parameter
 
 class Angles:
 
@@ -11,10 +10,7 @@ class Angles:
         """
         Gets the ideal angles for the molecule.
         """
-        # Get the ideal angles for the molecule.
-        with open(os.path.join(os.path.dirname(__file__), "..", "data", 'ideal_geometries.json')) as json_file:
-
-            self.ideal_geometries = json.load(json_file)
+        self.ideal_geometries = Parameter().get_ideal_geometries()
 
         # Get the ideal angles for the molecule.
         for atom in range(self.n_atoms):
