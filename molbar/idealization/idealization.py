@@ -186,23 +186,23 @@ class Idealization(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
             raise ValueError("The following parameters are missing for force field initalization: {}".format(necessary_parameters[np.where(checked == True)]))
 
         if len(self.bonds) > 0:
-            if self.bonds.shape[1] != self.ideal_bonds.shape[0]:
+            if self.bonds.shape[1] != len(self.ideal_bonds):
 
                 raise ValueError("Bond and ideal bond arrays have different number of columns")
         
         if len(self.angles) > 0:
 
-            if self.angles.shape[1] != self.ideal_angles.shape[0]:
+            if self.angles.shape[1] != len(self.ideal_angles):
 
                 raise ValueError("Angle and ideal angle arrays have different number of columns")
         
         if len(self.dihedrals) > 0:
-            if self.dihedrals.shape[1] != self.ideal_dihedrals.shape[0]:
+            if self.dihedrals.shape[1] != len(self.ideal_dihedrals):
                     
                 raise ValueError("Dihedral and ideal dihedral arrays have different number of columns")
         
         if len(self.repulsion) > 0:
-            if self.repulsion.shape[1] != self.charges.shape[0]:
+            if self.repulsion.shape[1] != len(self.charges):
 
                 raise ValueError("Repulsion and charge arrays have different number of columns")
         
