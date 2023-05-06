@@ -1,6 +1,7 @@
 import time
 import os
 from pathlib import Path
+import shutil
 from molbar.io.filereader import FileReader
 from molbar.graph.coordination import Coordination
 from molbar.barcodes.topology import Topology
