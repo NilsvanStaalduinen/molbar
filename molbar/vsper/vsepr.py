@@ -3,6 +3,7 @@ import json
 import os
 from molbar.indices.relative_conf import RelativeConfIndex
 from molbar.helper.vector import Vector
+from molbar.data.parameter import Parameter
 
 class VSEPR(RelativeConfIndex):
 
@@ -10,10 +11,8 @@ class VSEPR(RelativeConfIndex):
         """
         Classifies local geometries of all atoms in the molecule.
         """
-        # Load diastereomeric index for ideal geometries
-        with open(os.path.join(os.path.dirname(__file__), "..", "data", 'diastereomeric_index.json')) as json_file:
-
-            self.indices = json.load(json_file)
+        self.indices = Parameter().get_diastereomeric_indices()
+        
         # Classify local geometries
         self.geometry_classes = [self.detect_geometry(i) for i in range(self.n_atoms)]
 
