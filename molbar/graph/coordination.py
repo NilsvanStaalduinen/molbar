@@ -2,12 +2,7 @@ import numpy as np
 import os
 import json
 from molbar.helper.vector import Vector
-
-metall_elements = {"Be", "Na", "Mg", "Al", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ha", "Rb",
-                   "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
-                   "Pm", "Sm", "Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg",
-                   "Tl", "PB","Bi","Po","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf",
-                   "Db", "Sg","Bh","Hs","Mt","Ds","Rg","Cn","Uut","Fl","Lv"}
+from molbar.data.parameter import Parameter
 
 class Coordination:
 
@@ -16,10 +11,7 @@ class Coordination:
         Classifies the coordination of each atom in the molecule.
         """
 
-        # Opens the covalent radii json file
-        with open(os.path.join(os.path.dirname(__file__), "..", "data", 'covalent_radii.json')) as json_file:
-
-            self.covalent_radii = json.load(json_file)
+        self.covalent_radii = Parameter().get_covalent_radii()
 
         # Calculates the coordination number matrix
         self.cn_matrix = self.calculate_coordination_number_matrix()
@@ -36,8 +28,6 @@ class Coordination:
         """
         Gets the ideal bond lengths for each bond in the molecule.
         """
-
-
         # Gets the bonds from the connectivity matrix
         bonds = [sorted(bond) for bond in np.argwhere(self.cn_matrix == 1).tolist() if (bond[1] > bond[0]) &  (any([True if (given_bond == bond) else False for given_bond in self.bonds]) != True)]
 
@@ -83,7 +73,7 @@ class Coordination:
         matrix_int = np.around(matrix)
 
         for bond in self.bonds:
-
+                print(bond)
                 matrix_int[bond[0], bond[1]] = 1
 
                 matrix_int[bond[1], bond[0]] = 1
