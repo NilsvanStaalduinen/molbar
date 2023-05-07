@@ -86,6 +86,16 @@ class FileReader:
 
 
     def read_xyz_file(self):
+        """
+        Reads number of atoms in the molecule, cartesian coordinates and present atoms from .xyz file.
+
+        Raises:
+            FileNotFound: If the file does not exist.
+            NotXYZFormat: If the input geometry is not in .xyz format.
+
+        Returns:
+            tuple: n_atoms, geometry, atoms
+        """
         try:
             with open(self.file, 'r') as f:
                 n_atoms = int(f.readline())
@@ -106,79 +116,65 @@ class FileReader:
         return n_atoms, np.array(geometry), np.array(atoms)
     
     def read_mol_file(self):
-        try: 
+        """
+        Reads number of atoms in the molecule, cartesian coordinates and present atoms from .mol file.
+
+        Raises:
+            NotV2000orV3000Format: If the input geometry is not V2000 nor V3000 .mol format.
+            FileNotFound: If the file does not exist.
+            NotMolFormat: If the input geometry is not in .mol format in general.
+
+        Returns:
+            tuple: n_atoms, geometry, atoms
+        """
+        try:
             with open(self.file, 'r') as f:
-                for _ in range(3):
-                    comment = f.readline().split()
-                
+
+                geometry, atoms = [], []
+
+                comment = [f.readline().split() for _ in range(3)]
+
                 checkline = f.readline()
-                if not checkline.endswith('V2000\n') and not checkline.endswith('V3000\n'):
-                    raise NotV2000orV3000Format(self.file)
-                
-                if checkline.endswith('V2000\n'):                
-                    line_natoms = checkline.split()
 
-                    n_atoms = int(line_natoms[0])
+                if checkline.endswith('V2000\n'):
+                    n_atoms = int(checkline.split()[0])
 
-                    atoms, geometry = [], []
                     for _ in range(n_atoms):
                         line = f.readline().split()
                         geometry.append([float(xyz) for xyz in line[:3]])
                         atoms.append(line[3])
-                
-                if checkline.endswith('V3000\n'):
+
+                elif checkline.endswith('V3000\n'):
                     comment = f.readline()
-                    line_natoms = f.readline().split()
-
-                    n_atoms = int(line_natoms[3])
-
+                    n_atoms = int(f.readline().split()[3])
                     begin_atom_line = f.readline()
-
-                    atoms, geometry = [], []
                     for _ in range(n_atoms):
                         line = f.readline().split()
                         atoms.append(line[3])
                         geometry.append([float(xyz) for xyz in line[4:7]])
-
-
-        except OSError:
-            raise FileNotFound(self.file)
-            
-        except (ValueError, IndexError):
-            raise NotMolFormat(self.file)
-            
-        return n_atoms, np.array(geometry), np.array(atoms)
-
-
-    def read_molV3000_file(self):
-        try:
-            with open(self.file, 'r') as f:
-                for _ in range(4):
-                    comment = f.readline().split()
                 
-                count_line = f.readline().split
+                else:
+                    raise NotV2000orV3000Format(self.file)
 
-                n_atoms = int(count_line[3])
-
-                begin_atom_line = f.readline()
-
-                atoms, geometry = [], []
-                for _ in range(n_atoms):
-                    line = f.readline.split()
-                    atoms.append(line[3])
-                    geometry.append(float(xyz) for xyz in line[4:6])
-        
         except OSError:
             raise FileNotFound(self.file)
-            
+
         except (ValueError, IndexError):
             raise NotMolFormat(self.file)
-            
-        return n_atoms, np.array(geometry), np.array(atoms)
-            
 
+        return n_atoms, np.array(geometry), np.array(atoms)
 
     def read_coord_file(self):
+        """
+        Reads number of atoms in the molecule, cartesian coordinates and present atoms from .coord file.
+
+        Raises:
+            NotCoordFormat: If the input geometry is not in .coord format.
+            FileNotFound: If the file does not exist.
+
+        Returns:
+            tuple: n_atoms, geometry, atoms
+        """
         try:
             with open(self.file, 'r') as f:
                 lines = f.readlines()
@@ -193,17 +189,23 @@ class FileReader:
                     break
 
                 if flag:
-                    parts = line.split()
-                    x, y, z, atom = parts
-
-                    if not bohr:
-                        xyz = [float(x), float(y), float(z)]
-                    else:
-                        xyz = [float(x) * 0.529177, float(y) * 0.529177, float(z) * 0.529177]
                     
-                    geometry.append(xyz)
-                    atoms.append(atom.capitalize())
+                    if not line.startswith('$'):
 
+                        parts = line.split()
+
+                        x, y, z, atom = parts
+
+                        if not bohr:
+                            xyz = [float(x), float(y), float(z)]
+                        else:
+                            xyz = [float(x) * 0.529177, float(y) * 0.529177, float(z) * 0.529177]
+                        
+                        geometry.append(xyz)
+                        atoms.append(atom.capitalize())
+                    else:
+                        continue
+                    
                 elif line.startswith('$coord'):
                     flag = True
                     if "angs" in line:
@@ -214,7 +216,7 @@ class FileReader:
                 raise NotCoordFormat(self.file)
 
         except OSError:
-            raise FileNotFound(self.file)
+            raise NotCoordFormat(self.file)
         
         except (ValueError, IndexError):
             raise NotCoordFormat(self.file)
