@@ -5,6 +5,7 @@ from molbar.modes.identifier import Identifier
 from molbar.modes.opt import FullOpt
 from molbar.modes.clean_db import CleanDB
 import copy
+import os
 
 class MolBar:
 
@@ -129,7 +130,8 @@ class MolBar:
 
             elif (not commandline):
                 # If we're not in command line mode, return the result as a list.
-                return [file, mb]
+                _, fname = os.path.split(file)
+                return [fname, mb]
             
             else:
                 pass
