@@ -1,10 +1,23 @@
 import numpy as np
-import os
-import json
 from molbar.helper.vector import Vector
 from molbar.data.parameter import Parameter
 
 class Coordination:
+
+    def __init__(self, n_atoms = None, geometry = None, atoms = None) -> None:
+
+        if not hasattr(self, "n_atoms"):
+
+            self.n_atoms = n_atoms
+
+        if not hasattr(self, "geometry"):
+
+            self.geometry = geometry
+        
+        if not hasattr(self, "atoms"):
+
+            self.atoms = atoms
+        
 
     def classify_coordination(self):
         """
@@ -14,33 +27,52 @@ class Coordination:
         self.covalent_radii = Parameter().get_covalent_radii()
 
         # Calculates the coordination number matrix
-        self.cn_matrix = self.calculate_coordination_number_matrix()
+        self.cn_matrix = self._calculate_coordination_number_matrix()
 
         # Calculates the coordination number of each atom
         self.coordination_number = np.sum(self.cn_matrix, axis=1)
 
         # Calculates the ideal bond lengths
-        self.get_bond_constraints()
+        self._get_bond_constraints()
 
         del self.covalent_radii
 
-    def get_bond_constraints(self):
+    def _get_bond_constraints(self):
         """
         Gets the ideal bond lengths for each bond in the molecule.
         """
-        # Gets the bonds from the connectivity matrix
-        bonds = [sorted(bond) for bond in np.argwhere(self.cn_matrix == 1).tolist() if (bond[1] > bond[0]) &  (any([True if (given_bond == bond) else False for given_bond in self.bonds]) != True)]
 
-        # Adds the bonds to the list of bonds (which might be already given by .inp file)
-        self.bonds = self.bonds + bonds
+        if hasattr(self, "bonds"):
+
+            # Get the bonds from the connectivity matrix
+            
+            # and adds the bonds to the list of bonds (which might be already given by .inp file)
+            bonds = [sorted(bond) for bond in np.argwhere(self.cn_matrix == 1).tolist() if (bond[1] > bond[0]) &  (any([True if (given_bond == bond) else False for given_bond in self.bonds]) != True)]
+
+            self.bonds = self.bonds + bonds
+
+        else:
+
+            # Get the bonds from the connectivity matrix
+
+            bonds = [sorted(bond) for bond in np.argwhere(self.cn_matrix == 1).tolist() if (bond[1] > bond[0])]
+
+            self.bonds = bonds
 
         # Calculates the ideal bond lengths
-        ideal_bonds = [self.get_bond_length(bond) for bond in bonds]
+        ideal_bonds = [self._get_bond_length(bond) for bond in bonds]
 
         # Adds the ideal bond lengths to the list of ideal bond lengths
-        self.ideal_bonds = self.ideal_bonds + ideal_bonds
+
+        if hasattr(self, "ideal_bonds"):
+
+            self.ideal_bonds = self.ideal_bonds + ideal_bonds
+        
+        else:
+                
+            self.ideal_bonds = ideal_bonds
     
-    def get_bond_length(self, bond: list) -> float:
+    def _get_bond_length(self, bond: list) -> float:
         """
         Calculates the ideal bond length between two atoms.
 
@@ -59,7 +91,7 @@ class Coordination:
 
         return d0
 
-    def calculate_coordination_number_matrix(self) -> np.ndarray:
+    def _calculate_coordination_number_matrix(self) -> np.ndarray:
         """
         Calculates coordination number matrix, where each matrix element is the coordination number between atom i and j.
 
@@ -67,38 +99,43 @@ class Coordination:
             np.ndarray: matrix representing the atoms that are bonded. 
         """
 
-        matrix = np.array([self.calculate_coordination_number_between_two_atoms(
+        matrix = np.array([self._calculate_coordination_number_between_two_atoms(
             i) for i in range(self.n_atoms)])
 
         matrix_int = np.around(matrix)
 
-        for bond in self.bonds:
-                print(bond)
-                matrix_int[bond[0], bond[1]] = 1
+        # if external bond constraints are given, add them to the matrix
+        if hasattr(self, "bonds"):
+            
+            for bond in self.bonds:
+        
+                    matrix_int[bond[0], bond[1]] = 1
 
-                matrix_int[bond[1], bond[0]] = 1
+                    matrix_int[bond[1], bond[0]] = 1
 
         return matrix_int
             
 
-    def calculate_coordination_number_between_two_atoms(self, i: int) -> list:
+    def _calculate_coordination_number_between_two_atoms(self, i: int) -> list:
         """
         Calculates the coordination number between ith and all other atoms.
 
         Args:
-            i (int): index of atom
+            i (int): index of
+             
+               atom
 
         Returns:
             list: list of atomic indices that are bonded to ith atom.
         """
 
-        coordination_numbers_from_i = [self.coordination(
+        coordination_numbers_from_i = [self._coordination(
             i, j) if i != j else 0 for j in range(self.n_atoms)]
 
         return coordination_numbers_from_i
 
 
-    def coordination(self, i: int, j: int) -> float:
+    def _coordination(self, i: int, j: int) -> float:
         """
         Calculates wether two atoms coordinate.
 
