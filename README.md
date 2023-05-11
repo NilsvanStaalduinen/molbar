@@ -65,7 +65,7 @@ MolBar is constructed as follows:
 Version: 0.6.0
 Molecular Formula: C3H7NO2 
 Topology Spectrum: -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 (Encoding atomic connectivity)
-Tautomer Spectrum: -170 -16 75 90 252 518 (Encoding atomic connectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
+Heavy Atom Topology Spectrum: -170 -16 75 90 252 518 (Encoding atomic connectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
 Topography Spectrum : -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 (3D arrangement of atoms in Cartesian space, also describes diastereomerism)
 Absolute Configuration: -3 0 0 0 1 (Encoding absolute configuration for each fragment)
 ```
