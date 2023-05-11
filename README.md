@@ -12,6 +12,8 @@ It does this by performing a rigidity analysis to fragment a molecule into rigid
 
 ## Current Limitations 
 
+Keep it mind that this is a work-in-progress alpha-version. 
+
 So far, it should work well for organic and inorganic molecules with typical 2c2e bonding. It can describe molecules based on their relative and absolute configuration, including centric, axial/helical and planar chirality.
 
 Problems can occur if the nature and stability of a bond is not easy to determine, especially for metal complexes with η-bonds. If you are not sure, just use the -d option (command line) or debug=True (Python module usage) to look at the optimized trajectories of each fragments. If something is unclear to you or something unusual happens, I would appreciate if you report it (by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de)).
