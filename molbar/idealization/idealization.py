@@ -76,7 +76,7 @@ class Idealization(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
             
             if (len(dihedrals) > 0):
 
-                self.dihedrals = np.asfortranarray([[dihedral[0] + 1, dihedral[1] + 1, dihedral[2] +1, dihedral[3]+1] for dihedral in angles]).T
+                self.dihedrals = np.asfortranarray([[dihedral[0] + 1, dihedral[1] + 1, dihedral[2] +1, dihedral[3]+1] for dihedral in dihedrals]).T
 
             else:
                     
