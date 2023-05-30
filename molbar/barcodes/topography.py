@@ -88,6 +88,23 @@ class Topography(ColoumbMatrix):
 
         barcode_matrix = coulomb_matrix * atomic_matrix
 
-        spectrum = np.round(np.linalg.eigvalsh(barcode_matrix)*10).astype(int)
-        
-        return spectrum
+        spectrum = np.linalg.eigvalsh(barcode_matrix)*10
+
+        for i, eps in enumerate(spectrum):
+
+            if eps < 0.0:
+                
+                dev = -0.5 - (eps - int(eps))
+
+                if dev < 1e-2:
+
+                    spectrum[i] = int(eps) - 0.5
+            else:
+
+                dev = 0.5 - (eps - int(eps))
+
+                if dev < 1e-2:
+
+                    spectrum[i] = int(eps) + 0.5
+
+        return np.round(spectrum).astype(int)
