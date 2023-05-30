@@ -1,6 +1,6 @@
 module unsaturated_graph
 implicit none
-public :: get_combinations, get_matching
+public :: get_combinations, get_matching, get_starting_edge
 integer, parameter :: wp = selected_real_kind(15)
 contains
 
@@ -19,6 +19,39 @@ subroutine get_combinations(n_atoms, bonds, n_bonds, k, combinations)
     enddo
 
 end subroutine get_combinations
+
+subroutine get_starting_edge(edges, start_id)
+    integer, intent(in) :: edges(:,:)
+    integer, intent(out) :: start_id
+    integer :: frequency(maxval(edges))
+    integer :: i, j, minimal_frequency, start_atom
+
+    frequency = 0
+
+    start_id = 1
+
+    !write(*,*) size(edges, dim=2), start_id
+
+    do i=1, size(edges, dim=2)
+        frequency(edges(1,i)) = frequency(edges(1,i)) + 1
+        frequency(edges(2,i)) = frequency(edges(2,i)) + 1
+    end do
+
+    minimal_frequency = minval(frequency)
+    do j=1, size(frequency)
+        if (frequency(j) == minimal_frequency) then
+            start_atom = j
+        end if
+    end do
+
+    do i=1, size(edges, dim=2)
+        if (edges(1,i) == start_atom .or. edges(2,i) == start_atom) then
+            start_id = i
+            return
+        end if
+    end do
+
+end subroutine get_starting_edge
 
 subroutine get_matching(n_atoms, start_bond_id, bonds, k, matching)
     integer, intent(in) :: n_atoms

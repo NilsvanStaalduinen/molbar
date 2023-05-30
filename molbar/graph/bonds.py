@@ -85,8 +85,39 @@ class Bonds:
 
             fragments_all_possible_valences = self.get_combinations_of_valences(fragment_atoms, fragment_cn_valences, len(core_atoms))
 
-            #print(core_atoms)
-            #print(fragments_all_possible_valences)
+            #print(core_atoms,  len(core_atoms), len(adjacent_atoms))
+
+            #print(fragments_all_possible_valences.T)
+            
+            
+            fragments_all_possible_valences = []
+
+            idx = 0
+
+            for i in range(len(core_atoms)):
+
+                if fragment_atoms[i] == "C":
+
+                    fragments_all_possible_valences.append(4)
+
+                elif fragment_atoms[i] == "N":
+
+                    idx += 1
+
+                    if idx == 2:
+
+                        fragments_all_possible_valences.append(4)
+                    else:
+
+                        fragments_all_possible_valences.append(3)
+
+                elif fragment_atoms[i] == "H":
+
+                    fragments_all_possible_valences.append(1)
+
+                print(i+1, core_atoms[i]+1, fragment_atoms[i], fragments_all_possible_valences[-1])
+
+            fragments_all_possible_valences = np.array([fragments_all_possible_valences]).T
 
             fragment_bo_matrix = bo.bond_order_detection.get_best_bo_matrix(fragment_n_atoms, len(core_atoms), fragment_cn_matrix, fragment_cn_valences, fragment_atomic_numbers, fragments_all_possible_valences)
 
@@ -108,11 +139,11 @@ class Bonds:
 
         self.double_bonds = np.argwhere(np.triu(bo_matrix) == 2).tolist()
 
-        #print(np.array(self.double_bonds)+1)
+        print(np.array(self.double_bonds)+1)
 
         self.triple_bonds = np.argwhere(np.triu(bo_matrix) == 3).tolist()
 
-        #print(np.array(self.triple_bonds)+1)
+        print(np.array(self.triple_bonds)+1)
 
         self.add_amide_double_bond()
 

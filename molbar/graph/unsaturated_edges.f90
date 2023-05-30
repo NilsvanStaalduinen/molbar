@@ -4,8 +4,8 @@ public :: get_unsaturated_atoms, get_unsaturated_bond_matrix, get_unsaturated_bo
 integer, parameter :: wp = selected_real_kind(15)
 contains
 
-subroutine get_unsaturated_atoms(n_atoms, valences, current_valences, unsaturated_atoms, degree_unsaturation)
-    integer :: n_atoms
+subroutine get_unsaturated_atoms(n_atoms, n_core_atoms, valences, current_valences, unsaturated_atoms, degree_unsaturation)
+    integer :: n_atoms, n_core_atoms
     integer, intent(in) :: valences(:)
     integer, intent(in) :: current_valences(:)
     integer :: i, j, k, l, atomic_valence, current_valence
@@ -20,7 +20,10 @@ subroutine get_unsaturated_atoms(n_atoms, valences, current_valences, unsaturate
 
         current_valence = current_valences(i)
 
-        if (atomic_valence > current_valence) then
+        if (i > n_core_atoms) then
+            unsaturated_atoms(i) = 0
+            degree_unsaturation(i) = 0
+        else if (atomic_valence > current_valence) then
                 unsaturated_atoms(i) = 1
                 degree_unsaturation(i) = atomic_valence - current_valence
         endif
