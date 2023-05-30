@@ -1,23 +1,24 @@
 import numpy as np
-import json
-import os
-from molbar.indices.relative_conf import RelativeConfIndex
+from ase import Atoms
+from dscribe.descriptors import SOAP
 from molbar.helper.vector import Vector
 from molbar.data.parameter import Parameter
 
-class VSEPR(RelativeConfIndex):
+class VSEPR:
 
     def classify_vsepr_geometries(self):
         """
         Classifies local geometries of all atoms in the molecule.
         """
-        self.indices = Parameter().get_diastereomeric_indices()
+
         
+        self.ideal_soaps = Parameter().get_ideal_soap()
+
         # Classify local geometries
         self.geometry_classes = [self.detect_geometry(i) for i in range(self.n_atoms)]
 
         # Delete diastereomeric index
-        del self.indices
+        del self.ideal_soaps
 
         del self.n_core_atoms
 
@@ -33,7 +34,7 @@ class VSEPR(RelativeConfIndex):
         """
 
         # Calculate deviations from ideal local geometries
-        deviations = {key: np.abs(self.indices[key]-self.index) for key in classes}
+        deviations = {key: np.linalg.norm((self.ideal_soaps[key]-self.index)) for key in classes}
 
         # Return geometry class with smallest deviation
         return min(deviations, key=deviations.get)
@@ -57,7 +58,7 @@ class VSEPR(RelativeConfIndex):
 
         self.n_core_atoms = 1
 
-        self.index = self.get_relconf_index(local_geometry, charges=[1]*local_n_atoms, n_core_atoms=1, integer=False)
+        self.index = self.get_soap(local_geometry, local_n_atoms)
 
         if local_n_atoms == 1:
 
@@ -67,17 +68,9 @@ class VSEPR(RelativeConfIndex):
 
             return "linear_cn1"
         
-        elif (local_n_atoms == 3) & (self.check_atom_in_ring(atom) == False) & (self.check_atom_in_double_bond(atom) == False):
-
-            return "linear_cn2"
-
-        elif (local_n_atoms == 3) & (self.check_atom_in_ring(atom) == False) & (self.check_atom_in_double_bond(atom) == True):
+        elif (local_n_atoms == 3):
 
             return self.find_best_fit(["linear_cn2", "bent"])
-        
-        elif (local_n_atoms == 3) & (self.check_atom_in_ring(atom) == True):
-
-            return "bent"
 
         elif (local_n_atoms == 4) & (self.atoms[atom] != "N") & (self.atoms[atom] != "C"):
 
@@ -110,6 +103,26 @@ class VSEPR(RelativeConfIndex):
         elif (local_n_atoms == 8):
 
             return "pentagonal_bipyramidal"
+        
+        else:
+            
+            return "unknown"
+        
+    def get_soap(self, local_geometry, local_n_atoms):
+        
+        local_atoms = ["C"] + ["H"]*(local_n_atoms-1)
+
+        soap = SOAP(
+        species=["C", "H"],
+        periodic=False,
+        r_cut=3.0,
+        n_max=2,
+        l_max=1,
+        )
+
+        ase_atoms = Atoms("".join(local_atoms), positions=local_geometry)
+
+        return soap.create(ase_atoms, centers=[0])
 
 
 
