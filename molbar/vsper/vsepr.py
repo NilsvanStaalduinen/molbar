@@ -104,6 +104,10 @@ class VSEPR:
 
             return "pentagonal_bipyramidal"
         
+        elif (local_n_atoms == 9):
+
+            return "square_antiprismatic"
+        
         else:
             
             return "unknown"
