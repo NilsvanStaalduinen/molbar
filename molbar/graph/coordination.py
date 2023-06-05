@@ -75,22 +75,24 @@ class Coordination:
         
     def modify_rij0(self):
 
-        #nuclei_charges_table = self.get_nuclei_charge_parameter()
+        
         Param = Parameter()
+
+        nuclei_charges_table = Param.get_nuclei_charges()
 
         en_table = Param.get_pauling_en()
 
-        cnfak_table = Param.get_cnfak()
+        cnfak_table = Param.get_cnfak()     
 
         per_fak_table = Param.get_perfak()
 
-        #nuclei_charges = [nuclei_charges_table[atom] for atom in self.atoms] 
+        nuclei_charges = [nuclei_charges_table[atom] for atom in self.atoms] 
  
-        periods = [Param.get_period_per_element(Z) for Z in self.nuclei_charges]
+        periods = [Param.get_period_per_element(Z) for Z in nuclei_charges]
 
-        en = np.array([en_table[Z-1] for Z in self.nuclei_charges])
+        en = np.array([en_table[Z-1] for Z in nuclei_charges])
 
-        cnfak = np.array([cnfak_table[Z-1] for Z in self.nuclei_charges])
+        cnfak = np.array([cnfak_table[Z-1] for Z in nuclei_charges])
 
         per_fak = np.array([per_fak_table[p-1] for p in periods])
 
