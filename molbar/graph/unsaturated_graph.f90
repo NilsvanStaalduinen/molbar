@@ -1,6 +1,6 @@
 module unsaturated_graph
 implicit none
-public :: get_combinations, get_matching, get_starting_edge
+public :: get_combinations, get_matching
 integer, parameter :: wp = selected_real_kind(15)
 contains
 
@@ -11,7 +11,7 @@ subroutine get_combinations(n_atoms, bonds, n_bonds, k, combinations)
     integer, intent(in) :: bonds(:,:)
     integer, intent(out) :: combinations(:,:,:)
     integer :: i
-    integer :: matching(2,k)
+    integer :: matching(2,k), matching2(2,k)
 
     do i=1, n_bonds
         call get_matching(n_atoms, i, bonds, k, matching)
@@ -20,245 +20,334 @@ subroutine get_combinations(n_atoms, bonds, n_bonds, k, combinations)
 
 end subroutine get_combinations
 
-subroutine get_starting_edge(edges, start_id)
-    integer, intent(in) :: edges(:,:)
-    integer, intent(out) :: start_id
-    integer :: frequency(maxval(edges))
-    integer :: i, j, minimal_frequency, start_atom
 
-    frequency = 0
+subroutine get_matching(n_atoms, starting_edge_id, bonds, k, matching)
 
-    start_id = 1
-
-    !write(*,*) size(edges, dim=2), start_id
-
-    do i=1, size(edges, dim=2)
-        frequency(edges(1,i)) = frequency(edges(1,i)) + 1
-        frequency(edges(2,i)) = frequency(edges(2,i)) + 1
-    end do
-
-    minimal_frequency = minval(frequency)
-    do j=1, size(frequency)
-        if (frequency(j) == minimal_frequency) then
-            start_atom = j
-        end if
-    end do
-
-    do i=1, size(edges, dim=2)
-        if (edges(1,i) == start_atom .or. edges(2,i) == start_atom) then
-            start_id = i
-            return
-        end if
-    end do
-
-end subroutine get_starting_edge
-
-subroutine get_matching(n_atoms, start_bond_id, bonds, k, matching)
     integer, intent(in) :: n_atoms
-    integer, intent(in) :: start_bond_id
+    integer, intent(in) :: starting_edge_id
+    integer, intent(in) :: bonds(:,:)
     integer, intent(in) :: k
-    integer, dimension(:, :), intent(in) :: bonds
-    integer, dimension(:,:), intent(out) :: matching
-    integer, dimension(:) :: visited(n_atoms)
-    integer, dimension(2) :: next_bond, random_bond, last_bond
-    logical :: found
-    integer :: i
+    integer, intent(out) :: matching(:, :)
+    
+    integer :: queue(n_atoms), visited(n_atoms), all_degrees(n_atoms), current_edge(2)
+    integer :: i, next_node, match_edge_id
+    logical :: node_success, edge_success
 
-    matching = 0
+    queue = 0
+
     visited = 0
 
-    next_bond = bonds(:,start_bond_id)
+    matching = 0
 
-    matching(:,1) = next_bond
+    current_edge = bonds(:, starting_edge_id)
 
-    visited(next_bond(1)) = 1
+    matching(:, 1) = current_edge
 
-    visited(next_bond(2)) = 1
+    match_edge_id = 2
 
     if (k == 1) then
         return
     end if
 
-    do i=2, k
+    do i=1, n_atoms
 
-        last_bond = next_bond
+        visited(current_edge(1)) = 1
+        visited(current_edge(2)) = 1
+        queue(current_edge(1)) = 0
+        queue(current_edge(2)) = 0
 
-        next_bond = 0
-        
-        call get_next_edge(last_bond, bonds, visited, next_bond, found)
+        call get_degree(bonds, visited, all_degrees)
 
-        if (.not. found) then
-            call get_random_edge(bonds, visited, random_bond, found)
+        call queue_atoms(n_atoms, current_edge, all_degrees, visited, bonds, queue)
 
-            if (found) then
-                
-                next_bond = random_bond
-            else
-                return
-            end if
+        call get_next_node(queue, visited, all_degrees, next_node, node_success)
+
+        if (node_success .eqv. .False.) then
+            return
         end if
 
-        visited(next_bond(1)) = 1
+        call get_next_edge(next_node, bonds, visited, all_degrees, current_edge, edge_success)
 
-        visited(next_bond(2)) = 1
+        if (edge_success .eqv. .False.) then
+            
+            visited(next_node) = 1
 
-        matching(:,i) = next_bond
+            queue(next_node) = 0
 
-    enddo
+        else if (edge_success .eqv. .True.) then
+
+            matching(:, match_edge_id) = current_edge
+
+            match_edge_id = match_edge_id + 1
+
+        end if
+
+        if (match_edge_id > k) then
+            return
+        end if
+
+    enddo 
 
 end subroutine get_matching
 
-subroutine get_next_edge(start, bonds, visited, next_bond, found)
-    integer, dimension(2), intent(in) :: start
-    integer, dimension(:, :), intent(in) :: bonds
-    integer, dimension(:), intent(in) :: visited
-    integer, dimension(2), intent(out) :: next_bond
-    integer, dimension(2) :: trial_bond
-    logical, intent(out) :: found
-    integer :: degrees(size(visited))
-    integer :: next_atom, next_next_atom, final_next_atom, final_next_next_atom, lowest_degree
-    logical :: next_atom_found,next_next_atom_found,final_next_atom_found, final_next_next_atom_found
-    integer :: i, j
-    
-    final_next_atom_found = .false.
-    found = .false.
-    final_next_atom = 0
-    final_next_next_atom_found = 0
-    lowest_degree = 9999
-    call get_degree_for_atoms(bonds, visited, degrees)
 
-    do i = 1, size(bonds, dim=2)
-        trial_bond = bonds(:,i)
-        next_atom = 0
-        next_atom_found = .false.
-        if (start(1) == trial_bond(1) .and. start(2) /= trial_bond(2) .and. visited(trial_bond(2)) == 0) then
-            next_atom = trial_bond(2)
-            next_atom_found = .true.
-        else if (start(1) == trial_bond(2) .and. start(2) /= trial_bond(1) .and. visited(trial_bond(1)) == 0) then
-            next_atom = trial_bond(1)
-            next_atom_found = .true.
-        else if (start(2) == trial_bond(1) .and. start(1) /= trial_bond(2) .and. visited(trial_bond(2)) == 0) then
-            next_atom = trial_bond(2)
-            next_atom_found = .true.
-        else if (start(2) == trial_bond(2) .and. start(1) /= trial_bond(1) .and. visited(trial_bond(1)) == 0) then
-            next_atom = trial_bond(1)
-            next_atom_found = .true.
-        endif
-        if (next_atom_found) then
-            if (degrees(next_atom) < lowest_degree) then
-                lowest_degree = degrees(next_atom)
-                final_next_atom = next_atom
-                final_next_atom_found = .true. 
-            end if
-        end if
-    end do
-    lowest_degree = 9999
-    if (final_next_atom_found) then
-        final_next_next_atom_found = .false.
-        do i = 1, size(bonds, dim=2)
-            next_next_atom_found = .false.
-            trial_bond = bonds(:,i)
-            if (final_next_atom  == trial_bond(1) .and. visited(trial_bond(2)) == 0) then
-                next_next_atom = trial_bond(2)
-                next_next_atom_found = .true.
-            else if (final_next_atom == trial_bond(2) .and. visited(trial_bond(1)) == 0) then
-                next_next_atom = trial_bond(1)
-                next_next_atom_found = .true.
-            end if
+subroutine get_next_edge(next_node, bonds, visited, all_degrees, next_edge, success)
 
-            if (next_next_atom_found) then
-                if (degrees(next_next_atom) < lowest_degree) then
-                    lowest_degree = degrees(next_next_atom)
-                    final_next_next_atom = next_next_atom
-                    final_next_next_atom_found = .true. 
-                end if
-            end if
-        enddo
-    endif
-    if (final_next_next_atom_found) then
-        next_bond(1) = final_next_atom
-        next_bond(2) = final_next_next_atom
-        found = .true.
-    end if
-end subroutine get_next_edge
+    integer, intent(in) :: next_node
+    integer, intent(in) :: bonds(:,:)
+    integer, intent(in) :: visited(:)
+    integer, intent(in) :: all_degrees(:)
+    integer, intent(inout) :: next_edge(:)
+    logical, intent(inout) :: success
 
-subroutine get_degree_for_atoms(bonds, visited, degrees)
-    integer, dimension(:, :), intent(in) :: bonds
-    integer, dimension(:), intent(out) :: degrees
-    integer, dimension(:), intent(in) :: visited
-    integer :: i
-    degrees = 0
-    do i=1, size(degrees)
-        call get_degree_for_atom(i, bonds, visited, degrees(i))
-    end do
-end subroutine get_degree_for_atoms
+    integer :: n_trial_atoms, i, j
+    integer, allocatable :: trial_atoms(:)
 
-subroutine get_degree_for_atom(atom, bonds, visited, degree)
-    integer, intent(in) :: atom
-    integer, dimension(:, :), intent(in) :: bonds
-    integer, dimension(:), intent(in) :: visited
-    integer, intent(out) :: degree
-    integer :: i
+    success = .False.
 
-    degree = 0
+    n_trial_atoms = 0
 
     do i=1, size(bonds, dim=2)
-        if (atom == bonds(1,i) .and. visited(bonds(2,i)) == 0) then
-            degree = degree + 1
-        else if (atom == bonds(2,i) .and. visited(bonds(1,i)) == 0) then
-            degree = degree + 1
+        if (next_node == bonds(1,i) .and. visited(bonds(2,i)) == 0) then
+            n_trial_atoms = n_trial_atoms + 1
+        else if (next_node == bonds(2,i) .and. visited(bonds(1,i)) == 0) then
+            n_trial_atoms = n_trial_atoms + 1
         end if
     end do
-end subroutine get_degree_for_atom
 
-subroutine get_random_edge(bonds, visited, random_bond, found)
-    integer, dimension(:, :), intent(in) :: bonds
-    integer, dimension(:), intent(in) :: visited
-    integer :: degrees(size(visited))
-    integer, dimension(2), intent(out) :: random_bond
-    logical, intent(out) :: found
-    integer :: i, j,lowest_degree, next_atom,next_next_atom
-
-    found = .false.
-    random_bond = 0
-    next_atom = 0
-    next_next_atom = 0
-    call get_degree_for_atoms(bonds, visited, degrees)
-    lowest_degree = 9999
-
-    do i=1, size(visited)
-        if (visited(i) == 0 .and. degrees(i) /= 0) then
-            if (degrees(i) < lowest_degree) then
-                lowest_degree = degrees(i)
-                next_atom = i
-            endif
-        endif
-    enddo
-
-    if (next_atom == 0) then
+    allocate(trial_atoms(n_trial_atoms))
+     if (n_trial_atoms == 0) then
         return
-    endif
+    end if
 
-    lowest_degree = 9999
+    trial_atoms = 0
 
-    do j=1, size(bonds, dim=2)
-        if (bonds(1,j) == next_atom .and. visited(bonds(2,j)) == 0) then
-            next_next_atom = bonds(2,j)
-            if (degrees(next_next_atom) < lowest_degree) then
-                random_bond(1) = next_atom
-                random_bond(2) = next_next_atom
-                found = .true.
-            endif
-        else if (bonds(2,j) == next_atom .and. visited(bonds(1,j)) == 0) then
-            next_next_atom = bonds(1,j)
-            if (degrees(next_next_atom) < lowest_degree) then
-                random_bond(1) = next_atom
-                random_bond(2) = next_next_atom
-                found = .true.
-            endif
-        endif
-    enddo
+    j = 1
 
-end subroutine get_random_edge
+    do i=1, size(bonds, dim=2)
+        if (next_node == bonds(1,i) .and. visited(bonds(2,i)) == 0) then
+
+            trial_atoms(j) = bonds(2,i)
+
+            j = j + 1
+
+        else if (next_node == bonds(2,i) .and. visited(bonds(1,i)) == 0) then
+
+            trial_atoms(j) = bonds(1,i)
+
+            j = j + 1
+
+        end if
+
+    end do
+
+    if (n_trial_atoms == 1) then
+        success = .True.
+        next_edge(1) = next_node
+        next_edge(2) = trial_atoms(1)
+    end if
+
+    if (n_trial_atoms > 1) then
+
+        success = .True.
+
+        next_edge(1) = next_node
+
+        next_edge(2) = trial_atoms(1)
+
+        do i=2, n_trial_atoms
+
+            if (all_degrees(trial_atoms(i)) < all_degrees(next_edge(2))) then
+
+                next_edge(2) = trial_atoms(i)
+
+            end if
+
+        end do
+
+    end if
+
+    deallocate(trial_atoms)
+    
+end subroutine get_next_edge
+
+subroutine get_next_node(queue, visited, all_degrees, next_node, success)
+
+    integer, intent(in) :: queue(:)
+    integer, intent(in) :: visited(:)
+    integer, intent(in) :: all_degrees(:)
+    integer, intent(inout) :: next_node
+    logical, intent(inout) :: success
+
+    integer :: i, j, priority, current_degree
+
+    next_node = 0
+
+    priority = 0
+
+    success = .False.
+
+    do i=1, size(queue)
+        if (queue(i) > priority .and. visited(i) == 0) then
+            next_node = i
+            priority = queue(i)
+            success = .True.
+        end if
+    end do
+
+    current_degree = 99999999
+
+    if (next_node > 0) then
+        return
+    else if (next_node == 0) then
+        current_degree = 0
+        do i=1, size(queue)
+            if (visited(i) == 0) then
+                if (all_degrees(i) < current_degree) then
+                    current_degree = all_degrees(i)
+                    next_node = i
+                    success = .True.
+                end if
+            end if
+        end do
+    end if
+
+end subroutine get_next_node
+
+subroutine get_degree(bonds, visited, all_degrees)
+    integer, intent(in) :: visited(:)
+    integer, intent(in) :: bonds(:,:)
+    integer, intent(inout) :: all_degrees(:)
+    integer :: i, atoma, atomb
+
+    all_degrees = 1
+
+    do i=1, size(bonds, dim=2)
+
+        atoma = bonds(1,i)
+        atomb = bonds(2,i)
+
+        if (visited(bonds(2,i)) == 0) then
+            all_degrees(atoma) = all_degrees(atoma) + 1
+        end if
+
+        if (visited(bonds(1,i)) == 0) then
+            all_degrees(atomb) = all_degrees(atomb) + 1
+        end if         
+        
+    end do
+
+end subroutine get_degree
+
+subroutine queue_atoms(n_atoms, edge, all_degrees, visited, bonds, queue)
+
+    integer, intent(in) :: n_atoms
+    integer, intent(in) :: edge(:)
+    integer, intent(in) :: all_degrees(:)
+    integer, intent(in) :: visited(:)
+    integer, intent(in) :: bonds(:,:)
+    integer, intent(inout) :: queue(:)
+
+    integer :: adjacent_atoms(n_atoms), atom_a, atom_b, trial_atom, n_adjacent_atoms, priority
+    integer, allocatable :: degrees(:), sorted_degree_indices(:), next_atoms(:)
+    logical :: trial_atom_in_queue 
+    integer :: i, j
+
+    adjacent_atoms = 0
+
+    atom_a = edge(1)
+    atom_b = edge(2)
+
+    
+    do i=1 , size(bonds, dim=2)
+
+        trial_atom = 0
+
+        trial_atom_in_queue = .True.
+
+        if (atom_a == bonds(1,i) .or. atom_b == bonds(1,i)) then
+
+            trial_atom = bonds(2,i)
+
+        end if
+
+        if (atom_a == bonds(2,i) .or. atom_b == bonds(2,i)) then
+
+            trial_atom = bonds(1,i)
+
+        end if
+
+        if (trial_atom > 0) then
+
+            call check_atom_in_queue(trial_atom, queue, trial_atom_in_queue)
+
+            if ((trial_atom_in_queue .eqv. .false.) .and. (visited(trial_atom) == 0)) then
+
+                adjacent_atoms(trial_atom) = 1
+            
+            end if
+        end if
+    end do
+
+    n_adjacent_atoms = sum(adjacent_atoms)
+
+    allocate(next_atoms(n_adjacent_atoms))
+
+    j = 1
+    do i=1, n_atoms
+        if (adjacent_atoms(i) == 1) then
+            next_atoms(j) = i
+            j = j + 1
+        end if
+    end do
+
+    allocate(degrees(n_adjacent_atoms))
+
+    allocate(sorted_degree_indices(n_adjacent_atoms))
+
+    degrees = 0
+
+    j = 1
+
+    do i=1, n_atoms
+        if (adjacent_atoms(i) == 1) then
+            degrees(j) = all_degrees(i)
+            j = j + 1
+        end if
+    end do
+
+    priority = 1
+
+    !call sort_index(degrees, sorted_degree_indices)
+
+    do i=1, n_adjacent_atoms
+        queue(next_atoms(i)) = priority
+        priority = priority + 1
+    end do
+
+    do i=1, n_atoms
+        if (queue(i) > 0) then
+            queue(i) = queue(i) + priority
+        end if
+    end do
+
+    deallocate(next_atoms)
+    deallocate(degrees)
+    deallocate(sorted_degree_indices)
+
+end subroutine queue_atoms
+
+subroutine check_atom_in_queue(atom, queue, atom_in_queue)
+    integer, intent(in) :: atom
+    integer, dimension(:) :: queue
+    logical, intent(out) :: atom_in_queue
+
+    if (queue(atom) > 0) then
+        atom_in_queue = .true.
+    else
+        atom_in_queue = .false.
+    end if
+
+end subroutine check_atom_in_queue
 
 end module unsaturated_graph
