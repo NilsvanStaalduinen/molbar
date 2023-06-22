@@ -2,7 +2,7 @@ module bond_order_detection
 
 use unsaturated_edges, only: get_unsaturated_atoms, get_unsaturated_bond_matrix, get_unsaturated_bonds
 use valence_conditions, only: get_total_charge, check_bo_matrix, check_valence
-use unsaturated_graph, only: get_combinations, get_matching, get_starting_edge
+use unsaturated_graph, only: get_combinations, get_matching
 implicit none
 public :: get_best_bo_matrix
 integer, parameter :: wp = selected_real_kind(15)
@@ -24,19 +24,13 @@ subroutine get_best_bo_matrix(n_atoms, n_core_atoms, cn_matrix, cn, atoms, all_p
 
         call get_bo_matrix_for_valence(n_atoms,n_core_atoms,  atoms, cn_matrix, cn, & 
                                         all_possible_valences(:,i), bo_matrix, bo_charge, energy)
-
         if (i == 1) then
             best_bo_matrix = bo_matrix
             best_bo_charge = bo_charge
             best_energy = energy
         
         else
-            if (bo_charge < best_bo_charge) then
-                best_bo_charge = bo_charge
-                best_energy = energy
-                best_bo_matrix = bo_matrix
-
-            else if (energy > best_energy .and. bo_charge == best_bo_charge) then
+            if (energy > best_energy .and. bo_charge < best_bo_charge) then
                 best_bo_charge = bo_charge
                 best_energy = energy
                 best_bo_matrix = bo_matrix
@@ -83,11 +77,7 @@ subroutine get_bo_matrix_for_valence(n_atoms, n_core_atoms, atoms, cn_matrix, cn
 
     best_bo_charge = sum_abs_charge
 
-    call get_unsaturated_atoms(n_atoms, n_core_atoms,  valences, cn, unsaturated_atoms, degree_unsaturation)
-
-    !do x=1, n_atoms
-    !    write(*,*) "UNS", x, unsaturated_atoms(x) 
-    !enddo
+    call get_unsaturated_atoms(n_atoms, valences, cn, unsaturated_atoms, degree_unsaturation)
 
     call get_unsaturated_bond_matrix(n_atoms, cn_matrix, unsaturated_atoms, unsaturated_bond_matrix, n_bonds)
 
@@ -111,24 +101,27 @@ subroutine get_bo_matrix_for_valence(n_atoms, n_core_atoms, atoms, cn_matrix, cn
 
     allocate(pairs(2,k))
 
-    do x=1, 1
-
-        i = 20
+    do i=1, n_bonds
 
         pairs = combinations(:,:,i)
         
-        write(*,*)i, pairs
-
-        call get_bo_matrix(n_atoms, n_core_atoms, cn_matrix, unsaturated_atoms, degree_unsaturation, valences, & 
+        call get_bo_matrix(n_atoms, cn_matrix, unsaturated_atoms, degree_unsaturation, valences, & 
                             pairs, bo_matrix)
+
+        do x=1, n_core_atoms
+            do y=n_core_atoms+1, n_atoms
+                if (y > x) then
+                    if (cn_matrix(x,y) == 1) then
+                        bo_matrix(y,x) = cn_matrix(y,x)
+                        bo_matrix(x,y) = cn_matrix(x,y)
+                    endif
+                endif
+            enddo
+        enddo
         
         call get_total_charge(n_atoms, n_core_atoms, atoms, valences, bo_matrix, energy, sum_abs_charge, abs_sum_charge)
 
         call check_valence(n_core_atoms, bo_matrix, valences, healthy)
-        
-        write(*,*) energy, best_energy 
-        write(*,*) sum_abs_charge, best_bo_charge
-        write(*,*) healthy
 
         if (energy > best_energy .and. sum_abs_charge < best_bo_charge .and. healthy) then
 
@@ -151,9 +144,9 @@ subroutine get_bo_matrix_for_valence(n_atoms, n_core_atoms, atoms, cn_matrix, cn
 
 end subroutine get_bo_matrix_for_valence
 
-subroutine get_bo_matrix(n_atoms, n_core_atoms, cn_matrix, given_unsaturated_atoms, given_degree_unsaturation, valences, & 
+subroutine get_bo_matrix(n_atoms, cn_matrix, given_unsaturated_atoms, given_degree_unsaturation, valences, & 
                             starting_pairs, bo_matrix)
-    integer, intent(in) :: n_atoms, n_core_atoms
+    integer, intent(in) :: n_atoms
     integer, intent(in) :: cn_matrix(:,:)
     integer, intent(in) :: given_unsaturated_atoms(:)
     integer, intent(in) :: given_degree_unsaturation(:)
@@ -167,7 +160,7 @@ subroutine get_bo_matrix(n_atoms, n_core_atoms, cn_matrix, given_unsaturated_ato
     integer :: current_valences(n_atoms)
     integer :: unsaturated_bond_matrix(n_atoms,n_atoms)
     integer :: current_valence
-    integer :: flag, start_id
+    integer :: flag
     integer, allocatable :: pairs(:,:), unsaturated_atoms(:), degree_unsaturation(:)
 
     bo_matrix = cn_matrix
@@ -189,8 +182,6 @@ subroutine get_bo_matrix(n_atoms, n_core_atoms, cn_matrix, given_unsaturated_ato
     degree_unsaturation = given_degree_unsaturation
 
     do while (flag==0)
-
-        !write(*,*) "PAIRS", pairs
 
         flag = 1  
 
@@ -222,7 +213,7 @@ subroutine get_bo_matrix(n_atoms, n_core_atoms, cn_matrix, given_unsaturated_ato
            
         old_degree_unsaturation = degree_unsaturation
 
-        call get_unsaturated_atoms(n_atoms, n_core_atoms,  valences, current_valences, unsaturated_atoms, degree_unsaturation)
+        call get_unsaturated_atoms(n_atoms, valences, current_valences, unsaturated_atoms, degree_unsaturation)
         call get_unsaturated_bond_matrix(n_atoms, cn_matrix, unsaturated_atoms, unsaturated_bond_matrix, n_bonds)
 
         if (n_bonds == 0) then
@@ -240,13 +231,7 @@ subroutine get_bo_matrix(n_atoms, n_core_atoms, cn_matrix, given_unsaturated_ato
 
         allocate(pairs(2,k))
 
-        !write(*,*) "UNS_BOND", unsaturated_bonds
-
-        call get_starting_edge(unsaturated_bonds, start_id)
-
-        !write(*,*) "start_id", start_id
-
-        call get_matching(n_atoms, start_id, unsaturated_bonds, k, pairs)
+        call get_matching(n_atoms, 1, unsaturated_bonds, k, pairs)
 
         deallocate(unsaturated_bonds)
     enddo
