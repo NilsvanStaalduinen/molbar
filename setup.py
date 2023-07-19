@@ -5,28 +5,29 @@ from numpy.distutils.core import setup, Extension
 fortran_helper = Extension(name='molbar.force_field.fortran_helper', sources=[
     'molbar/force_field/fortran_helper.f90'])
 
-unsaturated_graph = Extension(name='molbar.graph.unsaturated_graph',
+unsaturated_graph = Extension(name='molbar.molgraph.edges.unsaturated_graph',
                               sources=[
-                                    'molbar/graph/unsaturated_graph.f90'])
+                                    'molbar/molgraph/edges/unsaturated_graph.f90'])
 
-unsaturated_edges = Extension(name='molbar.graph.unsaturated_edges',
+unsaturated_edges = Extension(name='molbar.molgraph.edges.unsaturated_edges',
                               sources=[
-                                    'molbar/graph/unsaturated_edges.f90'])
+                                    'molbar/molgraph/edges/unsaturated_edges.f90'])
 
-valence_conditions = Extension(name='molbar.graph.valence_conditions',
+valence_conditions = Extension(name='molbar.molgraph.edges.valence_conditions',
                               sources=[
-                                    'molbar/graph/valence_conditions.f90'])
-              
-bond_order = Extension(name='molbar.graph.bond_order',
+                                    'molbar/molgraph/edges/valence_conditions.f90'])
+
+                                              
+bo_matrix = Extension(name='molbar.molgraph.edges.bo_matrix',
                               sources=[
-                                    'molbar/graph/bond_order.f90',
-                                    'molbar/graph/unsaturated_graph.f90',
-                                    'molbar/graph/unsaturated_edges.f90',
-                                    'molbar/graph/valence_conditions.f90'],
-                            depends=['molbar/graph/bond_order.so',
-                                    'molbar/graph/unsaturated_graph.so',
-                                    'molbar/graph/unsaturated_edges.so',
-                                    'molbar/graph/valence_conditions.so'])
+                                    'molbar/molgraph/edges/bo_matrix.f90',
+                                    'molbar/molgraph/edges/unsaturated_graph.f90',
+                                    'molbar/molgraph/edges/unsaturated_edges.f90',
+                                    'molbar/molgraph/edges/valence_conditions.f90'],
+                            depends=['molbar/molgraph/edges/bo_matrix.so',
+                                    'molbar/molgraph/edges/unsaturated_graph.so',
+                                    'molbar/molgraph/edges/unsaturated_edges.so',
+                                    'molbar/molgraph/edges/valence_conditions.so'])
 
 
 inv_rij_derivatives = Extension(name='molbar.force_field.inv_rij_derivatives',
@@ -135,7 +136,7 @@ derivatives = Extension(name='molbar.force_field.analytical_derivatives',
 odp = Extension(name='molbar.indices.opd',
                 sources=['molbar/indices/opd.f90'])
 
-extensions = [unsaturated_edges, unsaturated_graph, valence_conditions, bond_order, fortran_helper, inv_rij_derivatives, a_angle_derivatives, b_angle_derivatives, c_angle_derivatives, a_dihedral_derivatives, b_dihedral_derivatives,
+extensions = [unsaturated_edges, unsaturated_graph, valence_conditions, bo_matrix, fortran_helper, inv_rij_derivatives, a_angle_derivatives, b_angle_derivatives, c_angle_derivatives, a_dihedral_derivatives, b_dihedral_derivatives,
               c_dihedral_derivatives, d_dihedral_derivatives, repulsion_derivatives, bond_derivatives, angle_derivatives, dihedral_derivatives, derivatives, ff_energy, odp]
 
 
@@ -158,7 +159,7 @@ setup(
 
     author_email='van.staalduinen@pc.rwth-aachen.de',
 
-    version='0.6.1',
+    version='0.7.0',
 
     description='Molecular Barcode (MolBar): Molecular Identifier for Organic and Inorganic Molecules',
 
@@ -174,9 +175,9 @@ setup(
 
     packages=find_packages(include=['molbar']),
 
-    ext_modules=extensions,
-
     include_package_data=True,
+
+    ext_modules=extensions,
 
     classifiers=[
 

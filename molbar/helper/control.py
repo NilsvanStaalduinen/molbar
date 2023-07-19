@@ -1,6 +1,5 @@
 from molbar.exceptions.error import NotControlFormat
 
-
 class Control:
 
     def __init__(self, path: str) -> None:

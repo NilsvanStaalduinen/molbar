@@ -1,171 +1,101 @@
-
 import json
 import os
+import numpy as np
+from molbar.topography.unification import _get_angle_constraints, _get_dihedral_constraints
 
-class Debug:
+def write_debug(molbar, molgraph, debug_path):
 
-    def __init__(self):
+    data = {}
 
-        self.debug_file_path = os.path.join(self.debug_path, "debug.json")
+    molgraph.set_nodes_visible(include_all=True)
+
+    data["MolBar"] = molbar
+
+    data["elements"] = {i+1: element for i, element in enumerate(molgraph.return_node_data(attribute="elements"))}
+
+    data["priorities"] = {i+1: str(prio) for i, prio in enumerate(molgraph.return_node_data(attribute="priorities"))}
+
+    data["vsepr_classes"] = {i+1: str(vsepr) for i, vsepr in enumerate(molgraph.return_node_data(attribute="vsepr_classes"))}
     
-        self.debug_data = {}
+    data["adjacent_nodes"] = {i+1: [str(x) for x in list(np.where(row == 1)[0]+1)] for i, row in enumerate(molgraph.return_cn_matrix(include_all=True))}
+
+    data["double_bonds"] = [[str(edge[0]+1), str(edge[1]+1)] for edge in molgraph.return_edges(attributes=["bo"], values=[2])]
+
+    data["triple_bonds"] = [[str(edge[0]+1), str(edge[1]+1)] for edge in molgraph.return_edges(attributes=["bo"], values=[3])]
+
+    all_cycle_ids = molgraph.return_edge_data(attribute="cycle_id", nodes_visible=True, include_all=False)
+
+    edges = molgraph.return_visible_edges(nodes_visible=True)
+
+    cycles = list(set([cycle_id for cycle_ids in all_cycle_ids if cycle_ids is not None for cycle_id in cycle_ids]))
+
+    edges_in_cycles = [[edge for i, edge in enumerate(edges) if (all_cycle_ids[i] is not None) and (cycle in all_cycle_ids[i])] for cycle in cycles ]
+
+    nodes_in_cycle = [set([node for edge in edges_in_cycle for node in edge]) for edges_in_cycle in edges_in_cycles]
+
+    data["cycles"] = {i+1: [str(node+1) for node in cycle] for i, cycle in enumerate(nodes_in_cycle)}
+
+    data["fragment_data"] = {fragment_id+1: debug_fragment(molgraph, fragment_id) for fragment_id in molgraph.fragments_data.keys()}
+
+    with open(os.path.join(debug_path,"debug.json"), "w") as f:
+
+        json.dump(data, f, indent=4)
+
+
+def debug_fragment(molgraph, fragment_id):
+
+    molgraph.set_nodes_visible(include_all=True)
+
+    fragment_ids = molgraph.return_node_data(attribute="fragment_id")
+
+    visible_nodes = molgraph.return_visible_nodes()
+
+    fragment = [node for node in visible_nodes if fragment_ids[node] == fragment_id]
+
+    fragment_data = molgraph.fragments_data[fragment_id] 
+
+    adjacent_nodes = molgraph.return_adjacent_nodes(core_nodes=fragment)
+
+    molgraph.set_nodes_visible(visible_nodes=fragment)
+
+    all_angle_constraints = molgraph.return_node_data(attribute="angle_constraints")
+
+    all_edge_dihedral_constraints = molgraph.return_edge_data(attribute="dihedral_constraints", nodes_visible=True)
+
+    all_node_dihedral_constraints = molgraph.return_node_data(attribute="dihedral_constraints")
+
+    visible_edges = molgraph.return_visible_edges(nodes_visible=True)
+
+    molgraph.set_nodes_visible(visible_nodes=fragment+adjacent_nodes)
+
+    visible_nodes = molgraph.return_visible_nodes()
+
+    index_conversion = {node: index for index, node in enumerate(visible_nodes)}
+
+    angles, ideal_angles = _get_angle_constraints(fragment, all_angle_constraints, index_conversion)
+
+    angle_data = [{"nodes": [str(node+1) for node in angle], "value": value} for angle, value in zip(angles, ideal_angles)]
+
+    dihedrals, ideal_dihedrals = _get_dihedral_constraints(visible_edges, visible_nodes, all_edge_dihedral_constraints, all_node_dihedral_constraints, index_conversion)
+
+    dihedral_data = [{"nodes": [str(node+1) for node in dihedral], "value": value} for dihedral, value in zip(dihedrals, ideal_dihedrals)]
+
+    bonds = [[index_conversion[bond[0]], index_conversion[bond[1]]] for bond in molgraph.return_visible_edges(nodes_visible=True)]
+
+    ideal_bonds = molgraph.return_edge_data(attribute="dij", nodes_visible=True)
+
+    bond_data = [{"nodes": [str(node+1) for node in bond], "value": value} for bond, value in zip(bonds, ideal_bonds)]
+
+    fragment_data["bonds"] = bond_data
+
+    fragment_data["angles"] = angle_data
+
+    fragment_data["dihedrals"] = dihedral_data
+
+    return fragment_data
+
     
-    def write_debug_file(self):
-
-        if self.mode == "confacc":
-
-            self.write_file_confacc()
-
-        elif self.mode == "topo":
-
-            self.write_file_topo()
-
-        else:
-
-            self.write_file_mb()
-
-        with open(self.debug_file_path, 'w') as debug_file:
-
-            json.dump(self.debug_data, debug_file, indent = 5)
-
-
-    def write_file_mb(self):
-
-        self.write_barcode()
-
-        self.write_timing()
-
-        self.write_graph_properties()
-
-        self.write_priorites()
-
-        self.write_bond_properties()
-
-        self.write_fragment_properties()
-
-    def write_file_confacc(self):
-
-        self.write_graph_properties()
-
-        self.write_priorites()
-
-        self.write_bond_properties()
-
-    def write_file_topo(self):
-
-        self.debug_data["MolBar"] = self.identifier
-
-    def write_barcode(self):
-
-        self.debug_data["MolBar"] = self.identifier
-
-        self.debug_data["relative_configuration_indices"] = {int(i+1): self.relconf_indices[i] for i in range(self.n_fragments)}
-
-        self.debug_data["absolute_configuration_indices"] = {int(i+1): self.absconf_indices[i] for i in range(self.n_fragments)}
 
     
-    def write_timing(self):
 
-        self.debug_data["Timing"] = float(self.duration)
-
-        
-    def write_graph_properties(self):
-
-        debug_graph = {int(key+1): [int(adjacent_atom+1) for adjacent_atom in adjacent_atoms] for key, adjacent_atoms in self.graph.items()}
-
-        debug_rings = [[int(atom+1) for atom in ring] for ring in self.rings]
-
-        self.debug_data["elements"] = [atom for atom in self.atoms]
-
-        self.debug_data["graph"] = debug_graph
-
-        self.debug_data["rings"] = debug_rings
-
-    def write_priorites(self):
-
-        debug_priorities = {int(atom+1): int(prio) for atom, prio in enumerate(self.priorities)}
-
-        self.debug_data["priorities"] = debug_priorities
-
-
-    def write_bond_properties(self):
-
-        debug_sb = [[int(bond[0]+1), int(bond[1]+1)] for bond in self.single_bonds]
-
-        debug_db = [[int(bond[0]+1), int(bond[1]+1)] for bond in self.double_bonds]
-
-        debug_tb = [[int(bond[0]+1), int(bond[1]+1)] for bond in self.triple_bonds]
-
-        self.debug_data["single_bonds"] = debug_sb
-
-        self.debug_data["double_bonds"] = debug_db
-
-        self.debug_data["triple_bonds"] = debug_tb
-
-
-    def write_fragment_properties(self):
-
-        debug_fragments = {}
-
-        if self.n_fragments > 0:
-
-            debug_fragments["fragment_priorities"] = [int(priority) for priority in self.fragment_priorities]
-
-            debug_fragments["adjacent_fragments"] = {int(i): [int(j) for j, cn in enumerate(row) if cn == 1] for i, row in enumerate(self.fragment_cn_matrix)}
-            
-            for i in range(self.n_fragments):
-
-                fragment_properties = {}
-
-                all_atom_indices = self.fragment_indices[i] + self.fragment_adjacent_atoms[i]
-
-                conversion = {atom: j for j, atom in enumerate(all_atom_indices)}
-
-                fragment_properties["convergence"] = self.convergence_types[i]
-
-                fragment_properties["final_energy"] = self.final_energies[i]
-
-                fragment_properties["core_atoms"] = [int(atom+1) for atom in self.fragment_indices[i]]
-
-                fragment_properties["adjacent_atoms"] = [int(atom+1) for atom in self.fragment_adjacent_atoms[i]]
-
-                fragment_properties["priorities_of_atoms"] = {int(j+1): int(prio) for j, prio in enumerate(self.priorities_of_atoms_in_fragment[i])}
-
-                fragment_properties["VSEPR"] = {int(conversion[atom]+1): self.geometry_classes[atom] for atom in all_atom_indices}
-
-                fragment_properties["bond_constraints"] = [[int(bond[0]), int(bond[1]), float(bond[2])] for bond in self.fragment_bonds[i]]
-
-                fragment_properties["angle_constraints"] = [[int(angle[0]), int(angle[1]),int(angle[2]), float(angle[3])] for angle in self.fragment_angles[i]]
-
-                fragment_properties["dihedral_constraints"] = [[int(angle[0]), int(angle[1]),int(angle[2]), int(angle[3]), float(angle[4]) ]for angle in self.fragment_dihedrals[i]]
-
-                debug_fragments[int(i+1)] = fragment_properties
-
-            self.debug_data["fragments"] = debug_fragments
-
-        else:
-
-            self.debug_data["fragments"] = "no fragments"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    

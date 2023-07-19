@@ -34,7 +34,7 @@ class AbsoluteConfIndex:
         """
 
         # Transpose the final idealized geometry array to be in Fortran order
-        fgeometry = np.asfortranarray(self.idealized_geometry).transpose()
+        fgeometry = np.asfortranarray(self.optimized_geometry).transpose()
 
         # Convert the priorities array to Fortran order
         fpriorities = np.asfortranarray(self.priorities)
