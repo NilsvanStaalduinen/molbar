@@ -55,14 +55,14 @@ To calculate the barcode for L-Alanine, simply enter
 ```text
 molbar example/l_alanine.xyz
 
-MolBar | 0.6.0 | C3NO2H7 | -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 | -170 -16 75 90 252 518 | -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 | -3 0 0 0 1 
+MolBar | 0.7.0 | C3NO2H7 | -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 | -170 -16 75 90 252 518 | -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 | -3 0 0 0 1 
 
 ```
 
 MolBar is constructed as follows: 
 
 ```text
-Version: 0.6.0
+Version: 0.7.0
 Molecular Formula: C3H7NO2 
 Topology Spectrum: -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 (Encoding atomic connectivity)
 Heavy Atom Topology Spectrum: -170 -16 75 90 252 518 (Encoding atomic connectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
@@ -124,14 +124,14 @@ The latter option (-s) is used to store the barcode to .mb files.
 MolBar can also be used as a Python module. 
 
 ```python
-  from molbar.calculation import MolBar
+  from molbar.molbar import get_molbar
   import os
 
   path = "path/to/dir"
 
   files = [os.path.join(path, file) for file in os.listdir(path) if (file.endswith(".xyz"))] 
 
-  MolBar().calculate(files, threads=8, save=True)
+  get_molbar(files, threads=8, save=True)
 ```
 
 Arguments:
@@ -154,6 +154,7 @@ debug (bool): Whether to print debugging information. Writes a "filename/" direc
 timing (bool): Whether to print the duration of the calculation (to stdout).
 ```
 ```text
+NOT WORKING RIGHT NOW.
 constraints (list(dict)): A list of dictionaries containing the constraints for the calculations. Should be used mainly for stand-alone force field optimization and only in exceptional cases for MolBar. Atom index counting starts at 1. Angles and dihedrals are given in degrees.
 Example:
 
