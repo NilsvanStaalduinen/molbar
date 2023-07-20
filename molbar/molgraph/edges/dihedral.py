@@ -139,12 +139,20 @@ class Dihedral:
 
         edge_constraints = self.get_edge_data(shortest_path[1], shortest_path[2], default=None).get("dihedral_constraints")
 
-        if edge_constraints is None:
+        if shortest_path[1] > shortest_path[2]:
 
-            self.add_edge(shortest_path[1], shortest_path[2], dihedral_constraints = [{"nodes": [shortest_path[0], shortest_path[3]], "dihedral": 0.0}])
+            new_constraint = {"nodes": [shortest_path[3], shortest_path[0]], "dihedral": 0.0}
 
         else:
 
-            edge_constraints.append({"nodes": [shortest_path[0], shortest_path[3]], "dihedral": 0.0})
+            new_constraint = {"nodes": [shortest_path[0], shortest_path[3]], "dihedral": 0.0}
+
+        if edge_constraints is None:
+
+            self.add_edge(shortest_path[1], shortest_path[2], dihedral_constraints = [new_constraint])
+
+        else:
+
+            edge_constraints.append(new_constraint)
 
             self.add_edge(shortest_path[1], shortest_path[2], dihedral_constraints = edge_constraints)

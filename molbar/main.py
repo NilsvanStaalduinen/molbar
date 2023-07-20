@@ -1,5 +1,5 @@
 from molbar.helper.parser import MolParser
-from molbar.molbar import get_molbar
+from molbar.barcode import get_molbar
 
 def main() -> None:
 
@@ -16,4 +16,4 @@ def main() -> None:
     
 if __name__ == '__main__':
 
-    main(["/Users/nilsvanstaalduinen/molbar/example/tetrakis_dimethylamino_allene.xyz"])
+    main()

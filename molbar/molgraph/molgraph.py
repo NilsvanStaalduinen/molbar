@@ -141,7 +141,7 @@ if __name__ == "__main__":
 
     molgraph = MolGraph()
 
-    molgraph.from_file(filepath="/Users/nilsvanstaalduinen/molbar/example/tetrakis_dimethylamino_allene.xyz")
+    molgraph.from_file(filepath="/Users/nilsvanstaalduinen/molbar/example/ferrocene.xyz")
 
     molgraph.define_edges()
 

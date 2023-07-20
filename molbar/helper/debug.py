@@ -76,7 +76,7 @@ def debug_fragment(molgraph, fragment_id):
 
     angle_data = [{"nodes": [str(node+1) for node in angle], "value": value} for angle, value in zip(angles, ideal_angles)]
 
-    dihedrals, ideal_dihedrals = _get_dihedral_constraints(visible_edges, visible_nodes, all_edge_dihedral_constraints, all_node_dihedral_constraints, index_conversion)
+    dihedrals, ideal_dihedrals = _get_dihedral_constraints(visible_edges, fragment, all_edge_dihedral_constraints, all_node_dihedral_constraints, index_conversion)
 
     dihedral_data = [{"nodes": [str(node+1) for node in dihedral], "value": value} for dihedral, value in zip(dihedrals, ideal_dihedrals)]
 

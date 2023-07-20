@@ -35,6 +35,16 @@ class VSEPR:
 
         adjacent_nodes = self.return_adjacent_nodes(node, is_adjacent_visible=is_adjacent_visible)
 
+        self.set_nodes_visible(visible_nodes=[node])
+
+        if self.return_node_data(attribute="cycle_id") is not None: 
+            
+            is_in_cycle = True
+
+        else:
+
+            is_in_cycle = False
+
         self.set_nodes_visible(visible_nodes=[node]+adjacent_nodes)
 
         visible_nodes = self.return_visible_nodes()
@@ -53,13 +63,13 @@ class VSEPR:
         
         soap = self._get_soap(coordinates, n_atoms)
 
-        vsepr_class = self._classifiy_soap(soap, elements[central_index], n_atoms, is_metal)
+        vsepr_class = self._classifiy_soap(soap, elements[central_index], n_atoms, is_metal, is_in_cycle)
 
         self.set_nodes_visible(visible_nodes=nodes)
 
         return vsepr_class
 
-    def _classifiy_soap(self, soap, central_element, n_atoms, adjacent_metal=False):
+    def _classifiy_soap(self, soap, central_element, n_atoms, adjacent_metal=False, is_in_cycle=False):
 
         if n_atoms == 1:
 
@@ -69,9 +79,13 @@ class VSEPR:
 
             return "linear_cn1"
         
-        elif (n_atoms == 3):
+        elif (n_atoms == 3) and (is_in_cycle == False):
 
             return "linear_cn2"
+        
+        elif (n_atoms == 3) and (is_in_cycle == True):
+
+            return "bent"
 
         elif (n_atoms == 4) & (central_element != "N") & (central_element != "C"):
 
@@ -180,7 +194,11 @@ class VSEPR:
         if vsepr_class == "unknown":
 
             return []
+        
+        if vsepr_class == "pentagonal_bipyramidal":
 
+            return []
+        
         self.set_nodes_visible(visible_nodes=nodes)
 
         adjacent_atoms = self.return_adjacent_nodes(node, is_adjacent_visible=is_adjacent_visible, include_all=include_all)
@@ -218,6 +236,10 @@ class VSEPR:
             return []
         
         if vsepr_class == "square_pyramidal":
+
+            return []
+        
+        if vsepr_class == "pentagonal_bipyramidal":
 
             return []
         

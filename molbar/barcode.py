@@ -11,6 +11,20 @@ from molbar.barcodes.barcodes import get_barcode
 from molbar.helper.debug import write_debug
 
 def get_molbar(files: list, debug=False, threads=1, save=False, timing=False, constraints = [], progress=False,  mode="mb", _commandline=False):
+
+    if isinstance(files, str):
+
+        if isinstance(constraints, list):
+
+            if len(constraints) > 0:
+
+                constraints = constraints[0]
+
+            else:
+
+                constraints = {}
+
+        return _run_calc(file=files, single_constraint=constraints, debug=debug, save=save, timing=timing, mode="mb", commandline=_commandline)
       
     if constraints:
         
@@ -153,4 +167,4 @@ def _get_molbar(file, single_constraint, debug):
 
 if __name__ == "__main__":
 
-    _get_molbar("/Users/nilsvanstaalduinen/molbar/example/tetrakis_dimethylamino_allene.xyz", {}, True)
+    _get_molbar("/Users/nilsvanstaalduinen/felix/cluster_0.7.0/cluster_1.xyz", {}, True)
