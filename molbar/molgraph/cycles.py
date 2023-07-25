@@ -132,7 +132,7 @@ class Cycle:
 
             for adjacent_node in self.return_adjacent_nodes([latest_node], is_adjacent_visible=True):
 
-                if (adjacent_node == starting_node) & (len(current_cycle) > 2):
+                if (adjacent_node == starting_node) & (len(current_cycle) > 3):
 
                     for new_cycle_node in current_cycle:
 
