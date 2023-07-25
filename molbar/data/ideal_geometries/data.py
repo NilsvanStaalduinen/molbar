@@ -14,8 +14,8 @@ def main():
 
         print(file)
 
-        Reader = FileReader(os.path.join(cur_dir, file))
-        Reader.read_file()
+        n_atoms, geometry, atoms = FileReader(os.path.join(cur_dir, file)).read_file()
+   
         soap = SOAP(
             species=["C", "H"],
             periodic=False,
@@ -24,7 +24,7 @@ def main():
             l_max=1,
         )
 
-        atoms = Atoms("".join(Reader.atoms), positions=Reader.geometry)
+        atoms = Atoms("".join(atoms), positions=geometry)
 
         data[file.replace(".xyz", "")] = soap.create(atoms, centers=[0]).tolist()[0]
 
