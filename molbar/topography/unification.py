@@ -110,7 +110,7 @@ def _unify_fragment(molgraph, fragment_id, fragment, write_trj=False, debug_path
 
     repulsion = [[i,j] for i in fragment_nodes_indices for j in fragment_nodes_indices if i > j]
 
-    charges = [10000]*len(repulsion)
+    charges = [100]*len(repulsion)
 
     geomopt = GeomOpt(n_atoms=molgraph.return_n_atoms(), coordinates=molgraph.return_node_data(attribute="coordinates"), atoms=molgraph.return_node_data(attribute="elements"), masses= molgraph.return_node_data(attribute="priorities"), bonds=bonds, ideal_bonds=ideal_bonds, 
                 angles=angles, ideal_angles=ideal_angles, dihedrals=dihedrals, ideal_dihedrals=ideal_dihedrals, repulsion=repulsion, charges=charges, 
@@ -166,6 +166,8 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
         fragment_data["nodes"] = [str(node+1) for node in fragment]
 
         fragments_data[fragment_id] = fragment_data
+
+    np.fill_diagonal(distance_matrix, 0)
 
     molgraph.unified_distance_matrix = distance_matrix
 
