@@ -231,7 +231,7 @@ def calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
     # Calculate the eigenvalues of the barcode matrix and round them to one decimal point
     
     spectrum = np.linalg.eigvalsh(barcode_matrix)*10
-
+    
     spectrum = np.round(refine_spectrum(spectrum)).astype(int)
 
     return spectrum
@@ -252,9 +252,10 @@ def calculate_absconf_barcode(n_fragments, matrix, abs_conf_indices, priorities)
 
     barcode_matrix = matrix * atomic_matrix
 
-    spectrum = np.linalg.eigvalsh(barcode_matrix)
+    spectrum = np.linalg.eigvalsh(barcode_matrix)*10
 
     spectrum = np.round(refine_spectrum(spectrum)).astype(int)
+
     return spectrum
 
 
