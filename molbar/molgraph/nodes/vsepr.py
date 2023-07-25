@@ -2,8 +2,11 @@ import os
 import json
 import numpy as np
 from ase import Atoms
+from molbar.io.filereader import FileReader
 from dscribe.descriptors import SOAP
 from molbar.helper.vector import Vector
+from scipy.spatial.transform import Rotation 
+from itertools import permutations
 
 class VSEPR:
 
@@ -109,11 +112,12 @@ class VSEPR:
         
         elif (n_atoms == 5) & (central_element == "C" or central_element == "N") & (adjacent_metal == True):
 
-            return self._get_best_fit(soap, ["trigonal_planar", "ferrocene"])
+            return self._get_best_fit(soap, ["trigonal_planar", "ferrocene", "formate"])
 
         elif (n_atoms == 5)  & (central_element != "C" or central_element != "N" or central_element != "P"):
 
             return self._get_best_fit(soap, ["tetrahedral", "square_planar", "seesaw"])
+            #return self._get_best_fit(soap, ["tetrahedral", "square_planar"])
 
         elif (n_atoms == 6):
 
@@ -125,7 +129,7 @@ class VSEPR:
 
         elif (n_atoms == 8):
 
-            return "pentagonal_bipyramidal"
+            return "pentagonal_bipyramidal_formate"
         
         elif (n_atoms == 9):
 
@@ -141,7 +145,9 @@ class VSEPR:
         deviations = {key: np.linalg.norm((self.ideal_soaps[key]-soap)) for key in possible_classes}
 
         # Return geometry class with smallest deviation
-        return min(deviations, key=deviations.get)
+        chosen_class =  min(deviations, key=deviations.get)
+        
+        return chosen_class
 
     def _get_soap(self, coordinates, n_atoms):
         
@@ -176,10 +182,18 @@ class VSEPR:
 
         vsepr_classes = self.return_node_data(attribute="vsepr_classes", include_all=include_all)
 
-        angle_data = [self._constrain_node_angle(node, nodes, vsepr_class, is_adjacent_visible=is_adjacent_visible, include_all=include_all) for node, vsepr_class in zip(nodes, vsepr_classes)]
+        angle_data = []
+
+        dihedral_data = []
+
+        for node, vsepr_class in zip(nodes, vsepr_classes):
+
+            node_angle = self._constrain_node_angle(node, nodes, vsepr_class, is_adjacent_visible=is_adjacent_visible, include_all=include_all)
+            
+            angle_data.append(node_angle)
 
         dihedral_data = [self._constrain_node_dihedral(node, nodes, vsepr_class, is_adjacent_visible=is_adjacent_visible, include_all=include_all) for node, vsepr_class in zip(nodes, vsepr_classes)]
-        
+
         self.set_nodes_visible(visible_nodes=nodes)
 
         self.add_node_data(attribute="angle_constraints", new_data=angle_data)
@@ -191,11 +205,7 @@ class VSEPR:
 
     def _constrain_node_angle(self, node, nodes, vsepr_class, is_adjacent_visible=False, include_all=False):
 
-        if vsepr_class == "unknown":
-
-            return []
-        
-        if vsepr_class == "pentagonal_bipyramidal":
+        if vsepr_class == "unknown" or vsepr_class == "dot" or vsepr_class == "linear_cn1":
 
             return []
         
@@ -213,36 +223,55 @@ class VSEPR:
 
         core_index = visible_nodes.index(node)
 
-        if n_atoms <= 2:
-
-            return []
-        
-        angle_nodes =  [[i, core_index, j] for i in range(n_atoms) for j in range(n_atoms) if i > j and i != core_index and j != core_index]
-
-        real_angles = [Vector(coordinates[angle]).calculate_angle() for angle in angle_nodes] 
+        best_order = self._get_best_order_for_match(n_atoms, coordinates, core_index, vsepr_class)
 
         ideal_angles = self.ideal_geometries[vsepr_class]["angles"]
 
-        assigned_angles = [ideal_angles[np.argmin([np.abs(ideal_angle-real_angle) for ideal_angle in ideal_angles])] for real_angle in real_angles]
+        final_angles = []
 
-        return [{"nodes": [visible_nodes[angle[0]], visible_nodes[angle[2]]], "angle": assigned_angle*np.pi/180.} for angle, assigned_angle in zip(angle_nodes, assigned_angles)]
+        for ideal_angle in ideal_angles:
 
+            angle_nodes = [ideal_angle["nodes"][0], ideal_angle["nodes"][2]]
+
+            angle_nodes_global = [visible_nodes[best_order[node]] for node in angle_nodes]
+
+            final_angles.append({"nodes": angle_nodes_global, "angle": ideal_angle["angle"]*np.pi/180.})
+
+        return final_angles
+    
+    def _get_best_order_for_match(self, n_atoms, coordinates, core_index, vsepr_class):
+
+        coordinates = np.array([Vector(coordinates[[core_index, i]]).unit_vector() for i in range(0, n_atoms)])
+
+        ideal_file_path = os.path.join(os.path.dirname(__file__), "..", "..", "data", "ideal_geometries", f'{vsepr_class}.xyz')
+
+        _, ideal_coordinates, _ = FileReader(ideal_file_path).read_file()
+
+        order = [i for i in range(0, n_atoms) if i != core_index]
+
+        shuffled = list(permutations(order))
+
+        rmsds = []
+
+        for permutation in shuffled:
+
+            coordinates_permuted = [coordinates[core_index]] + [coordinates[i] for i in permutation]
+
+            _, rmsd = Rotation.align_vectors(coordinates_permuted, ideal_coordinates)
+
+            rmsds.append(rmsd)
+
+        best_order_index = np.argmin(rmsds)
+
+        return [core_index] + list(shuffled[best_order_index])
 
 
     def _constrain_node_dihedral(self, node, nodes, vsepr_class, is_adjacent_visible=False, include_all=False):
 
-        if vsepr_class == "unknown":
+        if vsepr_class not in ["trigonal_planar", "square_planar", "formate"]:
 
             return []
-        
-        if vsepr_class == "square_pyramidal":
 
-            return []
-        
-        if vsepr_class == "pentagonal_bipyramidal":
-
-            return []
-        
         self.set_nodes_visible(visible_nodes=nodes)
 
         adjacent_atoms = self.return_adjacent_nodes(node, is_adjacent_visible=is_adjacent_visible, include_all=include_all)
@@ -256,16 +285,12 @@ class VSEPR:
         visible_nodes = self.return_visible_nodes()
 
         core_index = visible_nodes.index(node)
-
-        if n_atoms <= 3:
-
-            return []
         
         dihedral_nodes = self._get_dihedral_nodes(coordinates, n_atoms, core_index)
 
         real_dihedrals = [Vector(coordinates[dihedral]).calculate_dihedral() for dihedral in dihedral_nodes] 
 
-        ideal_dihedrals = self.ideal_geometries[vsepr_class]["dihedrals"]
+        ideal_dihedrals = [0.0, 180.0, -180.0]
 
         assigned_dihedrals = [ideal_dihedrals[np.argmin([np.abs(ideal_dihedral-real_dihedral) for ideal_dihedral in ideal_dihedrals])] for real_dihedral in real_dihedrals]
 
@@ -282,9 +307,9 @@ class VSEPR:
 
             angle1 = Vector(coordinates[[dihedral[0], dihedral[1], dihedral[2]]]).calculate_angle()
 
-            angle2 = Vector(coordinates[[dihedral[1], dihedral[2], dihedral[3]]]).calculate_angle()
+            angle2 = Vector(coordinates[[dihedral[2], dihedral[1], dihedral[3]]]).calculate_angle()
 
-            if (angle1 < 160.0 or angle1 > 200.0) and (angle2 < 160.0 or angle2 > 200.0):
+            if (angle1 < 150.0 or angle1 > 210.0) and (angle2 < 150.0 or angle2 > 210.0):
 
                 final_dihedral_nodes.append(dihedral)
 
