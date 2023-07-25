@@ -12,43 +12,51 @@ if __name__ == "__main__":
 
     for file in files:
 
-        Reader = FileReader(file)
-
-        Reader.read_file()
+        n_atoms, geometry, atoms = FileReader(file).read_file()
 
         angles = []
 
-        for i in range(1, Reader.n_atoms):
+        for i in range(1, n_atoms):
 
-            for j in range(1, Reader.n_atoms):
+            for j in range(1, n_atoms):
 
-                if i > j:
+                if j > i:
 
-                   angles.append(round(Vector(Reader.geometry[[i, 0, j]]).calculate_angle(), 1))
+                    nodes = [i, 0, j]
+
+                    alpha = float(round(Vector(geometry[nodes]).calculate_angle()))
+
+                    angles.append({"nodes": nodes, "angle": alpha}) 
 
         dihedrals = []
 
         print(file)
 
-        for i in range(1, Reader.n_atoms):
+        for i in range(1, n_atoms):
 
-            for j in range(1, Reader.n_atoms):
+            for j in range(1, n_atoms):
 
-                for k in range(1, Reader.n_atoms):
+                for k in range(1, n_atoms):
 
-                    if i != j != k:
+                    if (i > k) and (j != i) and (j != k):
 
-                        dihedral = round(Vector(Reader.geometry[[i, 0, j, k]]).calculate_dihedral(), 1)
+                        nodes = [i, 0, j, k]
 
-                        if np.abs(dihedral) >= 0.0:
+                        try:
 
-                            if dihedral == -0.0:
+                            theta = float(round(Vector(geometry[nodes]).calculate_dihedral()))
 
-                                dihedral = 0.0
+                        except ValueError:
 
-                            dihedrals.append(dihedral)
+                            continue
+
+                        if theta == -0.0:
+
+                            dihedral = 0.0
+
+                        dihedrals.append({"nodes": nodes, "dihedral": theta})
         
-        ideal_geometries[file.replace(".xyz", "")] =  {"angles": list(set(angles)), "dihedrals": list(set(dihedrals))}
+        ideal_geometries[file.replace(".xyz", "")] =  {"angles": angles, "dihedrals": dihedrals}
 
     with open ("../ideal_geometries.json", "w") as f:
 
