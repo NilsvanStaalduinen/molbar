@@ -104,7 +104,11 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
         connected_components = list([list(fragment) for fragment in nx.connected_components(subgraph)])
         
-        return sorted(connected_components, key=lambda x: len(x), reverse=True)
+        connected_components = [(fragment, len(fragment), len(self.return_adjacent_nodes(core_nodes=fragment, is_adjacent_visible=False))) for fragment in connected_components]
+
+        sorted_components = sorted(connected_components, key=lambda x: (x[1], x[2]), reverse=True)
+
+        return [fragment[0] for fragment in sorted_components]
             
     def rigid_fragmentation(self, include_all=False):
 
@@ -126,7 +130,9 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
             if len(fragment) == 1:
 
-                if self.get_degree()[0] == 1:
+                degree = len(self.return_adjacent_nodes(core_nodes=fragment, is_adjacent_visible=False))
+
+                if degree == 1:
 
                     continue
 
