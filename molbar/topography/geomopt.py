@@ -8,7 +8,7 @@ from molbar.indices.absolute_conf import AbsoluteConfIndex
 
 class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
 
-    def __init__(self, n_atoms=None, coordinates=None, atoms=None, masses=None, bonds=None, ideal_bonds=None, 
+    def __init__(self, n_atoms=None, n_core=None, core_indices=None, coordinates=None, atoms=None, masses=None, bonds=None, ideal_bonds=None, 
                  angles=None, ideal_angles=None, dihedrals=None, ideal_dihedrals=None, repulsion=None, charges=None, k_bond=1e6, k_angle=2e3, k_dihedral=2e3, 
                  write_trj=False, get_index=False, fragment_id=0, debug_path="debug", mkdir_debug_path=True) -> None:
         """
@@ -29,6 +29,10 @@ class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
         # Set basic parameters
 
         self.n_atoms = n_atoms
+
+        self.n_core = n_core
+
+        self.core_indices = core_indices
 
         self.coordinates = coordinates
 
@@ -93,8 +97,6 @@ class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
         else:
 
             self.charges = np.asfortranarray([])
-
-        self.n_core_atoms = n_atoms
 
         self.fragment_id = fragment_id
         
