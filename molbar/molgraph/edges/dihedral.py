@@ -63,9 +63,11 @@ class Dihedral:
 
         edge_constraints = self.get_edge_data(dihedral[1], dihedral[2], default=None).get("dihedral_constraints")
     
-        if abs_deviation > 60.0:
+        if abs_deviation > 20.0:
 
-            return
+            self.add_edge(dihedral[1], dihedral[2], bo=1)
+                          
+            return 
 
         if edge_constraints is None:
 
@@ -90,11 +92,9 @@ class Dihedral:
 
         nodes_in_cycle = [set([node for edge in edges_in_cycle for node in edge]) for edges_in_cycle in edges_in_cycles]
 
-        for edges_in_cycle, nodes_in_cycle in zip(edges_in_cycles, nodes_in_cycle):
+        for edges_in_cycle, cycle_nodes in zip(edges_in_cycles, nodes_in_cycle):
 
-            if len(nodes_in_cycle) > 3:
-
-                self._add_cycle_dihedral(edges_in_cycle, nodes_in_cycle)
+            self._add_cycle_dihedral(edges_in_cycle, cycle_nodes)
 
 
     def  _add_cycle_dihedral(self, edges_in_cycle, nodes_in_cycle):
@@ -106,16 +106,20 @@ class Dihedral:
         starting_edge = edges_in_cycle[0]
 
         shortest_path = self.get_shortest_path(starting_edge[0], starting_edge[1])
-
-        if len(shortest_path) < 4:
-
-            return
         
         for _ in range((len(nodes_in_cycle))):
 
             shortest_path = shortest_path[1:] + [shortest_path[0]]
 
-            self._add_single_cycle_dihedral(shortest_path)
+            if len(nodes_in_cycle) == 3:
+
+                adjusted_shortest_path = shortest_path + [shortest_path[0]]
+
+                self._add_single_cycle_dihedral(adjusted_shortest_path)
+
+            else:
+
+                self._add_single_cycle_dihedral(shortest_path)
 
 
     def _add_single_cycle_dihedral(self, shortest_path):
@@ -134,6 +138,14 @@ class Dihedral:
             return
         
         if self.get_edge_data(shortest_path[1], shortest_path[2], default=None).get("bo") > 1:
+
+            return
+        
+        elif self.get_edge_data(shortest_path[0], shortest_path[1], default=None).get("bo") > 1:
+
+            return
+        
+        elif self.get_edge_data(shortest_path[2], shortest_path[3], default=None).get("bo") > 1:
 
             return
 
