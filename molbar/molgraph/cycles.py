@@ -1,5 +1,6 @@
 import networkx as nx
 from collections import defaultdict
+import numpy as np
 
 class Cycle:
 
@@ -102,8 +103,6 @@ class Cycle:
                     self.add_edge(edge[0], edge[1], cycle_id=list(intersection)) 
 
             
-
-
     def refine_cycle_basis(self, cycles):
 
         cycle_nodes = set(node for cycle in cycles for node in cycle)
@@ -132,7 +131,7 @@ class Cycle:
 
             for adjacent_node in self.return_adjacent_nodes([latest_node], is_adjacent_visible=True):
 
-                if (adjacent_node == starting_node) & (len(current_cycle) > 3):
+                if (adjacent_node == starting_node) & (len(current_cycle) > 2):
 
                     for new_cycle_node in current_cycle:
 
@@ -162,7 +161,7 @@ class Cycle:
 
                         queue.add(tuple(expanded_ring))
 
-        return smaller_cycles
+        return [cycle for cycle in smaller_cycles if (len(cycle) == self.minimal_cycle_sizes[starting_node])]
 
     
     def get_minimal_cycle_sizes(self, cycles):
