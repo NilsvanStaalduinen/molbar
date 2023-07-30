@@ -5,20 +5,16 @@ def refine_spectrum(spectrum):
 
     for i, eps in enumerate(spectrum):
 
-        if eps < 0.0:
+        deceps = np.abs(eps-int(eps))
 
-            dev = -0.5 - (eps - int(eps))
+        dev = deceps - 0.5
 
-            if np.abs(dev) < 1e-2:
+        if eps < 0.0 and dev > 0.0 and dev < 1e-2:
 
-                spectrum[i] = int(eps) - 0.5
+            spectrum[i] = int(eps) + 0.5
 
-        else:
+        elif eps > 0.0 and dev < 0.0 and np.abs(dev) < 1e-2:
 
-            dev = 0.5 - (eps - int(eps))
-
-            if dev < 1e-2:
-
-                spectrum[i] = int(eps) + 0.5
-
+            spectrum[i] = int(eps) + 0.5
+                
     return spectrum
