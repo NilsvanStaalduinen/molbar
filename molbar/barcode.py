@@ -9,6 +9,7 @@ from molbar.molgraph.molgraph import MolGraph
 from molbar.topography.unification import unify_fragments
 from molbar.barcodes.barcodes import get_barcode
 from molbar.helper.debug import write_debug
+from molbar.exceptions.error import MolBarGenerationError
 
 def get_molbar(files: list, debug=False, threads=1, save=False, timing=False, constraints = [], progress=False,  mode="mb", _commandline=False):
 
@@ -80,8 +81,8 @@ def _run_calc(file="coord.xyz", single_constraint={}, debug=False, save=False, t
             mb = _get_molbar(file, single_constraint, debug)
 
         except:
-
-            raise IndexError(f"The molecule could not be unified. Please check the input file.{file}")
+            
+            raise MolBarGenerationError(file)
 
         end = time.time()
         
