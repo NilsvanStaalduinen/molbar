@@ -131,47 +131,45 @@ def get_absconf_barcode(molgraph):
 
     priorities = molgraph.return_node_data(attribute="priorities")
 
-    fragments = [[node for node in visible_nodes if fragment_id_per_node[node] == fragment_id] for fragment_id in fragment_ids]
+    fragments = {fragment_id: [node for node in visible_nodes if fragment_id_per_node[node] == fragment_id] for fragment_id in fragment_ids}
 
-    adjacent_nodes = [molgraph.return_adjacent_nodes(core_nodes=fragment) for fragment in fragments]
-
-    fragments = [fragment for fragment, adjnodes in zip(fragments, adjacent_nodes) if len(adjnodes) > 1]
-
-    adjacent_nodes = [adjnodes for adjnodes in adjacent_nodes if len(adjnodes) > 1]
-
-    fragment_ids = [fragment_id for fragment_id, adjnodes in zip(fragment_ids, adjacent_nodes) if len(adjnodes) > 1]
+    adjacent_nodes = {id: molgraph.return_adjacent_nodes(core_nodes=fragment) for id, fragment in fragments.items()}
 
     if len(fragment_ids) == 0:
 
         return []
 
-    fragments_priorities = [sorted([priorities[node] for node in fragment], reverse=True) for fragment in fragments]
+    fragments_priorities = {id: sorted([priorities[visible_nodes.index(node)] for node in fragment], reverse=True) for id, fragment in fragments.items()}
 
-    priorities = _get_fragment_priorities(fragments_priorities)
+    merged_fragment_priorities = _get_fragment_priorities(fragments_priorities)
 
     fragment_graph = nx.Graph()
 
-    fragment_graph.add_nodes_from(list(set(fragment_ids)))
+    fragment_graph.add_nodes_from(list(fragments.keys()))
 
     n_fragments = len(fragments)
 
-    for i, ith_fragment in enumerate(fragments):
+    for ith_id, ith_fragment in fragments.items():
 
-        for j in range(n_fragments):
+        for jth_id in fragments.keys():
 
-            if j > i:
+            if jth_id > ith_id:
 
-                if len(set(ith_fragment).intersection(set(adjacent_nodes[j]))) > 0:
+                if len(set(ith_fragment).intersection(set(adjacent_nodes[jth_id]))) > 0:
 
-                    fragment_graph.add_edge(fragment_ids[i], fragment_ids[j])
+                    fragment_graph.add_edge(ith_id, jth_id)
 
-    abs_conf_indices = [molgraph.fragments_data[fragment_id]["absconf_index"] for fragment_id in fragment_ids]
+    abs_conf_indices = {fragment_id: molgraph.fragments_data[fragment_id]["absconf_index"] for fragment_id in fragments.keys()}
 
-    fragment_distance_matrix = nx.floyd_warshall_numpy(fragment_graph)
+    fragment_distance_matrix = nx.floyd_warshall_numpy(fragment_graph, nodelist=list(abs_conf_indices.keys()))
 
     np.fill_diagonal(fragment_distance_matrix, 1)
 
-    return calculate_absconf_barcode(n_fragments, 1/fragment_distance_matrix, abs_conf_indices, priorities)
+    abs_conf_indices_list = np.array([abs_conf_indices[fragment_id] for fragment_id in abs_conf_indices.keys()])
+
+    merged_fragment_priorities_list = np.array([merged_fragment_priorities[fragment_id] for fragment_id in abs_conf_indices.keys()])
+
+    return calculate_absconf_barcode(n_fragments, 1/fragment_distance_matrix, abs_conf_indices_list, merged_fragment_priorities_list)
 
     
 def _get_fragment_priorities(priorities) -> list:
@@ -182,6 +180,9 @@ def _get_fragment_priorities(priorities) -> list:
         list: Priorities of fragments.
     """
 
+    ids = list(priorities.keys())
+
+    priorities = list(priorities.values())
 
     # Find the maximum number of atoms in any fragment
     max_number_of_atoms_in_fragment = 0
@@ -196,7 +197,7 @@ def _get_fragment_priorities(priorities) -> list:
     equalized_priorities_of_atoms_in_fragments = [
         sublist[:max_number_of_atoms_in_fragment] + filler[len(sublist):] for sublist in priorities]
     
-    return Rank(equalized_priorities_of_atoms_in_fragments).priorities
+    return {id: prio for id, prio in zip(ids, Rank(equalized_priorities_of_atoms_in_fragments).priorities)}
 
 
 def calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
@@ -217,6 +218,11 @@ def calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
     # Calculate the matrix diagonal values
     matrix_diagonal = (degrees+1)*nuclear_charges
 
+    #print(":::::::::::::")
+    #for eps in np.linalg.eigvalsh(matrix):
+
+    #    print(eps)
+
     # Create the diagonal barcode matrix
     diagonal_barcode_matrix = np.diag(matrix_diagonal)
 
@@ -229,9 +235,9 @@ def calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
     barcode_matrix = off_diagonal_barcode_matrix * matrix + diagonal_barcode_matrix
 
     # Calculate the eigenvalues of the barcode matrix and round them to one decimal point
-    
+
     spectrum = np.linalg.eigvalsh(barcode_matrix)*10
-    
+
     spectrum = np.round(refine_spectrum(spectrum)).astype(int)
 
     return spectrum
