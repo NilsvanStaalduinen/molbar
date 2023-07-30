@@ -1,5 +1,6 @@
 from molbar.helper.parser import MolParser
 from molbar.barcode import get_molbar
+from molbar.remove import clean_up
 
 def main() -> None:
 
@@ -7,7 +8,7 @@ def main() -> None:
 
     if arguments["remove"]:
 
-        pass
+        clean_up(files=arguments["files"])
 
     else:
 
