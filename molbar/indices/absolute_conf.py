@@ -11,12 +11,12 @@ class AbsoluteConfIndex:
             _type_: _description_
         """
         # If tetrahedral structure, just calculate the triple product of the three highest prioritized adjacent atoms
-        if (self.n_atoms == 5) & (self.n_core_atoms == 1):
+        if self.n_atoms == 5 and self.n_core == 1:
 
             return self.get_bannwarth_4()
 
         # If trigonal pyramidal structure, just calculate the triple product of the adjacent atoms
-        elif self.n_atoms == 4 & (self.n_core_atoms == 1):
+        elif self.n_atoms == 4 and self.n_core == 1:
 
             return self.get_bannwarth_3()
 
@@ -43,11 +43,11 @@ class AbsoluteConfIndex:
         G_os = opd.opd.get_index(self.n_atoms, fgeometry, fpriorities)
 
         # Return the ODP index as an integer (1 or -1), thresholding at 0.01
-        if G_os > 0.5:
+        if G_os > 0.01:
 
             return 1
 
-        elif G_os < -0.5:
+        elif G_os < -0.01:
 
             return -1 
 
@@ -56,12 +56,14 @@ class AbsoluteConfIndex:
             return 0
 
     def get_bannwarth_4(self):
+        
+        core_index = self.core_indices[0]
 
         # Define the geometry array as the difference between the idealized geometry and the core atom
-        geometry = self.idealized_geometry[1:] - self.idealized_geometry[0]
+        geometry = np.array([self.optimized_geometry[i] - self.optimized_geometry[core_index] for i in range(self.n_atoms) if i != core_index])
 
         # Define the priorities array as the priorities of the adjacent atoms
-        prio = np.array(self.priorities)[1:]
+        prio = np.array([self.priorities[i] for i in range(self.n_atoms) if i != core_index])
 
         # If there are four unique priorities, calculate the determinant of the geometry array
         if len(set(prio)) == 4: 
@@ -87,10 +89,13 @@ class AbsoluteConfIndex:
             return 0
 
     def get_bannwarth_3(self):
+        core_index = self.core_indices[0]
+
         # Define the geometry array as the difference between the idealized geometry and the core atom
-        geometry = self.idealized_geometry[1:] - self.idealized_geometry[0]
+        geometry = np.array([self.optimized_geometry[i] - self.optimized_geometry[core_index] for i in range(self.n_atoms) if i != core_index])
+
         # Define the priorities array as the priorities of the adjacent atoms
-        prio = np.array(self.priorities)[1:]
+        prio = np.array([self.priorities[i] for i in range(self.n_atoms) if i != core_index])
         # If there are three unique priorities, calculate the determinant of the geometry array
         if len(set(prio)) == 3: 
             # Get the indices of the three highest priorities
