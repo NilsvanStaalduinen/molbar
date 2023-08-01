@@ -118,6 +118,10 @@ class Nodes:
 
             pass
 
+        elif isinstance(visible_nodes, int):
+
+            visible_nodes = [visible_nodes]
+
         elif not include_all:
 
             raise ValueError("You must provide either (attributes and values) as str (one attribute) or as lists/np.array (several attributes) or visible_nodes as a list.")
