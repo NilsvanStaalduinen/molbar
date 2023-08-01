@@ -90,7 +90,7 @@ class VSEPR:
 
             return "bent"
 
-        elif (n_atoms == 4) & (central_element != "N") & (central_element != "C"):
+        elif (n_atoms == 4) & (central_element != "N") & (central_element != "C")  & (central_element != "O"):
 
             return self._get_best_fit(soap,["trigonal_planar", "trigonal_pyramidal", "t_shaped"])
 
@@ -99,6 +99,10 @@ class VSEPR:
             return "trigonal_planar"
 
         elif (n_atoms == 4) & (central_element == "N"):
+
+            return "trigonal_planar"
+        
+        elif (n_atoms == 4) & (central_element == "O"):
 
             return "trigonal_planar"
         
@@ -355,3 +359,4 @@ class VSEPR:
 
         return final_dihedral_nodes
         
+
