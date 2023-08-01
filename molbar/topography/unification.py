@@ -39,7 +39,15 @@ def _get_dihedral_constraints(visible_edges, visible_nodes, all_edge_dihedral_co
 
         for dihedral in dihedral_constraints:
 
-            dihedrals.append([index_conversion[dihedral["nodes"][0]], index_conversion[edge[0]], index_conversion[edge[1]], index_conversion[dihedral["nodes"][1]]])
+            if edge[0] < edge[1]:
+                 
+                new_dihedral = [index_conversion[dihedral["nodes"][0]], index_conversion[edge[0]], index_conversion[edge[1]], index_conversion[dihedral["nodes"][1]]]
+
+            else:
+                 
+                new_dihedral = [index_conversion[dihedral["nodes"][0]], index_conversion[edge[1]], index_conversion[edge[0]], index_conversion[dihedral["nodes"][1]]]
+
+            dihedrals.append(new_dihedral)
 
             ideal_dihedrals.append(dihedral["dihedral"])
 
@@ -50,7 +58,7 @@ def _get_dihedral_constraints(visible_edges, visible_nodes, all_edge_dihedral_co
                 continue
     
             for dihedral in dihedral_constraints:
-    
+                 
                 dihedrals.append([index_conversion[dihedral["nodes"][0]], index_conversion[node], index_conversion[dihedral["nodes"][1]], index_conversion[dihedral["nodes"][2]]])
     
                 ideal_dihedrals.append(dihedral["angle"])
@@ -64,20 +72,6 @@ def _unify_fragment(molgraph, fragment_id, fragment, write_trj=False, debug_path
 
     adjacent_nodes = molgraph.return_adjacent_nodes(core_nodes=fragment)
 
-    if len(fragment+adjacent_nodes) == 2:
-
-        molgraph.set_nodes_visible(visible_nodes=fragment+adjacent_nodes)
-
-        rij = molgraph.return_edge_data(attribute="dij", nodes_visible=True)
-        
-        distance_matrix = np.ones((2, 2))
-        
-        distance_matrix[0, 1] = 1./rij[0]
-
-        distance_matrix[1, 0] = 1./rij[0]
-
-        return distance_matrix, {"final_energy": 0.0, "convergence": "no_opt", "absconf_index": 0, "relconf_index": 0}, fragment+adjacent_nodes
-
     molgraph.set_nodes_visible(visible_nodes=fragment)
 
     core_nodes = molgraph.return_visible_nodes()
@@ -87,6 +81,8 @@ def _unify_fragment(molgraph, fragment_id, fragment, write_trj=False, debug_path
     all_edge_dihedral_constraints = molgraph.return_edge_data(attribute="dihedral_constraints", nodes_visible=True)
 
     all_node_dihedral_constraints = molgraph.return_node_data(attribute="dihedral_constraints")
+
+    #all_node_dihedral_constraints = [constraints if molgraph.nodes(data=True)[core_node].get("in_accepted_db") != True else [] for core_node, constraints in zip(core_nodes, molgraph.return_node_data(attribute="dihedral_constraints")) ]
 
     visible_edges = molgraph.return_visible_edges(nodes_visible=True)
 
@@ -110,19 +106,27 @@ def _unify_fragment(molgraph, fragment_id, fragment, write_trj=False, debug_path
 
     repulsion = [[i,j] for i in fragment_nodes_indices for j in fragment_nodes_indices if i > j]
 
-    charges = [100]*len(repulsion)
+    charges = [100.0]*len(repulsion)
 
-    geomopt = GeomOpt(n_atoms=molgraph.return_n_atoms(), coordinates=molgraph.return_node_data(attribute="coordinates"), atoms=molgraph.return_node_data(attribute="elements"), masses= molgraph.return_node_data(attribute="priorities"), bonds=bonds, ideal_bonds=ideal_bonds, 
+    core_nodes = [core_node for core_node in core_nodes if len(molgraph.return_adjacent_nodes(core_nodes=core_node)) > 1]
+
+    core_indices = [visible_nodes.index(node) for node in core_nodes]
+
+    geomopt = GeomOpt(n_atoms=molgraph.return_n_atoms(), n_core=len(core_nodes), core_indices=core_indices, coordinates=molgraph.return_node_data(attribute="coordinates"), atoms=molgraph.return_node_data(attribute="elements"), masses= molgraph.return_node_data(attribute="priorities"), bonds=bonds, ideal_bonds=ideal_bonds, 
                 angles=angles, ideal_angles=ideal_angles, dihedrals=dihedrals, ideal_dihedrals=ideal_dihedrals, repulsion=repulsion, charges=charges, 
-                write_trj=write_trj, get_index=True, fragment_id=fragment_id, debug_path=debug_path, mkdir_debug_path=mkdir_debug_path)
-    
+                write_trj=write_trj, get_index=True, fragment_id=fragment_id, debug_path=debug_path)
+
     geomopt.optimize()
 
     rij = cdist(geomopt.optimized_geometry, geomopt.optimized_geometry)
+
+    #rij = cdist(molgraph.return_node_data(attribute="coordinates"), molgraph.return_node_data(attribute="coordinates"))
     
     np.fill_diagonal(rij, 1)
 
     fragment_data = {"final_energy": geomopt.energy, "convergence": geomopt.convergence_type, "absconf_index": geomopt.absconf_index, "relconf_index": geomopt.relconf_index}
+
+    #fragment_data = {"final_energy": 0.0, "convergence": True, "absconf_index": 0, "relconf_index": 0}
 
     return 1/rij, fragment_data, visible_nodes
 
@@ -135,7 +139,7 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
 
     n_atoms = molgraph.return_n_atoms()
 
-    fragment_nodes = [[node for node in visible_nodes if fragment_ids[node] == fragment_id] for fragment_id in set(fragment_ids)]
+    fragment_nodes = {fragment_id: [node for node in visible_nodes if fragment_ids[node] == fragment_id] for fragment_id in set(fragment_ids) if fragment_id is not None}
 
     distance_matrix = np.zeros((n_atoms, n_atoms))
 
@@ -149,7 +153,7 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
 
             os.mkdir(debug_path) 
 
-    for fragment_id, fragment in enumerate(fragment_nodes):
+    for fragment_id, fragment in fragment_nodes.items():
 
         if (fragment_id == 0) and write_trj:
 
