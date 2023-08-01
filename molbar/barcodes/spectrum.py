@@ -9,12 +9,13 @@ def refine_spectrum(spectrum):
 
         dev = deceps - 0.5
 
-        if eps < 0.0 and dev > 0.0 and dev < 1e-2:
+        if eps < 0.0 and dev < 0.0 and np.abs(dev) < 1e-2:
 
-            spectrum[i] = int(eps) + 0.5
+            spectrum[i] = int(eps) - 0.75
 
         elif eps > 0.0 and dev < 0.0 and np.abs(dev) < 1e-2:
 
-            spectrum[i] = int(eps) + 0.5
-                
+            spectrum[i] = int(eps) + 0.75
+
     return spectrum
+
