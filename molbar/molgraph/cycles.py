@@ -48,6 +48,8 @@ class Cycle:
 
                 self.add_edges_to_cycles()
 
+                self.add_smallest_cycle_size_to_nodes()
+
                 return
 
             visible_nodes += metal_nodes
@@ -85,6 +87,8 @@ class Cycle:
                 cycle_id += 1
 
         self.add_edges_to_cycles()
+
+        self.add_smallest_cycle_size_to_nodes()
         
     def add_edges_to_cycles(self):
 
@@ -100,9 +104,19 @@ class Cycle:
 
                 if intersection:
 
-                    self.add_edge(edge[0], edge[1], cycle_id=list(intersection)) 
+                    self.add_edge(edge[0], edge[1], cycle_id=list(intersection))
 
-            
+    def add_smallest_cycle_size_to_nodes(self):
+
+        self.set_nodes_visible(visible_nodes=self.minimal_cycle_sizes.keys())
+
+        visible_nodes = self.return_visible_nodes()
+
+        minimal_cycle_sizes = [self.minimal_cycle_sizes[node] for node in visible_nodes]
+
+        self.add_node_data(attribute="smallest_cycle_size", new_data=minimal_cycle_sizes)
+
+
     def refine_cycle_basis(self, cycles):
 
         cycle_nodes = set(node for cycle in cycles for node in cycle)
