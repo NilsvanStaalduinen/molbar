@@ -10,7 +10,7 @@ class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
 
     def __init__(self, n_atoms=None, n_core=None, core_indices=None, coordinates=None, atoms=None, masses=None, bonds=None, ideal_bonds=None, 
                  angles=None, ideal_angles=None, dihedrals=None, ideal_dihedrals=None, repulsion=None, charges=None, k_bond=1e6, k_angle=2e3, k_dihedral=2e3, 
-                 write_trj=False, get_index=False, fragment_id=0, debug_path="debug", mkdir_debug_path=True) -> None:
+                 write_trj=False, get_index=False, fragment_id=0, debug_path="debug") -> None:
         """
         Initializes instance variables for idealization.
 
