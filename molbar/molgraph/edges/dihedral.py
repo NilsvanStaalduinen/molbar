@@ -51,6 +51,8 @@ class Dihedral:
 
                 self._add_single_db_dihedral(dihedral, coordinates)
 
+                self.set_nodes_visible(visible_nodes=list(edge)+ith_adjacent_nodes+jth_adjacent_nodes)
+
     def _add_single_db_dihedral(self, dihedral, coordinates):
 
         real_dihedral = Vector(coordinates[dihedral]).calculate_dihedral()
@@ -62,6 +64,14 @@ class Dihedral:
         abs_deviation = np.abs(ideal_dihedral-real_dihedral)
 
         edge_constraints = self.get_edge_data(dihedral[1], dihedral[2], default=None).get("dihedral_constraints")
+
+        if dihedral[1] < dihedral[2]:
+
+            new_constraint = {"nodes": [dihedral[0], dihedral[3]], "dihedral": ideal_dihedral*np.pi/180.}
+        
+        else:
+
+            new_constraint = {"nodes": [dihedral[3], dihedral[0]], "dihedral": ideal_dihedral*np.pi/180.}
     
         if abs_deviation > 20.0:
 
@@ -71,11 +81,15 @@ class Dihedral:
 
         if edge_constraints is None:
 
-            self.add_edge(dihedral[1], dihedral[2], dihedral_constraints = [{"nodes": [dihedral[0], dihedral[3]], "dihedral": ideal_dihedral*np.pi/180.}])
+            self.add_edge(dihedral[1], dihedral[2], dihedral_constraints = [new_constraint])
+
+            self.set_nodes_visible(visible_nodes=[dihedral[1], dihedral[2]])
+
+            self.add_node_data(attribute="in_accepted_db", new_data=[True]*2)
 
         else:
 
-            edge_constraints.append({"nodes": [dihedral[0], dihedral[3]], "dihedral": ideal_dihedral*np.pi/180.})
+            edge_constraints.append(new_constraint)
 
             self.add_edge(dihedral[1], dihedral[2], dihedral_constraints = edge_constraints)
 
@@ -139,15 +153,11 @@ class Dihedral:
         
         if self.get_edge_data(shortest_path[1], shortest_path[2], default=None).get("bo") > 1:
 
-            return
-        
-        elif self.get_edge_data(shortest_path[0], shortest_path[1], default=None).get("bo") > 1:
+            self.set_nodes_visible(visible_nodes=[shortest_path[1], shortest_path[2]])
 
-            return
-        
-        elif self.get_edge_data(shortest_path[2], shortest_path[3], default=None).get("bo") > 1:
+            if all(self.return_node_data(attribute="in_accepted_db", include_all=True)):
 
-            return
+                return
 
         edge_constraints = self.get_edge_data(shortest_path[1], shortest_path[2], default=None).get("dihedral_constraints")
 
