@@ -1,14 +1,15 @@
 import numpy as np
 import molbar.indices.opd as opd
 
+
 class AbsoluteConfIndex:
 
     def get_absconf_index(self) -> int:
         """
-        Gets absolute configuration index based on "M. Osipov, B. Pickup, D. Dunmur, Mol. Phys. 1995, 84, 1193–1206."
+        Determines absolute configuration index based on "M. Osipov, B. Pickup, D. Dunmur, Mol. Phys. 1995, 84, 1193–1206."
 
         Returns:
-            _type_: _description_
+            int: chirality index
         """
         # If tetrahedral structure, just calculate the triple product of the three highest prioritized adjacent atoms
         if self.n_atoms == 5 and self.n_core == 1:
@@ -49,28 +50,37 @@ class AbsoluteConfIndex:
 
         elif G_os < -0.01:
 
-            return -1 
+            return -1
 
         else:
 
             return 0
 
     def get_bannwarth_4(self):
-        
+        """
+        Determines the chirality index for a tetrahedral structure based on the triple product of the three highest prioritized adjacent atoms.
+
+        Returns:
+            int: chirality index
+        """
+
         core_index = self.core_indices[0]
 
         # Define the geometry array as the difference between the idealized geometry and the core atom
-        geometry = np.array([self.optimized_geometry[i] - self.optimized_geometry[core_index] for i in range(self.n_atoms) if i != core_index])
+        geometry = np.array([self.optimized_geometry[i] - self.optimized_geometry[core_index]
+                            for i in range(self.n_atoms) if i != core_index])
 
         # Define the priorities array as the priorities of the adjacent atoms
-        prio = np.array([self.priorities[i] for i in range(self.n_atoms) if i != core_index])
+        prio = np.array([self.priorities[i]
+                        for i in range(self.n_atoms) if i != core_index])
 
         # If there are four unique priorities, calculate the determinant of the geometry array
-        if len(set(prio)) == 4: 
+        if len(set(prio)) == 4:
             # Get the indices of the three highest priorities
             idx = prio.argsort()[-3:]
             # Calculate the determinant of the geometry array
-            det = np.linalg.det(np.array([geometry[idx[0]], geometry[idx[1]], geometry[idx[2]]]))
+            det = np.linalg.det(
+                np.array([geometry[idx[0]], geometry[idx[1]], geometry[idx[2]]]))
 
             if det > 0.1:
 
@@ -89,19 +99,28 @@ class AbsoluteConfIndex:
             return 0
 
     def get_bannwarth_3(self):
+        """
+        Determines the chirality index for a trigonal pyramidal structure based on the triple product of the three highest prioritized adjacent atoms.
+
+        Returns:
+            int: chirality index
+        """
         core_index = self.core_indices[0]
 
         # Define the geometry array as the difference between the idealized geometry and the core atom
-        geometry = np.array([self.optimized_geometry[i] - self.optimized_geometry[core_index] for i in range(self.n_atoms) if i != core_index])
+        geometry = np.array([self.optimized_geometry[i] - self.optimized_geometry[core_index]
+                            for i in range(self.n_atoms) if i != core_index])
 
         # Define the priorities array as the priorities of the adjacent atoms
-        prio = np.array([self.priorities[i] for i in range(self.n_atoms) if i != core_index])
+        prio = np.array([self.priorities[i]
+                        for i in range(self.n_atoms) if i != core_index])
         # If there are three unique priorities, calculate the determinant of the geometry array
-        if len(set(prio)) == 3: 
+        if len(set(prio)) == 3:
             # Get the indices of the three highest priorities
             idx = prio.argsort()[-3:]
             # Calculate the determinant of the geometry array
-            det = np.linalg.det(np.array([geometry[idx[0]], geometry[idx[1]], geometry[idx[2]]]))
+            det = np.linalg.det(
+                np.array([geometry[idx[0]], geometry[idx[1]], geometry[idx[2]]]))
 
             if det > 0.5:
 
@@ -118,7 +137,3 @@ class AbsoluteConfIndex:
         else:
 
             return 0
-
-
-
-
