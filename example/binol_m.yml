@@ -1,19 +1,5 @@
-bond_order_assignment: True  # False if bond order assignment should be skipped
-cycle_detection: false # False if cycle detection should be skipped
-
 constraints:
-  bonds:
-    - atoms: [19, 23]  # List of atoms involved in the bond  
-      value: 2.0  # Bond length to which the bond is to be constrained
-  
-  angles:
-    - atoms: [19, 23, 35]  # List of atoms involved in the angle
-      value: 45.0  # Angle to which the angle between the three atoms is to be constrained
-    - atoms: [35, 23, 19]  # List of atoms involved in the angle
-      value: 45.0  # Angle to which the angle between the three atoms is to be constrained
 
   dihedrals:
     - atoms: [30, 18, 14, 13]  # List of atoms involved in the dihedral
       value:  90.0  # Actual values for the dihedral parameters
-  repulsion:
-    - charge: 100 # Charged used for the Coulomb term, only used for full force field optimization not MolBar
