@@ -10,12 +10,19 @@ from itertools import permutations
 
 class VSEPR:
 
-    def __init__(self) -> None:
+    def classify_nodes_geometry(self, is_adjacent_visible=False, include_all=False) -> None:
+        """
+        Classifies the geometry of all nodes of the molecule according to VSEPR theory.
+
+        Args:
+            is_adjacent_visible (bool, optional): Whether to consider only visible adjacent nodes for the classification. Defaults to False.
+            include_all (bool, optional): Whether to classify all nodes in the classification. Otherwise only visible nodes are classified. Defaults to False.
         
-        pass
+        Returns:
+            None
+        """
 
-    def classify_nodes_geometry(self, is_adjacent_visible=False, include_all=False):
-
+        # Load ideal SOAPs from file
         with open(os.path.join(os.path.dirname(__file__), "..", "..", "data", 'soap.json')) as json_file:
 
             self.ideal_soaps = json.load(json_file)
@@ -28,18 +35,33 @@ class VSEPR:
 
             nodes = [node for node, data in self.nodes(data=True) if data.get("visible") == True]
 
+        # Classify all nodes
         vsepr_classes = [self._classify_node_geometry(node, nodes, is_adjacent_visible=is_adjacent_visible)  for node in nodes]
         
+        # Add classification to nodes
         self.add_node_data(attribute="vsepr_classes", new_data=vsepr_classes)
 
         del self.ideal_soaps
 
-    def _classify_node_geometry(self, node, nodes, is_adjacent_visible=False):
+    def _classify_node_geometry(self, node: int, nodes: list, is_adjacent_visible=False) -> str:
+        """
+        Classifies the geometry of one node of the molecule according to VSEPR theory.
 
+        Args:
+            node (int): node id
+            nodes (list): list of all visible nodes
+            is_adjacent_visible (bool, optional): Whether to consider only visible adjacent nodes for the classification. Defaults to False.
+
+        Returns:
+            str: VSEPR class of the node.
+        """
+
+        # Get adjacent nodes to central node
         adjacent_nodes = self.return_adjacent_nodes(node, is_adjacent_visible=is_adjacent_visible)
 
         self.set_nodes_visible(visible_nodes=[node])
 
+        # Check if node is in cycle, has influence on VSEPR class, e.g. usally only linear geometry is allowed, but is allowed to be bent if in cycle
         if self.return_node_data(attribute="cycle_id")[0] is not None: 
             
             is_in_cycle = True
@@ -51,91 +73,112 @@ class VSEPR:
         self.set_nodes_visible(visible_nodes=[node]+adjacent_nodes)
 
         visible_nodes = self.return_visible_nodes()
-
+        # Get index of central node in visible nodes
         core_index = visible_nodes.index(node)
 
+        # Get coordinates of all visible nodes
         coordinates = self.return_node_data(attribute="coordinates")
 
         elements = self.return_node_data(attribute="elements")
 
+        # Check if one of the adjacent nodes or central node is a metal
         is_metal = any(self.return_node_data(attribute="is_metal"))
 
         n_atoms = self.return_n_atoms()
 
+        # Rescale coordinates to unit vectors, so that there is no distance dependency
         coordinates = np.array([Vector(coordinates[[core_index,i]]).unit_vector() for i in range(n_atoms)])
         
+        # Calculate SOAP for central node
         soap = self._get_soap(coordinates, n_atoms, core_index)
 
+        # Classify node according to VSEPR theory by comparing SOAP to ideal SOAPs
         vsepr_class = self._classifiy_soap(soap, elements[core_index], n_atoms, is_metal, is_in_cycle)
 
         self.set_nodes_visible(visible_nodes=nodes)
 
         return vsepr_class
 
-    def _classifiy_soap(self, soap, central_element, n_atoms, adjacent_metal=False, is_in_cycle=False):
+    def _classifiy_soap(self, soap: list, central_element: str, n_adj: int, adjacent_metal=False, is_in_cycle=False):
+        """
+        Classifies the geometry of one node of the molecule according to VSEPR theory based on the SOAP of the node.
 
-        if n_atoms == 1:
+        Args:
+            soap (list): SOAP of the node
+            central_element (str): element of the central node
+            n_adj (int): number of adjacent nodes
+            adjacent_metal (bool, optional): Whether one of the adjacent nodes is a metal. Defaults to False.
+            is_in_cycle (bool, optional): Whether the node is in a cycle. Defaults to False.
+
+        Returns:
+            str: VSEPR class of the node.
+        """
+
+        if n_adj == 1:
 
             return "dot"
 
-        elif n_atoms == 2:
+        elif n_adj == 2:
 
             return "linear_cn1"
         
-        elif (n_atoms == 3) and (is_in_cycle == False):
+        ################## n_adj=3 ##################
+
+        # If node is in cycle, it is allowed to be bent, otherwise it is linear, bent contains no important information
+        elif (n_adj == 3) and (is_in_cycle == False):
 
             return "linear_cn2"
         
-        elif (n_atoms == 3) and (is_in_cycle == True):
+        elif (n_adj == 3) and (is_in_cycle == True):
 
             return "bent"
+        
+        ################## n_adj=4 ##################
 
-        elif (n_atoms == 4) & (central_element != "N") & (central_element != "C")  & (central_element != "O"):
+        # If element is not C, N or O, it is allowed to be trigonal planar, trigonal pyramidal or t-shaped, otherwise it assigned via hacks.
+        elif (n_adj == 4) and (central_element != "N") and (central_element != "C")  and (central_element != "O"):
 
             return self._get_best_fit(soap,["trigonal_planar", "trigonal_pyramidal", "t_shaped"])
 
-        elif (n_atoms == 4) & (central_element == "C") & (adjacent_metal == False):
-
-            return "trigonal_planar"
-
-        elif (n_atoms == 4) & (central_element == "N"):
+        elif (n_adj == 4) and ((central_element == "N") or (central_element == "C")  or (central_element == "O")):
 
             return "trigonal_planar"
         
-        elif (n_atoms == 4) & (central_element == "O"):
+        ################## n_adj=5 ##################
 
-            return "trigonal_planar"
-        
-        elif (n_atoms == 5)  & (central_element == "C") & (adjacent_metal == False):
-
-            return "tetrahedral"
-        
-        elif (n_atoms == 5)  & (central_element == "P"):
-
-            return "tetrahedral"
-        
-        elif (n_atoms == 5) & (central_element == "C" or central_element == "N") & (adjacent_metal == True):
-
-            return self._get_best_fit(soap, ["trigonal_planar", "ferrocene", "formate"])
-
-        elif (n_atoms == 5)  & (central_element != "C" or central_element != "N" or central_element != "P"):
+        elif (n_adj == 5)  and (central_element != "C" and central_element and "N" and central_element != "P"):
 
             return self._get_best_fit(soap, ["tetrahedral", "square_planar", "seesaw"])
-            #return self._get_best_fit(soap, ["tetrahedral", "square_planar"])
+        
+        elif (n_adj == 5)  and (central_element == "C") and (adjacent_metal == False):
 
-        elif (n_atoms == 6):
+            return "tetrahedral"
+        
+        elif (n_adj == 5)  and (central_element == "P"):
+
+            return "tetrahedral"
+        
+        elif (n_adj == 5) and (central_element == "C" or central_element == "N") and (adjacent_metal == True):
+
+            return self._get_best_fit(soap, ["trigonal_planar", "formate"])
+       
+        ################## n_adj=6 ##################
+
+        elif (n_adj == 6):
 
             return self._get_best_fit(soap, ["trigonal_bipyramidal", "square_pyramidal"])
+        
+        ################## n_adj>6 ##################
 
-        elif (n_atoms == 7):
+        elif (n_adj == 7):
 
             return "octahedral"
 
-        elif (n_atoms == 8):
+        elif (n_adj == 8):
 
             return "pentagonal_bipyramidal_formate"
         
-        elif (n_atoms == 9):
+        elif (n_adj == 9):
 
             return "square_antiprismatic"
         
@@ -190,10 +233,33 @@ class VSEPR:
 
         angle_data = []
 
+        if self.constraints.get("constraints") != None:
+
+            extra_constraints = self.constraints["constraints"].get("angles")
+
+        else:
+
+            extra_constraints = {}
+
         for node, vsepr_class in zip(nodes, vsepr_classes):
 
             node_angle = self._constrain_node_angle(node, nodes, vsepr_class, is_adjacent_visible=is_adjacent_visible, include_all=include_all)
-            
+
+            if extra_constraints and extra_constraints.get(node) != None:
+
+                for extra_constraint in extra_constraints[node]:
+
+                    node_angle += [extra_constraint]
+
+                filtered_angles = {}
+
+                for data_dict in node_angle:
+                    nodes_key = tuple(data_dict["nodes"])
+                    filtered_angles[nodes_key] = data_dict
+
+                # Extract the filtered list of dictionaries containing the latest occurrences
+                node_angle = list(filtered_angles.values())
+        
             angle_data.append(node_angle)
 
         dihedral_data = [self._constrain_node_dihedral(node, nodes, vsepr_class, is_adjacent_visible=is_adjacent_visible, include_all=include_all) for node, vsepr_class in zip(nodes, vsepr_classes)]

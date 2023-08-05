@@ -1,50 +1,73 @@
 
 import numpy as np
+from molbar.molgraph.fraggraph import FragGraph
+from molbar.molgraph.molgraph import MolGraph
 from molbar.barcodes.spectrum import refine_spectrum
 from collections import Counter
-from importlib.metadata import version 
-import networkx as nx
-from molbar.helper.rank import Rank
+from importlib.metadata import version
 
-def get_barcode(molgraph):
-
+def _get_barcode(molgraph: MolGraph) -> str:
     """
-    Calculates the barcode of a molecule.
+    Calculates the barcode based on the MolGraph object.
 
     Args:
         molgraph (MolGraph): A MolGraph object.
 
     Returns:
-        A list containing the barcode of the molecule.
+        A string containing the barcode of the molecule.
     """
 
+    # Set all nodes to visible
     molgraph.set_nodes_visible(include_all=True)
 
+    # Get the elements of the molecule
     elements = molgraph.return_node_data(attribute="elements")
 
-    topology = " ".join([str(eps) for eps in get_topology_barcode(molgraph)])
+    # Get the topology barcode
+    topology = " ".join([str(eps) for eps in _get_topology_barcode(molgraph)])
 
-    heavy_atom_topology = " ".join([str(eps) for eps in get_heavy_atom_topology_barcode(molgraph)])
+    # Get the heavy atom topology barcode
+    heavy_atom_topology = " ".join(
+        [str(eps) for eps in _get_heavy_atom_topology_barcode(molgraph)])
 
-    topography = " ".join([str(eps) for eps in get_topography_barcode(molgraph)])
+    # Get the topography barcode
+    topography = " ".join([str(eps)
+                          for eps in _get_topography_barcode(molgraph)])
 
-    absconfiguration = " ".join([str(eps) for eps in get_absconf_barcode(molgraph)])
+    # Get the absolute configuration barcode
+    absconfiguration = " ".join([str(eps)
+                                for eps in _get_absconf_barcode(molgraph)])
 
-    element_counts = Counter(elements).items()
-    # Sort the elements by their count
-    sorted_elements = sort_element_counts(element_counts)
     # Create the molecular formula
-    molecular_formula = ''.join(f'{element}{count}' if count > 1 else element for element, count in sorted_elements)
+    molecular_formula = _get_molecular_formular(elements)
+
     # Create the topography barcode
 
     mb_version = version('molbar')
 
     return f"MolBar | {mb_version} | {molecular_formula} | {topology} | {heavy_atom_topology} | {topography} | {absconfiguration} "
 
-def get_topobar(molgraph):
 
+def _get_molecular_formular(elements: list) -> str:
     """
-    Calculates the barcode of a molecule.
+    Creates the molecular formula from a list of elements.
+
+    Args:
+        elements (list): A list of elements.
+
+    Returns:
+        str: molecular formula
+    """
+    element_counts = Counter(elements).items()
+    # Sort the elements by their count
+    sorted_elements = _sort_element_counts(element_counts)
+    # Create the molecular formula
+    return ''.join(f'{element}{count}' if count > 1 else element for element, count in sorted_elements)
+
+
+def _get_topology_barcodes(molgraph):
+    """
+    Calculates the topology barcodes only of a molecule.
 
     Args:
         molgraph (MolGraph): A MolGraph object.
@@ -57,22 +80,33 @@ def get_topobar(molgraph):
 
     elements = molgraph.return_node_data(attribute="elements")
 
-    topology = " ".join([str(eps) for eps in get_topology_barcode(molgraph)])
+    topology = " ".join([str(eps) for eps in _get_topology_barcode(molgraph)])
 
-    heavy_atom_topology = " ".join([str(eps) for eps in get_heavy_atom_topology_barcode(molgraph)])
+    heavy_atom_topology = " ".join(
+        [str(eps) for eps in _get_heavy_atom_topology_barcode(molgraph)])
 
     element_counts = Counter(elements).items()
     # Sort the elements by their count
-    sorted_elements = sort_element_counts(element_counts)
+    sorted_elements = _sort_element_counts(element_counts)
     # Create the molecular formula
-    molecular_formula = ''.join(f'{element}{count}' if count > 1 else element for element, count in sorted_elements)
+    molecular_formula = ''.join(
+        f'{element}{count}' if count > 1 else element for element, count in sorted_elements)
     # Create the topography barcode
-    mb_version = version('molrhine')
+    mb_version = version('molbar')
 
     return f"TopoBar | {mb_version} | {molecular_formula} | {topology} | {heavy_atom_topology}"
 
 
-def get_topology_barcode(molgraph):
+def _get_topology_barcode(molgraph: MolGraph) -> np.ndarray:
+    """
+    Calculates the topology barcode based on the MolGraph object.
+
+    Args:
+        molgraph (MolGraph): A MolGraph object.
+
+    Returns:
+        np.ndarray: A list containing the topology spectrum of the molecule.
+    """
 
     molgraph.set_nodes_visible(include_all=True)
 
@@ -84,14 +118,24 @@ def get_topology_barcode(molgraph):
 
     degrees = molgraph.get_degree()
 
-    return calculate_barcode(n_atoms, adjacency_matrix, atomic_numbers, degrees)
+    return _calculate_barcode(n_atoms, adjacency_matrix, atomic_numbers, degrees)
 
 
-def get_heavy_atom_topology_barcode(molgraph):
+def _get_heavy_atom_topology_barcode(molgraph: MolGraph) -> np.ndarray:
+    """
+    Calculates the heavy atom topology barcode based on the MolGraph object.
+
+    Args:
+        molgraph (MolGraph): A MolGraph object.
+
+    Returns:
+        np.ndarray: A list containing the heavy atom topology spectrum of the molecule.
+    """
 
     elements = molgraph.return_node_data(attribute="elements")
 
-    heavy_atom_indices = [i for i, element in enumerate(elements) if element != "H"]
+    heavy_atom_indices = [
+        i for i, element in enumerate(elements) if element != "H"]
 
     molgraph.set_nodes_visible(visible_nodes=heavy_atom_indices)
 
@@ -103,9 +147,19 @@ def get_heavy_atom_topology_barcode(molgraph):
 
     degrees = molgraph.get_degree(include_all=False)
 
-    return calculate_barcode(n_atoms, adjacency_matrix, atomic_numbers, degrees)
+    return _calculate_barcode(n_atoms, adjacency_matrix, atomic_numbers, degrees)
 
-def get_topography_barcode(molgraph):
+
+def _get_topography_barcode(molgraph: MolGraph) -> np.ndarray:
+    """
+    Calculates the topography barcode based on the MolGraph object.
+
+    Args:
+        molgraph (MolGraph): A MolGraph object.
+
+    Returns:
+        np.ndarray: A list containing the topography spectrum of the molecule.
+    """
 
     molgraph.set_nodes_visible(include_all=True)
 
@@ -117,91 +171,45 @@ def get_topography_barcode(molgraph):
 
     degrees = molgraph.get_degree()
 
-    return calculate_barcode(n_atoms, distance_matrix, atomic_numbers, degrees)
+    return _calculate_barcode(n_atoms, distance_matrix, atomic_numbers, degrees)
 
-def get_absconf_barcode(molgraph):
 
+def _get_absconf_barcode(molgraph: MolGraph) -> np.ndarray:
+    """
+    Calculates the absolute configuration barcode based on the MolGraph object.
+
+    Args:
+
+        molgraph (MolGraph): A MolGraph object.
+
+    Returns:
+
+        np.ndarray: A list containing the absolute configuration spectrum of the molecule.
+    """
     molgraph.set_nodes_visible(include_all=True)
 
-    fragment_ids = list(molgraph.fragments_data.keys())
+    fraggraph = FragGraph(molgraph)
 
-    visible_nodes = molgraph.return_visible_nodes()
+    if fraggraph.n_fragments == 0:
 
-    fragment_id_per_node = molgraph.return_node_data(attribute="fragment_id")
+        return np.array([])
 
-    priorities = molgraph.return_node_data(attribute="priorities")
-
-    fragments = {fragment_id: [node for node in visible_nodes if fragment_id_per_node[node] == fragment_id] for fragment_id in fragment_ids}
-
-    adjacent_nodes = {id: molgraph.return_adjacent_nodes(core_nodes=fragment) for id, fragment in fragments.items()}
-
-    if len(fragment_ids) == 0:
-
-        return []
-
-    fragments_priorities = {id: sorted([priorities[visible_nodes.index(node)] for node in fragment], reverse=True) for id, fragment in fragments.items()}
-
-    merged_fragment_priorities = _get_fragment_priorities(fragments_priorities)
-
-    fragment_graph = nx.Graph()
-
-    fragment_graph.add_nodes_from(list(fragments.keys()))
-
-    n_fragments = len(fragments)
-
-    for ith_id, ith_fragment in fragments.items():
-
-        for jth_id in fragments.keys():
-
-            if jth_id > ith_id:
-
-                if len(set(ith_fragment).intersection(set(adjacent_nodes[jth_id]))) > 0:
-
-                    fragment_graph.add_edge(ith_id, jth_id)
-
-    abs_conf_indices = {fragment_id: molgraph.fragments_data[fragment_id]["absconf_index"] for fragment_id in fragments.keys()}
-
-    fragment_distance_matrix = nx.floyd_warshall_numpy(fragment_graph, nodelist=list(abs_conf_indices.keys()))
+    fragment_distance_matrix = fraggraph.get_fragment_distance_matrix()
 
     np.fill_diagonal(fragment_distance_matrix, 1)
 
-    abs_conf_indices_list = np.array([abs_conf_indices[fragment_id] for fragment_id in abs_conf_indices.keys()])
+    fragment_coulomb_matrix = 1/fragment_distance_matrix
 
-    merged_fragment_priorities_list = np.array([merged_fragment_priorities[fragment_id] for fragment_id in abs_conf_indices.keys()])
+    n_fragments = fraggraph.return_n_fragments()
 
-    return calculate_absconf_barcode(n_fragments, 1/fragment_distance_matrix, abs_conf_indices_list, merged_fragment_priorities_list)
+    abs_conf_indices = fraggraph.get_abs_conf_indices()
 
-    
-def _get_fragment_priorities(priorities) -> list:
-    """
-    Determines priorities of fragments.
+    fragment_priorities = fraggraph.return_fragment_priorities()
 
-    Returns:
-        list: Priorities of fragments.
-    """
-
-    ids = list(priorities.keys())
-
-    priorities = list(priorities.values())
-
-    # Find the maximum number of atoms in any fragment
-    max_number_of_atoms_in_fragment = 0
-
-    for j in range(len(priorities)):
-        max_number_of_atoms_in_fragment = max(max_number_of_atoms_in_fragment, len(priorities[j]))
-
-    # Create a list of filler values to pad the fragment priorities to the same length
-    filler = [0] * max_number_of_atoms_in_fragment
-
-    # Pad the priorities of atoms in each fragment and calculate the fragment priorities
-    equalized_priorities_of_atoms_in_fragments = [
-        sublist[:max_number_of_atoms_in_fragment] + filler[len(sublist):] for sublist in priorities]
-    
-    return {id: prio for id, prio in zip(ids, Rank(equalized_priorities_of_atoms_in_fragments).priorities)}
+    return _calculate_absconf_barcode(n_fragments, fragment_coulomb_matrix, abs_conf_indices, fragment_priorities)
 
 
-def calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
-
+def _calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
     """
     Calculates the adjacency spectrum of a molecule.
 
@@ -218,18 +226,14 @@ def calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
     # Calculate the matrix diagonal values
     matrix_diagonal = (degrees+1)*nuclear_charges
 
-    #print(":::::::::::::")
-    #for eps in np.linalg.eigvalsh(matrix):
-
-    #    print(eps)
-
     # Create the diagonal barcode matrix
     diagonal_barcode_matrix = np.diag(matrix_diagonal)
 
     # Create the off-diagonal barcode matrix
     off_diagonal_barcode_matrix = np.zeros((n_atoms, n_atoms))
     off_diagonal_barcode_matrix[:, :] = matrix_diagonal
-    off_diagonal_barcode_matrix = 0.5 * (off_diagonal_barcode_matrix + off_diagonal_barcode_matrix.transpose())
+    off_diagonal_barcode_matrix = 0.5 * \
+        (off_diagonal_barcode_matrix + off_diagonal_barcode_matrix.transpose())
 
     # Create the barcode matrix
     barcode_matrix = off_diagonal_barcode_matrix * matrix + diagonal_barcode_matrix
@@ -242,15 +246,16 @@ def calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
 
     return spectrum
 
-def calculate_absconf_barcode(n_fragments, matrix, abs_conf_indices, priorities):
-        
+
+def _calculate_absconf_barcode(n_fragments, matrix, abs_conf_indices, priorities):
+
     barcode_matrix = np.zeros((n_fragments, n_fragments))
 
     matrix_diagonal = abs_conf_indices * priorities
 
     atomic_matrix = np.zeros((n_fragments, n_fragments))
 
-    atomic_matrix[:, :] =  matrix_diagonal
+    atomic_matrix[:, :] = matrix_diagonal
 
     atomic_matrix = 0.5 * (atomic_matrix + atomic_matrix.transpose())
 
@@ -265,7 +270,7 @@ def calculate_absconf_barcode(n_fragments, matrix, abs_conf_indices, priorities)
     return spectrum
 
 
-def sort_element_counts(element_counts):
+def _sort_element_counts(element_counts):
     # Sort the element_counts list by the first element, which is the element symbol
     element_counts_sorted = sorted(element_counts, key=lambda x: x[0])
 

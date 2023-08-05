@@ -1,6 +1,7 @@
 import numpy as np
 from molbar.exceptions.error import FileNotFound, NotXYZFormat, NotCoordFormat, NotMolFormat, NotV2000orV3000Format, FileFormatNotSupported
 
+
 class FileReader:
     """
     A class to read a file containing molecular information such as coordinates and elements. 
@@ -10,7 +11,7 @@ class FileReader:
 
     """
 
-    def __init__(self, filepath = None):
+    def __init__(self, filepath=None):
         """
         Initializes the FileReader class.
         Args:
@@ -18,7 +19,7 @@ class FileReader:
         """
 
         if not hasattr(self, 'filepath'):
-        
+
             self.filepath = filepath
 
     def read_file(self, filepath="") -> tuple:
@@ -41,15 +42,15 @@ class FileReader:
 
         if self.filepath.endswith(".xyz"):
             n_atoms, geometry, atoms = self._read_xyz_file()
-        
-        elif self.filepath.endswith(".mol")|self.filepath.endswith(".sdf"):
+
+        elif self.filepath.endswith(".mol") | self.filepath.endswith(".sdf"):
             n_atoms, geometry, atoms = self._read_mol_file()
 
         elif self.filepath.endswith(".coord") | self.filepath.endswith(".tmol"):
 
             n_atoms, geometry, atoms = self._read_coord_file()
 
-        else:  
+        else:
             raise FileFormatNotSupported(self.filepath)
 
         return n_atoms, geometry, atoms
@@ -78,10 +79,10 @@ class FileReader:
 
         except OSError:
             raise FileNotFound(self.filepath)
-            
+
         except (ValueError, IndexError):
             raise NotXYZFormat(self.filepath)
-        
+
         try:
 
             geometry = np.array(geometry)
@@ -91,13 +92,13 @@ class FileReader:
         except ValueError:
 
             raise NotXYZFormat(self.filepath)
-        
+
         if (len(geometry) != n_atoms) or (len(atoms) != n_atoms):
 
             raise NotXYZFormat(self.filepath)
-        
+
         return n_atoms, geometry, atoms
-    
+
     def _read_mol_file(self):
         """
         Reads number of atoms in the molecule, cartesian coordinates and present atoms from .mol file.
@@ -135,7 +136,7 @@ class FileReader:
                         line = f.readline().split()
                         atoms.append(line[3])
                         geometry.append([float(xyz) for xyz in line[4:7]])
-                
+
                 else:
                     raise NotV2000orV3000Format(self.filepath)
 
@@ -144,7 +145,7 @@ class FileReader:
 
         except (ValueError, IndexError):
             raise NotMolFormat(self.filepath)
-        
+
         try:
 
             geometry = np.array(geometry)
@@ -154,11 +155,11 @@ class FileReader:
         except ValueError:
 
             raise NotMolFormat(self.filepath)
-        
+
         if (len(geometry) != n_atoms) or (len(atoms) != n_atoms):
 
             raise NotMolFormat(self.filepath)
-        
+
         return n_atoms, geometry, atoms
 
     def _read_coord_file(self):
@@ -189,7 +190,7 @@ class FileReader:
                     break
 
                 if flag:
-                    
+
                     if not line.startswith('$'):
 
                         parts = line.split()
@@ -199,13 +200,14 @@ class FileReader:
                         if not bohr:
                             xyz = [float(x), float(y), float(z)]
                         else:
-                            xyz = [float(x) * 0.529177, float(y) * 0.529177, float(z) * 0.529177]
-                        
+                            xyz = [float(x) * 0.529177, float(y)
+                                   * 0.529177, float(z) * 0.529177]
+
                         geometry.append(xyz)
                         atoms.append(atom.capitalize())
                     else:
                         continue
-                    
+
                 elif line.startswith('$coord'):
                     flag = True
                     if "angs" in line:
@@ -217,14 +219,14 @@ class FileReader:
 
         except OSError:
             raise NotCoordFormat(self.filepath)
-        
+
         except (ValueError, IndexError):
             raise NotCoordFormat(self.filepath)
 
         if not endswith_end:
 
             raise NotCoordFormat(self.filepath)
-        
+
         try:
 
             geometry = np.array(geometry)
@@ -234,13 +236,11 @@ class FileReader:
         except ValueError:
 
             raise NotCoordFormat(self.filepath)
-        
+
         if (len(geometry) != len(atoms)):
 
             raise NotCoordFormat(self.filepath)
-        
-        n_atoms = len(atoms)
-        
-        return n_atoms, geometry, atoms
 
-            
+        n_atoms = len(atoms)
+
+        return n_atoms, geometry, atoms

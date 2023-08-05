@@ -65,7 +65,7 @@ class NetwonCG:
 
         # Print trajectory and energy to file
 
-        Printer(self.n_atoms, energy, current_geometry, self.atoms, self.opt_path, update="a").print()
+        Printer(self.n_atoms, energy, current_geometry, self.atoms, self.opt_path, update=True).print()
 
     def get_energy(self, x: np.ndarray, n_atoms: int, bonds: np.ndarray , ideal_bonds: np.ndarray, angles:np.ndarray, ideal_angles:np.ndarray, dihedrals:np.ndarray, ideal_dihedrals:np.ndarray, repulsion:np.ndarray, charges: np.ndarray, k_bond: float, k_angle: float, k_dihedral: float):
         """

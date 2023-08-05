@@ -1,7 +1,18 @@
 
 import numpy as np
 
-def refine_spectrum(spectrum):
+
+def refine_spectrum(spectrum: np.ndarray) -> np.ndarray:
+    """
+    Refines the spectrum by rounding the eigenvalues to one decimal place and adding 0.25 to the eigenvalues.
+    Tries to circumvent the problem of the eigenvalues being slightly off from the actual eigenvalues.
+
+    Args:
+        spectrum (np.ndarray): barcode spectrum
+
+    Returns:
+        np.ndarray: refined barcode spectrum
+    """
 
     for i, eps in enumerate(spectrum):
 
@@ -18,4 +29,3 @@ def refine_spectrum(spectrum):
             spectrum[i] = int(eps) + 0.75
 
     return spectrum
-

@@ -1,6 +1,4 @@
 import numpy as np
-import os
-import shutil
 from molbar.topography.newton_cg import NetwonCG
 from molbar.indices.relative_conf import RelativeConfIndex
 from molbar.indices.absolute_conf import AbsoluteConfIndex
@@ -129,9 +127,7 @@ class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
 
         # Set Idealization object parameters
 
-        if isinstance(self.fragment_id, int) & (not hasattr(self, "optfilename")):
-            
-            self.optfilename = str(self.fragment_id + 1)
+        self.optfilename = str(self.fragment_id + 1)
 
         # Initialize NetwonCG object
         NetwonCG.__init__(self)
