@@ -8,19 +8,19 @@
 
 This package provides an implementation of the Molecular Barcode (MolBar) as a quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic chemistry and inorganic molecules while attempting to describe relative and absolute configuration including centric, axial/helical and planar chirality.
 
-It does this by performing a rigidity analysis to fragment a molecule into rigid parts idealized with a specific force field. The molecule is then described by different matrices encoding topology (connectivity), topography (3D positions of atoms after idealization), and absolute configuration (by calculating a chirality index). The barcode is the concatenated spectra of these matrices.
+It does this by performing a rigidity analysis to fragment a molecule into rigid parts idealized with a specific force field. The molecule is then described by different matrices encoding topology (connectivity), topography (3D positions of atoms after input unification), and absolute configuration (by calculating a chirality index). The barcode is the concatenated spectra of these matrices.
 
 ## Current Limitations 
 
-Keep it mind that this is a work-in-progress alpha-version. 
+Keep it mind that this is a work-in-progress alpha-version, although it should work very well.
 
 So far, it should work well for organic and inorganic molecules with typical 2c2e bonding. It can describe molecules based on their relative and absolute configuration, including centric, axial/helical and planar chirality.
 
-Problems can occur if the nature and stability of a bond is not easy to determine, especially for metal complexes with η-bonds. If you are not sure, just use the -d option (command line) or debug=True (Python module usage) to look at the optimized trajectories of each fragments. If something is unclear to you or something unusual happens, I would appreciate if you report it (by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de)).
+Right now, problems can occur if it is not easy to determine which atoms are bonded, especially for metal complexes with η-bonds. Further, permutation variance can occur if the geometry around a metal in a complex cannot be classified by one of the standard VSEPR model. If you are not sure, just use the -d option (command line) or debug=True (Python module usage) to look at the optimized trajectories of each fragments. If something is unclear to you or something unusual happens, I would appreciate if you report it (by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de)).
 
-For rigidity analysis, MolBar only considers multiple bonds to be rigid. For example, an obstacle to rotation due to bulkiness of substituents is not taken into account, but can be added manually from the input file (additional dihedral constraint, but should be used as an exception).
+For rigidity analysis, MolBar only considers multiple bonds to be rigid. For example, an obstacle to rotation due to bulkiness of substituents is not taken into account, but can be added manually from the input file (additional dihedral constraint, but that should be used as an exception and carefully).
 
-So far, only .xyz and .coord files are supported. 
+So far, .xyz, .coord as well as .mol/.sdf containing 3D coordinates are supported. 
 
 ## Getting started (tested on Linux and macOS, compiling will probably not work on Windows)
 
@@ -55,7 +55,7 @@ To calculate the barcode for L-Alanine, simply enter
 ```text
 molbar example/l_alanine.xyz
 
-MolBar | 0.7.0 | C3NO2H7 | -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 | -170 -16 75 90 252 518 | -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 | -3 0 0 0 1 
+MolBar | 0.7.0 | C3NO2H7 | -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 | -209 -8 130 160 354 633 | -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 | -31 0 0 0 11
 
 ```
 
@@ -64,10 +64,10 @@ MolBar is constructed as follows:
 ```text
 Version: 0.7.0
 Molecular Formula: C3H7NO2 
-Topology Spectrum: -307 -124 -91 -26 10 20 20 20 124 182 381 439 773 (Encoding atomic connectivity)
-Heavy Atom Topology Spectrum: -170 -16 75 90 252 518 (Encoding atomic connectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
+Topology Spectrum: -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 (Encoding atomic connectivity)
+Heavy Atom Topology Spectrum: -209 -8 130 160 354 633 (Encoding atomic connectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
 Topography Spectrum : -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 (3D arrangement of atoms in Cartesian space, also describes diastereomerism)
-Absolute Configuration: -3 0 0 0 1 (Encoding absolute configuration for each fragment)
+Absolute Configuration: -31 0 0 0 11 (Encoding absolute configuration for each fragment)
 ```
 
 MolBar allows you to use some command line options:
@@ -84,14 +84,14 @@ options:
                       or "opt" (using stand-alone force field idealization, writes ".log" with trajectory and ".opt" with final structure))
 
   -i INP [INP ...], --inp INP [INP ...]
-                        Path to input file to add further constraints. Example input can be found below.
+                        Path to input file in .yml format to add further constraints. Example input can be found below.
 
   -d, --debug           Whether to print debugging information. 
                         Writes a "filename/" directory containing a json file with
                         important information that defines MolBar. Writes idealization trajectories of each fragment to same directory.
 
   -T THREADS, --threads THREADS
-                        The number of threads to use for parallel processing of several files. MolBar generation for a single file is not parallelized. Usage as molbar *.xyz -T 8 -s
+                        The number of threads to use for parallel processing of several files. MolBar generation for a single file is not parallelized. Should be used together with -s/--save (e.g. molbar *.xyz -T 8 -s)
 
   -s, --save            Whether to save the result to a file of type "filename.mb"
   -t, --time            Print out timings.
@@ -103,14 +103,27 @@ options:
                         Parsed files need to be .mb files. Usage as 'molbar *.mb -r
 ```
 
-Example for input file. Starts with $constraint, ends with $end. Should preferably be used only for stand-alone force field use (-m opt), since the barcode itself should be used more in a black box manner. However, it may be useful to constrain bonds with a additional dihedral (90°) for the barcode that are normally considered single bonds but whose rotation is hindered (e.g., binol systems with bulky substituents).
+Example for input file. Starts with $constraint, ends with $end. Should preferably be used only for stand-alone force field use (-m opt), since the barcode itself should be used more in a black box manner. However, it may be useful to constrain bonds with a additional dihedral for the barcode that are normally considered single bonds but whose rotation is hindered (e.g., 90° binol systems with bulky substituents).
+In general, an example input file is given below to illustrate all options:
 
-```text
-$constraint
-distance: 19,18, 1.50 #Atomic Index 1, Atomic Index 2, Bond length
-angle: 19, 18, 14, 120.0 # Atomic Index 1, Atomic Index 2, Atomic Index 3, angle in degrees 
-dihedral: 19,18,14,13, 90.0 # Atomic Index 1, Atomic Index 2, Atomic Index 3, Atomic Index 4, dihedral in degrees 
-$end
+```yml
+bond_order_assignment: False  # False if bond order assignment should be skipped, only reasonable opt mode (standalone force-field optimization)
+cycle_detection: True # False if cycle detection should be skipped, only reasonable opt mode (standalone force-field optimization).
+repulsion_charge: 100.0 # Charged used for the Coulomb term in the Force field, every atom-atom pair uses the same charge, only reasonable opt mode (standalone force-field optimization). Defaults to 100.0
+
+constraints:
+  bonds:
+    - atoms: [19, 23]  # List of atoms involved in the bond
+      value: 1.5  # Ideal bond length. 
+  angles:
+    - atoms: [19, 23, 35]  # List of atoms involved in the angle
+      value: 45.0  # Angle to which the angle between the three atoms is to be constrained
+    - atoms: [35, 23, 19]  # List of atoms involved in the angle
+      value: 45.0  # Angle to which the angle between the three atoms is to be constrained
+
+  dihedrals:
+    - atoms: [30, 18, 14, 13]  # List of atoms involved in the dihedral
+      value:  90.0  # Actual values for the dihedral parameters
 ```
 NOTE:
 If you need to process several molecules at once, it is recommended to pass all molecules to the code at once (e.g. with *.xyz) while specifying the number of threads the code should use:
@@ -134,47 +147,44 @@ MolBar can also be used as a Python module.
   get_molbar(files, threads=8, save=True)
 ```
 
+```text
 Arguments:
-```text
-files (list(str)): A list of input file paths to be processed (either .xyz or .coord files).
 ```
 ```text
-mode (str): The mode to use for the calculations (either "mb" (default, calculates MolBar), "topo" (topology part only) or "opt" (using stand-aloneforce field idealization, writes ".log" with trajectory and ".opt" with final structure))
+  files (list or str): Either a list of file paths or a single file path as a string for which MolBar should be created.
 ```
 ```text
-threads (int): The number of threads to use for parallel processing of several files. MolBar generation fo a single file is not parallelized. 
-```
-```text       
-save (bool): Whether to save the result to a file of type "filename.mb"
+debug (bool): Whether debugging information should be printed. Writes a directory named "debug_filename" to the input file directory. Contains optimization trajectories and a .json file with molecular information needed to generate the molecular barcode.
 ```
 ```text
-debug (bool): Whether to print debugging information. Writes a "filename/" directory containing a json file with important information that defines MolBar. Writes idealization trajectories of each fragment to same directory. 
+threads (int): The number of threads to use for the calculation. Only necessary if multiple files are processed at once.
+save (bool): Whether to save the result to a .mb file.
 ```
 ```text
-timing (bool): Whether to print the duration of the calculation (to stdout).
+timing (bool): Whether to print the duration of the calculation.
 ```
 ```text
-NOT WORKING RIGHT NOW.
-constraints (list(dict)): A list of dictionaries containing the constraints for the calculations. Should be used mainly for stand-alone force field optimization and only in exceptional cases for MolBar. Atom index counting starts at 1. Angles and dihedrals are given in degrees.
-Example:
-
-constraints = [constraint_file1, constraint_file2, ...]
-
-constraint_file1 = [{
-    "bonds": [[atom_index1, atom_index2]...],
-    "ideal_bonds": [bond_length,...],
-    "angles": [[atom_index1, atom_index2, atom_index3]...],
-    "ideal_angles": [angle,...],
-    "dihedrals": [[atom_index1, atom_index2, atom_index3, atom_index4]...],
-    "ideal_dihedrals": [dihedral,...] }]
- ```
-```text                                    
-progress (bool): Whether to display a progress bar during processing.
+input_constraints (list): A list of dictionaries or a single dictionary containing the constraints for the calculation. For a list of files [files1, files2, ....] it must be in the form of [constraint_file1, constraint_file2, ...], 
+A constraint looks like this:
 ```
-```text      
+```python
+  {'bond_order_assignment': True, #False if bond order assignment should be skipped, only reasonable opt mode (standalone force-field optimization)
+  'cycle_detection': True, #False if cycle detection should be skipped, only reasonable opt mode (standalone force-field optimization).
+  'repulsion_charge': 100.0, # Charged used for the Coulomb term in the Force field, every atom-atom pair uses the same charge, only reasonable opt mode (standalone force-field optimization). Defaults to 100.0
+  'constraints': {'bonds': [{'atoms': [1,2], 'value':1.5},...], #atoms: list of atoms that define the bond, value is the ideal bond length in angstrom, atom indexing starts with 1.
+                  'angles': [{'atoms': [1,2,3], 'value':90.0},...], #atoms: list of atoms that define the angle, value is the ideal angle in degrees, atom indexing starts with 1.
+                  'dihedrals': [{'atoms': [1,2,3,4], 'value':180.0},...]}  #atoms: list of atoms that define the dihedral, value is the ideal dihedral angle in degrees, atom indexing starts with 1.
+  }
+```
+```text     
+progress (bool): Whether to print a progress bar.
+```
+```text   
+mode (str): The mode to use for the calculation. Either "mb" (default, calculates MolBar), "topo" (topology part only) or "opt" (using stand-aloneforce field idealization, writes ".log" with trajectory and ".opt" with final structure).
+```
+```text
 Returns:
-    Returns a 2-by-n array where the first row contains the input file paths and the second row contains the
-    molecular barcodes as strings.
+list or str: A list containing the path to the input file and the molecular barcode as a string or only the molecular barcode if only one file was processed.
 ```
 
 ## Acknowledgements
