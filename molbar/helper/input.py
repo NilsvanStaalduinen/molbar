@@ -43,7 +43,7 @@ def _transform_constraints(file_path: str, input: dict) -> dict:
         dict: constraints in MolGraph format.
     """
 
-    if input.get("constraints") != None:
+    if input and input.get("constraints") != None:
 
         angle_constraints = input.get("constraints").get("angles")
 
@@ -58,6 +58,10 @@ def _transform_constraints(file_path: str, input: dict) -> dict:
 
             input["constraints"]["dihedrals"] = _transform_dihedral_constraints(
                 file_path, dihedral_constraints)
+            
+    if not input:
+
+        input = {}
 
     return input
 
