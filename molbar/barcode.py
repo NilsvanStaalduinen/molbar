@@ -14,7 +14,7 @@ from molbar.helper.printer import Printer
 from molbar.exceptions.error import MolBarGenerationError
 from molbar.helper.input import _transform_constraints
 
-def get_molbar(files: list, debug=False, threads=1, save=False, timing=False, constraints = None, progress=False,  mode="mb", _commandline=False) -> Union[list, str]:
+def get_molbar(files: list, debug=False, threads=1, save=False, timing=False, input_constraints = None, progress=False,  mode="mb", _commandline=False) -> Union[list, str]:
 
     """
     Initializes the calculation of the molecular barcode for a list of files.
@@ -26,7 +26,7 @@ def get_molbar(files: list, debug=False, threads=1, save=False, timing=False, co
         threads (int): The number of threads to use for the calculation. Only necessary if multiple files are processed at once.
         save (bool): Whether to save the result to a .mb file.
         timing (bool): Whether to print the duration of the calculation.
-        constraints (list): A list of dictionaries or a single dictionary containing the constraints for the calculation. For a list of files [files1, files2, ....] it must be in the form of [constraint_file1, constraint_file2, ...], 
+        input_constraints (list): A list of dictionaries or a single dictionary containing the constraints for the calculation. For a list of files [files1, files2, ....] it must be in the form of [constraint_file1, constraint_file2, ...], 
         A constraint looks like this:
                                         {'bond_order_assignment': True, #Wether to calculate bond orders
                                         'cycle_detection': True, #Wether
@@ -47,39 +47,43 @@ def get_molbar(files: list, debug=False, threads=1, save=False, timing=False, co
     # if files is a single file, run single calculation.
     if isinstance(files, str):
 
-        if constraints:
+        if input_constraints:
 
             # Checks if constraints is a dictionary. 
-            if isinstance(constraints, dict) == False:
+            if isinstance(input_constraints, dict) == False:
 
                 raise TypeError("Constraints parameter must be a single dictionary containing the constraints for the calculation. Check documentation for more information.")
 
-        return _run_calc(file=files, single_constraint=constraints, debug=debug, save=save, timing=timing, mode="mb", commandline=_commandline)
+        result = _run_calc(file=files, single_constraint=copy.deepcopy(input_constraints), debug=debug, save=save, timing=timing, mode="mb", commandline=_commandline)
+
+        if save == False:
+
+            return result[1]
     
     else:
 
         # If no constraints are provided for a list of files, set constraints to a list of empty dictionaries.
-        if not constraints:
+        if not input_constraints:
 
-            constraints = [{}]*len(files)
+            input_constraints = [{}]*len(files)
         
         # Checks if constraints is a list.
         
-        if isinstance(constraints, list) == False:
+        if isinstance(input_constraints, list) == False:
 
             raise TypeError("Constraints parameter must be a list of dictionaries containing the constraints for the calculation. Check documentation for more information.")
 
-        if len(files) != len(constraints):
+        if len(files) != len(input_constraints):
 
             raise ValueError("Number of files and constraints do not match.")
 
         # If progress is True, use tqdm to print a progress bar.
         if progress:
 
-            results = Parallel(n_jobs=threads)(delayed(_run_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in tqdm(zip(constraints, files), total=len(files), file=sys.stdout))
+            results = Parallel(n_jobs=threads)(delayed(_run_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in tqdm(zip(input_constraints, files), total=len(files), file=sys.stdout))
 
         else:
-            results = Parallel(n_jobs=threads)(delayed(_run_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in zip(constraints, files))
+            results = Parallel(n_jobs=threads)(delayed(_run_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in zip(input_constraints, files))
     
     # only return the molecular barcode if we're in command line mode.
     if (_commandline == False) & (save == False):
