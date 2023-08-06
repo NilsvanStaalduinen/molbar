@@ -54,6 +54,8 @@ def _write_debug(molbar: str, molgraph: MolGraph, debug_path: str) -> None:
 
     data["MolBar"] = molbar
 
+    data["final_energies"] = sorted([data["final_energy"] for key, data in molgraph.fragments_data.items()], reverse=True)
+
     data["elements"] = {i+1: element for i,
                         element in enumerate(molgraph.return_node_data(attribute="elements"))}
 
