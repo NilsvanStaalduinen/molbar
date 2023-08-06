@@ -182,9 +182,9 @@ class NotMBFormat(Exception):
         else:
             return 'NotMBFormat, MolBar could not be read from file {0} as it is not an .mb-file!'.format(self.file)
 
-class NotControlFormat(Exception):
+class NotYMLFormat(Exception):
     """
-    NotMBFormat, Exception, when Molbar could not be read from given sfile.
+    NotYMLFormat, Exception, when input file does not contain the right keys. Only "bond_order_assignment", "cycle_detection", "constraints" are allowed.
 
     Args:
         file(str): path to file
@@ -200,9 +200,9 @@ class NotControlFormat(Exception):
 
     def __str__(self):
         if self.message:
-            return 'NotControlFormat, {0} '.format(self.message)
+            return 'NotYMLFormat, {0} '.format(self.message)
         else:
-            return 'NotControlFormat, control file {0} is not in right format'.format(self.file)
+            return 'NotYMLFormat, input file {0} is not in right format. Input file might not contain the right keys. Only "bond_order_assignment", "cycle_detection", "constraints" are allowed.'.format(self.file)
         
 
 class UnusualValence(Exception):

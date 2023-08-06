@@ -102,7 +102,8 @@ class Vector:
         Returns:
             float: dihedral between i, j, k and l vector
         """
-
+        
+        
         b = self.cartesian_points[:-1] - self.cartesian_points[1:]
 
         b[0] *= -1

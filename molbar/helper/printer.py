@@ -1,19 +1,29 @@
+import numpy as np
 
 class Printer:
 
-    def __init__(self, n_atoms, energy, geometry, atoms, path, update=False) -> None:
+    def __init__(self, n_atoms: int, energy: float, coordinates: np.ndarray, elements: np.ndarray, path: str, update=False) -> None:
+        """
+        Constructs a Printer object.
+
+        Args:
+            n_atoms (int): number of atoms
+            energy (float): energy of the structure
+            coordinates (np.ndarray): cartesian coordinates of the structure
+            elements (np.ndarray): elements of the structure
+            path (str): path to the output file
+            update (bool, optional): Whether to append existing .xyz file. Defaults to False.
+        """
 
         self.n_atoms = n_atoms
 
         self.energy = energy
         
-        self.geometry = geometry
+        self.coordinates = coordinates
 
-        self.atoms = atoms
+        self.elements = elements
 
         self.path = path
-
-        self.path = path 
 
         if update == True:
 
@@ -23,14 +33,13 @@ class Printer:
 
             self.edit_mode = "w"
 
-
     def print(self):
 
-        with open(self.path, "a") as output:
+        with open(self.path, self.edit_mode) as output:
 
             print(self.n_atoms, file=output)
             print(self.energy, file=output)
             
             for j in range(self.n_atoms):
 
-                print('{:<4s}\t{:>11.5f}\t{:>11.5f}\t{:>11.5f}'.format(self.atoms[j], self.geometry[j][0], self.geometry[j][1], self.geometry[j][2]), file=output)
+                print('{:<4s}\t{:>11.5f}\t{:>11.5f}\t{:>11.5f}'.format(self.elements[j], self.coordinates[j][0], self.coordinates[j][1], self.coordinates[j][2]), file=output)

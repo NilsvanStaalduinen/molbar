@@ -1,5 +1,5 @@
 from argparse import ArgumentParser
-from molbar.helper.control import Control
+from molbar.helper.input import _get_constraints
 
 class MolParser(ArgumentParser):
     """
@@ -49,7 +49,7 @@ class MolParser(ArgumentParser):
         self.add_argument("-p", "--progress", action="store_true", default=False,
                           help="Use a progress bar to illustrate the progress.")
 
-        self.add_argument("-m", "--mode", type=str, choices=['mb', 'topo', 'confacc', 'opt'], default="mb",
+        self.add_argument("-m", "--mode", type=str, choices=['mb', 'topo', 'opt'], default="mb",
                           help="The mode to use for the calculations (either \"mb\" (default, calculates MolBar), \"topo\" (topology part only) or \"opt\" (using stand-aloneforce field idealization, writes \".log\" with trajectory and \".opt\" with final structure)")
 
         self.arguments = self.parse_args()
@@ -81,14 +81,14 @@ class MolParser(ArgumentParser):
             for i in range(len(self.arguments.files)):
                 if self.arguments.files[i].split(".")[-2] != self.arguments.inp[i].split(".")[-2]:
                     raise ValueError(
-                        "Number of files and control files do not match.")
+                        "Filenames of coordinate files and control files do not match.")
 
-            constraints = [Control(cfile).read_file()
+            constraints = [_get_constraints(cfile)
                            for cfile in self.arguments.inp]
         
         else:
 
-            empty_constraints = {"bonds": [], "ideal_bonds": [], "angles": [], "ideal_angles": [], "dihedrals": [], "ideal_dihedrals": []}
+            empty_constraints = {}
 
             constraints = [empty_constraints]*len(self.arguments.files)
 

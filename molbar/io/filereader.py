@@ -1,34 +1,33 @@
-import re
 import numpy as np
-from molbar.exceptions.error import FileNotFound, NotXYZFormat, NotCoordFormat, NotMolFormat, NotV2000orV3000Format
-from molbar.data.parameter import Parameter
+from molbar.exceptions.error import FileNotFound, NotXYZFormat, NotCoordFormat, NotMolFormat, NotV2000orV3000Format, FileFormatNotSupported
+
 
 class FileReader:
     """
-    A class to read a xyz file for a molecule. 
+    A class to read a file containing molecular information such as coordinates and elements. 
 
     Methods:
-        read_file(): Reads number of atoms in the molecule and geometry from .xyz file.
+        read_file(): Reads number of atoms in the molecule and geometry from either a .xyz-, coord- or .sdf/.mol-file.
 
     """
 
-    def __init__(self, file = None):
+    def __init__(self, filepath=None):
         """
         Initializes the FileReader class.
         Args:
-            file (str): Path to file.
+            filepath (str): Path to file.
         """
 
-        if not hasattr(self, 'file'):
-        
-            self.file = file
+        if not hasattr(self, 'filepath'):
 
-        self.Parameter = Parameter()
+            self.filepath = filepath
 
-    def read_file(self) -> tuple:
+    def read_file(self, filepath="") -> tuple:
         """
         Reads number of atoms in the molecule, cartesian coordinates and present atoms from .xyz file.
 
+        Args:
+            filepath (str): Path to file. Defaults to self.filepath.
         Returns:
             Tuple containing the number of atoms in the molecule (int), cartesian coordinates (np.ndarray) and present atoms (np.ndarray).
 
@@ -37,55 +36,26 @@ class FileReader:
             NotXYZFormat: If the input geometry is not in .xyz format.
         """
 
-        if self.file.endswith(".xyz"):
-            n_atoms, geometry, atoms = self.read_xyz_file()
-        
-        elif self.file.endswith(".mol")|self.file.endswith(".sdf"):
-            n_atoms, geometry, atoms = self.read_mol_file()
+        if filepath != "":
 
-        elif self.file.endswith(".coord") | self.file.endswith(".tmol"):
+            self.filepath = filepath
 
-            n_atoms, geometry, atoms = self.read_coord_file()
+        if self.filepath.endswith(".xyz"):
+            n_atoms, geometry, atoms = self._read_xyz_file()
 
-        else:  
-            raise FileFormatNotSupported(self.file)
+        elif self.filepath.endswith(".mol") | self.filepath.endswith(".sdf"):
+            n_atoms, geometry, atoms = self._read_mol_file()
 
-        self.n_atoms = n_atoms
+        elif self.filepath.endswith(".coord") | self.filepath.endswith(".tmol"):
 
-        self.geometry = geometry
-        
-        self.atoms = atoms
+            n_atoms, geometry, atoms = self._read_coord_file()
 
-    def get_nuclei_charges(self):
-        """
-        Gets the nuclear charges of the atoms in the molecule.
-        """
+        else:
+            raise FileFormatNotSupported(self.filepath)
 
-        Z = Parameter().get_nuclei_charges()
+        return n_atoms, geometry, atoms
 
-        self.nuclei_charges = np.array(
-            [Z[atom] for atom in self.atoms if atom != "X"])
-
-    def get_metall_indices(self):
-        """
-        Gets the indices of the metall atoms in the molecule.
-        """
-        metall_elements = self.get_metall_elements()
-
-        self.metall_indices = [i for i in range(
-            self.n_atoms) if self.atoms[i] in metall_elements]
-
-    def get_masses(self):
-        """
-        Gets the masses of the atoms in the molecule.
-        """
-        
-        atomic_masses = self.Parameter.get_atomic_masses()
-
-        self.masses = np.array([atomic_masses[atom] for atom in self.atoms])
-
-
-    def read_xyz_file(self):
+    def _read_xyz_file(self):
         """
         Reads number of atoms in the molecule, cartesian coordinates and present atoms from .xyz file.
 
@@ -97,7 +67,7 @@ class FileReader:
             tuple: n_atoms, geometry, atoms
         """
         try:
-            with open(self.file, 'r') as f:
+            with open(self.filepath, 'r') as f:
                 n_atoms = int(f.readline())
                 comment = f.readline().strip()
 
@@ -108,14 +78,28 @@ class FileReader:
                     geometry.append([float(xyz) for xyz in line[1:]])
 
         except OSError:
-            raise FileNotFound(self.file)
-            
+            raise FileNotFound(self.filepath)
+
         except (ValueError, IndexError):
-            raise NotXYZFormat(self.file)
-            
-        return n_atoms, np.array(geometry), np.array(atoms)
-    
-    def read_mol_file(self):
+            raise NotXYZFormat(self.filepath)
+
+        try:
+
+            geometry = np.array(geometry)
+
+            atoms = np.array(atoms)
+
+        except ValueError:
+
+            raise NotXYZFormat(self.filepath)
+
+        if (len(geometry) != n_atoms) or (len(atoms) != n_atoms):
+
+            raise NotXYZFormat(self.filepath)
+
+        return n_atoms, geometry, atoms
+
+    def _read_mol_file(self):
         """
         Reads number of atoms in the molecule, cartesian coordinates and present atoms from .mol file.
 
@@ -128,7 +112,7 @@ class FileReader:
             tuple: n_atoms, geometry, atoms
         """
         try:
-            with open(self.file, 'r') as f:
+            with open(self.filepath, 'r') as f:
 
                 geometry, atoms = [], []
 
@@ -152,19 +136,33 @@ class FileReader:
                         line = f.readline().split()
                         atoms.append(line[3])
                         geometry.append([float(xyz) for xyz in line[4:7]])
-                
+
                 else:
-                    raise NotV2000orV3000Format(self.file)
+                    raise NotV2000orV3000Format(self.filepath)
 
         except OSError:
-            raise FileNotFound(self.file)
+            raise FileNotFound(self.filepath)
 
         except (ValueError, IndexError):
-            raise NotMolFormat(self.file)
+            raise NotMolFormat(self.filepath)
 
-        return n_atoms, np.array(geometry), np.array(atoms)
+        try:
 
-    def read_coord_file(self):
+            geometry = np.array(geometry)
+
+            atoms = np.array(atoms)
+
+        except ValueError:
+
+            raise NotMolFormat(self.filepath)
+
+        if (len(geometry) != n_atoms) or (len(atoms) != n_atoms):
+
+            raise NotMolFormat(self.filepath)
+
+        return n_atoms, geometry, atoms
+
+    def _read_coord_file(self):
         """
         Reads number of atoms in the molecule, cartesian coordinates and present atoms from .coord file.
 
@@ -176,7 +174,7 @@ class FileReader:
             tuple: n_atoms, geometry, atoms
         """
         try:
-            with open(self.file, 'r') as f:
+            with open(self.filepath, 'r') as f:
                 lines = f.readlines()
 
             geometry = []
@@ -184,12 +182,15 @@ class FileReader:
             flag = False
             bohr = True
 
+            endswith_end = False
+
             for line in lines:
                 if line.startswith('$end'):
+                    endswith_end = True
                     break
 
                 if flag:
-                    
+
                     if not line.startswith('$'):
 
                         parts = line.split()
@@ -199,13 +200,14 @@ class FileReader:
                         if not bohr:
                             xyz = [float(x), float(y), float(z)]
                         else:
-                            xyz = [float(x) * 0.529177, float(y) * 0.529177, float(z) * 0.529177]
-                        
+                            xyz = [float(x) * 0.529177, float(y)
+                                   * 0.529177, float(z) * 0.529177]
+
                         geometry.append(xyz)
                         atoms.append(atom.capitalize())
                     else:
                         continue
-                    
+
                 elif line.startswith('$coord'):
                     flag = True
                     if "angs" in line:
@@ -213,16 +215,32 @@ class FileReader:
 
             if len(geometry) == 0:
 
-                raise NotCoordFormat(self.file)
+                raise NotCoordFormat(self.filepath)
 
         except OSError:
-            raise NotCoordFormat(self.file)
-        
+            raise NotCoordFormat(self.filepath)
+
         except (ValueError, IndexError):
-            raise NotCoordFormat(self.file)
+            raise NotCoordFormat(self.filepath)
+
+        if not endswith_end:
+
+            raise NotCoordFormat(self.filepath)
+
+        try:
+
+            geometry = np.array(geometry)
+
+            atoms = np.array(atoms)
+
+        except ValueError:
+
+            raise NotCoordFormat(self.filepath)
+
+        if (len(geometry) != len(atoms)):
+
+            raise NotCoordFormat(self.filepath)
 
         n_atoms = len(atoms)
-        
-        return n_atoms, np.array(geometry), np.array(atoms)
 
-            
+        return n_atoms, geometry, atoms

@@ -4,3 +4,6 @@ pandas
 scipy
 tqdm
 joblib
+numba
+ase
+dscribe

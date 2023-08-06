@@ -1,0 +1,191 @@
+import numpy as np
+import itertools
+import molbar.molgraph.edges.bo_matrix as bo
+
+class BondOrder:
+
+    def __init__(self) -> None:
+        pass
+
+    def assign_bond_orders(self):
+        """
+        Adds bond orders as edge weights to the graph.
+
+        Returns:
+            None
+        """
+
+        # Set metal nodes invisible as they are not considered for bond order detection (set to bond order of 1 automically)
+        self.set_nodes_visible(attributes="is_metal", values=False)
+
+        visible_nodes = self.return_visible_nodes()
+
+        # Get degree (e.g. coordination number) of all visible nodes
+        degree = self.get_degree()
+
+        # Get valences of all visible nodes as tabulated for each element. 4 for carbon, 2 for oxygen, etc.
+        valences = self.return_node_data(attribute="atomic_valences")
+
+        # Check if atom is possible unsaturated based on coordination number and valence and set attribute "possible_unsaturated" to True if so. If True, atom might be involved in multiple bonds. 
+        is_unsaturated = [True if (node_data[1].get("visible") == True) and (degree[i] < valences[i][0]) else False for i, node_data in enumerate(self.return_visible_nodes(return_data=True))]
+
+        # Add attribute "possible_unsaturated" to all nodes
+        self.add_node_data(attribute="possible_unsaturated", new_data=is_unsaturated)
+
+        # Set all nodes invisible that are not possible unsaturated
+        self.set_nodes_visible(attributes=["possible_unsaturated", "is_metal"], values=[True, False])
+        
+        # Get fragments of connected possible unsaturated atoms
+        unsaturated_fragments = self.connected_components()
+
+        # Iterate over all fragments
+        for core_nodes in unsaturated_fragments:
+            
+            # Only bond order detection for fragments with more than one node, otherwise there is no other possibility that atom is unsaturated.
+            if len(core_nodes) > 1:
+                
+                # Determine bond orders for one unsaturated fragment
+                self._get_bond_order_for_fragment(core_nodes, visible_nodes)
+                
+    def _get_bond_order_for_fragment(self, core_nodes: list, visible_nodes: list) -> None:
+        """
+        Assigns bond orders to a one unsaturated fragment.
+
+        Args:
+            core_nodes (list): core nodes of one fragment
+            visible_nodes (list): visible nodes of the molecule
+        """
+
+        self.set_nodes_visible(visible_nodes=visible_nodes)
+
+        # Get adjacent nodes of the unsaturated fragment
+        adjacent_nodes = self.return_adjacent_nodes(core_nodes)
+
+        # Only consider the fragment nodes for further bond order detection
+        self.set_nodes_visible(visible_nodes=core_nodes+adjacent_nodes)
+
+        n_atoms = self.return_n_atoms()
+
+        visible_nodes = self.return_visible_nodes()
+
+        # Determine which atoms are core atoms, so possible unsaturated. Adjacent atoms are saturated by definition.
+        are_core = [1 if node in core_nodes else 0 for node in visible_nodes]
+
+        # Get valences of all atoms as tabulated for each element. 4 for carbon, 2 for oxygen, etc in the order of visible_nodes.
+        atomic_valences = self.return_node_data(attribute="atomic_valences")
+
+        # Get degree (e.g. coordination number) of all atoms in the order of visible_nodes
+        degrees = self.get_degree()
+
+        # If atom is core atom, then all valences are possible. If atom is adjacent atom, then only the coordination number is possible.
+        atomic_valences = [list(valence) if is_core == 1 else [degree] for valence, degree, is_core in zip(atomic_valences, degrees, are_core)]
+
+        # Get atomic numbers of all atoms in the order of visible_nodes (e.g. 6 for carbon, 8 for oxygen, etc.)
+        atomic_numbers = self.return_node_data(attribute="atomic_numbers")
+
+        # Get elements of all atoms in the order of visible_nodes (e.g. "C" for carbon, "O" for oxygen, etc.)
+        elements = self.return_node_data(attribute="elements")
+        
+        # Get all possible valence combinations for all atoms in the order of visible_nodes
+        all_valence_combinations = self._get_combinations_of_valences(elements, atomic_valences, degrees, are_core)
+
+        # Get connectivity matrix of the fragment
+        cn_matrix = self.return_cn_matrix()
+
+        # Get best bond order matrix for the fragment
+        fragment_bo_matrix = bo.bond_order_detection.get_best_bo_matrix(n_atoms, cn_matrix, degrees, atomic_numbers, all_valence_combinations, are_core)
+
+        for i in range(n_atoms):
+
+            for j in range(n_atoms):
+
+                if (j > i) and (fragment_bo_matrix[i,j] > 1):
+                    
+                    # Add bond order as edge weight to the graph
+                    self.add_edge(visible_nodes[i], visible_nodes[j], bo=fragment_bo_matrix[i,j])
+
+    def _get_combinations_of_valences(self, atoms, atomic_valences: list, degrees: list, are_core: list) -> list:
+        """
+        Checks for each which valences are possible (valence must be greater than actual coordination number) and creates itertools.product
+        representing all atomic valence combinations.
+
+        Returns:
+            itertools.product: all atomic valence combinations
+        """
+        all_possible_valences = []
+
+        for n, is_core in enumerate(are_core):
+            
+            if is_core == True:
+
+                atom = atoms[n]
+
+                degree = degrees[n]
+                # For each atom, gets all possible valences
+                
+                possible_valences = atomic_valences[n]
+
+                if (atom == "S"):
+                    
+                    if (degree <= 2):
+                    
+                        possible_valence_for_atom = [2]
+                    
+                    elif (degree == 3):
+
+                        possible_valence_for_atom = [4]
+
+                    elif ((degree == 4) | (degree == 5) | (degree == 6)):
+
+                        possible_valence_for_atom = [6]
+
+                    else:
+                            
+                        possible_valence_for_atom = [degree]
+
+                elif (atom == "P"):
+
+                    if degree <= 3:
+
+                        possible_valence_for_atom = [3]
+
+                    else:
+
+                        possible_valence_for_atom = [5]
+
+                # If atom has no valence of 0 and coordination number is less than maximum possible valence, then all select all possible valences.
+                elif (0 not in possible_valences) & (degree <= max(possible_valences)):
+
+                    possible_valence_for_atom = [
+                        valence for valence in atomic_valences[n] if valence >= degree]
+                else:
+                    # If atom has valence of 0 or coordination number is greater than maximum possible valence, then only select coordination number as possible valence.
+                    # This refers to being only singly bonded.
+                    possible_valence_for_atom = [degree]
+
+                all_possible_valences.append(possible_valence_for_atom)
+
+            else:
+
+                # For each adjacent atom, aka saturated atom, only select coordination number as possible valence 
+                # (we cut the graph, and its coordination number is only one while already beeing saturated)
+
+                all_possible_valences.append([degrees[n]])
+        
+
+        # Creates itertools.product of all possible valences
+        return np.asfortranarray([list for list in itertools.product(*all_possible_valences)]).T
+
+
+
+
+
+
+            
+
+
+
+
+
+
+       
