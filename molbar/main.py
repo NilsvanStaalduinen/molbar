@@ -19,7 +19,7 @@ def main() -> None:
         
         # Calls get_molbar.
         get_molbar(files=arguments["files"],  debug=arguments["debug"], threads=arguments["threads"],
-            save=arguments["save"],  timing=arguments["time"],  constraints=arguments["constraints"], progress=arguments["progress"], mode=arguments["mode"], _commandline=True)
+            save=arguments["save"],  timing=arguments["time"],  input_constraints=arguments["constraints"], progress=arguments["progress"], mode=arguments["mode"], _commandline=True)
     
 if __name__ == '__main__':
 
