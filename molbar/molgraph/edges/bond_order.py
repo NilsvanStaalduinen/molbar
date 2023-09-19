@@ -18,6 +18,8 @@ class BondOrder:
         # Set metal nodes invisible as they are not considered for bond order detection (set to bond order of 1 automically)
         self.set_nodes_visible(attributes="is_metal", values=False)
 
+        elements = self.return_node_data(attribute="elements")
+
         visible_nodes = self.return_visible_nodes()
 
         # Get degree (e.g. coordination number) of all visible nodes
@@ -46,6 +48,33 @@ class BondOrder:
                 
                 # Determine bond orders for one unsaturated fragment
                 self._get_bond_order_for_fragment(core_nodes, visible_nodes)
+
+        for i in range(len(visible_nodes)):
+                
+            ith_adjacent_nodes = self.return_adjacent_nodes([visible_nodes[i]])
+
+            for adjacent_node in ith_adjacent_nodes:
+
+                j = visible_nodes.index(adjacent_node)
+
+                ith_element = elements[i]
+                jth_element = elements[j]
+
+                if (ith_element == "C") & (jth_element == "C"):
+
+                    if degree[i] == 3 and degree[j] == 2:
+
+                        self.add_edge(visible_nodes[i], visible_nodes[j], bo=2)
+
+                    if degree[i] == 2 and degree[j] == 3:
+
+                        self.add_edge(visible_nodes[i], visible_nodes[j], bo=2)
+
+                    if degree[i] == 2 and degree[j] == 2:
+
+                        self.add_edge(visible_nodes[i], visible_nodes[j], bo=2)
+
+
                 
     def _get_bond_order_for_fragment(self, core_nodes: list, visible_nodes: list) -> None:
         """

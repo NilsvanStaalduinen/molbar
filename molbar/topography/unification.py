@@ -98,6 +98,8 @@ def _unify_fragment(molgraph: MolGraph, fragments_data: dict, fragment_id: int, 
     # Store fragment data
     fragment_data = {"final_energy": geomopt.energy, "convergence": geomopt.convergence_type,
                      "absconf_index": geomopt.absconf_index, "relconf_index": geomopt.relconf_index}
+    
+    fragment_data["visible_nodes"] = visible_nodes
 
     fragment_data["nodes"] = [str(node+1) for node in fragment]
 
