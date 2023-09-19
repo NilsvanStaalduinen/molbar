@@ -63,5 +63,45 @@ def test_organic_dataset():
 def test_inorganic_dataset():
 
     analyze_dataset("tests/dataset/inorganic", 2, 0.1)
+
+def test_2D_dataset():
+
+    dataset = "tests/dataset/organic"
+
+    path3D = f"{dataset}/0/"
+
+    files3D = [os.path.join(path3D, file) for file in os.listdir(path3D) if file.endswith(".xyz")]
+
+    path2D = f"{dataset}/0_2d_files/"
+
+    files2D = [os.path.join(path2D, file) for file in os.listdir(path2D) if file.endswith(".mol")]
+
+    barcodes3D = get_molbar(files3D, threads=8, save=False, progress=True)  
+
+    barcodes2D = get_molbar(files2D, threads=8, save=False, progress=True)
+
+    df_molbar3D = pd.DataFrame(barcodes3D, columns=["file", "MolBar3D"])
+
+    df_molbar3D["file"] = df_molbar3D["file"].str.replace(".xyz", "")
+
+    df_molbar2D = pd.DataFrame(barcodes2D, columns=["file", "MolBar2D"])
+
+    df_molbar2D["file"] = df_molbar2D["file"].str.replace(".mol", "")
+
+    df = df_molbar3D.merge(df_molbar2D, on="file")
+
+    df["failure"] = False
+
+    df.loc[df["MolBar2D"] != df["MolBar3D"], "failure"] = True
+
+    n_failures = df["failure"].sum()
+
+    assert n_failures == 0, "2D and 3D MolBars are not identical for some molecules."
+
+
+
+
+
+    
     
 
