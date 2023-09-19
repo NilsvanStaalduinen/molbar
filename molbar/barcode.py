@@ -206,18 +206,29 @@ def _get_molbar(file: str, single_constraint: dict, debug: bool, multiple=False)
     # Calculate bond orders if allowed by constraints.
     if molgraph.constraints.get("bond_order_assignment") != False:
 
+        start = time.time()
+
         molgraph.assign_bond_orders()
+
+        end = time.time()
+
+        molgraph.bo_time = np.round(end-start, 6)
 
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
     
     # Calculate the atomic priorities.
+    start = time.time()
     molgraph.calculate_priorities()
+    end = time.time()
+    molgraph.prio_time = np.round(end-start, 6)
 
     # Detects cycles if allowed by constraints.
     if molgraph.constraints.get("cycle_detection") != False:
-
+        start = time.time()
         molgraph.detect_cycles()
+        end = time.time()
+        molgraph.cycle_time = np.round(end-start, 6)
 
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
@@ -249,8 +260,10 @@ def _get_molbar(file: str, single_constraint: dict, debug: bool, multiple=False)
     debug_path = _get_debug_path(file)
 
     # Unification of fragemnts based on force field. 
+    start = time.time()
     molgraph = unify_fragments(molgraph, write_trj=debug, debug_path=debug_path)
-
+    end = time.time()
+    molgraph.ff_time = np.round(end-start, 6)
     molbar_str = _get_barcode(molgraph)
 
     if debug:

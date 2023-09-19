@@ -56,6 +56,46 @@ def _write_debug(molbar: str, molgraph: MolGraph, debug_path: str) -> None:
 
     data["final_energies"] = sorted([data["final_energy"] for key, data in molgraph.fragments_data.items()], reverse=True)
 
+    timings = {}
+
+    try:
+         timings["bond_order_assignment_timing"] = molgraph.bo_time
+    except ValueError:
+         timings["bond_order_timing"] = 0.0
+    
+    try:
+         timings["prioritisation_timing"] = molgraph.prio_time
+    except ValueError:
+         timings["prioritisation_timing"] = 0.0
+
+    try:
+         timings["cycle_determination_timing"] = molgraph.cycle_time
+    except ValueError:
+         timings["cycle_determination_timing"] = 0.0
+
+    try:
+         timings["unification_timing"] = molgraph.ff_time
+    except ValueError:
+         timings["unification_timing"] = 0.0
+
+    try:
+         timings["topology_diag_timing"] = molgraph.topology_time
+    except ValueError:
+         timings["topology_diag_timing"] = 0.0
+
+    try:
+         timings["topography_diag_timing"] = molgraph.topography_time
+    except ValueError:
+         timings["topography_diag_timing"] = 0.0
+
+    try:
+         timings["chirality_diag_timing"] = molgraph.chirality_time
+    except ValueError:
+         timings["chirality_diag_timing"] = 0.0
+
+
+    data["timings"] = timings
+    
     data["elements"] = {i+1: element for i,
                         element in enumerate(molgraph.return_node_data(attribute="elements"))}
 

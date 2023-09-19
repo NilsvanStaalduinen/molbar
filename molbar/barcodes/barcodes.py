@@ -1,5 +1,6 @@
 
 import numpy as np
+import time
 from molbar.molgraph.fraggraph import FragGraph
 from molbar.molgraph.molgraph import MolGraph
 from molbar.barcodes.spectrum import refine_spectrum
@@ -24,19 +25,28 @@ def _get_barcode(molgraph: MolGraph) -> str:
     elements = molgraph.return_node_data(attribute="elements")
 
     # Get the topology barcode
+    start = time.time()
     topology = " ".join([str(eps) for eps in _get_topology_barcode(molgraph)])
+    end = time.time()
+    molgraph.topology_time = np.round(end-start, 6)
 
     # Get the heavy atom topology barcode
     heavy_atom_topology = " ".join(
         [str(eps) for eps in _get_heavy_atom_topology_barcode(molgraph)])
 
+    start = time.time()
     # Get the topography barcode
     topography = " ".join([str(eps)
                           for eps in _get_topography_barcode(molgraph)])
+    end = time.time()
+    molgraph.topography_time = np.round(end-start, 6)
 
+    start = time.time()
     # Get the absolute configuration barcode
     absconfiguration = " ".join([str(eps)
                                 for eps in _get_absconf_barcode(molgraph)])
+    end = time.time()
+    molgraph.chirality_time = np.round(end-start, 6)
 
     # Create the molecular formula
     molecular_formula = _get_molecular_formular(elements)
