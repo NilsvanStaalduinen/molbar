@@ -26,43 +26,51 @@ class Edges:
         self._add_bond_constraints()
 
         self._add_terminal_attribute()
-
+            
     def define_edges_from_2D(self, filepath, include_all=False):
-        """
-        Not working yet.
 
-        Args:
-            filepath (_type_): _description_
-            include_all (bool, optional): _description_. Defaults to False.
-        """
-
-        edges, bo, rij0 = self._get_edges_from_2D(
-            filepath, include_all=include_all)
+        edges, rij0 = self.get_edges_from_2D(filepath, include_all=include_all)
 
         for edge in edges:
 
-            self.add_edge(edge[0], edge[1], bo=bo,
-                          visible=True, dij=rij0[edge[0]][edge[1]])
+            self.add_edge(edge[0], edge[1], visible=True, dij=rij0[edge[0]][edge[1]])
 
-    def _get_edges_from_2D(self, filepath, include_all=False):
-        """
-        Not working yet.
 
-        Args:
-            filepath (_type_): _description_
-            include_all (bool, optional): _description_. Defaults to False.
+    def get_edges_from_2D(self, filepath, include_all=False):
+        try:
+            with open(self.filepath, 'r') as f:
+                for _ in range(3):
+                    comment = f.readline()
 
-        Returns:
-            _type_: _description_
-        """
+                line_natoms = f.readline().split()
+                n_atoms = int(line_natoms[0])
+                for i in range(n_atoms):
+                    line = f.readline()
+        
+                edges = []
 
-        edges = []
 
-        bo = []
+                rij0 = self._define_rij0(include_all=include_all)
 
-        rij0 = self.define_rij0(include_all=include_all)
+                line = f.readline().split()
+                while line[0] != 'M':
+    
+                    atom1 = int(line[0]) - 1
+                    atom2 = int(line[1]) - 1
+                    bond = [atom1, atom2]
+                    edges.append(bond)
+        
+                    
+                    line = f.readline().split()
 
-        return edges, bo, rij0
+        #self.return_node_data(attribute="cn_fak", include_all=include_all)
+
+        except OSError:
+            raise FileNotFound(self.filepath)
+    
+        return edges, rij0
+
+
 
     def return_edges(self, attributes=None, values=None, nodes_visible=False, include_all=False) -> list:
         """
