@@ -22,6 +22,12 @@ class VSEPR:
             None
         """
 
+        if self.is_2D:
+
+            self.classify_nodes_geometry_from2D()
+
+            return
+
         # Load ideal SOAPs from file
         with open(os.path.join(os.path.dirname(__file__), "..", "..", "data", 'soap.json')) as json_file:
 
@@ -165,8 +171,7 @@ class VSEPR:
                 vsepr_classes.append("unknown")
         
         self.set_nodes_visible(visible_nodes = visible_nodes)
-        print(vsepr_classes)
-        print(visible_nodes)
+
         self.add_node_data(attribute="vsepr_classes", new_data=vsepr_classes)
 
 
