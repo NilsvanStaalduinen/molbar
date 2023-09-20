@@ -105,6 +105,8 @@ def _unify_fragment(molgraph: MolGraph, fragments_data: dict, fragment_id: int, 
 
     fragment_data["final_geometry"] = geomopt.optimized_geometry
 
+    fragment_data["coulomb_matrix"] = coulomb_matrix
+
     fragment_data["elements"] = molgraph.return_node_data(attribute="elements")
 
     fragments_data[fragment_id] = fragment_data

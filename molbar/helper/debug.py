@@ -3,6 +3,7 @@ import os
 import shutil
 import numpy as np
 from molbar.molgraph.molgraph import MolGraph
+from molbar.barcodes.barcodes import _calculate_barcode
 from molbar.topography.index_constraints import _get_angle_constraints, _get_dihedral_constraints
 
 def _mkdir_debug_path(debug_path: str) -> None:
@@ -134,7 +135,7 @@ def _write_debug(molbar: str, molgraph: MolGraph, debug_path: str) -> None:
     data["fragment_data"] = {str(fragment_id+1): _debug_fragment(
         molgraph, fragment_id) for fragment_id in molgraph.fragments_data.keys()}
 
-    with open(os.path.join(debug_path, "debug.json"), "w") as f:
+    with open(os.path.join(debug_path, "output.json"), "w") as f:
 
         json.dump(data, f, indent=4)
 
@@ -181,6 +182,16 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
 
     visible_nodes = molgraph.return_visible_nodes()
 
+    n_atoms = molgraph.return_n_atoms()
+
+    coulomb_matrix = fragment_data["coulomb_matrix"]
+
+    atomic_numbers = molgraph.return_node_data(attribute="atomic_numbers")
+
+    degrees = molgraph.get_degree()
+
+    fragment_barcode = " ".join([str(x) for x in _calculate_barcode(n_atoms, coulomb_matrix, atomic_numbers, degrees)])
+
     index_conversion = {node: index for index,
                         node in enumerate(visible_nodes)}
 
@@ -204,6 +215,10 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
 
     bond_data = [{"nodes": [str(node+1) for node in bond], "value": value}
                  for bond, value in zip(bonds, ideal_bonds)]
+    
+    fragment_data["atoms_in_fragment"] = [str(node+1) for node in fragment_data["visible_nodes"]]
+    
+    fragment_data["fragment_barcode"] = fragment_barcode
 
     fragment_data["bonds"] = bond_data
 
@@ -214,5 +229,11 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
     fragment_data.pop("final_geometry")
 
     fragment_data.pop("elements")
+
+    fragment_data.pop("coulomb_matrix")
+
+    fragment_data.pop("nodes")
+
+    fragment_data.pop("visible_nodes")
 
     return fragment_data
