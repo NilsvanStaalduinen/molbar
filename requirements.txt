@@ -7,4 +7,4 @@ joblib
 numba
 ase
 dscribe
-yaml
+pyyaml
