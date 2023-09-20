@@ -135,7 +135,7 @@ def _write_debug(molbar: str, molgraph: MolGraph, debug_path: str) -> None:
     data["fragment_data"] = {str(fragment_id+1): _debug_fragment(
         molgraph, fragment_id) for fragment_id in molgraph.fragments_data.keys()}
 
-    with open(os.path.join(debug_path, "debug.json"), "w") as f:
+    with open(os.path.join(debug_path, "output.json"), "w") as f:
 
         json.dump(data, f, indent=4)
 
