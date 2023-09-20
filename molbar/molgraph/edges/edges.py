@@ -1,5 +1,6 @@
 import numpy as np
 import networkx as nx
+from molbar.exceptions.error import FileNotFound
 from collections.abc import Iterable
 
 
@@ -12,6 +13,17 @@ class Edges:
         Args:
             include_all (bool, optional): If True, all nodes are included. Defaults to False so that only visible nodes are included.        
         """
+ 
+        if self.is_2D:
+
+            self.define_edges_from_2D(include_all=True)
+
+            # Add the bond constraints from input file to the graph.
+            self._add_bond_constraints()
+
+            self._add_terminal_attribute()
+
+            return
 
         # Get the edges and the bond orders from the molecule.
         edges, rij0 = self._get_edges(include_all=include_all)
@@ -26,17 +38,17 @@ class Edges:
         self._add_bond_constraints()
 
         self._add_terminal_attribute()
-            
-    def define_edges_from_2D(self, filepath, include_all=False):
 
-        edges, rij0 = self.get_edges_from_2D(filepath, include_all=include_all)
+    def define_edges_from_2D(self, include_all=False):
+
+        edges, rij0 = self.get_edges_from_2D(include_all=include_all)
 
         for edge in edges:
 
-            self.add_edge(edge[0], edge[1], visible=True, dij=rij0[edge[0]][edge[1]])
+            self.add_edge(edge[0], edge[1], bo=1,
+                          visible=True, dij=rij0[edge[0]][edge[1]])
 
-
-    def get_edges_from_2D(self, filepath, include_all=False):
+    def get_edges_from_2D(self, include_all=False):
         try:
             with open(self.filepath, 'r') as f:
                 for _ in range(3):
@@ -46,31 +58,27 @@ class Edges:
                 n_atoms = int(line_natoms[0])
                 for i in range(n_atoms):
                     line = f.readline()
-        
-                edges = []
 
+                edges = []
 
                 rij0 = self._define_rij0(include_all=include_all)
 
                 line = f.readline().split()
                 while line[0] != 'M':
-    
+
                     atom1 = int(line[0]) - 1
                     atom2 = int(line[1]) - 1
                     bond = [atom1, atom2]
                     edges.append(bond)
-        
-                    
+
                     line = f.readline().split()
 
-        #self.return_node_data(attribute="cn_fak", include_all=include_all)
+        # self.return_node_data(attribute="cn_fak", include_all=include_all)
 
         except OSError:
             raise FileNotFound(self.filepath)
-    
+
         return edges, rij0
-
-
 
     def return_edges(self, attributes=None, values=None, nodes_visible=False, include_all=False) -> list:
         """
