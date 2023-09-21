@@ -1,7 +1,7 @@
 import os
 import sys
 import copy
-import time 
+import time
 import numpy as np
 from tqdm import tqdm
 from typing import Union
@@ -14,8 +14,8 @@ from molbar.helper.printer import Printer
 from molbar.exceptions.error import MolBarGenerationError
 from molbar.helper.input import _transform_constraints
 
-def get_molbar(files: list, debug=False, threads=1, save=False, timing=False, input_constraints = None, progress=False,  mode="mb", _commandline=False) -> Union[list, str]:
 
+def get_molbar(files: list, debug=False, threads=1, save=False, timing=False, input_constraints=None, progress=False,  mode="mb", _commandline=False) -> Union[list, str]:
     """
     Initializes the calculation of the molecular barcode for a list of files.
 
@@ -43,35 +43,37 @@ def get_molbar(files: list, debug=False, threads=1, save=False, timing=False, in
         list or str: A list containing the path to the input file and the molecular barcode as a string or only the molecular barcode if only one file was processed.
     """
 
-
     # if files is a single file, run single calculation.
     if isinstance(files, str):
 
         if input_constraints:
 
-            # Checks if constraints is a dictionary. 
+            # Checks if constraints is a dictionary.
             if isinstance(input_constraints, dict) == False:
 
-                raise TypeError("Constraints parameter must be a single dictionary containing the constraints for the calculation. Check documentation for more information.")
+                raise TypeError(
+                    "Constraints parameter must be a single dictionary containing the constraints for the calculation. Check documentation for more information.")
 
-        result = _run_calc(file=files, single_constraint=copy.deepcopy(input_constraints), debug=debug, save=save, timing=timing, mode="mb", commandline=_commandline)
+        result = _run_calc(file=files, single_constraint=copy.deepcopy(
+            input_constraints), debug=debug, save=save, timing=timing, mode="mb", commandline=_commandline)
 
         if save == False:
 
             return result[1]
-    
+
     else:
 
         # If no constraints are provided for a list of files, set constraints to a list of empty dictionaries.
         if not input_constraints:
 
             input_constraints = [{}]*len(files)
-        
+
         # Checks if constraints is a list.
-        
+
         if isinstance(input_constraints, list) == False:
 
-            raise TypeError("Constraints parameter must be a list of dictionaries containing the constraints for the calculation. Check documentation for more information.")
+            raise TypeError(
+                "Constraints parameter must be a list of dictionaries containing the constraints for the calculation. Check documentation for more information.")
 
         if len(files) != len(input_constraints):
 
@@ -80,16 +82,18 @@ def get_molbar(files: list, debug=False, threads=1, save=False, timing=False, in
         # If progress is True, use tqdm to print a progress bar.
         if progress:
 
-            results = Parallel(n_jobs=threads)(delayed(_run_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in tqdm(zip(input_constraints, files), total=len(files), file=sys.stdout))
+            results = Parallel(n_jobs=threads)(delayed(_run_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing,
+                                                                  mode=mode, commandline=_commandline) for single_constraint, file in tqdm(zip(input_constraints, files), total=len(files), file=sys.stdout))
 
         else:
-            results = Parallel(n_jobs=threads)(delayed(_run_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in zip(input_constraints, files))
-    
+            results = Parallel(n_jobs=threads)(delayed(_run_calc)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug,
+                                                                  save=save, timing=timing, mode=mode, commandline=_commandline) for single_constraint, file in zip(input_constraints, files))
+
     # only return the molecular barcode if we're in command line mode.
     if (_commandline == False) & (save == False):
-        
+
         return results
-    
+
 
 def _run_calc(file="coord.xyz", single_constraint={}, debug=False, save=False, timing=False, mode="mb", commandline=False):
     """
@@ -129,18 +133,20 @@ def _run_calc(file="coord.xyz", single_constraint={}, debug=False, save=False, t
                 mb = _get_topobar(file, transformed_constraint, debug)
 
         except:
-            
+
             raise MolBarGenerationError(file)
 
         end = time.time()
-        
+
         if timing:
             # Print the duration of the calculation if `timing` is True.
-            print("Duration [s]: " + str(np.round(end-start, 3)), file=sys.stderr)
+            print("Duration [s]: " +
+                  str(np.round(end-start, 3)), file=sys.stderr)
 
         if save:
             # If `save` is True, save the result to a file.
-            output = file.replace(".xyz", ".mb").replace(".coord", ".mb").replace(".sdf", ".mb").replace(".mol", ".mb")
+            output = file.replace(".xyz", ".mb").replace(
+                ".coord", ".mb").replace(".sdf", ".mb").replace(".mol", ".mb")
             with open(output, 'w') as output_file:
                 print(mb, file=output_file)
 
@@ -152,10 +158,10 @@ def _run_calc(file="coord.xyz", single_constraint={}, debug=False, save=False, t
             # If we're not in command line mode, return the result as a list.
             _, fname = os.path.split(file)
             return [fname, mb]
-        
+
         else:
             pass
-    
+
     else:
         # If we're in optimization mode, run FullOpt and return None.
 
@@ -166,15 +172,17 @@ def _run_calc(file="coord.xyz", single_constraint={}, debug=False, save=False, t
             _optimize(file, transformed_constraint, debug)
 
         except:
-            
+
             raise MolBarGenerationError(file)
 
         end = time.time()
-        
+
         if timing:
             # Print the duration of the calculation if `timing` is True.
-            print("Duration [s]: " + str(np.round(end-start, 3)), file=sys.stderr)
-      
+            print("Duration [s]: " +
+                  str(np.round(end-start, 3)), file=sys.stderr)
+
+
 def _get_molbar(file: str, single_constraint: dict, debug: bool, multiple=False) -> Union[list, str]:
     """
     Sets up the MolGraph object for thecalculation of the molecular barcode for a single file with a single constraint.
@@ -197,7 +205,8 @@ def _get_molbar(file: str, single_constraint: dict, debug: bool, multiple=False)
     # Read the input file.
     molgraph.from_file(filepath=file)
 
-    # Define edges from coordinates of input file.
+    molgraph.set_nodes_visible(include_all=True)
+
     molgraph.define_edges()
 
     # Set all nodes to visible.
@@ -216,18 +225,25 @@ def _get_molbar(file: str, single_constraint: dict, debug: bool, multiple=False)
 
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
-    
+
     # Calculate the atomic priorities.
     start = time.time()
+
     molgraph.calculate_priorities()
+
     end = time.time()
+
     molgraph.prio_time = np.round(end-start, 6)
 
     # Detects cycles if allowed by constraints.
     if molgraph.constraints.get("cycle_detection") != False:
+
         start = time.time()
+
         molgraph.detect_cycles()
+
         end = time.time()
+
         molgraph.cycle_time = np.round(end-start, 6)
 
     # Set all nodes to visible.
@@ -241,7 +257,7 @@ def _get_molbar(file: str, single_constraint: dict, debug: bool, multiple=False)
 
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
-    
+
     # Define dihedral constraints based on double bonds.
     molgraph._add_db_dihedral_constraints()
 
@@ -259,11 +275,16 @@ def _get_molbar(file: str, single_constraint: dict, debug: bool, multiple=False)
     # Get debug path based on file path.
     debug_path = _get_debug_path(file)
 
-    # Unification of fragemnts based on force field. 
+    # Unification of fragemnts based on force field.
     start = time.time()
-    molgraph = unify_fragments(molgraph, write_trj=debug, debug_path=debug_path)
+
+    molgraph = unify_fragments(
+        molgraph, write_trj=debug, debug_path=debug_path)
+    
     end = time.time()
+
     molgraph.ff_time = np.round(end-start, 6)
+
     molbar_str = _get_barcode(molgraph)
 
     if debug:
@@ -273,11 +294,11 @@ def _get_molbar(file: str, single_constraint: dict, debug: bool, multiple=False)
     if multiple:
 
         return file, molbar_str
-    
+
     else:
 
         return molbar_str
-    
+
 
 def _get_topobar(file: str, single_constraint: dict, debug: bool, multiple=False) -> Union[list, str]:
     """
@@ -319,11 +340,11 @@ def _get_topobar(file: str, single_constraint: dict, debug: bool, multiple=False
     if multiple:
 
         return file, topobar_str
-    
+
     else:
 
         return topobar_str
-    
+
 
 def _optimize(file: str, single_constraint: dict, debug: bool, multiple=False) -> Union[list, str]:
     """
@@ -360,7 +381,7 @@ def _optimize(file: str, single_constraint: dict, debug: bool, multiple=False) -
 
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
-    
+
     # Calculate the atomic priorities.
     molgraph.calculate_priorities()
 
@@ -380,7 +401,7 @@ def _optimize(file: str, single_constraint: dict, debug: bool, multiple=False) -
 
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
-    
+
     # Define dihedral constraints based on double bonds.
     molgraph._add_db_dihedral_constraints()
 
@@ -392,7 +413,7 @@ def _optimize(file: str, single_constraint: dict, debug: bool, multiple=False) -
 
     # All atoms are one fragment
     molgraph.add_node_data(attribute="fragment_id", new_data=[
-                               0]*molgraph.return_n_atoms())
+        0]*molgraph.return_n_atoms())
 
     molgraph.set_nodes_visible(include_all=True)
 
@@ -401,8 +422,9 @@ def _optimize(file: str, single_constraint: dict, debug: bool, multiple=False) -
     # Get debug path based on file path.
     debug_path = _get_debug_path(file)
 
-    # Unification of fragemnts based on force field. 
-    molgraph = unify_fragments(molgraph, write_trj=debug, debug_path=debug_path)
+    # Unification of fragemnts based on force field.
+    molgraph = unify_fragments(
+        molgraph, write_trj=debug, debug_path=debug_path)
 
     n_atoms = molgraph.return_n_atoms()
 
@@ -414,4 +436,5 @@ def _optimize(file: str, single_constraint: dict, debug: bool, multiple=False) -
 
     root, _ = os.path.splitext(file)
 
-    Printer(n_atoms, final_energy, final_geometry, elements, root +".opt").print()
+    Printer(n_atoms, final_energy, final_geometry,
+            elements, root + ".opt").print()

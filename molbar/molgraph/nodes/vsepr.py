@@ -22,6 +22,12 @@ class VSEPR:
             None
         """
 
+        if self.is_2D:
+
+            self.classify_nodes_geometry_from2D()
+
+            return
+
         # Load ideal SOAPs from file
         with open(os.path.join(os.path.dirname(__file__), "..", "..", "data", 'soap.json')) as json_file:
 
@@ -98,6 +104,76 @@ class VSEPR:
         self.set_nodes_visible(visible_nodes=nodes)
 
         return vsepr_class
+
+    def classify_nodes_geometry_from2D(self):
+        visible_nodes = self.return_visible_nodes()
+        elements = self.return_node_data(attribute="elements")
+        degrees = self.get_degree()
+
+        vsepr_classes = [ ]
+
+        # for uncharged species:
+        for node, element, degree in zip(visible_nodes, elements, degrees):
+            self.set_nodes_visible(visible_nodes=[node])
+
+            # Check if node is in cycle, has influence on VSEPR class, e.g. usally only linear geometry is allowed, but is allowed to be bent if in cycle
+            if self.return_node_data(attribute="cycle_id")[0] is not None: 
+                is_in_cycle = True
+
+            else:
+                is_in_cycle = False
+
+            ### 0 binding partners ####
+
+            if degree == 0:
+                vsepr_classes.append("dot")
+            
+            ### 1 bidning partner ###
+
+            elif degree == 1:
+                vsepr_classes.append("linear_cn1")
+
+            ### 2 binding partners ###
+
+            # If node is in cycle, it is allowed to be bent, otherwise it is linear, bent contains no important information
+            elif (degree == 2) and (is_in_cycle == False):
+                vsepr_classes.append("linear_cn2")
+
+            elif (degree == 2) and (is_in_cycle == True):
+                vsepr_classes.append("bent")
+
+            ### 3 binding partners ###
+
+            elif (degree == 3) and (element == "P"):
+                vsepr_classes.append("trigonal_pyramidal")
+
+            elif (degree == 3) and (element != "P"):
+                vsepr_classes.append("trigonal_planar")
+
+            ### 4 binding partners ###
+
+            elif degree == 4:
+                vsepr_classes.append("tetrahedral")
+
+            ### 5 binding partners ###
+
+            elif degree == 5:
+                vsepr_classes.append("trigonal_bipyramidal")
+
+            ### 6 binding partners ####
+
+            elif degree == 6:
+                vsepr_classes.append("octahedral")
+
+            ### more binding partners ####
+
+            else:
+                vsepr_classes.append("unknown")
+        
+        self.set_nodes_visible(visible_nodes = visible_nodes)
+
+        self.add_node_data(attribute="vsepr_classes", new_data=vsepr_classes)
+
 
     def _classifiy_soap(self, soap: list, central_element: str, n_adj: int, adjacent_metal=False, is_in_cycle=False):
         """

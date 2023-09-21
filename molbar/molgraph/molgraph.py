@@ -31,6 +31,8 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
         self.fragment_data = {}
 
+        self.is_2D = False
+
     def from_file(self, filepath: str) -> None:
         """
         Reads a file and constructs a MolGraph object from coordinates.

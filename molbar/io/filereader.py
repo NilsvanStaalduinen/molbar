@@ -44,7 +44,10 @@ class FileReader:
             n_atoms, geometry, atoms = self._read_xyz_file()
 
         elif self.filepath.endswith(".mol") | self.filepath.endswith(".sdf"):
+
             n_atoms, geometry, atoms = self._read_mol_file()
+
+            self.is_2D = self._check_2D_molfile(geometry)
 
         elif self.filepath.endswith(".coord") | self.filepath.endswith(".tmol"):
 
@@ -244,3 +247,28 @@ class FileReader:
         n_atoms = len(atoms)
 
         return n_atoms, geometry, atoms
+    
+    def _check_2D_molfile(self, coordinates: np.ndarray):
+
+        """
+        Checks if the molecule is 2D or 3D. If all x-, y- or z-coordinates are 0.0, then the molecule is 2D.
+
+        Args:
+            coordinates (np.ndarray): Coordinates of the molecule of shape (n_atoms, 3).
+        Returns:
+            bool: True if molecule is 2D, False if molecule is 3D.
+        """
+
+        x_coordinates = coordinates[:, 0]
+
+        y_coordinates = coordinates[:, 1]
+
+        z_coordinates = coordinates[:, 2]
+
+        if np.all(x_coordinates == 0.0) or np.all(y_coordinates == 0.0) or np.all(z_coordinates == 0.0):
+
+            return True
+
+        else:
+
+            return False
