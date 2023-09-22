@@ -1,6 +1,6 @@
 import numpy as np
 from molbar.exceptions.error import FileNotFound, NotXYZFormat, NotCoordFormat, NotMolFormat, NotV2000orV3000Format, FileFormatNotSupported
-
+import random
 
 class FileReader:
     """
@@ -48,6 +48,9 @@ class FileReader:
             n_atoms, geometry, atoms = self._read_mol_file()
 
             self.is_2D = self._check_2D_molfile(geometry)
+            
+            if self.is_2D:
+                geometry = self._add_random_shift(geometry, n_atoms)
 
         elif self.filepath.endswith(".coord") | self.filepath.endswith(".tmol"):
 
@@ -58,6 +61,15 @@ class FileReader:
 
         return n_atoms, geometry, atoms
 
+    def _add_random_shift(self, geometry, n_atoms):
+        #select atom and z-coordinate
+        atom_to_deflect = random.randint(0, n_atoms)
+        
+        #deflection
+        geometry[atom_to_deflect][2] += 0.75
+
+        return geometry
+    
     def _read_xyz_file(self):
         """
         Reads number of atoms in the molecule, cartesian coordinates and present atoms from .xyz file.
