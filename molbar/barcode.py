@@ -249,6 +249,10 @@ def _get_molbar(file: str, single_constraint: dict, debug: bool, multiple=False)
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
 
+    #Define bond constrains
+
+    molgraph.constrain_bond_lengths()
+
     # Calculate the VSEPR geometry of each nodes.
     molgraph.classify_nodes_geometry(is_adjacent_visible=True)
 
