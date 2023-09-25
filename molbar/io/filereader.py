@@ -49,9 +49,6 @@ class FileReader:
 
             self.is_2D = self._check_2D_molfile(geometry)
             
-            if self.is_2D:
-                geometry = self._add_random_shift(geometry, n_atoms)
-
         elif self.filepath.endswith(".coord") | self.filepath.endswith(".tmol"):
 
             n_atoms, geometry, atoms = self._read_coord_file()
@@ -60,15 +57,6 @@ class FileReader:
             raise FileFormatNotSupported(self.filepath)
 
         return n_atoms, geometry, atoms
-
-    def _add_random_shift(self, geometry, n_atoms):
-        #select atom and z-coordinate
-        atom_to_deflect = random.randint(0, n_atoms)
-        
-        #deflection
-        geometry[atom_to_deflect][2] += 0.75
-
-        return geometry
     
     def _read_xyz_file(self):
         """
