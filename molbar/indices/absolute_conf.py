@@ -10,7 +10,7 @@ class AbsoluteConfIndex:
 
         Returns:
             int: chirality index
-        """
+        
         # If tetrahedral structure, just calculate the triple product of the three highest prioritized adjacent atoms
         if self.n_atoms == 5 and self.n_core == 1:
 
@@ -22,9 +22,10 @@ class AbsoluteConfIndex:
             return self.get_bannwarth_3()
 
         else:
-            # If not tetrahedral or trigonal pyramidal, use the ODP index
+        """
+        # If not tetrahedral or trigonal pyramidal, use the ODP index
 
-            return self.get_odp()
+        return self.get_odp()
 
     def get_odp(self) -> int:
         """
