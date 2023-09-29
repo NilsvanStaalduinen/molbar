@@ -1,4 +1,6 @@
 import numpy as np
+import os
+from molbar.helper.printer import Printer
 from molbar.helper.debug import _mkdir_debug_path
 from molbar.molgraph.molgraph import MolGraph
 from molbar.topography.geomopt import GeomOpt
@@ -83,6 +85,7 @@ def _unify_fragment(molgraph: MolGraph, fragments_data: dict, fragment_id: int, 
     geomopt = GeomOpt(n_atoms=molgraph.return_n_atoms(), n_core=len(core_nodes), core_indices=core_indices, coordinates=molgraph.return_node_data(attribute="coordinates"), atoms=molgraph.return_node_data(attribute="elements"), masses=molgraph.return_node_data(attribute="priorities"), bonds=bonds, ideal_bonds=ideal_bonds,
                       angles=angles, ideal_angles=ideal_angles, dihedrals=dihedrals, ideal_dihedrals=ideal_dihedrals, repulsion=repulsion, charges=charges,
                       write_trj=write_trj, get_index=True, fragment_id=fragment_id, debug_path=debug_path)
+    
     # Unify fragment
     geomopt.optimize()
 
@@ -99,11 +102,17 @@ def _unify_fragment(molgraph: MolGraph, fragments_data: dict, fragment_id: int, 
     fragment_data = {"final_energy": geomopt.energy, "convergence": geomopt.convergence_type,
                      "absconf_index": geomopt.absconf_index, "relconf_index": geomopt.relconf_index}
     
+    fragment_data["priorities"] = {i+1: int(x) for i, x in enumerate(molgraph.return_node_data(attribute="priorities"))}
+
     fragment_data["visible_nodes"] = visible_nodes
 
     fragment_data["nodes"] = [str(node+1) for node in fragment]
 
     fragment_data["final_geometry"] = geomopt.optimized_geometry
+
+    if write_trj:
+
+        Printer(molgraph.return_n_atoms(), geomopt.energy, geomopt.optimized_geometry, molgraph.return_node_data(attribute="elements"), os.path.join(debug_path, str(fragment_id+1)+".xyz")).print()
 
     fragment_data["coulomb_matrix"] = coulomb_matrix
 
