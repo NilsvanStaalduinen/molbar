@@ -10,21 +10,7 @@ class AbsoluteConfIndex:
 
         Returns:
             int: chirality index
-        
-        # If tetrahedral structure, just calculate the triple product of the three highest prioritized adjacent atoms
-        if self.n_atoms == 5 and self.n_core == 1:
-
-            return self.get_bannwarth_4()
-
-        # If trigonal pyramidal structure, just calculate the triple product of the adjacent atoms
-        elif self.n_atoms == 4 and self.n_core == 1:
-
-            return self.get_bannwarth_3()
-
-        else:
         """
-        # If not tetrahedral or trigonal pyramidal, use the ODP index
-
         return self.get_odp()
 
     def get_odp(self) -> int:
@@ -40,22 +26,74 @@ class AbsoluteConfIndex:
 
         # Convert the priorities array to Fortran order
         fpriorities = np.asfortranarray(self.priorities)
-
+        
         # Get the ODP index from fortran extension
         G_os = opd.opd.get_index(self.n_atoms, fgeometry, fpriorities)
+        
+        if self.n_atoms == 5:
+
+            thr = 0.001
+        
+        else:
+
+            thr = 1.0
 
         # Return the ODP index as an integer (1 or -1), thresholding at 0.01
-        if G_os > 0.01:
+        if G_os > thr:
 
             return 1
 
-        elif G_os < -0.01:
+        elif G_os < -thr:
 
             return -1
 
         else:
 
             return 0
+
+    def get_opd(self, n_atoms, coordinates, priorities):
+
+        G = 0.0
+
+        for i in range(n_atoms):
+            for j in range(n_atoms):
+                for k in range(n_atoms):
+                    for l in range(n_atoms):
+
+                        if i != j and k != l and i != l and j != k:
+
+                            pi = priorities[i]
+                            pj = priorities[j]
+                            pk = priorities[k]
+                            pl = priorities[l]
+                        
+                            ri = coordinates[i]
+                            rj = coordinates[j]
+                            rk = coordinates[k]
+                            rl = coordinates[l]
+                            rij = ri-rj
+                            rkl = rk-rl
+                            ril = ri-rl
+                            rjk = rj-rk
+
+                            norm_rij = np.linalg.norm(rij)
+                            norm_rjk = np.linalg.norm(rjk)
+                            norm_rkl = np.linalg.norm(rkl)
+                            norm_ril = np.linalg.norm(ril) 
+                            
+                            cross_ijkl = np.cross(rij, rkl)
+
+                            dot_ijjk = np.dot(rij, rjk)
+
+                            dot_jkkl = np.dot(rjk, rkl)
+
+                            enumerator = np.dot(cross_ijkl, ril)*dot_ijjk*dot_jkkl
+
+                            denominator = (norm_rij*norm_rjk*norm_rkl)**2*norm_ril
+
+                            G += pi*pj*pk*pl*enumerator/denominator
+    
+        return G
 
     def get_bannwarth_4(self):
         """
