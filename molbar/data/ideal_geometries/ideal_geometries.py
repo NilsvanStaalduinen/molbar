@@ -1,5 +1,6 @@
 from molbar.io.filereader import FileReader
 from molbar.helper.vector import Vector
+from molbar.helper.printer import Printer
 from os import listdir
 import json
 import numpy as np
@@ -13,6 +14,16 @@ if __name__ == "__main__":
     for file in files:
 
         n_atoms, geometry, atoms = FileReader(file).read_file()
+
+        geometry = np.array([x-geometry[0] for x in geometry])
+
+        geometry = np.array([x/np.linalg.norm(x) if i != 0 else [0.0, 0.0, 0.0] for i, x in enumerate(geometry)])
+
+        print(file)
+
+        print(geometry)
+
+        Printer(n_atoms, 0.0, geometry, atoms, file).print()
 
         angles = []
 
@@ -30,7 +41,7 @@ if __name__ == "__main__":
 
         dihedrals = []
 
-        print(file)
+        
 
         for i in range(1, n_atoms):
 

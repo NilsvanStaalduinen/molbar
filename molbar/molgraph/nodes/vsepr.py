@@ -99,7 +99,7 @@ class VSEPR:
         soap = self._get_soap(coordinates, n_atoms, core_index)
 
         # Classify node according to VSEPR theory by comparing SOAP to ideal SOAPs
-        vsepr_class = self._classifiy_soap(soap, elements[core_index], n_atoms, is_metal, is_in_cycle)
+        vsepr_class = self._classifiy_soap(soap, elements[core_index],  n_atoms, list(elements), is_metal, is_in_cycle)
 
         self.set_nodes_visible(visible_nodes=nodes)
 
@@ -175,7 +175,7 @@ class VSEPR:
         self.add_node_data(attribute="vsepr_classes", new_data=vsepr_classes)
 
 
-    def _classifiy_soap(self, soap: list, central_element: str, n_adj: int, adjacent_metal=False, is_in_cycle=False):
+    def _classifiy_soap(self, soap: list, central_element: str, n_atoms: int, all_elements: list, adjacent_metal=False, is_in_cycle=False):
         """
         Classifies the geometry of one node of the molecule according to VSEPR theory based on the SOAP of the node.
 
@@ -190,71 +190,71 @@ class VSEPR:
             str: VSEPR class of the node.
         """
 
-        if n_adj == 1:
+        if n_atoms == 1:
 
             return "dot"
 
-        elif n_adj == 2:
+        elif n_atoms == 2:
 
             return "linear_cn1"
         
         ################## n_adj=3 ##################
 
         # If node is in cycle, it is allowed to be bent, otherwise it is linear, bent contains no important information
-        elif (n_adj == 3) and (is_in_cycle == False):
+        elif (n_atoms == 3) and (is_in_cycle == False):
 
             return "linear_cn2"
         
-        elif (n_adj == 3) and (is_in_cycle == True):
+        elif (n_atoms == 3) and (is_in_cycle == True):
 
             return "bent"
         
         ################## n_adj=4 ##################
 
         # If element is not C, N or O, it is allowed to be trigonal planar, trigonal pyramidal or t-shaped, otherwise it assigned via hacks.
-        elif (n_adj == 4) and (central_element != "N") and (central_element != "C")  and (central_element != "O"):
+        elif (n_atoms == 4) and (central_element != "N") and (central_element != "C")  and (central_element != "O"):
 
             return self._get_best_fit(soap,["trigonal_planar", "trigonal_pyramidal", "t_shaped"])
 
-        elif (n_adj == 4) and ((central_element == "N") or (central_element == "C")  or (central_element == "O")):
+        elif (n_atoms == 4) and ((central_element == "N") or (central_element == "C")  or (central_element == "O")):
 
             return "trigonal_planar"
         
         ################## n_adj=5 ##################
 
-        elif (n_adj == 5)  and (central_element != "C" and central_element and "N" and central_element != "P"):
+        elif (n_atoms == 5)  and (central_element != "C" and central_element != "N" and central_element != "P"):
 
             return self._get_best_fit(soap, ["tetrahedral", "square_planar", "seesaw"])
         
-        elif (n_adj == 5)  and (central_element == "C") and (adjacent_metal == False):
+        elif (n_atoms == 5)  and (central_element == "C") and all_elements.count("C") == 1 and all_elements.count("O") == 2 and all_elements.count("H") == 1 and (adjacent_metal == True):
+
+            return "formate"
+        
+        elif (n_atoms == 5)  and (central_element == "C") and all_elements.count("C") >= 3 and (adjacent_metal == True) and (is_in_cycle == True):
+
+            return "ferrocene"
+        
+        elif (n_atoms == 5):
 
             return "tetrahedral"
         
-        elif (n_adj == 5)  and (central_element == "P"):
-
-            return "tetrahedral"
-        
-        elif (n_adj == 5) and (central_element == "C" or central_element == "N") and (adjacent_metal == True):
-
-            return self._get_best_fit(soap, ["trigonal_planar", "formate"])
-       
         ################## n_adj=6 ##################
 
-        elif (n_adj == 6):
+        elif (n_atoms == 6):
 
             return self._get_best_fit(soap, ["trigonal_bipyramidal", "square_pyramidal"])
         
         ################## n_adj>6 ##################
 
-        elif (n_adj == 7):
+        elif (n_atoms == 7):
 
             return "octahedral"
 
-        elif (n_adj == 8):
+        elif (n_atoms == 8):
 
             return "pentagonal_bipyramidal_formate"
         
-        elif (n_adj == 9):
+        elif (n_atoms == 9):
 
             return "square_antiprismatic"
         
