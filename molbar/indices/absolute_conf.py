@@ -30,13 +30,18 @@ class AbsoluteConfIndex:
         # Get the ODP index from fortran extension
         G_os = opd.opd.get_index(self.n_atoms, fgeometry, fpriorities)
         
-        if self.n_atoms == 5:
+
+        if self.n_atoms == 7:
+
+            thr = 0.5
+
+        elif self.n_atoms == 5:
 
             thr = 0.001
         
         else:
 
-            thr = 1.0
+            thr = 1
 
         # Return the ODP index as an integer (1 or -1), thresholding at 0.01
         if G_os > thr:
