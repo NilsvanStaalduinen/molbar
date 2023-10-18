@@ -67,7 +67,7 @@ def compare_bonds_to_xtb(bonds):
 
 def get_data_from_coordinates(list_of_coordinates, list_of_elements):
 
-    results = get_molbars_from_coordinates(list_of_coordinates=list_of_coordinates, list_of_elements=list_of_elements, threads=8, progress=True, debug=True)
+    results = get_molbars_from_coordinates(list_of_coordinates=list_of_coordinates, list_of_elements=list_of_elements, threads=8, progress=True, return_data=True)
 
     all_single_bonds = []
 
@@ -102,7 +102,7 @@ def add_data_to_df(list_of_coordinates, list_of_elements, permutation_keys=[]):
 
         permutation_keys = [list(range(len(elements))) for elements in list_of_elements]
 
-    results = get_molbars_from_coordinates(list_of_coordinates=list_of_coordinates, list_of_elements=list_of_elements, threads=8, progress=True, debug=True)
+    results = get_molbars_from_coordinates(list_of_coordinates=list_of_coordinates, list_of_elements=list_of_elements, threads=8, progress=True, return_data=True)
 
     all_single_bonds = []
 

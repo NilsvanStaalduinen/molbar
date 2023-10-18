@@ -12,7 +12,7 @@ from molbar.barcodes.barcodes import _get_barcode, _get_topology_barcodes
 from molbar.helper.debug import _prepare_debug_data, _get_debug_path
 from molbar.exceptions.error import MolBarGenerationError
 
-def idealize_structure_from_file(file: str, debug=False, timing=False, input_constraint=None,  write_trj=False) -> Union[list, str]:
+def idealize_structure_from_file(file: str, return_data=False, timing=False, input_constraint=None,  write_trj=False) -> Union[list, str]:
 
     """
     Idealizes a whole molecule with the MolBar force field and returns the final energy, coordinates and elements.
@@ -20,7 +20,7 @@ def idealize_structure_from_file(file: str, debug=False, timing=False, input_con
     Args:
 
         file (str): The path to the input file to be processed.
-        debug (bool): Whether to return debugging information.
+        return_data (bool): Whether to return more information.
         timing (bool): Whether to print timing information.
         input_constraint (str): The path to the input file containing the constraint for the calculation. See documentation for more information.
         write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
@@ -29,7 +29,7 @@ def idealize_structure_from_file(file: str, debug=False, timing=False, input_con
         energy (float): Final energy of the molecule after idealization.
         coordinates (list): Final coordinates of the molecule after idealization.
         elements (list): Elements of the molecule.
-        debug_data (dict): Debugging information.
+        data (dict):  MolBar data.
     """
  
     if input_constraint:
@@ -45,7 +45,7 @@ def idealize_structure_from_file(file: str, debug=False, timing=False, input_con
     input_constraint["unique_repulsion"] = True
 
     start = time.time()
-    result = _idealize_structure(file=file, single_constraint=input_constraint, debug=debug, from_file=True, write_trj=write_trj)
+    result = _idealize_structure(file=file, single_constraint=input_constraint, debug=return_data, from_file=True, write_trj=write_trj)
     end = time.time()
 
     if timing:
@@ -55,14 +55,14 @@ def idealize_structure_from_file(file: str, debug=False, timing=False, input_con
             
     return result
 
-def idealize_structure_from_coordinates(coordinates: list, elements: list, debug=False, timing=False, input_constraint=None) -> Union[list, str]:
+def idealize_structure_from_coordinates(coordinates: list, elements: list, return_data=False, timing=False, input_constraint=None) -> Union[list, str]:
     """
     Idealizes a whole molecule with the MolBar force field and returns the final energy, coordinates and elements.
 
     Args:
         coordinates (list): Cartesian coordinates of the molecule.
         elements (list): Elements of the molecule.
-        debug (bool, optional): Whether to return debugging information. Defaults to False.
+        return_data (bool, optional): Whether to return more information. Defaults to False.
         timing (bool, optional): Whether to print timing information. Defaults to False.
         input_constraint (dict, optional): The constraint for the calculation. See documentation for more information. Defaults to None.
     Returns:
@@ -70,7 +70,7 @@ def idealize_structure_from_coordinates(coordinates: list, elements: list, debug
         energy (float): Final energy of the molecule after idealization.
         coordinates (list): Final coordinates of the molecule after idealization.
         elements (list): Elements of the molecule.
-        debug_data (dict): Debugging information.
+        data (dict):  MolBar data.
     """
 
     if not input_constraint:
@@ -78,7 +78,7 @@ def idealize_structure_from_coordinates(coordinates: list, elements: list, debug
         input_constraint = {}
 
     start = time.time()
-    result = _idealize_structure(coordinates=coordinates, elements=elements, single_constraint=input_constraint, debug=debug, write_trj=False)
+    result = _idealize_structure(coordinates=coordinates, elements=elements, single_constraint=input_constraint, debug=return_data, write_trj=False)
     end = time.time()
 
     if timing:
@@ -89,7 +89,7 @@ def idealize_structure_from_coordinates(coordinates: list, elements: list, debug
     return result
 
 
-def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: list, debug=False, threads=1, timing=False, input_constraints=None, progress=False,  mode="mb") -> Union[list, Union[str, dict]]:
+def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: list, return_data=False, threads=1, timing=False, input_constraints=None, progress=False,  mode="mb") -> Union[list, Union[str, dict]]:
     """
     Sets up the MolGraph object for the calculation of the molecular barcode for a list of coordinates with a list of constraints.
     And runs the calculation in parallel if more than one thread is used.
@@ -98,7 +98,7 @@ def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: li
 
         list_of_coordinates (list): A list of molecular geometries as Cartesian coordinates with shape (n_molecules, n_atoms, 3) for which the molecular barcode should be calculated.
         list_of_elements (list): A list of elements for each molecule in the list_of_coordinates.
-        debug (bool): Whether to return debugging information.
+        return_data (bool): Whether to return more information.
         threads (int): Number of threads to use for the calculation.
         timing (bool): Whether to print timing information.
         input_constraints (list, optional): A list of constraints for the calculation. See documentation for more information.
@@ -117,18 +117,18 @@ def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: li
         
     if progress:
 
-        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(coordinates=coord, elements=elem, single_constraint=copy.deepcopy(single_constraint), debug=debug, timing=timing,
+        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(coordinates=coord, elements=elem, single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
                                                                               mode=mode) for single_constraint, coord, elem in tqdm(zip(input_constraints, list_of_coordinates, list_of_elements), total=len(list_of_elements), file=sys.stdout))
 
     else:
 
-        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(coordinates=coord, elements=elem, single_constraint=copy.deepcopy(single_constraint), debug=debug, timing=timing,
+        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(coordinates=coord, elements=elem, single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
                                                                               mode=mode) for single_constraint, coord, elem in zip(input_constraints, list_of_coordinates, list_of_elements))
 
     return results
 
 
-def get_molbar_from_coordinates(coordinates: list, elements: list, debug=False, timing=False, input_constraint=None, mode="mb") -> Union[str, dict]:
+def get_molbar_from_coordinates(coordinates: list, elements: list, return_data=False, timing=False, input_constraint=None, mode="mb") -> Union[str, dict]:
     """
     Sets up the MolGraph object for the calculation of the molecular barcode for a single set of coordinates with a single constraint.
 
@@ -136,14 +136,14 @@ def get_molbar_from_coordinates(coordinates: list, elements: list, debug=False, 
 
         coordinates (list): A list of molecular geometries as Cartesian coordinates with shape (n_atoms, 3) for which the molecular barcode should be calculated.
         elements (list): A list of elements for each molecule in the list_of_coordinates.
-        debug (bool): Whether to return debugging information.
+        return_data (bool): Whether to return more information.
         timing (bool): Whether to print timing information.
         input_constraint (dict, optional): A dict of constraints for the calculation. See documentation for more information.
         mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
 
     Returns:
 
-        Union[str, dict]: Either the molecular barcode or the molecular barcode and debugging information.
+        Union[str, dict]: Either the molecular barcode or the molecular barcode and MolBar data.
 
     """
 
@@ -151,10 +151,10 @@ def get_molbar_from_coordinates(coordinates: list, elements: list, debug=False, 
 
         input_constraint = {}
 
-    return _run_calc_for_coordinates(coordinates, elements, single_constraint=input_constraint, debug=debug, timing=timing, mode=mode)
+    return _run_calc_for_coordinates(coordinates, elements, single_constraint=input_constraint, debug=return_data, timing=timing, mode=mode)
 
 
-def get_molbars_from_files(files: list, debug=False, threads=1, timing=False, input_constraints=None, progress=False, mode="mb", write_trj=False) ->Union[list, Union[str, dict]]:
+def get_molbars_from_files(files: list, return_data=False, threads=1, timing=False, input_constraints=None, progress=False, mode="mb", write_trj=False) ->Union[list, Union[str, dict]]:
     """
     Sets up the MolGraph object for the calculation of the molecular barcode for a list of files with a list of constraints.
     And runs the calculation in parallel if more than one thread is used.
@@ -162,7 +162,7 @@ def get_molbars_from_files(files: list, debug=False, threads=1, timing=False, in
     Args:
 
         files (list): A list of paths to the input files to be processed.
-        debug (bool): Whether to return debugging information.
+        return_data (bool): Whether to return data information.
         threads (int): Number of threads to use for the calculation.
         timing (bool): Whether to print timing information.
         input_constraints (list, optional): A list of file paths containing the constraint for the calculation. See documentation for more information.
@@ -181,15 +181,15 @@ def get_molbars_from_files(files: list, debug=False, threads=1, timing=False, in
         input_constraints = [None]*len(files)
 
     if progress:
-        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_file)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug, timing=timing,
+        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_file)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
                                                                        mode=mode, write_trj=write_trj) for single_constraint, file in tqdm(zip(input_constraints, files), total=len(files), file=sys.stdout))
     else:
-        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_file)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=debug,
+        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_file)(file=file, single_constraint=copy.deepcopy(single_constraint), debug=return_data,
                                                                        timing=timing, mode=mode, write_trj=write_trj) for single_constraint, file in zip(input_constraints, files))
     return results
 
 
-def get_molbar_from_file(file: str, debug=False, timing=False, input_constraint=None, mode="mb", write_trj=False) -> Union[str, dict]:
+def get_molbar_from_file(file: str, return_data=False, timing=False, input_constraint=None, mode="mb", write_trj=False) -> Union[str, dict]:
 
     """
     Sets up the MolGraph object for the calculation of the molecular barcode for a single file with a single constraint.
@@ -197,7 +197,7 @@ def get_molbar_from_file(file: str, debug=False, timing=False, input_constraint=
     Args:
 
         file (str): The path to the input file to be processed.
-        debug (bool): Whether to return debugging information.
+        return_data (bool): Whether to return more information.
         timing (bool): Whether to print timing information.
         input_constraint (str): The path to the input file containing the constraint for the calculation. See documentation for more information.
         mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
@@ -209,7 +209,7 @@ def get_molbar_from_file(file: str, debug=False, timing=False, input_constraint=
 
     """
 
-    return _run_calc_for_file(file=file, single_constraint=input_constraint, debug=debug, timing=timing, mode=mode, write_trj=write_trj)
+    return _run_calc_for_file(file=file, single_constraint=input_constraint, debug=return_data, timing=timing, mode=mode, write_trj=write_trj)
 
 
 def _run_calc_for_coordinates(coordinates: list, elements: list, single_constraint={}, debug=False, mode="mb", timing=False) -> Union[list, str]:

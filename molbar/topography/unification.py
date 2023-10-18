@@ -34,8 +34,8 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
     fragment_nodes = {fragment_id: [node for node in visible_nodes if fragment_ids[node]
                                     == fragment_id] for fragment_id in set(fragment_ids) if fragment_id is not None}
 
-    # Initialize distance matrix
-    distance_matrix = np.zeros((n_atoms, n_atoms))
+    # Initialize cm matrix
+    cm_matrix = np.zeros((n_atoms, n_atoms))
 
     fragments_data = {}
 
@@ -48,14 +48,14 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
     for fragment_id, fragment in fragment_nodes.items():
 
         # Unify fragment based on constraints
-        fragments_data, fragment_distance_matrix, visible_nodes = _unify_fragment(
+        fragments_data, fragment_cm_matrix, visible_nodes = _unify_fragment(
             molgraph, fragments_data, fragment_id, fragment, write_trj=write_trj, debug_path=debug_path)
 
         # Add fragment distance matrix to distance matrix
-        distance_matrix[np.ix_(visible_nodes, visible_nodes)
-                        ] = fragment_distance_matrix
+        cm_matrix[np.ix_(visible_nodes, visible_nodes)
+                        ] = fragment_cm_matrix
 
-    molgraph.unified_distance_matrix = distance_matrix
+    molgraph.unified_coulomb_matrix = cm_matrix
 
     molgraph.fragments_data = fragments_data
 

@@ -7,6 +7,7 @@ from molbar.barcodes.spectrum import refine_spectrum
 from collections import Counter
 from importlib.metadata import version
 
+
 def _get_barcode(molgraph: MolGraph) -> str:
     """
     Calculates the barcode based on the MolGraph object.
@@ -26,25 +27,47 @@ def _get_barcode(molgraph: MolGraph) -> str:
 
     # Get the topology barcode
     start = time.time()
-    topology = " ".join([str(eps) for eps in _get_topology_barcode(molgraph)])
+
+    topology = _get_topology_barcode(molgraph)
+
+    molgraph.topology = topology
+
+    topology = " ".join([str(int(round(eps))) for eps in topology])
+
     end = time.time()
+
     molgraph.topology_time = np.round(end-start, 6)
 
     # Get the heavy atom topology barcode
+
+    heavy_atom_topology = _get_heavy_atom_topology_barcode(molgraph)
+
+    molgraph.heavy_atom_topology = heavy_atom_topology
+
     heavy_atom_topology = " ".join(
-        [str(eps) for eps in _get_heavy_atom_topology_barcode(molgraph)])
+        [str(int(round(eps))) for eps in heavy_atom_topology])
 
     start = time.time()
     # Get the topography barcode
-    topography = " ".join([str(eps)
-                          for eps in _get_topography_barcode(molgraph)])
+
+    topography = _get_topography_barcode(molgraph)
+
+    molgraph.topography = topography
+
+    topography = " ".join([str(int(round(eps)))
+                          for eps in topography])
     end = time.time()
     molgraph.topography_time = np.round(end-start, 6)
 
     start = time.time()
     # Get the absolute configuration barcode
-    absconfiguration = " ".join([str(eps)
-                                for eps in _get_absconf_barcode(molgraph)])
+
+    absconfiguration = _get_absconf_barcode(molgraph)
+
+    molgraph.absconfiguration = absconfiguration
+
+    absconfiguration = " ".join([str(int(round(eps)))
+                                for eps in absconfiguration])
     end = time.time()
     molgraph.chirality_time = np.round(end-start, 6)
 
@@ -90,10 +113,27 @@ def _get_topology_barcodes(molgraph):
 
     elements = molgraph.return_node_data(attribute="elements")
 
-    topology = " ".join([str(eps) for eps in _get_topology_barcode(molgraph)])
+    # Get the topology barcode
+    start = time.time()
+
+    topology = _get_topology_barcode(molgraph)
+
+    molgraph.topology = topology
+
+    topology = " ".join([str(int(round(eps))) for eps in topology])
+
+    end = time.time()
+
+    molgraph.topology_time = np.round(end-start, 6)
+
+    # Get the heavy atom topology barcode
+
+    heavy_atom_topology = _get_heavy_atom_topology_barcode(molgraph)
+
+    molgraph.heavy_atom_topology = heavy_atom_topology
 
     heavy_atom_topology = " ".join(
-        [str(eps) for eps in _get_heavy_atom_topology_barcode(molgraph)])
+        [str(int(round(eps))) for eps in heavy_atom_topology])
 
     element_counts = Counter(elements).items()
     # Sort the elements by their count
@@ -175,13 +215,13 @@ def _get_topography_barcode(molgraph: MolGraph) -> np.ndarray:
 
     n_atoms = molgraph.return_n_atoms()
 
-    distance_matrix = molgraph.unified_distance_matrix
+    cm_matrix = molgraph.unified_coulomb_matrix
 
     atomic_numbers = molgraph.return_node_data(attribute="atomic_numbers")
 
     degrees = molgraph.get_degree()
 
-    return _calculate_barcode(n_atoms, distance_matrix, atomic_numbers, degrees)
+    return _calculate_barcode(n_atoms, cm_matrix, atomic_numbers, degrees)
 
 
 def _get_absconf_barcode(molgraph: MolGraph) -> np.ndarray:
@@ -251,11 +291,8 @@ def _calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
     # Calculate the eigenvalues of the barcode matrix and round them to one decimal point
 
     spectrum = np.linalg.eigvalsh(barcode_matrix)*10
-    
-    spectrum = np.round(spectrum).astype(int)
 
-    return spectrum.astype(int)
-
+    return spectrum
 
 def _calculate_absconf_barcode(n_fragments, matrix, abs_conf_indices, priorities):
 
@@ -274,8 +311,6 @@ def _calculate_absconf_barcode(n_fragments, matrix, abs_conf_indices, priorities
     barcode_matrix = matrix * atomic_matrix
 
     spectrum = np.linalg.eigvalsh(barcode_matrix)*10
-
-    spectrum = np.round(refine_spectrum(spectrum)).astype(int)
 
     return spectrum
 

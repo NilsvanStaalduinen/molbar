@@ -34,8 +34,8 @@ class MolParser(ArgumentParser):
         self.add_argument("-i", "--inp", type=str, nargs='+',
                           help="Path to input file to add further constraints. Example input can be found in the documentation.")
 
-        self.add_argument("-d", "--debug", action="store_true", default=False,
-                          help="Whether to print debugging information. Writes a \"filename/\" directory containing a json file with important information that defines MolBar. Writes idealization trajectories of each fragment to same directory. ")
+        self.add_argument("-d", "--data", action="store_true", default=False,
+                          help="Whether to write MolBar data. Writes a \"filename/\" directory containing a json file with important information that defines MolBar. Writes idealization trajectories of each fragment to same directory. ")
 
         self.add_argument("-T", "--threads", type=int, default=1,
                           help="The number of threads to use for parallel processing of several files. MolBar generation for a single file is not parallelized. Usage as molbar *.xyz -T 8 -s")
@@ -91,4 +91,4 @@ class MolParser(ArgumentParser):
 
             constraints = [empty_constraints]*len(self.arguments.files)
 
-        return {"files": self.arguments.files, "debug": self.arguments.debug, "threads": self.arguments.threads, "save": self.arguments.save, "time": self.arguments.time, "constraints": constraints, "remove": self.arguments.remove, "progress": self.arguments.progress, "mode": self.arguments.mode}
+        return {"files": self.arguments.files, "data": self.arguments.data, "threads": self.arguments.threads, "save": self.arguments.save, "time": self.arguments.time, "constraints": constraints, "remove": self.arguments.remove, "progress": self.arguments.progress, "mode": self.arguments.mode}
