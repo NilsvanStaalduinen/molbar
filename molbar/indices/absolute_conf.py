@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.stats import rankdata
 import molbar.indices.opd as opd
 
 
@@ -10,8 +11,20 @@ class AbsoluteConfIndex:
 
         Returns:
             int: chirality index
+
         """
-        return self.get_odp()
+
+        if (self.n_atoms == 5) and (len(self.core_indices) == 1):
+
+            return self.get_bannwarth_4()
+        
+        elif self.n_atoms == 4 and (len(self.core_indices) == 1):
+
+            return self.get_bannwarth_3()
+        
+        else:
+
+            return self.get_odp()
 
     def get_odp(self) -> int:
         """
@@ -25,24 +38,30 @@ class AbsoluteConfIndex:
         fgeometry = np.asfortranarray(self.optimized_geometry).transpose()
 
         # Convert the priorities array to Fortran order
-        fpriorities = np.asfortranarray(self.priorities)
+        fpriorities = np.asfortranarray(rankdata(self.priorities, method="min"))
         
         # Get the ODP index from fortran extension
-        G_os = opd.opd.get_index(self.n_atoms, fgeometry, fpriorities)
-        
 
+        G_os = opd.opd.get_index(self.n_atoms, fgeometry, fpriorities)
+
+        #G_ospy = self.get_opd(self.n_atoms, self.optimized_geometry, rankdata(self.priorities, method="min"))
+
+        thr = 0.01
+        
+        """
         if self.n_atoms == 7:
 
             thr = 0.5
 
         elif self.n_atoms == 5:
 
-            thr = 0.001
+            thr = 0.0001
         
         else:
 
             thr = 1
-
+        """
+            
         # Return the ODP index as an integer (1 or -1), thresholding at 0.01
         if G_os > thr:
 
@@ -98,7 +117,7 @@ class AbsoluteConfIndex:
 
                             G += pi*pj*pk*pl*enumerator/denominator
     
-        return G
+        return 24.0/(float(n_atoms)**4)*G
 
     def get_bannwarth_4(self):
         """
