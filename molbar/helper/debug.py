@@ -44,7 +44,7 @@ def _get_debug_path(filepath: str) -> str:
     filename, extension = os.path.splitext(filename_with_extension)
 
     debug_path = os.path.join(
-        parent_directory, "debug_"+filename+"_"+extension.replace(".", ""))
+        parent_directory, "data_molbar_"+filename+"_"+extension.replace(".", ""))
 
     return debug_path
 
@@ -58,6 +58,32 @@ def _prepare_debug_data(molbar: str, molgraph: MolGraph) -> None:
     molgraph.set_nodes_visible(include_all=True)
 
     data["MolBar"] = molbar
+
+    try:
+         data["topology_spectrum"] = list([float(eps) for eps in molgraph.topology])
+    except AttributeError:
+         data["topology_spectrum"] = []
+
+    try:
+         data["heavy_atom_topology_spectrum"] = list([float(eps) for eps in molgraph.heavy_atom_topology])
+    except AttributeError:
+         data["heavy_atom_topology_spectrum"] = []
+
+    try:
+         data["topography_spectrum"] = list([float(eps) for eps in molgraph.topography])
+    except AttributeError:
+         data["topography_spectrum"] = []
+
+    try:
+         data["absolute_configuration_spectrum"] = list([float(eps) for eps in molgraph.absconfiguration])
+    except AttributeError:
+         data["absolute_configuration_spectrum"] = []
+
+    try:
+         
+         data["unified_coulomb_matrix"] = [[float(x) for x in row] for row in molgraph.unified_coulomb_matrix]
+    except AttributeError:
+         data["unified_coulomb_matrix"] = []
 
     try:
 

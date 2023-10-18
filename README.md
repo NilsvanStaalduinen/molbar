@@ -204,6 +204,14 @@ The latter option (-s) is used to store the barcode to .mb files.
 
 Further, the commandline tool provides several options:
 
+  ```
+
+### Several molecules from a list of lists of Cartesian coordinates: 
+
+  ```python
+  from molbar.barcode import get_molbars_from_coordinates
+  def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: list, debug=False, threads=1, timing=False, input_constraints=None, progress=False,  mode="mb") -> Union[list, Union[str, dict]]:
+``` 
 ```text
 usage: molbar [-h] [-r] [-i INP [INP ...]] [-d] [-T THREADS] [-s] [-t] [-p] [-m {mb,topo,opt}] files [files ...]
 

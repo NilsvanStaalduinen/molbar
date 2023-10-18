@@ -28,9 +28,9 @@ def _init_idealization(arguments) -> None:
 
         raise NotImplementedError("Idealization of multiple files is not implemented yet.")
 
-    result = idealize_structure_from_file(arguments["files"][0], debug=arguments["debug"], timing=arguments["time"], input_constraint=arguments["constraints"][0], write_trj=True)
+    result = idealize_structure_from_file(arguments["files"][0], return_data=arguments["data"], timing=arguments["time"], input_constraint=arguments["constraints"][0], write_trj=True)
  
-    if arguments["debug"]:
+    if arguments["data"]:
 
         debug_path = _get_debug_path(arguments["files"][0])
 
@@ -51,9 +51,9 @@ def _init_barcode_calculation(arguments) -> None:
 
     if len(arguments["files"]) == 1:
 
-        if arguments["debug"]:
+        if arguments["data"]:
 
-            result = get_molbar_from_file(arguments["files"][0], debug=arguments["debug"], timing=arguments["time"], input_constraint=arguments["constraints"][0], mode=arguments["mode"], write_trj=True)
+            result = get_molbar_from_file(arguments["files"][0], return_data=arguments["data"], timing=arguments["time"], input_constraint=arguments["constraints"][0], mode=arguments["mode"], write_trj=True)
 
             barcode = result[0]
 
@@ -65,7 +65,7 @@ def _init_barcode_calculation(arguments) -> None:
 
         else:
 
-            barcode = get_molbar_from_file(arguments["files"][0], debug=arguments["debug"], timing=arguments["time"], input_constraint=arguments["constraints"][0], mode=arguments["mode"])
+            barcode = get_molbar_from_file(arguments["files"][0], return_data=arguments["data"], timing=arguments["time"], input_constraint=arguments["constraints"][0], mode=arguments["mode"])
 
         if arguments["save"] == True:
 
@@ -81,9 +81,9 @@ def _init_barcode_calculation(arguments) -> None:
 
     else:
 
-        if arguments["debug"]:
+        if arguments["data"]:
 
-            results = get_molbars_from_files(arguments["files"], debug=arguments["debug"], threads=arguments["threads"], timing=arguments["time"], input_constraints=arguments["constraints"], progress=arguments["progress"], mode=arguments["mode"], write_trj=True)
+            results = get_molbars_from_files(arguments["files"], return_data=arguments["data"], threads=arguments["threads"], timing=arguments["time"], input_constraints=arguments["constraints"], progress=arguments["progress"], mode=arguments["mode"], write_trj=True)
 
             barcodes = [result[0] for result in results]
 
@@ -97,7 +97,7 @@ def _init_barcode_calculation(arguments) -> None:
     
         else:
 
-            barcodes = get_molbars_from_files(arguments["files"], debug=arguments["debug"], threads=arguments["threads"], timing=arguments["time"], input_constraints=arguments["constraints"], progress=arguments["progress"], mode=arguments["mode"])
+            barcodes = get_molbars_from_files(arguments["files"], return_data=arguments["data"], threads=arguments["threads"], timing=arguments["time"], input_constraints=arguments["constraints"], progress=arguments["progress"], mode=arguments["mode"])
 
         if arguments["save"] == True:
 

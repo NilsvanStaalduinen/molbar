@@ -15,9 +15,9 @@ def test_idealize_structure_from_file():
 
     input_constraint = os.path.join(script_path, "../../example/binol_m.yml")
 
-    debugpath = os.path.join(script_path, "../../example/debug_binol_m_xyz")
+    debugpath = os.path.join(script_path, "../../example/data_molbar_binol_m_xyz")
 
-    for debug in [True, False]:
+    for return_data in [True, False]:
 
         for timing in [True, False]:
 
@@ -27,11 +27,11 @@ def test_idealize_structure_from_file():
 
                     with StringIO() as stderr_buffer, redirect_stderr(stderr_buffer):
 
-                        result = idealize_structure_from_file(filepath, debug=debug, timing=timing, input_constraint=input_constraint, write_trj=write_trj)
+                        result = idealize_structure_from_file(filepath, return_data=return_data, timing=timing, input_constraint=input_constraint, write_trj=write_trj)
 
                         stderr_output = stderr_buffer.getvalue()
 
-                    if debug == True:
+                    if return_data == True:
 
                         assert isinstance(result[4], dict)
 
@@ -72,7 +72,7 @@ def test_get_molbar_from_file():
 
     input_constraint = os.path.join(script_path, "../../example/binol_m.yml")
 
-    debugpath = os.path.join(script_path, "../../example/debug_binol_m_xyz")
+    debugpath = os.path.join(script_path, "../../example/data_molbar_binol_m_xyz")
 
     for debug in [True, False]:
 
@@ -86,7 +86,7 @@ def test_get_molbar_from_file():
 
                         with StringIO() as stderr_buffer, redirect_stderr(stderr_buffer):
 
-                            result = get_molbar_from_file(filepath, debug=debug, timing=timing, input_constraint=input_constraint, mode=mode, write_trj=write_trj)
+                            result = get_molbar_from_file(filepath, return_data=debug, timing=timing, input_constraint=input_constraint, mode=mode, write_trj=write_trj)
 
                             stderr_output = stderr_buffer.getvalue()
 
@@ -144,7 +144,7 @@ def test_get_molbars_from_files():
 
     input_constraints = [os.path.join(script_path, "../../example/binol_m.yml"), os.path.join(script_path, "../../example/binol_p.yml")]
 
-    debugpaths = [os.path.join(script_path, "../../example/debug_binol_m_xyz"), os.path.join(script_path, "../../example/debug_binol_p_xyz")]
+    debugpaths = [os.path.join(script_path, "../../example/data_molbar_binol_m_xyz"), os.path.join(script_path, "../../example/data_molbar_binol_p_xyz")]
 
     for debug in [True, False]:
 
@@ -154,7 +154,7 @@ def test_get_molbars_from_files():
 
                 for write_trj in [True, False]:
 
-                    result = get_molbars_from_files(filepaths, threads=2, debug=debug, input_constraints=input, mode=mode, write_trj=write_trj)
+                    result = get_molbars_from_files(filepaths, threads=2, return_data=debug, input_constraints=input, mode=mode, write_trj=write_trj)
 
                     if debug == True:
 
@@ -226,7 +226,7 @@ def test_get_molbar_from_coordinates():
 
                     with StringIO() as stderr_buffer, redirect_stderr(stderr_buffer):
 
-                        result = get_molbar_from_coordinates(coordinates=coordinates, elements=elements, debug=debug, timing=timing, input_constraint=input_constraint, mode=mode)
+                        result = get_molbar_from_coordinates(coordinates=coordinates, elements=elements, return_data=debug, timing=timing, input_constraint=input_constraint, mode=mode)
 
                         stderr_output = stderr_buffer.getvalue()
 
@@ -300,7 +300,7 @@ def test_get_molbars_from_coordinates():
 
             for mode in ["mb", "topo"]:
                 
-                result = get_molbars_from_coordinates(list_of_coordinates=coordinates, list_of_elements=elements, threads=2, debug=debug, input_constraints=input, mode=mode)
+                result = get_molbars_from_coordinates(list_of_coordinates=coordinates, list_of_elements=elements, threads=2, return_data=debug, input_constraints=input, mode=mode)
 
                 if debug == True:
 
