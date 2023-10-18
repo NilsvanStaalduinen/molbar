@@ -159,7 +159,7 @@ setup(
 
     author_email='van.staalduinen@pc.rwth-aachen.de',
 
-    version='0.7.2',
+    version='1.0.0',
 
     description='Molecular Barcode (MolBar): Molecular Identifier for Organic and Inorganic Molecules',
 
