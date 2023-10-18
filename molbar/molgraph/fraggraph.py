@@ -117,7 +117,31 @@ class FragGraph:
 
         fragment_graph = self._set_up_fragment_graph(adjacent_nodes)
 
-        return nx.floyd_warshall_numpy(fragment_graph, nodelist=self.fragment_ids)
+        return self._get_fragment_distance_matrix(fragment_graph)
+
+    def _get_fragment_distance_matrix(self, fragment_graph: nx.Graph) -> np.ndarray:
+
+        distance_matrix = np.zeros((self.n_fragments, self.n_fragments))
+
+        for ith_fragment_id in self.fragment_ids:
+
+            for jth_fragment_id in self.fragment_ids:
+
+                if jth_fragment_id > ith_fragment_id:
+
+                    try:
+
+                        distance = nx.shortest_path_length(fragment_graph, source=ith_fragment_id, target=jth_fragment_id)
+
+                    except nx.exception.NetworkXNoPath:
+
+                        distance = np.inf
+
+                    distance_matrix[ith_fragment_id, jth_fragment_id] = distance
+
+                    distance_matrix[jth_fragment_id, ith_fragment_id] = distance
+                    
+        return distance_matrix
     
     def _set_up_fragment_graph(self, adjacent_nodes: list) -> nx.Graph:
         """

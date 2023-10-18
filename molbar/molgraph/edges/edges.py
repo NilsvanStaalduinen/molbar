@@ -516,39 +516,6 @@ class Edges:
                     self.add_edge(nodes[0]-1, nodes[1]-1, bo=1,
                                   visible=True, dij=extra_constraint["value"])
                     
-    def constrain_bond_lengths(self) -> None:
-
-        visible_nodes = self.return_visible_nodes()
-
-        priorities = self.return_node_data(attribute="priorities")
-
-        rcov = self.return_node_data(attribute="rcov")
-
-        mean = np.mean(priorities)
-
-        sigma = np.std(priorities)
-
-        if sigma != 0.0:
-
-            norml_dis = 1/(sigma*np.sqrt(2*np.pi))*np.exp(-0.5*((priorities - mean)/sigma)**2)
-        
-        else:
-
-            norml_dis = np.zeros(len(priorities))
-
-        for edge in self.edges:
-
-            i = visible_nodes.index(edge[0])
-
-            j = visible_nodes.index(edge[1])
-
-            ith_rcov = rcov[i]*(1+norml_dis[i])
-
-            jth_rcov = rcov[j]*(1+norml_dis[j])
-
-            rij0 = ith_rcov + jth_rcov
-
-            self.add_edge(edge[0], edge[1], dij=rij0)
 
 
 

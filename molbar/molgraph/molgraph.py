@@ -1,5 +1,6 @@
 import networkx as nx
 import numpy as np
+from scipy.stats import rankdata
 from molbar.io.filereader import FileReader
 from molbar.molgraph.nodes.nodes import Nodes
 from molbar.molgraph.edges.edges import Edges
@@ -8,10 +9,11 @@ from molbar.molgraph.edges.bond_order import BondOrder
 from molbar.molgraph.cycles import Cycle
 from molbar.molgraph.nodes.vsepr import VSEPR
 from molbar.molgraph.edges.dihedral import Dihedral
+from molbar.molgraph.repulsion import Repulsion
 from molbar.molgraph.nodes.priorities import Priorities
 
 
-class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Priorities,  Cycle, VSEPR, Dihedral):
+class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Priorities, Cycle, Repulsion, VSEPR, Dihedral):
     """
     MolGraph is a subclass of networkx.Graph. It inherits all methods from networkx.Graph and adds additional methods for the construction of molecular graphs.
     """
@@ -82,10 +84,15 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
         nodes = list(range(len(coordinates)))
 
+        # Load tabulated chemical data from data file such as electronegativity, atomic radius, etc.
+        self.element_data = self._load_data()
+
         for node, coordinate, element in zip(nodes, coordinates, elements):
 
+            # Get specific element data for each atom from tabulated element_data
             element_data = self._get_data_for_element(element)
 
+            # Add node to graph
             self.add_node(node, coordinates=coordinate,
                           elements=element, visible=True, **element_data)
 
@@ -172,6 +179,8 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
         visible_edges = self.return_visible_edges(nodes_visible=True)
 
+        visible_nodes = self.return_visible_nodes()
+
         subgraph = nx.Graph()
 
         subgraph.add_nodes_from(self.return_visible_nodes())
@@ -180,12 +189,35 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
         connected_components = list(
             [list(fragment) for fragment in nx.connected_components(subgraph)])
+        
+        connected_components_data = []
 
-        connected_components = [(fragment, len(fragment), len(self.return_adjacent_nodes(
-            core_nodes=fragment, is_adjacent_visible=False))) for fragment in connected_components]
+        for fragment in connected_components:
+
+            adjacent_nodes = self.return_adjacent_nodes(core_nodes=fragment)
+
+            self.set_nodes_visible(visible_nodes=fragment+adjacent_nodes)
+
+            try:
+
+                priorities = rankdata(self.return_node_data(attribute="priorities"), method="min")
+
+                sum_priorities = np.sum(priorities)
+
+            except TypeError:
+
+                return connected_components
+
+            n_atoms_in_fragment = len(fragment) + len(adjacent_nodes)
+
+            self.set_nodes_visible(visible_nodes=visible_nodes)
+
+            if n_atoms_in_fragment > 2:
+
+                connected_components_data.append((fragment, n_atoms_in_fragment, sum_priorities))
 
         sorted_components = sorted(
-            connected_components, key=lambda x: (x[1], x[2]), reverse=True)
+            connected_components_data, key=lambda x: (x[1], x[2]), reverse=True)
 
         return [fragment[0] for fragment in sorted_components]
 
@@ -205,7 +237,7 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
             self.set_nodes_visible(include_all=True)
 
         self.set_edges_unvisible(
-            attributes=["bo", "cycle_id", "terminal"], values=[1, None, None])
+            attributes=["bo", "cycle_id"], values=[1, None])
 
         fragments = self.connected_components()
 
