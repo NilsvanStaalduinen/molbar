@@ -87,6 +87,27 @@ class Priorities:
 
         del self.triple_bonds
 
+    def _adjust_priorities_for_pseudochirality(self, fragment_indices, absconf_index) -> None:
+        """
+        Adjusts the priorities of the nodes based on the core and absolute configuration indices to account
+        for pseudo chirality.
+
+        Args:
+            fragment_indices (list): indices of nodes in the fragment
+            absconf_index (int): absolute configuration index of the fragment
+        """
+
+        if absconf_index == 1:
+
+            priority_shift = 0.49
+
+        else:
+            
+            priority_shift = -0.49
+
+        for index in fragment_indices:
+            
+            self.nodes[index]["priorities"] += priority_shift
 
 
     def _get_atomic_spheres(self, atom: int) -> list:
