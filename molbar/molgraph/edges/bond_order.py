@@ -45,35 +45,9 @@ class BondOrder:
             
             # Only bond order detection for fragments with more than one node, otherwise there is no other possibility that atom is unsaturated.
             if len(core_nodes) > 1:
-                
+
                 # Determine bond orders for one unsaturated fragment
                 self._get_bond_order_for_fragment(core_nodes, visible_nodes)
-
-        for i in range(len(visible_nodes)):
-                
-            ith_adjacent_nodes = self.return_adjacent_nodes([visible_nodes[i]])
-
-            for adjacent_node in ith_adjacent_nodes:
-
-                j = visible_nodes.index(adjacent_node)
-
-                ith_element = elements[i]
-                jth_element = elements[j]
-
-                if (ith_element == "C") & (jth_element == "C"):
-
-                    if degree[i] == 3 and degree[j] == 2:
-
-                        self.add_edge(visible_nodes[i], visible_nodes[j], bo=2)
-
-                    if degree[i] == 2 and degree[j] == 3:
-
-                        self.add_edge(visible_nodes[i], visible_nodes[j], bo=2)
-
-                    if degree[i] == 2 and degree[j] == 2:
-
-                        self.add_edge(visible_nodes[i], visible_nodes[j], bo=2)
-
 
                 
     def _get_bond_order_for_fragment(self, core_nodes: list, visible_nodes: list) -> None:
@@ -123,16 +97,96 @@ class BondOrder:
 
         # Get best bond order matrix for the fragment
         fragment_bo_matrix = bo.bond_order_detection.get_best_bo_matrix(n_atoms, cn_matrix, degrees, atomic_numbers, all_valence_combinations, are_core)
+ 
+        self._add_weights(fragment_bo_matrix, elements, degrees, visible_nodes)
 
-        for i in range(n_atoms):
+        self.set_nodes_visible(visible_nodes=visible_nodes)
 
-            for j in range(n_atoms):
+        self._add_amide_group()
 
-                if (j > i) and (fragment_bo_matrix[i,j] > 1):
-                    
-                    # Add bond order as edge weight to the graph
-                    self.add_edge(visible_nodes[i], visible_nodes[j], bo=fragment_bo_matrix[i,j])
 
+
+    def _add_weights(self, bo_matrix, elements, degrees, visible_nodes):
+            
+            for i in range(bo_matrix.shape[0]):
+
+                for j in range(bo_matrix.shape[1]):
+
+                    if (j > i) and (bo_matrix[i,j] > 1):
+
+                        ith_element = elements[i]
+                        
+                        jth_element = elements[j]
+
+                        if (ith_element == "C") & (jth_element == "C"):
+
+                            if degrees[i] == 3 and degrees[j] == 2:
+
+                                self.add_edge(visible_nodes[i], visible_nodes[j], bo=2)
+
+                            elif degrees[i] == 2 and degrees[j] == 3:
+
+                                self.add_edge(visible_nodes[i], visible_nodes[j], bo=2)
+
+                            elif degrees[i] == 2 and degrees[j] == 2:
+
+                                self.add_edge(visible_nodes[i], visible_nodes[j], bo=2)
+
+                            else:
+                                    
+                                self.add_edge(visible_nodes[i], visible_nodes[j], bo=bo_matrix[i,j])
+
+                        else:
+
+                            # Add bond order as edge weight to the graph
+                            self.add_edge(visible_nodes[i], visible_nodes[j], bo=bo_matrix[i,j])
+
+    
+    def _add_amide_group(self):
+
+        visible_edges = self.return_visible_edges(nodes_visible=True)
+
+        visible_nodes = self.return_visible_nodes()
+
+        visible_elements = self.return_node_data(attribute="elements")
+
+        self.set_nodes_visible(include_all=True)
+
+        for edge in visible_edges:
+
+            elements_in_edge = [visible_elements[visible_nodes.index(node)] for node in edge]
+
+            if "N" in elements_in_edge and "C" in elements_in_edge:
+
+                carbon_index = edge[elements_in_edge.index("C")]
+
+                nitrogen_index = edge[elements_in_edge.index("N")]
+
+                adjacent_to_carbon = self.return_adjacent_nodes(carbon_index)
+
+                if len(adjacent_to_carbon) == 3:
+
+                    self.set_nodes_visible(visible_nodes=adjacent_to_carbon)
+
+                    adjacent_nodes = self.return_visible_nodes()
+
+                    elements_adjacent_to_carbon = self.return_node_data(attribute="elements")
+
+                    self.set_nodes_visible(visible_nodes=visible_nodes)
+
+                    unique_elements, counts = np.unique(elements_adjacent_to_carbon, return_counts=True)
+
+                    if "O" in elements_adjacent_to_carbon and counts[np.where(unique_elements == "O")[0][0]] == 1:
+
+                        oxygen_index = adjacent_nodes[np.where(elements_adjacent_to_carbon == "O")[0][0]]
+
+                        bond_order_C0 = self.edges[carbon_index,oxygen_index]["bo"]
+
+                        if bond_order_C0 == 2:
+
+                            self.add_edge(carbon_index, nitrogen_index, bo=2)
+
+                
     def _get_combinations_of_valences(self, atoms, atomic_valences: list, degrees: list, are_core: list) -> list:
         """
         Checks for each which valences are possible (valence must be greater than actual coordination number) and creates itertools.product
@@ -181,6 +235,10 @@ class BondOrder:
                     else:
 
                         possible_valence_for_atom = [5]
+
+                #elif (atom == "N"):
+
+                #    possible_valence_for_atom = [3]
 
                 # If atom has no valence of 0 and coordination number is less than maximum possible valence, then all select all possible valences.
                 elif (0 not in possible_valences) & (degree <= max(possible_valences)):
