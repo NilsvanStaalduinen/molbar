@@ -33,6 +33,10 @@ def _get_debug_path(filepath: str) -> str:
     Returns:
         str: file path of debug file.
     """
+    if not filepath:
+         
+        return False
+    
     filename_with_extension = os.path.basename(filepath)
 
     parent_directory = os.path.dirname(filepath)
@@ -45,7 +49,7 @@ def _get_debug_path(filepath: str) -> str:
     return debug_path
 
 
-def _write_debug(molbar: str, molgraph: MolGraph, debug_path: str) -> None:
+def _prepare_debug_data(molbar: str, molgraph: MolGraph) -> None:
     """
     Writes debug.json file containing all information about the molecule.
     """
@@ -55,65 +59,74 @@ def _write_debug(molbar: str, molgraph: MolGraph, debug_path: str) -> None:
 
     data["MolBar"] = molbar
 
-    data["final_energies"] = [data["final_energy"] for key, data in molgraph.fragments_data.items()]
+    try:
+
+        data["final_energies"] = [data["final_energy"] for key, data in molgraph.fragments_data.items()]
+
+    except AttributeError:
+         
+        data["final_energies"] = ["no fragments found."]
 
     timings = {}
 
     try:
          timings["bond_order_assignment_timing"] = molgraph.bo_time
-    except ValueError:
+    except AttributeError:
          timings["bond_order_timing"] = 0.0
     
     try:
          timings["prioritisation_timing"] = molgraph.prio_time
-    except ValueError:
+    except AttributeError:
          timings["prioritisation_timing"] = 0.0
 
     try:
          timings["cycle_determination_timing"] = molgraph.cycle_time
-    except ValueError:
+    except AttributeError:
          timings["cycle_determination_timing"] = 0.0
 
     try:
          timings["unification_timing"] = molgraph.ff_time
-    except ValueError:
+    except AttributeError:
          timings["unification_timing"] = 0.0
 
     try:
          timings["topology_diag_timing"] = molgraph.topology_time
-    except ValueError:
+    except AttributeError:
          timings["topology_diag_timing"] = 0.0
 
     try:
          timings["topography_diag_timing"] = molgraph.topography_time
-    except ValueError:
+    except AttributeError:
          timings["topography_diag_timing"] = 0.0
 
     try:
          timings["chirality_diag_timing"] = molgraph.chirality_time
-    except ValueError:
+    except AttributeError:
          timings["chirality_diag_timing"] = 0.0
 
 
     data["timings"] = timings
     
-    data["elements"] = {i+1: element for i,
+    data["elements"] = {int(i+1): element for i,
                         element in enumerate(molgraph.return_node_data(attribute="elements"))}
+    try:
+        data["priorities"] = {
+            int(i+1): int(prio) for i, prio in enumerate(molgraph.return_node_data(attribute="priorities"))}
+    except TypeError:
 
-    data["priorities"] = {
-        i+1: str(prio) for i, prio in enumerate(molgraph.return_node_data(attribute="priorities"))}
+         data["priorities"] = [] 
 
     data["vsepr_classes"] = {i+1: str(vsepr) for i, vsepr in enumerate(
         molgraph.return_node_data(attribute="vsepr_classes"))}
 
-    data["adjacent_nodes"] = {i+1: [str(x) for x in list(np.where(row == 1)[0]+1)]
-                              for i, row in enumerate(molgraph.return_cn_matrix(include_all=True))}
+    data["single_bonds"] = sorted([sorted([int(edge[0]+1), int(edge[1]+1)])
+                            for edge in molgraph.return_edges(attributes=["bo"], values=[1])], key=lambda x: (x[0], x[1]))
 
-    data["double_bonds"] = [[str(edge[0]+1), str(edge[1]+1)]
-                            for edge in molgraph.return_edges(attributes=["bo"], values=[2])]
+    data["double_bonds"] = sorted([sorted([int(edge[0]+1), int(edge[1]+1)])
+                            for edge in molgraph.return_edges(attributes=["bo"], values=[2])], key=lambda x: (x[0], x[1]))
 
-    data["triple_bonds"] = [[str(edge[0]+1), str(edge[1]+1)]
-                            for edge in molgraph.return_edges(attributes=["bo"], values=[3])]
+    data["triple_bonds"] = sorted([sorted([int(edge[0]+1), int(edge[1]+1)])
+                            for edge in molgraph.return_edges(attributes=["bo"], values=[3])], key=lambda x: (x[0], x[1]))
 
     all_cycle_ids = molgraph.return_edge_data(
         attribute="cycle_id", nodes_visible=True, include_all=False)
@@ -129,15 +142,17 @@ def _write_debug(molbar: str, molgraph: MolGraph, debug_path: str) -> None:
     nodes_in_cycle = [set([node for edge in edges_in_cycle for node in edge])
                       for edges_in_cycle in edges_in_cycles]
 
-    data["cycles"] = {i+1: [str(node+1) for node in cycle]
-                      for i, cycle in enumerate(nodes_in_cycle)}
+    data["cycles"] = sorted([sorted([int(node+1) for node in cycle]) for cycle in nodes_in_cycle], key=lambda x: [x[i] for i in range(len(x))])
+    
+    try:
+        data["fragment_data"] = {int(fragment_id+1): _debug_fragment(
+            molgraph, fragment_id) for fragment_id in molgraph.fragments_data.keys()}
+        
+    except AttributeError:
+         
+        data["fragment_data"] = {"1": "No fragments found."}
 
-    data["fragment_data"] = {str(fragment_id+1): _debug_fragment(
-        molgraph, fragment_id) for fragment_id in molgraph.fragments_data.keys()}
-
-    with open(os.path.join(debug_path, "output.json"), "w") as f:
-
-        json.dump(data, f, indent=4)
+    return data
 
 
 def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
@@ -190,7 +205,7 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
 
     degrees = molgraph.get_degree()
 
-    fragment_barcode = " ".join([str(x) for x in _calculate_barcode(n_atoms, coulomb_matrix, atomic_numbers, degrees)])
+    fragment_barcode = [int(x) for x in _calculate_barcode(n_atoms, coulomb_matrix, atomic_numbers, degrees)]
 
     index_conversion = {node: index for index,
                         node in enumerate(visible_nodes)}
@@ -198,13 +213,13 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
     angles, ideal_angles = _get_angle_constraints(
         fragment, all_angle_constraints, index_conversion)
 
-    angle_data = [{"nodes": [str(node+1) for node in angle], "value": value}
+    angle_data = [{"nodes": [int(node+1) for node in angle], "value": value}
                   for angle, value in zip(angles, ideal_angles)]
 
     dihedrals, ideal_dihedrals = _get_dihedral_constraints(
         visible_edges, fragment, all_edge_dihedral_constraints, all_node_dihedral_constraints, index_conversion)
 
-    dihedral_data = [{"nodes": [str(node+1) for node in dihedral], "value": value}
+    dihedral_data = [{"nodes": [int(node+1) for node in dihedral], "value": value}
                      for dihedral, value in zip(dihedrals, ideal_dihedrals)]
 
     bonds = [[index_conversion[bond[0]], index_conversion[bond[1]]]
@@ -213,12 +228,16 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
     ideal_bonds = molgraph.return_edge_data(
         attribute="dij", nodes_visible=True)
 
-    bond_data = [{"nodes": [str(node+1) for node in bond], "value": value}
+    bond_data = [{"nodes": [int(node+1) for node in bond], "value": value}
                  for bond, value in zip(bonds, ideal_bonds)]
     
-    fragment_data["atoms_in_fragment"] = [str(node+1) for node in fragment_data["visible_nodes"]]
+    fragment_data["atoms_in_fragment"] = [int(node+1) for node in fragment_data["visible_nodes"]]
     
     fragment_data["fragment_barcode"] = fragment_barcode
+
+    fragment_data["final_geometry"] = [[x for x in row] for row in fragment_data["final_geometry"]]
+
+    fragment_data["elements"] = [x for x in fragment_data["elements"]]
 
     fragment_data["bonds"] = bond_data
 
@@ -226,13 +245,9 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
 
     fragment_data["dihedrals"] = dihedral_data
 
-    fragment_data.pop("final_geometry")
-
-    fragment_data.pop("elements")
+    fragment_data.pop("nodes")
 
     fragment_data.pop("coulomb_matrix")
-
-    fragment_data.pop("nodes")
 
     fragment_data.pop("visible_nodes")
 

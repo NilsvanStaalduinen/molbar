@@ -83,12 +83,11 @@ class MolParser(ArgumentParser):
                     raise ValueError(
                         "Filenames of coordinate files and control files do not match.")
 
-            constraints = [_get_constraints(cfile)
-                           for cfile in self.arguments.inp]
+            constraints = self.arguments.inp
         
         else:
 
-            empty_constraints = {}
+            empty_constraints = None
 
             constraints = [empty_constraints]*len(self.arguments.files)
 

@@ -1,6 +1,6 @@
 import yaml
 import numpy as np
-from molbar.exceptions.error import NotYMLFormat
+from molbar.exceptions.error import NotInputFormat
 
 
 def _get_constraints(input_file: str) -> dict:
@@ -25,7 +25,7 @@ def _get_constraints(input_file: str) -> dict:
 
     if all([True if key in possible_keys else False for key in keys]) == False:
 
-        raise NotYMLFormat(input_file)
+        raise NotInputFormat(input_file)
 
     return input
 
@@ -49,15 +49,13 @@ def _transform_constraints(file_path: str, input: dict) -> dict:
 
         if angle_constraints != None:
 
-            input["constraints"]["angles"] = _transform_angle_constraints(
-                file_path, angle_constraints)
+            input["constraints"]["angles"] = _transform_angle_constraints(file_path, angle_constraints)
 
         dihedral_constraints = input.get("constraints").get("dihedrals")
 
         if dihedral_constraints != None:
 
-            input["constraints"]["dihedrals"] = _transform_dihedral_constraints(
-                file_path, dihedral_constraints)
+            input["constraints"]["dihedrals"] = _transform_dihedral_constraints(file_path, dihedral_constraints)
             
     if not input:
 
@@ -66,11 +64,10 @@ def _transform_constraints(file_path: str, input: dict) -> dict:
     return input
 
 
-def _transform_angle_constraints(input_file: str, angle_constraints: list) -> dict:
+def _transform_angle_constraints(file, angle_constraints: list) -> dict:
     """
     Transforms the angle constraints from the input file to format that is used for MolGraph.
     Args:
-        input_file (str): File path of input file.
         angle_constraints (list): List of angle constraints in input file
 
     Raises:
@@ -107,16 +104,16 @@ def _transform_angle_constraints(input_file: str, angle_constraints: list) -> di
 
         except KeyError:
 
-            raise NotYMLFormat(input_file)
+            raise NotInputFormat(file)
 
     return transform_angle_constraints
 
 
-def _transform_dihedral_constraints(input_file: str, dihedral_constraints: list) -> dict:
+def _transform_dihedral_constraints(file, dihedral_constraints: list) -> dict:
     """
     Transforms the dihedral constraints from the input file to format that is used for MolGraph.
     Args:
-        input_file (str): File path of input file.
+        file (str): File path of input file.
         dihedral_constraints (list): List of angle constraints in input file
 
     Raises:
@@ -158,6 +155,6 @@ def _transform_dihedral_constraints(input_file: str, dihedral_constraints: list)
 
         except KeyError:
 
-            raise NotYMLFormat(input_file)
+            raise NotInputFormat(file)
 
     return transform_dihedral_constraints

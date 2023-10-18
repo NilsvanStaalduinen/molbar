@@ -20,7 +20,7 @@ class MolBarGenerationError(Exception):
         if self.message:
             return 'MolBarGenerationError, {0} '.format(self.message)
         else:
-            return 'MolBarGenerationError, MolBar could not be generated for file {0}.'.format(self.file)
+            return 'MolBarGenerationError, MolBar could not be generated for molecule {0}.'.format(self.file)
 
 
 class FileNotFound(Exception):
@@ -182,7 +182,7 @@ class NotMBFormat(Exception):
         else:
             return 'NotMBFormat, MolBar could not be read from file {0} as it is not an .mb-file!'.format(self.file)
 
-class NotYMLFormat(Exception):
+class NotInputFormat(Exception):
     """
     NotYMLFormat, Exception, when input file does not contain the right keys. Only "bond_order_assignment", "cycle_detection", "constraints" are allowed.
 
@@ -200,9 +200,9 @@ class NotYMLFormat(Exception):
 
     def __str__(self):
         if self.message:
-            return 'NotYMLFormat, {0} '.format(self.message)
+            return 'NotInputFormat, {0} '.format(self.message)
         else:
-            return 'NotYMLFormat, input file {0} is not in right format. Input file might not contain the right keys. Only "bond_order_assignment", "cycle_detection", "constraints" are allowed.'.format(self.file)
+            return 'NotInputFormat, input file {0} is not in right format. Input file might not contain the right keys. Only "bond_order_assignment", "cycle_detection", "constraints" are allowed.'.format(self.file)
         
 
 class UnusualValence(Exception):

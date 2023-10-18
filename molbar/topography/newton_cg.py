@@ -37,7 +37,7 @@ class NetwonCG:
 
         # Run optimization
         # If write_trj is true, the trajectory will be written to a file
-        if self.write_trj:
+        if self.write_trj :
 
             res = minimize(self.get_energy, x0, method='Newton-CG', jac=self.get_gradient, hess=self.get_hessian, args=self.args, options=options, callback=self.print_opt_path)
 
