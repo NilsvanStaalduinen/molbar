@@ -201,9 +201,13 @@ class VSEPR:
         ################## n_adj=3 ##################
 
         # If node is in cycle, it is allowed to be bent, otherwise it is linear, bent contains no important information
-        elif (n_atoms == 3) and (is_in_cycle == False):
+        elif (n_atoms == 3) and (central_element != "N") and (is_in_cycle == False):
 
             return "linear_cn2"
+        
+        elif (n_atoms == 3) and (central_element == "N") and (is_in_cycle == False):
+
+            return "bent"
         
         elif (n_atoms == 3) and (is_in_cycle == True):
 
@@ -320,7 +324,7 @@ class VSEPR:
         for node, vsepr_class in zip(nodes, vsepr_classes):
 
             node_angle = self._constrain_node_angle(node, nodes, vsepr_class, is_adjacent_visible=is_adjacent_visible, include_all=include_all)
-
+   
             if extra_constraints and extra_constraints.get(node) != None:
 
                 for extra_constraint in extra_constraints[node]:
@@ -355,14 +359,10 @@ class VSEPR:
 
             return []
         
-        self.set_nodes_visible(visible_nodes=node)
+        if vsepr_class in ["bent", "trigonal_planar", "trigonal_pyramidal", "tetrahedral"]:
         
-        cycle_size = self.return_node_data("smallest_cycle_size")[0]
-
-        if (vsepr_class == "trigonal_planar") and (cycle_size == 4):
-
-            vsepr_class = "trigonal_planar_squeezed"         
-            
+            return self._constrain_simple_node_angles(node, nodes, vsepr_class,  is_adjacent_visible, include_all)
+        
         self.set_nodes_visible(visible_nodes=nodes)
 
         adjacent_atoms = self.return_adjacent_nodes(node, is_adjacent_visible=is_adjacent_visible, include_all=include_all)
@@ -424,6 +424,84 @@ class VSEPR:
         best_order_index = np.argmin(rmsds)
 
         return [core_index] + list(shuffled[best_order_index])
+
+    def _constrain_simple_node_angles(self, node, nodes, vsepr_class, is_adjacent_visible, include_all):
+
+        self.set_nodes_visible(visible_nodes=node)
+
+        cycle_size = self.return_node_data("smallest_cycle_size")[0]
+
+        if (vsepr_class == "trigonal_planar") and (cycle_size == 4):
+
+            vsepr_class = "trigonal_planar_squeezed"         
+        
+        cycle_ids_of_node = self.return_node_data(attribute="cycle_id")
+
+        if cycle_ids_of_node[0] is None:
+
+            cycles_of_node = []
+
+        else:
+
+            cycles_of_node = [self.cycle_nodes[idx] for idx in cycle_ids_of_node[0]]
+
+        length_of_cycles = [len(cycle) for cycle in cycles_of_node]
+
+        self.set_nodes_visible(visible_nodes=nodes)
+
+        adjacent_atoms = self.return_adjacent_nodes(node, is_adjacent_visible=is_adjacent_visible, include_all=include_all)
+
+        self.set_nodes_visible(visible_nodes=[node]+adjacent_atoms)
+
+        coordinates = self.return_node_data(attribute="coordinates")
+
+        n_atoms = self.return_n_atoms()
+
+        visible_nodes = self.return_visible_nodes()
+
+        core_index = visible_nodes.index(node)
+
+        if vsepr_class == "tetrahedral" and len(cycles_of_node) == 2 and len(set(length_of_cycles)) == 2:
+
+            local_angle_nodes = []
+
+            larger_cycle_nodes = cycles_of_node[np.argmax(length_of_cycles)]
+
+            smaller_cyle_nodes = cycles_of_node[np.argmin(length_of_cycles)]
+
+            adjacent_nodes_in_larger_cycle = [node for node in larger_cycle_nodes if node in adjacent_atoms]
+
+            adjacent_nodes_in_smaller_cycle = [node for node in smaller_cyle_nodes if node in adjacent_atoms]
+
+            non_cycle_nodes = [node for node in adjacent_atoms if node not in larger_cycle_nodes and node not in smaller_cyle_nodes]
+
+            angle_nodes_in_larger_cycle = [[visible_nodes.index(ith_node), core_index, visible_nodes.index(jth_node)] for ith_node in adjacent_nodes_in_larger_cycle if ith_node != node for jth_node in adjacent_nodes_in_larger_cycle if jth_node != node  and jth_node > ith_node]
+
+            angle_nodes_in_smaller_cycle = [[visible_nodes.index(ith_node), core_index, visible_nodes.index(jth_node)] for ith_node in adjacent_nodes_in_smaller_cycle if ith_node != node for jth_node in adjacent_nodes_in_smaller_cycle if jth_node != node  and jth_node > ith_node]
+
+            angle_nodes_for_non_cyclic_nodes = [[visible_nodes.index(non_cycle_node), core_index, visible_nodes.index(adjacent_node)] for non_cycle_node in non_cycle_nodes for adjacent_node in adjacent_nodes_in_larger_cycle]
+
+            local_angle_nodes += angle_nodes_in_larger_cycle + angle_nodes_in_smaller_cycle + angle_nodes_for_non_cyclic_nodes
+
+        else:
+
+            local_angle_nodes = [[i, core_index, j] for i in range(n_atoms) if i != core_index for j in range(n_atoms) if j != core_index  and j > i]
+
+        global_angle_nodes = [[visible_nodes[angle_nodes[0]],visible_nodes[angle_nodes[2]] ]for angle_nodes in local_angle_nodes]
+
+        real_angles = [Vector(coordinates[angle]).calculate_angle() for angle in local_angle_nodes] 
+
+        ideal_angles = list(set([angle["angle"] for angle in self.ideal_geometries[vsepr_class]["angles"]]))
+
+        final_angles = []
+
+        for angle_nodes, real_angle in zip(global_angle_nodes, real_angles):
+
+            argmin_dev = np.argmin([np.abs(real_angle-ideal_angle) for ideal_angle in ideal_angles])
+
+            final_angles.append({"nodes": angle_nodes, "angle": ideal_angles[argmin_dev]*np.pi/180.})
+
+        return final_angles
 
 
     def _constrain_node_dihedral(self, node, nodes, vsepr_class, is_adjacent_visible=False, include_all=False):
