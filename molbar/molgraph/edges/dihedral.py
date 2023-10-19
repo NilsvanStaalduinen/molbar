@@ -78,10 +78,12 @@ class Dihedral:
 
                 edge_constraints = [
                     {"nodes": [dihedral[0], dihedral[3]], "dihedral": constraint["dihedral"]}]
+                
+                rcovij = self.nodes(data=True)[central_node]["rcov"] + self.nodes(data=True)[constraint["nodes"][1]]["rcov"]
 
                 # Add constraint to the graph, bond order is set to 2, so that is considered in the fragmentation scheme to be rigid.
                 self.add_edge(dihedral[1], dihedral[2],
-                              dihedral_constraints=edge_constraints, bo=2)
+                              dihedral_constraints=edge_constraints, bo=2, dij=rcovij)
 
     def _add_db_dihedral(self, edge: list) -> None:
         """

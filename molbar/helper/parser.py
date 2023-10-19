@@ -1,5 +1,4 @@
 from argparse import ArgumentParser
-from molbar.helper.input import _get_constraints
 
 class MolParser(ArgumentParser):
     """
@@ -27,9 +26,6 @@ class MolParser(ArgumentParser):
         super().__init__()
 
         self.add_argument("files", type=str,  nargs='+', help="file(s)")
-
-        self.add_argument("-r", "--remove", action="store_true", default=False,
-                          help="Detects duplicates and merge unqiue .mb files to one unique.csv. Duplicates are saved to duplicates.csv. Parsed files need to be .mb files. Usage as 'molbar *.mb -r")
 
         self.add_argument("-i", "--inp", type=str, nargs='+',
                           help="Path to input file to add further constraints. Example input can be found in the documentation.")
@@ -71,17 +67,6 @@ class MolParser(ArgumentParser):
 
                 raise ValueError(
                     "Number of files and control files do not match.")
-
-            self.arguments.files = sorted(
-                self.arguments.files, key=lambda x: x.split(".")[-2])
-
-            self.arguments.inp = sorted(
-                self.arguments.inp, key=lambda x: x.split(".")[-2])
-
-            for i in range(len(self.arguments.files)):
-                if self.arguments.files[i].split(".")[-2] != self.arguments.inp[i].split(".")[-2]:
-                    raise ValueError(
-                        "Filenames of coordinate files and control files do not match.")
 
             constraints = self.arguments.inp
         
