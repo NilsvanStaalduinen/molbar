@@ -21,26 +21,25 @@ subroutine get_best_bo_matrix(n_atoms, cn_matrix, cn, atoms, all_possible_valenc
     integer :: best_bo_charge, best_energy
     integer :: i, j, k, x, y
 
+    best_bo_charge = 0
+    best_energy = 0
+
     do i=1, size(all_possible_valences, dim=2)
         !write(*,*) all_possible_valences(:,i)
         call get_bo_matrix_for_valence(n_atoms,  atoms, cn_matrix, cn, & 
                                         all_possible_valences(:,i), are_core, bo_matrix, bo_charge, energy)
 
-        !write(*,*) "new_best", energy, bo_charge
+        !write(*,*) "new_best", energy, best_energy, bo_charge, best_bo_charge
         if (i == 1) then
             best_bo_matrix = bo_matrix
             best_bo_charge = bo_charge
             best_energy = energy
         else
-            if (energy > best_energy .and. bo_charge < best_bo_charge) then
+            if (energy > best_energy .and. bo_charge <= best_bo_charge) then
                 best_bo_charge = bo_charge
                 best_energy = energy
                 best_bo_matrix = bo_matrix
-            else if (energy < best_energy .and. bo_charge < best_bo_charge) then
-                best_bo_charge = bo_charge
-                best_energy = energy
-                best_bo_matrix = bo_matrix
-            else if (energy == best_energy .and. bo_charge < best_bo_charge) then
+            else if (energy <= best_energy .and. bo_charge < best_bo_charge) then
                 best_bo_charge = bo_charge
                 best_energy = energy
                 best_bo_matrix = bo_matrix
@@ -72,7 +71,7 @@ subroutine get_bo_matrix_for_valence(n_atoms, atoms, cn_matrix, cn, valences,&
     integer, intent(out) :: best_energy
     integer :: bo_matrix(n_atoms,n_atoms)
     integer :: unsaturated_atoms(n_atoms), degree_unsaturation(n_atoms), unsaturated_bond_matrix(n_atoms,n_atoms)
-    integer :: i, j, k, l,x,y,n_bonds
+    integer :: i, j, k, l, m, x,y,n_bonds
     integer, allocatable :: unsaturated_bonds(:,:)
     integer, allocatable :: combinations(:,:,:)
     integer, allocatable :: pairs(:,:)
