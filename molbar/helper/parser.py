@@ -76,4 +76,4 @@ class MolParser(ArgumentParser):
 
             constraints = [empty_constraints]*len(self.arguments.files)
 
-        return {"files": self.arguments.files, "data": self.arguments.data, "threads": self.arguments.threads, "save": self.arguments.save, "time": self.arguments.time, "constraints": constraints, "remove": self.arguments.remove, "progress": self.arguments.progress, "mode": self.arguments.mode}
+        return {"files": self.arguments.files, "data": self.arguments.data, "threads": self.arguments.threads, "save": self.arguments.save, "time": self.arguments.time, "constraints": constraints,  "progress": self.arguments.progress, "mode": self.arguments.mode}
