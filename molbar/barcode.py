@@ -19,17 +19,17 @@ def idealize_structure_from_file(file: str, return_data=False, timing=False, inp
     
     Args:
 
-        file (str): The path to the input file to be processed.
-        return_data (bool): Whether to return more information.
-        timing (bool): Whether to print timing information.
-        input_constraint (str): The path to the input file containing the constraint for the calculation. See documentation for more information.
-        write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
-    Returns:
-        n_atoms (int): Number of atoms in the molecule.
-        energy (float): Final energy of the molecule after idealization.
-        coordinates (list): Final coordinates of the molecule after idealization.
-        elements (list): Elements of the molecule.
-        data (dict):  MolBar data.
+          file (str): The path to the input file to be processed.
+          return_data (bool): Whether to print MolBar data.
+          timing (bool): Whether to print the duration of this calculation.
+          input_constraint (str): The path to the input file containing the constraint for the calculation. See documentation for more information.
+          write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
+      Returns:
+          n_atoms (int): Number of atoms in the molecule.
+          energy (float): Final energy of the molecule after idealization.
+          coordinates (list): Final coordinates of the molecule after idealization.
+          elements (list): Elements of the molecule.
+          data (dict): Molbar data.
     """
  
     if input_constraint:
@@ -96,18 +96,18 @@ def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: li
 
     Args:
 
-        list_of_coordinates (list): A list of molecular geometries as Cartesian coordinates with shape (n_molecules, n_atoms, 3) for which the molecular barcode should be calculated.
-        list_of_elements (list): A list of elements for each molecule in the list_of_coordinates.
-        return_data (bool): Whether to return more information.
-        threads (int): Number of threads to use for the calculation.
-        timing (bool): Whether to print timing information.
-        input_constraints (list, optional): A list of constraints for the calculation. See documentation for more information.
-        progress (bool): Whether to show a progress bar.
-        mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
+          list_of_coordinates (list): A list of molecular geometries provided by atomic Cartesian coordinates with shape (n_molecules, n_atoms, 3).
+          list_of_elements (list): A list of element lists for each molecule in the list_of_coordinates with shape (n_molecules, n_atoms).
+          return_data (bool): Whether to return MolBar data.
+          threads (int): Number of threads to use for the calculation. If you need to process multiple molecules at once, it is recommended to use this function and specify the number of threads that can be used to process multiple molecules simultaneously.
+          timing (bool):  Whether to print the duration of this calculation.
+          input_constraints (list, optional): A list of constraints for the calculation. Each constraint in that list is a Python dict as shown in the documentation.
+          progress (bool): Whether to show a progress bar.
+          mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
 
-    Returns:
+      Returns:
 
-        Union[list, Union[str, dict]]: Either a list of molecular barcodes or a list of molecular barcodes and debugging information.
+          Union[list, Union[str, dict]]: Either MolBar or the MolBar and MolBar data.
 
     """
     
@@ -134,16 +134,16 @@ def get_molbar_from_coordinates(coordinates: list, elements: list, return_data=F
 
     Args:
 
-        coordinates (list): A list of molecular geometries as Cartesian coordinates with shape (n_atoms, 3) for which the molecular barcode should be calculated.
-        elements (list): A list of elements for each molecule in the list_of_coordinates.
-        return_data (bool): Whether to return more information.
-        timing (bool): Whether to print timing information.
-        input_constraint (dict, optional): A dict of constraints for the calculation. See documentation for more information.
-        mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
+          coordinates (list): Molecular geometry provided by atomic Cartesian coordinates with shape (n_atoms, 3).
+          elements (list): A list of elements in that molecule.
+          return_data (bool): Whether to return MolBar data.
+          timing (bool): Whether to print the duration of this calculation.
+          input_constraint (dict, optional): A dict of extra constraints for the calculation. See documentation for more information. USED ONLY IN EXCEPTIONAL CASES.
+          mode (str): Whether to calculate the molecular barcode ("mb") or only the topology part of the molecular barcode ("topo").
 
-    Returns:
+      Returns:
 
-        Union[str, dict]: Either the molecular barcode or the molecular barcode and MolBar data.
+          Union[str, dict]: Either MolBar or the MolBar and MolBar data.
 
     """
 
@@ -161,18 +161,18 @@ def get_molbars_from_files(files: list, return_data=False, threads=1, timing=Fal
 
     Args:
 
-        files (list): A list of paths to the input files to be processed.
-        return_data (bool): Whether to return data information.
-        threads (int): Number of threads to use for the calculation.
-        timing (bool): Whether to print timing information.
-        input_constraints (list, optional): A list of file paths containing the constraint for the calculation. See documentation for more information.
-        progress (bool): Whether to show a progress bar.
-        mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
-        write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
+          files (list): The list of paths to the files containing the molecule information (either .xyz/.sdf/.mol format).
+          return_data (bool): Whether to return MolBar data.
+          threads (int): Number of threads to use for the calculation. If you need to process multiple molecules at once, it is recommended to use this function and specify the number of threads that can be used to process multiple molecules simultaneously.
+          timing (bool):  Whether to print the duration of this calculation.
+          input_constraints (list, optional): A list of file paths to the input files for the calculation. Each constrained is specified by a file path to a .yml file, as shown in the documentation.
+          progress (bool): Whether to show a progress bar.
+          mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
+          write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
 
-    Returns:
+      Returns:
 
-        Union[list, Union[str, dict]]: Either a list of molecular barcodes or a list of molecular barcodes and debugging information.
+          Union[list, Union[str, dict]]: Either MolBar or the MolBar and MolBar data.
 
     """
 
@@ -195,17 +195,16 @@ def get_molbar_from_file(file: str, return_data=False, timing=False, input_const
     Sets up the MolGraph object for the calculation of the molecular barcode for a single file with a single constraint.
 
     Args:
+          file (str): The path to the file containing the molecule information (either .xyz/.sdf/.mol format).
+          return_data (bool): Whether to return MolBar data.
+          timing (bool): Whether to print the duration of this calculation.
+          input_constraint (dict, optional): A dict of extra constraints for the calculation. See documentation for more information. USED ONLY IN EXCEPTIONAL CASES.
+          mode (str): Whether to calculate the molecular barcode ("mb") or only the topology part of the molecular barcode ("topo").
+          write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
+      
+      Returns:
 
-        file (str): The path to the input file to be processed.
-        return_data (bool): Whether to return more information.
-        timing (bool): Whether to print timing information.
-        input_constraint (str): The path to the input file containing the constraint for the calculation. See documentation for more information.
-        mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
-        write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
-    
-    Returns:
-
-        Union[str, dict]: Either the molecular barcode or the molecular barcode and debugging information.
+          Union[str, dict]: Either MolBar or the MolBar and MolBar data.
 
     """
 

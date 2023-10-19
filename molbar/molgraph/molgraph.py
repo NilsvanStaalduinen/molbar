@@ -31,6 +31,10 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
         self.unified_distance_matrix = np.array([])
 
+        self.cycle_nodes = []
+
+        self.visible_repulsion_nodes = []
+
         self.fragment_data = {}
 
         self.is_2D = False

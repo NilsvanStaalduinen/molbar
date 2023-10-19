@@ -21,7 +21,7 @@ def _get_constraints(input_file: str) -> dict:
     keys = list(input.keys())
 
     possible_keys = ["bond_order_assignment",
-                     "cycle_detection", "repulsion_charge", "constraints"]
+                     "cycle_detection", "set_edges", "set_angles", "set_dihedrals", "set_repulsion", "repulsion_charge", "constraints"]
 
     if all([True if key in possible_keys else False for key in keys]) == False:
 
