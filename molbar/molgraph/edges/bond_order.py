@@ -63,14 +63,14 @@ class BondOrder:
 
         # Get adjacent nodes of the unsaturated fragment
         adjacent_nodes = self.return_adjacent_nodes(core_nodes)
-
+        #print(core_nodes)
         # Only consider the fragment nodes for further bond order detection
         self.set_nodes_visible(visible_nodes=core_nodes+adjacent_nodes)
 
         n_atoms = self.return_n_atoms()
 
         visible_nodes = self.return_visible_nodes()
-
+        #print(visible_nodes)
         # Determine which atoms are core atoms, so possible unsaturated. Adjacent atoms are saturated by definition.
         are_core = [1 if node in core_nodes else 0 for node in visible_nodes]
 
@@ -94,10 +94,12 @@ class BondOrder:
 
         # Get connectivity matrix of the fragment
         cn_matrix = self.return_cn_matrix()
-
+        
+        #print(elements)
+        #print(are_core)
         # Get best bond order matrix for the fragment
         fragment_bo_matrix = bo.bond_order_detection.get_best_bo_matrix(n_atoms, cn_matrix, degrees, atomic_numbers, all_valence_combinations, are_core)
- 
+        #print(np.argwhere(fragment_bo_matrix == 2)+1)
         self._add_weights(fragment_bo_matrix, elements, degrees, visible_nodes)
 
         self.set_nodes_visible(visible_nodes=visible_nodes)

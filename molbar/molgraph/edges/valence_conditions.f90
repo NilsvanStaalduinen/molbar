@@ -72,6 +72,8 @@ subroutine get_atomic_charge(atom, current_valence, charge)
         charge = 0
     else if (atom == 7 .and. current_valence==4) then
         charge = 1
+    else if (atom == 7 .and. current_valence==2) then
+        charge = -1
     else if (atom == 8 .and. current_valence==2) then
         charge = 0
     else if (atom == 8 .and. current_valence==1) then
