@@ -14,7 +14,7 @@ It does this by performing a rigidity analysis to fragment a molecule into rigid
 
 So far, it should work well for organic and inorganic molecules with typical 2c2e bonding. It can describe molecules based on their relative and absolute configuration, including centric, axial/helical and planar chirality.
 
-Right now, problems can occur if it is not easy to determine which atoms are bonded, especially for metal complexes with η-bonds. Further, permutation variance can occur if the geometry around a metal in a complex cannot be classified by one of the standard VSEPR model. If you are not sure, just use the -d option (command line) or debug=True (Python module usage) to look at the optimized trajectories of each fragments. If something is unclear to you or something unusual happens, I would appreciate if you report it (by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de)).
+Right now, problems can occur if it is not easy to determine which atoms are bonded, especially for metal complexes with η-bonds. Further, permutation variance can occur if the geometry around a metal in a complex cannot be classified by one of the standard VSEPR model. If you are not sure, just use the -d option (command line) or write_trj=True (Python module usage) to look at the optimized trajectories of each fragments. If something is unclear to you or something unusual happens, I would appreciate if you report it (by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de)).
 
 For rigidity analysis, MolBar only considers multiple bonds to be rigid. For example, an obstacle to rotation due to bulkiness of substituents is not taken into account, but can be added manually from the input file (additional dihedral constraint, but that should be used as an exception and carefully).
 
@@ -288,6 +288,7 @@ repulsion_charge: 100.0 # Charged used for the Coulomb term in the Force field, 
 set_edges: True #False if no bonds should be constrained automatically.
 set_angles: True #False if no angles should be constrained automatically.
 set_dihedrals: True # False if no dihedrals should be constrained automatically.
+set_repulsion: True #False if no coulomb term should be used automatically.
 
 constraints:
   bonds:
@@ -334,6 +335,7 @@ This is an example input as a Python dict:
   'set_edges': True #False if no bonds should be constrained automatically.
   'set_angles': True #False if no angles should be constrained automatically.
   'set_dihedrals': True #False if no dihedrals should be constrained automatically.
+  'set_repulsion': True #False if no coulomb term should be used automatically.
   'repulsion_charge': 100.0, # Charged used for the Coulomb term in the Force field, every atom-atom pair uses the same charge, only reasonable opt mode (standalone force-field optimization). Defaults to 100.0
   'constraints': {'bonds': [{'atoms': [1,2], 'value':1.5},...], #atoms: list of atoms that define the bond, value is the ideal bond length in angstrom, atom indexing starts with 1.
                   'angles': [{'atoms': [1,2,3], 'value':90.0},...], #atoms: list of atoms that define the angle, value is the ideal angle in degrees, atom indexing starts with 1.
