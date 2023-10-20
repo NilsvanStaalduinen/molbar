@@ -117,13 +117,13 @@ def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: li
         
     if progress:
 
-        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(coordinates=coord, elements=elem, single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
-                                                                              mode=mode) for single_constraint, coord, elem in tqdm(zip(input_constraints, list_of_coordinates, list_of_elements), total=len(list_of_elements), file=sys.stdout))
+        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(file=str(i), coordinates=coord, elements=elem, single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
+                                                                              mode=mode) for i, single_constraint, coord, elem in tqdm(zip(range(len(list_of_coordinates)), input_constraints, list_of_coordinates, list_of_elements), total=len(list_of_elements), file=sys.stdout))
 
     else:
 
-        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(coordinates=coord, elements=elem, single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
-                                                                              mode=mode) for single_constraint, coord, elem in zip(input_constraints, list_of_coordinates, list_of_elements))
+        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(file=str(i), coordinates=coord, elements=elem, single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
+                                                                              mode=mode) for i, single_constraint, coord, elem in zip(range(len(list_of_coordinates)), input_constraints, list_of_coordinates, list_of_elements))
 
     return results
 
@@ -151,7 +151,7 @@ def get_molbar_from_coordinates(coordinates: list, elements: list, return_data=F
 
         input_constraint = {}
 
-    return _run_calc_for_coordinates(coordinates, elements, single_constraint=input_constraint, debug=return_data, timing=timing, mode=mode)
+    return _run_calc_for_coordinates("", coordinates, elements, single_constraint=input_constraint, debug=return_data, timing=timing, mode=mode)
 
 
 def get_molbars_from_files(files: list, return_data=False, threads=1, timing=False, input_constraints=None, progress=False, mode="mb", write_trj=False) ->Union[list, Union[str, dict]]:
@@ -211,7 +211,7 @@ def get_molbar_from_file(file: str, return_data=False, timing=False, input_const
     return _run_calc_for_file(file=file, single_constraint=input_constraint, debug=return_data, timing=timing, mode=mode, write_trj=write_trj)
 
 
-def _run_calc_for_coordinates(coordinates: list, elements: list, single_constraint={}, debug=False, mode="mb", timing=False) -> Union[list, str]:
+def _run_calc_for_coordinates(file: str, coordinates: list, elements: list, single_constraint={}, debug=False, mode="mb", timing=False) -> Union[list, str]:
     """
     Sets up the MolGraph object for the calculation of the molecular barcode for a single set of coordinates with a single constraint.
 
@@ -246,7 +246,7 @@ def _run_calc_for_coordinates(coordinates: list, elements: list, single_constrai
 
     except:
 
-        raise MolBarGenerationError("")
+        raise MolBarGenerationError(file)
 
     end = time.time()
 

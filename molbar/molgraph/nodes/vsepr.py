@@ -49,7 +49,7 @@ class VSEPR:
 
         del self.ideal_soaps
 
-    def _classify_node_geometry(self, node: int, nodes: list, is_adjacent_visible=False) -> str:
+    def _classify_node_geometry(self, central_node: int, initial_visible_nodes: list, is_adjacent_visible=False) -> str:
         """
         Classifies the geometry of one node of the molecule according to VSEPR theory.
 
@@ -63,9 +63,9 @@ class VSEPR:
         """
 
         # Get adjacent nodes to central node
-        adjacent_nodes = self.return_adjacent_nodes(node, is_adjacent_visible=is_adjacent_visible)
+        adjacent_nodes = self.return_adjacent_nodes(central_node, is_adjacent_visible=is_adjacent_visible)
 
-        self.set_nodes_visible(visible_nodes=[node])
+        self.set_nodes_visible(visible_nodes=[central_node])
 
         # Check if node is in cycle, has influence on VSEPR class, e.g. usally only linear geometry is allowed, but is allowed to be bent if in cycle
         if self.return_node_data(attribute="cycle_id")[0] is not None: 
@@ -76,11 +76,11 @@ class VSEPR:
 
             is_in_cycle = False
 
-        self.set_nodes_visible(visible_nodes=[node]+adjacent_nodes)
+        self.set_nodes_visible(visible_nodes=[central_node]+adjacent_nodes)
 
         visible_nodes = self.return_visible_nodes()
         # Get index of central node in visible nodes
-        core_index = visible_nodes.index(node)
+        core_index = visible_nodes.index(central_node)
 
         # Get coordinates of all visible nodes
         coordinates = self.return_node_data(attribute="coordinates")
@@ -92,6 +92,18 @@ class VSEPR:
 
         n_atoms = self.return_n_atoms()
 
+        self.set_nodes_visible(visible_nodes=initial_visible_nodes)
+
+        degrees = self.get_degree()
+
+        in_chain = False
+
+        for idx, node in enumerate(visible_nodes):
+
+            if idx != core_index and elements[idx] == "C" and degrees[node] == 2:
+
+                in_chain = True
+            
         # Rescale coordinates to unit vectors, so that there is no distance dependency
         coordinates = np.array([Vector(coordinates[[core_index,i]]).unit_vector() for i in range(n_atoms)])
         
@@ -99,9 +111,7 @@ class VSEPR:
         soap = self._get_soap(coordinates, n_atoms, core_index)
 
         # Classify node according to VSEPR theory by comparing SOAP to ideal SOAPs
-        vsepr_class = self._classifiy_soap(soap, elements[core_index],  n_atoms, list(elements), is_metal, is_in_cycle)
-
-        self.set_nodes_visible(visible_nodes=nodes)
+        vsepr_class = self._classifiy_soap(soap, elements[core_index],  n_atoms, list(elements), is_metal, is_in_cycle, in_chain)
 
         return vsepr_class
 
@@ -175,7 +185,7 @@ class VSEPR:
         self.add_node_data(attribute="vsepr_classes", new_data=vsepr_classes)
 
 
-    def _classifiy_soap(self, soap: list, central_element: str, n_atoms: int, all_elements: list, adjacent_metal=False, is_in_cycle=False):
+    def _classifiy_soap(self, soap: list, central_element: str, n_atoms: int, all_elements: list, adjacent_metal=False, is_in_cycle=False, in_chain=False):
         """
         Classifies the geometry of one node of the molecule according to VSEPR theory based on the SOAP of the node.
 
@@ -205,9 +215,13 @@ class VSEPR:
 
             return "linear_cn2"
         
-        elif (n_atoms == 3) and (central_element == "N") and (is_in_cycle == False):
+        elif (n_atoms == 3) and (central_element == "N") and (is_in_cycle == False) and (in_chain == False):
 
             return "bent"
+        
+        elif (n_atoms == 3) and (central_element == "N") and (is_in_cycle == False) and (in_chain == True):
+
+            return "linear_cn2"
         
         elif (n_atoms == 3) and (is_in_cycle == True):
 
