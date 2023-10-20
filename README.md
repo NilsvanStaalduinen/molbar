@@ -41,7 +41,7 @@ Further, git needs to be installed.
 To install Molbar, enter the following command in your terminal:
 
 ```bash
-pip install -e git+https://git.rwth-aachen.de/bannwarthlab/molbar.git@v1.0.0#egg=molbar
+pip install -e git+https://git.rwth-aachen.de/bannwarthlab/molbar.git#egg=molbar
 ```
 # MolBar Structure
 
