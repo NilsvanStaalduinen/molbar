@@ -27,6 +27,8 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
     # Get visible nodes
     visible_nodes = molgraph.return_visible_nodes()
 
+    visible_edges = molgraph.return_visible_edges()
+
     # Get number of atoms
     n_atoms = molgraph.return_n_atoms()
 
@@ -54,12 +56,39 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
         # Add fragment distance matrix to distance matrix
         cm_matrix[np.ix_(visible_nodes, visible_nodes)
                         ] = fragment_cm_matrix
+        
 
-    molgraph.unified_coulomb_matrix = cm_matrix
+    refined_cm_matrix = _refine_cm_matrix(cm_matrix, visible_edges, molgraph)
+
+    molgraph.unified_coulomb_matrix = refined_cm_matrix
 
     molgraph.fragments_data = fragments_data
 
     return molgraph
+
+def _refine_cm_matrix(cm_matrix: np.ndarray, visible_edges: np.ndarray,  molgraph: MolGraph) -> np.ndarray:
+    """
+    Refines the Coulomb matrix by setting 1/rij to 1/dij for adjacent atoms as slight deviations can occur during the unification process.
+
+    Args:
+
+        cm_matrix (np.ndarray): Coulomb matrix of the molecule.
+        visible_edges (np.ndarray): Array of visible edges.
+        molgraph (MolGraph): MolGraph object of the molecule.
+    
+    Returns:
+
+        np.ndarray: Refined Coulomb matrix.
+    """
+
+    for edge in visible_edges:
+
+        cm_matrix[edge[0], edge[1]] = 1/molgraph.edges[edge]["dij"]
+
+        cm_matrix[edge[1], edge[0]] = 1/molgraph.edges[edge]["dij"]
+
+    return cm_matrix
+
 
 
 def _unify_fragment(molgraph: MolGraph, fragments_data: dict, fragment_id: int, fragment: list, write_trj=False, debug_path="debug") -> tuple:
