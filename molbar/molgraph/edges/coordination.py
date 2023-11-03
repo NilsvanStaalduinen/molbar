@@ -1,11 +1,13 @@
 import numpy as np
 from scipy import special
 
+
 class Coordination:
 
     def __init__(self) -> None:
 
         pass
+
 
     def _define_rij0(self, include_all=False) -> np.ndarray:
         """
@@ -19,11 +21,12 @@ class Coordination:
         """
 
         # Get covalent radii of all atoms
+
         rcov = self.return_node_data(attribute="rcov", include_all=include_all)
 
         n_atoms = self.return_n_atoms(include_all=include_all)
 
-        rij0 = np.zeros((n_atoms, n_atoms))
+        rij0 = np.ones((n_atoms, n_atoms))
 
         for i, ith_rcov in enumerate(rcov):
 
@@ -32,15 +35,15 @@ class Coordination:
                 if j > i:
 
                     # Sum of covalent radii of atoms i and j
-                    rij0[i, j] += ith_rcov + jth_rcov
+                    rij0[i, j] = ith_rcov + jth_rcov
 
-                    rij0[j, i] += ith_rcov + jth_rcov
+                    rij0[j, i] = ith_rcov + jth_rcov
 
         return rij0
 
-    def _return_d3(self, rij, rij0) -> np.ndarray:
+    def _return_d4(self, rij, rij0, en) -> np.ndarray:
         """
-        Detemines the coordination number from the D3 dispersion correction found in 
+        Detemines the coordination number from the D4 dispersion correction found in 
         Stefan Grimme, Jens Antony, Stephan Ehrlich, and Helge KriegJ. Chem. Phys. 132, 154104 (2010); DOI:10.1063/1.3382344
 
 
@@ -51,39 +54,87 @@ class Coordination:
             np.ndarray: returns array of shape (n_atoms,) containing the D3 coordination number of each atom.
         """
 
-        #r0=(param%rcov(at(i))+param%rcov(at(j)))
-        #    dr = (r-r0)/r0
-       #     !> hier kommt die CN funktion hin
-      #     erfCN = create_expCN(16.0d0,r,r0)
-       #     erfCN = 0.5_wp * (1.0_wp + erf(kn*dr))
-        #    cn(i) = cn(i) + erfCN
-        #    cn(j) = cn(j) + erfCN
+        k0 = 7.5
+        k1 = 4.10451
+        k2 = 19.08857
+        k3 = 2*11.28174**2
 
-        #k1 = 16
+        covCN = np.zeros(rij.shape[0])
 
-        #k2 = 4./3.
+        rij0_scaled = 4./3.*rij0
 
-        #d3_matrix = 1.0/(1.0+np.exp(-16.0*(4./3.*rij0/rij-1.0)))
+        for i in range(rij.shape[0]):
 
-        #np.fill_diagonal(d3_matrix, 0)
+            for j in range(rij.shape[1]):
 
+                if i > j:
 
-        drij = (rij-rij0)/rij0
+                    r0 = rij0_scaled[i] + rij0_scaled[j]
 
-        cn = 0.5 * (1.0 + special.erf(-7.5*drij))
+                    r = rij[i, j]
 
-        #cn = 1.0/(1.0+np.exp(-16.0*(4./3.*rij0/rij-1.0)))
+                    abs_den = abs((en[i]-en[j]))
 
-        sum_cn = np.sum(cn, axis=1)
+                    delta_en_ij = k1*np.exp(-(abs_den + k2)**2/k3)
 
-        sum_cn = np.log(1 + np.exp(4.4)) - np.log(1 + np.exp(4.4 - cn))
+                    erf = (1.0 + special.erf(-k0*(r-r0)/r0))
 
-        return sum_cn
+                    tmp = delta_en_ij/2.*erf
 
-    def _get_edges(self, include_all=False) -> list:
+                    covCN[i] += tmp
+
+                    covCN[j] += tmp
+
+        return covCN
+
+    def _get_edges_d3(self, include_all=False) -> list:
         """
         Determine whether there is an edge between two atoms or not based on the distance between them and a threshold.
-        More information can be found in the SI of S. Spicher, S. Grimme, Angew. Chem. Int. Ed. 2020, 59, 15665.
+    
+        Args:
+            include_all (bool, optional): If all atoms in the molecule should be considered else only visible atoms. Defaults to False.
+
+        Returns:
+            list: List of edges.
+        """
+
+        n_atoms = self.return_n_atoms(include_all=include_all)
+
+        # Get distance matrix of all atoms
+        rij = self.return_distance_matrix(include_all=include_all)
+
+        rij_bohr = rij/0.52917726
+
+        np.fill_diagonal(rij, 1.0)
+
+        # Get matrix containing the sum of the covalent radii of the atoms
+        rij0 = self.return_node_data(attribute="rcov", include_all=include_all)
+
+        rij0_bohr = rij0/0.52917726
+
+        bonds = []
+
+        for i in range(n_atoms):
+
+            for j in range(n_atoms):
+
+                if j > i:
+
+                    # Calculate the shift of the sum of the covalent radii of the atoms based on the D3 coordination number. More Information can be found in the cited paper.
+
+                    rij_ref = 4./3.*(rij0[i]+rij0[j])
+
+                    if rij[i, j] < rij_ref:
+
+                        bonds.append((i, j))
+
+        return bonds, rij0
+
+
+    def _get_edges_gfnff(self, include_all=False) -> list:
+        """
+        Determine whether there is an edge between two atoms or not based on the distance between them and a threshold.
+        More information can be3 found in the SI of S. Spicher, S. Grimme, Angew. Chem. Int. Ed. 2020, 59, 15665.
 
         Args:
             include_all (bool, optional): If all atoms in the molecule should be considered else only visible atoms. Defaults to False.
@@ -97,20 +148,17 @@ class Coordination:
         # Get distance matrix of all atoms
         rij = self.return_distance_matrix(include_all=include_all)
 
+        rij_bohr = rij/0.52917726
+
         np.fill_diagonal(rij, 1.0)
 
         # Get matrix containing the sum of the covalent radii of the atoms
-        rij0 = self._define_rij0(include_all=include_all)
-        r0 = rij0.copy()
 
-        """
+        rij0 = self.return_node_data(attribute="rcov", include_all=include_all)
         
+        rij0_bohr = self.return_node_data(attribute="rnorm", include_all=include_all)
 
-        # Get ratio of distance matrix and matrix containing the sum of the covalent radii of the atoms
-        drij = (rij-rij0)/rij0
-
-        # Calculate the D3 coordination number for each atom.
-        cn_d3 = self._return_d3(rij, rij0)
+        #rij0_bohr = rij0/0.52917726
 
         # Get tabulated fit parameters for each element.
         cn_fak = self.return_node_data(
@@ -122,10 +170,12 @@ class Coordination:
         en = self.return_node_data(
             attribute="en_pauling", include_all=include_all)
         
-        rcov = self.return_node_data(
-            attribute="rcov", include_all=include_all)
-    
-        
+        # Get the tabulated coordination number for elements.
+        normcn = self.return_node_data(
+            attribute="normcn", include_all=include_all)
+
+        bonds = []
+
         for i in range(n_atoms):
 
             for j in range(n_atoms):
@@ -134,9 +184,9 @@ class Coordination:
 
                     # Calculate the shift of the sum of the covalent radii of the atoms based on the D3 coordination number. More Information can be found in the cited paper.
 
-                    r_i = rcov[i]+cn_fak[i]*cn_d3[i]
+                    r_i = rij0_bohr[i]+cn_fak[i]*normcn[i]
 
-                    r_j = rcov[j]+cn_fak[j]*cn_d3[j]
+                    r_j = rij0_bohr[j]+cn_fak[j]*normcn[j]
 
                     delta_en = np.abs(en[i] - en[j])
 
@@ -146,11 +196,10 @@ class Coordination:
 
                     factor = (1-k1*delta_en - k2*delta_en**2)
 
-                    rij0[i, j] = (r_i+r_j)*factor
+                    rij_ref = (r_i+r_j)*factor
 
-                    rij0[j, i] = (r_j+r_i)*factor
+                    if rij_bohr[i, j] < 1.25*rij_ref:
 
-        """
-        indices = np.where(rij < 4./3.*rij0)
+                        bonds.append((i, j))
 
-        return [row for row in np.column_stack(indices) if row[1] > row[0]], r0
+        return bonds, rij0
