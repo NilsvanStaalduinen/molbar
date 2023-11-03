@@ -2,6 +2,7 @@ import networkx as nx
 import numpy as np
 from collections import defaultdict
 
+
 class Cycle:
 
     def detect_cycles(self, include_all=False) -> None:
@@ -15,19 +16,21 @@ class Cycle:
             None
         """
 
+        first_visible_nodes = self.return_visible_nodes()
+
         if include_all: 
 
             cycle_basis = nx.minimum_cycle_basis(self)
 
         else:
-
+            
             self.set_nodes_visible(attributes="is_metal", values=False)
 
             visible_nodes = self.return_visible_nodes()
 
             cycle_basis = self._get_minimum_cycle_basis(self.subgraph(visible_nodes))
 
-        cycles = [cycle for cycle in cycle_basis if len(cycle) < 12]
+        cycles = [cycle for cycle in cycle_basis if len(cycle) < 8]
 
         if not include_all:
 
@@ -36,6 +39,10 @@ class Cycle:
         self._add_cycles_to_nodes(cycles)
 
         self._add_cycles_to_edges()
+
+        self.set_nodes_visible(visible_nodes=first_visible_nodes)
+
+        self.add_node_data(attribute="smallest_cycle_size", new_data=[0]*len(first_visible_nodes))
 
         self._add_smallest_cycle_size_to_nodes(cycles)
 
@@ -109,6 +116,8 @@ class Cycle:
 
         cycles = [list(unique_cycle) for unique_cycle in set(tuple(sorted(cycle)) for cycle in cycles)]
 
+        #cycles = self._remove_epoxide_rings(cycles)
+
         minimal_cycle_sizes = [self.minimal_cycle_sizes[node] for node in cycle_nodes]
 
         self.add_node_data(attribute="smallest_cycle_size", new_data=minimal_cycle_sizes)
@@ -150,7 +159,7 @@ class Cycle:
                     continue
                 
                 # If the ring size exceeds 12 atoms, skip it. And if the ring size is larger than the smallest ring size of the startung atom, skip it. (we want the smallest ring)
-                elif (len(current_cycle) > self.minimal_cycle_sizes[starting_node]) | (len(current_cycle) > 12):
+                elif (len(current_cycle) > self.minimal_cycle_sizes[starting_node]) | (len(current_cycle) > 8):
 
                     continue
 
@@ -244,7 +253,7 @@ class Cycle:
 
             for cycle in cycles:
 
-                if len(cycle) < min_size:
+                if (node in cycle) and (len(cycle) < min_size):
 
                     min_size = len(cycle)
 
@@ -257,3 +266,25 @@ class Cycle:
         minimal_cycle_sizes = [minimal_cycle_sizes[node] for node in visible_nodes]
 
         self.add_node_data(attribute="smallest_cycle_size", new_data=minimal_cycle_sizes)
+
+
+    def _remove_epoxide_rings(self, cycles: list) -> list:
+
+        filtered_cycles = []
+
+        for cycle in cycles:
+
+            if len(cycle) == 3:
+
+                cycle_nodes = set(cycle)
+
+                degree = self.degree()
+
+                if any(degree[node] == 2 for node in cycle_nodes):
+
+                    continue
+
+            filtered_cycles.append(cycle)
+
+        return filtered_cycles
+

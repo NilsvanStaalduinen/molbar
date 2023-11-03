@@ -23,21 +23,27 @@ class Edges:
 
             self._add_terminal_attribute()
 
+            self._add_stick_attribute()
+
             return
 
         # Get the edges and the bond orders from the molecule.
-        edges, rij0 = self._get_edges(include_all=include_all)
+        edges, rij0 = self._get_edges_gfnff(include_all=include_all)
 
         # Add the edges to the graph.
         for edge in edges:
 
+            dij = rij0[edge[0]] + rij0[edge[1]]
+
             self.add_edge(edge[0], edge[1], bo=1,
-                          visible=True, dij=rij0[edge[0]][edge[1]])
+                          visible=True, dij=dij, rigid=False)
 
         # Add the bond constraints from input file to the graph.
         self._add_bond_constraints()
 
         self._add_terminal_attribute()
+
+        self._add_stick_attribute()
 
     def define_edges_from_2D(self, include_all=False):
 
@@ -46,7 +52,7 @@ class Edges:
         for edge in edges:
 
             self.add_edge(edge[0], edge[1], bo=1,
-                          visible=True, dij=rij0[edge[0]][edge[1]])
+                          visible=True, dij=rij0[edge[0]][edge[1]], rigid=False)
 
     def get_edges_from_2D(self, include_all=False):
         try:
@@ -357,7 +363,7 @@ class Edges:
             raise ValueError(
                 "Either (attribute and value) or visible_nodes must be provided.")
 
-    def set_edges_unvisible(self, attributes=None, values=None, include_all=False):
+    def set_edges_unvisible(self, attributes=None, values=None, include_all=False, default_all_visible=True):
         """
         Sets the edges of the molecule with certain attributes and values unvisible.
 
@@ -365,6 +371,7 @@ class Edges:
             attributes (str, optional): Sets the edges with this attribute unvisible if they are equal to the provided value. Defaults to None.
             values (str, optional): Sets the edges with this value for the attribute unvisible. Defaults to None.
             include_all (bool, optional): if all nodes should be considered. Defaults to False.
+            default_all_visible (bool, optional): wether to set all edges to visible, before setting the edges with the provided attributes and values unvisible. Defaults to True.
         """
 
         if isinstance(attributes, str):
@@ -381,7 +388,9 @@ class Edges:
 
             return
 
-        self.add_edges_from(self.edges, visible=True)
+        if default_all_visible:
+            
+            self.add_edges_from(self.edges, visible=True)
 
         unvisible_edges = [(node1, node2) for node1, node2, data in self.edges(data=True) if all(
             [data.get(attribute) == value for attribute, value in zip(attributes, values)])]
@@ -498,6 +507,26 @@ class Edges:
             if degree1 == 1 or degree2 == 1:
 
                 self.add_edge(edge[0], edge[1], terminal=True)
+
+    def _add_stick_attribute(self) -> None:
+        """
+        Adds the stick attribute to the edges of the graph.
+        """
+        # Get the degree of each visible node in the order of visible_nodes.
+
+        degrees = self.get_degree()
+
+        visible_nodes = self.return_visible_nodes()
+
+        nodes_with_cn2 = [node for node in visible_nodes if degrees[node] == 2]
+
+        self.set_nodes_visible(visible_nodes=nodes_with_cn2)
+
+        for edge in self.return_visible_edges(nodes_visible=True):
+
+            self.add_edge(edge[0], edge[1], stick=True)
+
+        self.set_nodes_visible(visible_nodes=visible_nodes)
 
     def _add_bond_constraints(self) -> None:
         """

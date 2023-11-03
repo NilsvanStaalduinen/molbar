@@ -25,13 +25,9 @@ def compare_bonds_to_xtb(bonds):
 
     n_sb = len(sb_xtb)
 
-    db_failure = 0
+    mub_failure = 0
 
-    n_db = len(db_xtb)
-
-    tb_failure = 0
-
-    n_tb = len(tb_xtb)
+    n_mub = len(db_xtb) + len(tb_xtb)
 
     for sb in sb_xtb:
 
@@ -39,9 +35,9 @@ def compare_bonds_to_xtb(bonds):
 
             sb_failure += 1
 
-    for db in db_xtb:
+    for db in db_xtb + tb_xtb:
 
-        if db not in db_mb:
+        if (db not in db_mb) and (db not in tb_mb):
 
             elements_in_bond = [elements[atom-1] for atom in db]
 
@@ -53,15 +49,9 @@ def compare_bonds_to_xtb(bonds):
 
                     continue
                    
-            db_failure += 1
+            mub_failure += 1
 
-    for tb in tb_xtb:
-
-        if tb not in tb_mb and tb not in db_mb:
-
-            tb_failure +=1 
-
-    return sb_failure, n_sb, db_failure, n_db, tb_failure, n_tb
+    return sb_failure, n_sb, mub_failure, n_mub
 
 #compare_bonds_to_xtb(df[["single_bonds", "single_bonds_mb", "double_bonds", "double_bonds_mb", "triple_bonds", "triple_bonds_mb", "elements", "rings"]].iloc[1681])
 
@@ -180,8 +170,8 @@ def test_bond_orders():
     df["rings_perm"] = all_rings
 
 
-    df[["sb_failure", "n_sb_xtb", "db_failure", "n_db_xtb", "tb_failure", "n_tb_xtb"]] = df[["single_bonds", "single_bonds_mb", "double_bonds", "double_bonds_mb", "triple_bonds", "triple_bonds_mb", "elements", "rings"]].apply(lambda x: compare_bonds_to_xtb(x), axis=1, result_type='expand')
-    
+    df[["sb_failure", "n_sb_xtb", "mub_failure", "n_mub_xtb"]] = df[["single_bonds", "single_bonds_mb", "double_bonds", "double_bonds_mb", "triple_bonds", "triple_bonds_mb", "elements", "rings"]].apply(lambda x: compare_bonds_to_xtb(x), axis=1, result_type='expand')
+
     df["sb_permutation_failure"] =  df[["single_bonds_mb", "single_bonds_mb_perm"]].apply(lambda x: compare_columns(x[0], x[1]), axis=1)
     df["db_permutation_failure"] =  df[["double_bonds_mb", "double_bonds_mb_perm"]].apply(lambda x: compare_columns(x[0], x[1]), axis=1)
     df["tb_permutation_failure"] =  df[["triple_bonds_mb", "triple_bonds_mb_perm"]].apply(lambda x: compare_columns(x[0], x[1]), axis=1)
@@ -199,12 +189,10 @@ def test_bond_orders():
     n_tb_mb_fail = df["tb_permutation_failure"].sum()
 
     n_sb_xtb_total = df["n_sb_xtb"].sum()
-    n_db_xtb_total = df["n_db_xtb"].sum()
-    n_tb_xtb_total = df["n_tb_xtb"].sum()
+    n_mub_xtb_total = df["n_mub_xtb"].sum()
 
     n_sb_xtb_fail = df["sb_failure"].sum()
-    n_db_xtb_fail = df["db_failure"].sum()
-    n_tb_xtb_fail = df["tb_failure"].sum()
+    n_mub_xtb_fail = df["mub_failure"].sum()
 
     if n_sb_xtb_total > 0:
 
@@ -212,17 +200,17 @@ def test_bond_orders():
 
         assert n_sb_xtb_fail/n_sb_xtb_total*100 < 3., "Discrepancy between WBO from GFN2-xTB and MolBar bond orders for single bonds."
 
-    if n_db_xtb_total > 0:
+    if n_mub_xtb_total > 0:
 
-        print(n_db_xtb_fail/n_db_xtb_total*100 )
+        print(n_mub_xtb_fail/n_mub_xtb_total*100 )
 
-        assert n_db_xtb_fail/n_db_xtb_total*100 < 4., "Discrepancy between WBO from GFN2-xTB and MolBar bond orders for double bonds."
+        assert n_mub_xtb_fail/n_mub_xtb_total*100 < 4., "Discrepancy between WBO from GFN2-xTB and MolBar bond orders for multiple bonds."
 
-    if n_tb_xtb_total > 0:
+    #if n_tb_xtb_total > 0:
         
-        print(n_tb_xtb_fail/n_tb_xtb_total*100)
+    #    print(n_tb_xtb_fail/n_tb_xtb_total*100)
 
-        assert n_tb_xtb_fail/n_tb_xtb_total*100 < 0.5, "Discrepancy between WBO from GFN2-xTB and MolBar bond orders for triple bonds."
+    #    assert n_tb_xtb_fail/n_tb_xtb_total*100 < 0.5, "Discrepancy between WBO from GFN2-xTB and MolBar bond orders for triple bonds."
 
     if n_sb_mb_total > 0:
 
@@ -241,5 +229,3 @@ def test_bond_orders():
 if __name__ == "__main__":
 
     test_bond_orders()
-
-

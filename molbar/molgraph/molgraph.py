@@ -196,6 +196,7 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
         
         connected_components_data = []
 
+        # Sort connected components by size and priority to account for pseudochirality later.
         for fragment in connected_components:
 
             adjacent_nodes = self.return_adjacent_nodes(core_nodes=fragment)
@@ -241,7 +242,10 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
             self.set_nodes_visible(include_all=True)
 
         self.set_edges_unvisible(
-            attributes=["bo", "cycle_id"], values=[1, None])
+            attributes=["rigid", "cycle_id"], values=[False, None])
+        
+        self.set_edges_unvisible(
+            attributes=["stick"], values=[True], default_all_visible=False)
 
         fragments = self.connected_components()
 
@@ -250,7 +254,7 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
         fragment_id = 0
 
         for fragment in fragments:
-
+            
             self.set_nodes_visible(visible_nodes=fragment)
 
             self.add_node_data(attribute="fragment_id", new_data=[
