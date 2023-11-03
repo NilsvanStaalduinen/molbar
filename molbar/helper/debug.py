@@ -60,27 +60,26 @@ def _prepare_debug_data(molbar: str, molgraph: MolGraph) -> None:
     data["MolBar"] = molbar
 
     try:
-         data["topology_spectrum"] = list([float(eps) for eps in molgraph.topology])
+         data["topology_spectrum"] = list([float(eps) for eps in molgraph.topology_spectrum])
     except AttributeError:
          data["topology_spectrum"] = []
 
     try:
-         data["heavy_atom_topology_spectrum"] = list([float(eps) for eps in molgraph.heavy_atom_topology])
+         data["heavy_atom_topology_spectrum"] = list([float(eps) for eps in molgraph.heavy_atom_topology_spectrum])
     except AttributeError:
          data["heavy_atom_topology_spectrum"] = []
 
     try:
-         data["topography_spectrum"] = list([float(eps) for eps in molgraph.topography])
+         data["topography_spectrum"] = list([float(eps) for eps in molgraph.topography_spectrum])
     except AttributeError:
          data["topography_spectrum"] = []
 
     try:
-         data["absolute_configuration_spectrum"] = list([float(eps) for eps in molgraph.absconfiguration])
+         data["absolute_configuration_spectrum"] = list([float(eps) for eps in molgraph.absconfiguration_spectrum])
     except AttributeError:
          data["absolute_configuration_spectrum"] = []
 
     try:
-         
          data["unified_coulomb_matrix"] = [[float(x) for x in row] for row in molgraph.unified_coulomb_matrix]
     except AttributeError:
          data["unified_coulomb_matrix"] = []

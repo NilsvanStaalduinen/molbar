@@ -31,9 +31,15 @@ class Repulsion:
 
                     jth_new_index = self.visible_repulsion_nodes.index(j)
 
+                    charge = self.repulsion_pairs[ith_new_index, jth_new_index]
+
+                    if charge == 0.0:
+
+                        continue
+
                     repulsion.append([i, j])
 
-                    charges.append(self.repulsion_pairs[ith_new_index, jth_new_index])
+                    charges.append(charge)
      
         return repulsion, charges
 
@@ -48,11 +54,11 @@ class Repulsion:
 
         if self.constraints.get("repulsion_charge") != None:
 
-            charge = self.constraints.get("repulsion_charge")
+            self.charge = self.constraints.get("repulsion_charge")
 
         else:
 
-            charge = 1e2
+            self.charge = 1e2
 
         if self.constraints.get("unique_repulsion") == True:
 
@@ -62,13 +68,13 @@ class Repulsion:
 
             repulsion = []
 
-        repulsion_pairs = np.ones((len(visible_nodes), len(visible_nodes)))*charge
+        repulsion_pairs = np.ones((len(visible_nodes), len(visible_nodes)))*self.charge
 
         for combination in repulsion:
 
-            repulsion_pairs[combination[0], combination[1]] = 5*charge
+            repulsion_pairs[combination[0], combination[1]] = 5*self.charge
 
-            repulsion_pairs[combination[1], combination[0]] = 5*charge
+            repulsion_pairs[combination[1], combination[0]] = 5*self.charge
 
         self.repulsion_pairs = repulsion_pairs
 
