@@ -327,6 +327,8 @@ def _get_molbar(file=None, coordinates=None, elements=None, single_constraint=No
     # Initialize MolGraph object.
     molgraph = MolGraph()
 
+    molgraph.file = file
+
     molgraph._commandline = write_trj
 
     if single_constraint == False:
@@ -382,6 +384,10 @@ def _get_molbar(file=None, coordinates=None, elements=None, single_constraint=No
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
 
+    molgraph._get_repulsion_pairs()
+
+    molgraph.set_nodes_visible(include_all=True)
+
     # Calculate the VSEPR geometry of each nodes.
     molgraph.classify_nodes_geometry(is_adjacent_visible=True)
 
@@ -394,12 +400,16 @@ def _get_molbar(file=None, coordinates=None, elements=None, single_constraint=No
     # Define dihedral constraints based on double bonds.
     molgraph._add_db_dihedral_constraints()
 
+    molgraph.set_nodes_visible(include_all=True)
+
+    molgraph._add_allene_dihedral_constraints()
+
+    molgraph.set_nodes_visible(include_all=True)
+
     # Define dihedral constraints based on cycles.
     molgraph._add_cycle_dihedral_constraints()
 
     molgraph.set_nodes_visible(include_all=True)
-
-    molgraph._get_repulsion_pairs()
 
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
@@ -408,6 +418,8 @@ def _get_molbar(file=None, coordinates=None, elements=None, single_constraint=No
     molgraph.rigid_fragmentation(include_all=True)
 
     molgraph.set_nodes_visible(include_all=True)
+
+    molgraph.set_edges_visible(include_all=True)
 
     # Get debug path based on file path.
     debug_path = _get_debug_path(file)

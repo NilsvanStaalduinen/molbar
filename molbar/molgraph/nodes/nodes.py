@@ -133,7 +133,7 @@ class Nodes:
 
         rcov = self.element_data["rcov"][atomic_number-1]
 
-        en_pauling = self.element_data["en_pauling"][atomic_number-1]
+        en_pauling = self.element_data["en_pauling2"][atomic_number-1]
 
         cn_fak = self.element_data["cn_fak"][atomic_number-1]
 
@@ -145,7 +145,11 @@ class Nodes:
 
         valences = self.element_data["atomic_valences"][atomic_number-1]
 
-        return {"atomic_numbers": atomic_number, "rcov": rcov, "en_pauling": en_pauling, "cn_fak": cn_fak, "per_fak": per_fak, "masses": masses, "is_metal": is_metal, "atomic_valences": valences}
+        normcn = self.element_data["normcn"][atomic_number-1]
+
+        rnorm = self.element_data["rnorm"][atomic_number-1]
+
+        return {"atomic_numbers": atomic_number, "rcov": rcov, "en_pauling": en_pauling, "cn_fak": cn_fak, "per_fak": per_fak, "masses": masses, "is_metal": is_metal, "atomic_valences": valences, "normcn": normcn, "rnorm": rnorm}
 
     def return_distance_matrix(self, include_all=False):
         """

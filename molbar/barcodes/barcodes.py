@@ -1,6 +1,7 @@
 
 import numpy as np
 import time
+from decimal import Decimal, ROUND_HALF_UP
 from molbar.molgraph.fraggraph import FragGraph
 from molbar.molgraph.molgraph import MolGraph
 from molbar.barcodes.spectrum import refine_spectrum
@@ -28,11 +29,11 @@ def _get_barcode(molgraph: MolGraph) -> str:
     # Get the topology barcode
     start = time.time()
 
-    topology = _get_topology_barcode(molgraph)
+    topology_spectrum = _get_topology_barcode(molgraph)
 
-    molgraph.topology = topology
+    molgraph.topology_spectrum = topology_spectrum
 
-    topology = " ".join([str(int(round(eps))) for eps in topology])
+    topology_spectrum_str = _get_rounded_spectrum_as_str(topology_spectrum)
 
     end = time.time()
 
@@ -40,35 +41,36 @@ def _get_barcode(molgraph: MolGraph) -> str:
 
     # Get the heavy atom topology barcode
 
-    heavy_atom_topology = _get_heavy_atom_topology_barcode(molgraph)
+    heavy_atom_topology_spectrum = _get_heavy_atom_topology_barcode(molgraph)
 
-    molgraph.heavy_atom_topology = heavy_atom_topology
+    molgraph.heavy_atom_topology_spectrum = heavy_atom_topology_spectrum
 
-    heavy_atom_topology = " ".join(
-        [str(int(round(eps))) for eps in heavy_atom_topology])
+    heavy_atom_topology_spectrum_str = _get_rounded_spectrum_as_str(heavy_atom_topology_spectrum)
 
     start = time.time()
     # Get the topography barcode
 
-    topography = _get_topography_barcode(molgraph)
+    topography_spectrum = _get_topography_barcode(molgraph)
 
-    molgraph.topography = topography
+    molgraph.topography_spectrum = topography_spectrum
 
-    topography = " ".join([str(int(round(eps)))
-                          for eps in topography])
+    topography_spectrum_str = _get_rounded_spectrum_as_str(topography_spectrum)
+
     end = time.time()
+
     molgraph.topography_time = np.round(end-start, 6)
 
     start = time.time()
     # Get the absolute configuration barcode
 
-    absconfiguration = _get_absconf_barcode(molgraph)
+    absconfiguration_spectrum = _get_absconf_barcode(molgraph)
 
-    molgraph.absconfiguration = absconfiguration
+    molgraph.absconfiguration_spectrum = absconfiguration_spectrum
 
-    absconfiguration = " ".join([str(int(round(eps)))
-                                for eps in absconfiguration])
+    absconfiguration_spectrum_str = _get_rounded_spectrum_as_str(absconfiguration_spectrum)
+
     end = time.time()
+
     molgraph.chirality_time = np.round(end-start, 6)
 
     # Create the molecular formula
@@ -78,7 +80,7 @@ def _get_barcode(molgraph: MolGraph) -> str:
 
     mb_version = version('molbar')
 
-    return f"MolBar | {mb_version} | {molecular_formula} | {topology} | {heavy_atom_topology} | {topography} | {absconfiguration} "
+    return f"MolBar | {mb_version} | {molecular_formula} | {topology_spectrum_str} | {heavy_atom_topology_spectrum_str} | {topography_spectrum_str} | {absconfiguration_spectrum_str} "
 
 
 def _get_molecular_formular(elements: list) -> str:
@@ -116,11 +118,11 @@ def _get_topology_barcodes(molgraph):
     # Get the topology barcode
     start = time.time()
 
-    topology = _get_topology_barcode(molgraph)
+    topology_spectrum = _get_topology_barcode(molgraph)
 
-    molgraph.topology = topology
+    molgraph.topology_spectrum = topology_spectrum
 
-    topology = " ".join([str(int(round(eps))) for eps in topology])
+    topology_spectrum_str = _get_rounded_spectrum_as_str(topology_spectrum)
 
     end = time.time()
 
@@ -128,12 +130,11 @@ def _get_topology_barcodes(molgraph):
 
     # Get the heavy atom topology barcode
 
-    heavy_atom_topology = _get_heavy_atom_topology_barcode(molgraph)
+    heavy_atom_topology_spectrum = _get_heavy_atom_topology_barcode(molgraph)
 
-    molgraph.heavy_atom_topology = heavy_atom_topology
+    molgraph.heavy_atom_topology_spectrum = heavy_atom_topology_spectrum
 
-    heavy_atom_topology = " ".join(
-        [str(int(round(eps))) for eps in heavy_atom_topology])
+    heavy_atom_topology_spectrum_str = _get_rounded_spectrum_as_str(heavy_atom_topology_spectrum)
 
     element_counts = Counter(elements).items()
     # Sort the elements by their count
@@ -144,7 +145,7 @@ def _get_topology_barcodes(molgraph):
     # Create the topography barcode
     mb_version = version('molbar')
 
-    return f"TopoBar | {mb_version} | {molecular_formula} | {topology} | {heavy_atom_topology}"
+    return f"TopoBar | {mb_version} | {molecular_formula} | {topology_spectrum_str} | {heavy_atom_topology_spectrum_str}"
 
 
 def _get_topology_barcode(molgraph: MolGraph) -> np.ndarray:
@@ -326,3 +327,17 @@ def _sort_element_counts(element_counts):
             break
 
     return element_counts_sorted
+
+def _get_rounded_spectrum_as_str(spectrum):
+
+    decimal_spectrum = [Decimal(eps).quantize(Decimal('1.000'), rounding=ROUND_HALF_UP) for eps in spectrum]
+
+    rounded_spectrum = [eps.quantize(Decimal('1'), rounding=ROUND_HALF_UP) for eps in decimal_spectrum]
+    
+    spectrum_str = " ".join([str(eps) for eps in rounded_spectrum])
+
+    if "-0" in spectrum_str:
+
+        spectrum_str = spectrum_str.replace("-0", "0")
+
+    return spectrum_str
