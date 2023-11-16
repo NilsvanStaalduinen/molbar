@@ -16,6 +16,8 @@ class BondOrder:
             None
         """
 
+        initial_visible_nodes = self.return_visible_nodes()
+
         # Set metal nodes invisible as they are not considered for bond order detection (set to bond order of 1 automically)
         self.set_nodes_visible(attributes="is_metal", values=False)
 
@@ -55,6 +57,11 @@ class BondOrder:
 
                 # Determine bond orders for one unsaturated fragment
                 self._get_bond_order_for_fragment(core_nodes, visible_nodes)
+
+
+        self.set_nodes_visible(visible_nodes=initial_visible_nodes)
+
+        self._add_valences_to_nodes()
 
     def _get_bond_order_for_fragment(self, core_nodes: list, visible_nodes: list) -> None:
         """
@@ -114,6 +121,27 @@ class BondOrder:
         self.set_nodes_visible(visible_nodes=visible_nodes)
 
         self._add_amide_group()
+
+    def _add_valences_to_nodes(self):
+
+        visible_nodes = self.return_visible_nodes()
+
+        visible_edges = self.return_visible_edges(nodes_visible=True)
+
+        valences = np.zeros(len(visible_nodes), dtype=int)
+
+        for edge in visible_edges:
+
+            bo = self.edges[edge]["bo"]
+
+            valences[visible_nodes.index(edge[0])] += bo
+
+            valences[visible_nodes.index(edge[1])] += bo
+        
+        self.add_node_data(attribute="valences", new_data=valences)
+
+        valences = self.return_node_data(attribute="valences")
+
 
     def _add_weights(self, bo_matrix, elements, degrees, visible_nodes):
 
