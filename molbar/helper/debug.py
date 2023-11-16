@@ -141,6 +141,15 @@ def _prepare_debug_data(molbar: str, molgraph: MolGraph) -> None:
 
          data["priorities"] = [] 
 
+    try:
+         
+         data["fragment_priorities"] = {int(i+1): int(prio) for i,
+                        prio in enumerate(molgraph.fragment_priorities)}
+
+    except AttributeError:
+         
+        data["fragment_priorities"] = []
+
     data["vsepr_classes"] = {i+1: str(vsepr) for i, vsepr in enumerate(
         molgraph.return_node_data(attribute="vsepr_classes"))}
 
