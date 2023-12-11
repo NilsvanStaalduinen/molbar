@@ -134,9 +134,14 @@ def _prepare_debug_data(molbar: str, molgraph: MolGraph) -> None:
     
     data["elements"] = {int(i+1): element for i,
                         element in enumerate(molgraph.return_node_data(attribute="elements"))}
+    
+    data["atomic_numbers"] = {int(i+1): int(Z) for i,
+                        Z in enumerate(molgraph.return_node_data(attribute="atomic_numbers"))}
+    
     try:
         data["priorities"] = {
-            int(i+1): int(prio) for i, prio in enumerate(molgraph.return_node_data(attribute="priorities"))}
+            int(i+1): int(round(prio)) for i, prio in enumerate(molgraph.return_node_data(attribute="priorities"))}
+        
     except TypeError:
 
          data["priorities"] = [] 
