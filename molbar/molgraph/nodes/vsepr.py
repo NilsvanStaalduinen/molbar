@@ -225,9 +225,13 @@ class VSEPR:
 
             return "linear_cn2"
         
-        elif (n_atoms == 3) and (central_element == "N" or central_element == "C") and (is_in_cycle == False) and (valence == 4):
+        elif (n_atoms == 3) and (central_element == "C") and (is_in_cycle == False) and (valence == 4):
 
             return "linear_cn2"
+        
+        elif (n_atoms == 3) and (central_element == "N") and (is_in_cycle == False) and (valence == 4):
+
+            return "bent"
         
         elif (n_atoms == 3) and (central_element == "N") and (is_in_cycle == False) and (valence != 4):
 
@@ -243,14 +247,6 @@ class VSEPR:
         elif (n_atoms == 4) and (central_element == "Cl") and (central_element == "Xe"):
 
             return "t_shaped"
-        
-        elif (n_atoms == 4) and (central_element == "N" or central_element == "C") and (all_in_cycle == True) and (valence > 3):
-
-            return "trigonal_planar"
-        
-        elif (n_atoms == 4) and (central_element == "N" or central_element == "C") and (all_in_cycle == True) and (valence == 3):
-
-            return "trigonal_pyramidal"
         
         elif (n_atoms == 4) and (nuclear_charge >= 8):
 
@@ -270,13 +266,9 @@ class VSEPR:
 
             return "ferrocene"
         
-        elif (n_atoms == 5)  and (nuclear_charge < 28 or central_element == "Ge" or central_element == "Sn" or central_element == "Pb"):
+        elif (n_atoms == 5)  and (nuclear_charge < 28 or central_element == "Ge" or central_element == "Sn" or central_element == "Pb" or central_element == "As"):
 
             return "tetrahedral"
-        
-        elif (n_atoms == 5)  and (central_element == "As"):
-
-            return "seesaw"
 
         elif (n_atoms == 5):
 
