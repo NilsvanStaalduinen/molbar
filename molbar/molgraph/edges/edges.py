@@ -18,8 +18,6 @@ class Edges:
 
             self.define_edges_from_2D(include_all=True)
 
-            # Add the bond constraints from input file to the graph.
-            self._add_bond_constraints()
 
             self._add_terminal_attribute()
 
@@ -37,9 +35,6 @@ class Edges:
 
             self.add_edge(edge[0], edge[1], bo=1,
                           visible=True, dij=dij, rigid=False)
-
-        # Add the bond constraints from input file to the graph.
-        self._add_bond_constraints()
 
         self._add_terminal_attribute()
 
