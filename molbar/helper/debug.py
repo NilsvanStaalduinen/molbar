@@ -138,6 +138,9 @@ def _prepare_debug_data(molbar: str, molgraph: MolGraph) -> None:
     data["atomic_numbers"] = {int(i+1): int(Z) for i,
                         Z in enumerate(molgraph.return_node_data(attribute="atomic_numbers"))}
     
+    data["degrees"] = {int(i+1): int(degree) for i,
+                        degree in enumerate(molgraph.get_degree())}
+    
     try:
         data["priorities"] = {
             int(i+1): int(round(prio)) for i, prio in enumerate(molgraph.return_node_data(attribute="priorities"))}
