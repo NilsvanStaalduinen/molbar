@@ -134,12 +134,29 @@ def _prepare_debug_data(molbar: str, molgraph: MolGraph) -> None:
     
     data["elements"] = {int(i+1): element for i,
                         element in enumerate(molgraph.return_node_data(attribute="elements"))}
+    
+    data["atomic_numbers"] = {int(i+1): int(Z) for i,
+                        Z in enumerate(molgraph.return_node_data(attribute="atomic_numbers"))}
+    
+    data["degrees"] = {int(i+1): int(degree) for i,
+                        degree in enumerate(molgraph.get_degree())}
+    
     try:
         data["priorities"] = {
-            int(i+1): int(prio) for i, prio in enumerate(molgraph.return_node_data(attribute="priorities"))}
+            int(i+1): int(round(prio)) for i, prio in enumerate(molgraph.return_node_data(attribute="priorities"))}
+        
     except TypeError:
 
          data["priorities"] = [] 
+
+    try:
+         
+         data["fragment_priorities"] = {int(i+1): int(prio) for i,
+                        prio in enumerate(molgraph.fragment_priorities)}
+
+    except AttributeError:
+         
+        data["fragment_priorities"] = []
 
     data["vsepr_classes"] = {i+1: str(vsepr) for i, vsepr in enumerate(
         molgraph.return_node_data(attribute="vsepr_classes"))}

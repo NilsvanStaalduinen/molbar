@@ -530,6 +530,8 @@ def _idealize_structure(file=None, coordinates=None, elements=None, single_const
 
         molgraph.define_edges()
 
+    molgraph._add_bond_constraints()
+
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
 
@@ -640,5 +642,53 @@ def _idealize_structure(file=None, coordinates=None, elements=None, single_const
 
 
 if __name__ == "__main__":
+    from molbar.io.filereader import FileReader
+    from molbar.helper.printer import Printer
+    constrain_l =  [{'atoms': [1, 2], 'value': 1.5},
+                {'atoms': [2, 3], 'value': 1.5},
+                {'atoms': [3, 4], 'value': 1.46},
+                {'atoms': [4, 5], 'value': 1.46},
+                {'atoms': [1, 6], 'value': 1.5},
+                {'atoms': [5, 6], 'value': 1.5},
+                {'atoms': [1, 7], 'value': 1.07},
+                {'atoms': [2, 8], 'value': 1.07},
+                {'atoms': [3, 9], 'value': 1.07},
+                {'atoms': [5, 10], 'value': 1.07},
+                {'atoms': [6, 11], 'value': 1.07},
+                {'atoms': [12, 13], 'value': 1.5},
+                {'atoms': [13, 14], 'value': 1.5},
+                {'atoms': [13, 15], 'value': 1.5},
+                {'atoms': [15, 16], 'value': 1.5},
+                {'atoms': [16, 17], 'value': 1.5},
+                {'atoms': [17, 18], 'value': 1.5},
+                {'atoms': [18, 19], 'value': 1.5},
+                {'atoms': [15, 20], 'value': 1.5},
+                {'atoms': [19, 20], 'value': 1.5},
+                {'atoms': [12, 21], 'value': 1.07},
+                {'atoms': [12, 22], 'value': 1.07},
+                {'atoms': [12, 23], 'value': 1.07},
+                {'atoms': [14, 24], 'value': 1.07},
+                {'atoms': [14, 25], 'value': 1.07},
+                {'atoms': [14, 26], 'value': 1.07},
+                {'atoms': [16, 27], 'value': 1.07},
+                {'atoms': [17, 28], 'value': 1.07},
+                {'atoms': [18, 29], 'value': 1.07},
+                {'atoms': [19, 30], 'value': 1.07},
+                {'atoms': [20, 31], 'value': 1.07},
+                {'atoms': [4, 13], 'value': 1.5}]
 
-    idealize_structure_from_file(file="./example/binol_m.xyz")
+    extra_constraints = {'bond_order_assignment': True,
+                        'cycle_detection': True,
+                        'set_edges': False,  # False if no bonds should be constrained automatically.
+                        'set_angles': False,  # False if no angles should be constrained automatically.
+                        'set_dihedrals': False,  # False if no dihedrals should be constrained automatically.
+                        'set_repulsion': False,  # False if no coulomb term should be used automatically.
+                        'repulsion_charge': 100.0,
+                        # Charged used for the Coulomb term in the Force field, every atom-atom pair uses the same charge, only reasonable opt mode (standalone force-field optimization). Defaults to 100.0
+                        'constraints': {'bonds': constrain_l}
+                        # atoms: list of atoms that define the dihedral, value is the ideal dihedral angle in degrees, atom indexing starts with 1.
+                        }
+
+    n_atoms, coordinates, ele = FileReader("/Users/nilsvanstaalduinen/students/ying/xtbtopo.mol").read_file()
+    final_energy, final_geometry, elements, n_atoms, debug_data = idealize_structure_from_coordinates(coordinates, ele, input_constraint=extra_constraints, return_data=True)
+    Printer(n_atoms, "", final_geometry, elements,"final_geometry.xyz").print()
