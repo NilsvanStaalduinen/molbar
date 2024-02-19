@@ -219,7 +219,7 @@ class VSEPR:
         
         elif (n_atoms == 3) and (central_element == "B"):
 
-            return "linear_cn2"
+            return self._get_best_fit(soap, ["bent", "linear_cn2"])
         
         elif (n_atoms == 3) and (central_element != "N" and central_element != "C") and (is_in_cycle == False) and (valence == 2):
 

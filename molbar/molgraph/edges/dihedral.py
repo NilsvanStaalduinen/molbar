@@ -340,7 +340,7 @@ class Dihedral:
             edge_constraints.append(new_constraint)
 
             self.add_edge(dihedral[1], dihedral[2],
-                          dihedral_constraints=edge_constraints)
+                          dihedral_constraints=edge_constraints, rigid=True)
 
     def _add_cycle_dihedral_constraints(self) -> None:
         """
