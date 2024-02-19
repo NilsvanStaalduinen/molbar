@@ -30,7 +30,7 @@ class Cycle:
 
             cycle_basis = self._get_minimum_cycle_basis(self.subgraph(visible_nodes))
 
-        cycles = [cycle for cycle in cycle_basis if len(cycle) < 8]
+        cycles = [cycle for cycle in cycle_basis if len(cycle) <= 8]
 
         if not include_all:
 
@@ -159,7 +159,7 @@ class Cycle:
                     continue
                 
                 # If the ring size exceeds 12 atoms, skip it. And if the ring size is larger than the smallest ring size of the startung atom, skip it. (we want the smallest ring)
-                elif (len(current_cycle) > self.minimal_cycle_sizes[starting_node]) | (len(current_cycle) > 8):
+                elif (len(current_cycle) > self.minimal_cycle_sizes[starting_node]) | (len(current_cycle) >= 8):
 
                     continue
 
@@ -216,7 +216,7 @@ class Cycle:
 
             metal_cycle_basis = self._get_minimum_cycle_basis(self.subgraph(visible_nodes))
 
-            metal_cycles = [cycle for cycle in metal_cycle_basis if (len(cycle) < 12) and (len(cycle) > 3 )and  any([metal_node in cycle for metal_node in metal_nodes])]
+            metal_cycles = [cycle for cycle in metal_cycle_basis if (len(cycle) <= 8) and (len(cycle) > 3 )and  any([metal_node in cycle for metal_node in metal_nodes])]
 
             for cycle in metal_cycles:
 

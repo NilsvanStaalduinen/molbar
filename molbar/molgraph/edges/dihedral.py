@@ -49,7 +49,7 @@ class Dihedral:
 
         self.set_nodes_visible(visible_nodes=visible_nodes)
 
-        if len(set(local_visible_nodes)) != local_visible_nodes:
+        if len(set(local_visible_nodes)) != len(local_visible_nodes):
 
             return
 
@@ -319,9 +319,9 @@ class Dihedral:
                 "nodes": [dihedral[3], dihedral[0]], "dihedral": ideal_dihedral*np.pi/180.}
 
         # If the absolute deviation is larger than 20°, the dihedral constraint is added to the graph and the bond order is set to 1.
-        if abs_deviation > 20.0:
+        if abs_deviation > 90.0:
 
-            self.add_edge(dihedral[1], dihedral[2], bo=1)
+            self.add_edge(dihedral[1], dihedral[2], rigid=False)
 
             return
 
@@ -329,7 +329,7 @@ class Dihedral:
         if edge_constraints is None:
 
             self.add_edge(dihedral[1], dihedral[2],
-                          dihedral_constraints=[new_constraint])
+                          dihedral_constraints=[new_constraint], rigid=True)
 
             self.set_nodes_visible(visible_nodes=[dihedral[1], dihedral[2]])
 
@@ -451,6 +451,7 @@ class Dihedral:
         else:
 
             new_constraint = {"nodes": [path[0], path[3]], "dihedral": 0.0}
+
 
         # If there are no existing dihedral constraints, add the new constraint to the graph.
         if edge_constraints is None:

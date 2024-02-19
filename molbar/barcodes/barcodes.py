@@ -257,6 +257,8 @@ def _get_absconf_barcode(molgraph: MolGraph) -> np.ndarray:
 
     fragment_priorities = fraggraph.return_fragment_priorities()
 
+    molgraph.fragment_priorities = np.array(fragment_priorities, dtype=int)
+
     return _calculate_absconf_barcode(n_fragments, fragment_coulomb_matrix, abs_conf_indices, fragment_priorities)
 
 

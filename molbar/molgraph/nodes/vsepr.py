@@ -68,6 +68,8 @@ class VSEPR:
 
         self.set_nodes_visible(visible_nodes=[central_node])
 
+        central_cycle_ids = self.return_node_data(attribute="cycle_id")
+
         # Check if node is in cycle, has influence on VSEPR class, e.g. usally only linear geometry is allowed, but is allowed to be bent if in cycle
         if self.return_node_data(attribute="cycle_id")[0] is not None: 
             
@@ -78,6 +80,8 @@ class VSEPR:
             is_in_cycle = False
 
         nuclear_charge = self.return_node_data(attribute="atomic_numbers")[0]
+
+        valence = self.return_node_data(attribute="valences")[0]
 
         self.set_nodes_visible(visible_nodes=[central_node]+adjacent_nodes)
 
@@ -93,25 +97,11 @@ class VSEPR:
         # Check if one of the adjacent nodes or central node is a metal
         is_metal = any(self.return_node_data(attribute="is_metal"))
 
-        all_in_cycle = all([True if ids is not None else False for ids in self.return_node_data(attribute="cycle_id")])
+        all_in_cycle = all([all([True if id in central_cycle_ids else False for id in ids]) if ids is not None else False for ids in self.return_node_data(attribute="cycle_id")])
 
         n_atoms = self.return_n_atoms()
 
         self.set_nodes_visible(visible_nodes=initial_visible_nodes)
-
-        degrees = self.get_degree()
-
-        in_chain = False
-
-        for idx, node in enumerate(visible_nodes):
-
-            if idx != core_index and elements[idx] == "C" and degrees[node] == 2:
-
-                in_chain = True
-
-            elif idx != core_index and elements[idx] == "N" and degrees[node] == 1:
-
-                in_chain = True
 
         # Rescale coordinates to unit vectors, so that there is no distance dependency
         coordinates = np.array([Vector(coordinates[[core_index,i]]).unit_vector() for i in range(n_atoms)])
@@ -120,7 +110,7 @@ class VSEPR:
         soap = self._get_soap(coordinates, n_atoms, core_index)
 
         # Classify node according to VSEPR theory by comparing SOAP to ideal SOAPs
-        vsepr_class = self._classifiy_soap(soap, elements[core_index],  nuclear_charge, n_atoms, list(elements), is_metal, is_in_cycle, in_chain, all_in_cycle)
+        vsepr_class = self._classifiy_soap(soap, elements[core_index], nuclear_charge, valence, n_atoms, list(elements), is_metal, is_in_cycle, all_in_cycle)
 
         return vsepr_class
 
@@ -194,7 +184,7 @@ class VSEPR:
         self.add_node_data(attribute="vsepr_classes", new_data=vsepr_classes)
 
 
-    def _classifiy_soap(self, soap: list, central_element: str, nuclear_charge: int, n_atoms: int, all_elements: list, adjacent_metal=False, is_in_cycle=False, in_chain=False, all_in_cycle=False):
+    def _classifiy_soap(self, soap: list, central_element: str, nuclear_charge: int, valence: int, n_atoms: int, all_elements: list, adjacent_metal=False, is_in_cycle=False, all_in_cycle=False):
         """
         Classifies the geometry of one node of the molecule according to VSEPR theory based on the SOAP of the node.
 
@@ -223,17 +213,29 @@ class VSEPR:
         ################## n_adj=3 ##################
 
         # If node is in cycle, it is allowed to be bent, otherwise it is linear, bent contains no important information
-        elif (n_atoms == 3) and (central_element != "N" and central_element != "C") and (is_in_cycle == False):
+        elif (n_atoms == 3) and (central_element != "N" and central_element != "C" and central_element !="B") and (is_in_cycle == False) and (valence != 2):
 
             return self._get_best_fit(soap, ["bent", "linear_cn2"])
         
-        elif (n_atoms == 3) and (central_element == "N" or central_element == "C") and (is_in_cycle == False) and (in_chain == False):
+        elif (n_atoms == 3) and (central_element == "B"):
+
+            return self._get_best_fit(soap, ["bent", "linear_cn2"])
+        
+        elif (n_atoms == 3) and (central_element != "N" and central_element != "C") and (is_in_cycle == False) and (valence == 2):
+
+            return "linear_cn2"
+        
+        elif (n_atoms == 3) and (central_element == "C") and (is_in_cycle == False) and (valence == 4):
+
+            return "linear_cn2"
+        
+        elif (n_atoms == 3) and (central_element == "N") and (is_in_cycle == False) and (valence == 4):
 
             return "bent"
         
-        elif (n_atoms == 3) and (central_element == "N" or central_element == "C") and (is_in_cycle == False) and (in_chain == True):
+        elif (n_atoms == 3) and (central_element == "N") and (is_in_cycle == False) and (valence != 4):
 
-            return "linear_cn2"
+            return "bent"
         
         elif (n_atoms == 3) and (is_in_cycle == True):
 
@@ -245,10 +247,6 @@ class VSEPR:
         elif (n_atoms == 4) and (central_element == "Cl") and (central_element == "Xe"):
 
             return "t_shaped"
-        
-        elif (n_atoms == 4) and (central_element == "N" or central_element == "C") and (all_in_cycle == True):
-
-            return self._get_best_fit(soap, ["trigonal_pyramidal", "trigonal_planar"])
         
         elif (n_atoms == 4) and (nuclear_charge >= 8):
 
@@ -268,7 +266,7 @@ class VSEPR:
 
             return "ferrocene"
         
-        elif (n_atoms == 5)  and (nuclear_charge < 28 or central_element == "Ge" or central_element == "Sn" or central_element == "Pb"):
+        elif (n_atoms == 5)  and (nuclear_charge < 28 or central_element == "Ge" or central_element == "Sn" or central_element == "Pb" or central_element == "As"):
 
             return "tetrahedral"
 
@@ -644,10 +642,9 @@ class VSEPR:
         Constrain the dihedral angles of a node with tetrahedral geometry if node is part of two cycles and the tetrahedral geometry is far from ideal. 
         Prevents flip of chirality.
 
-        Returns:
+        Returns: 
             list: list of dictionaries containing the nodes and the ideal dihedral angle
         """
-
         priorities = self.return_node_data(attribute="priorities")
 
         cycle_ids = self.return_node_data(attribute="cycle_id")
@@ -657,14 +654,16 @@ class VSEPR:
         # If tetrahedral node is achiral return no dihedral constraints
         if len(set(adjacent_priorities)) != 4:
 
+
             return []
-        
+
         core_cycle_id = cycle_ids[core_index]
 
         # If tetrahedral node is not part of two cycles return no dihedral constraints as otherwise it is constrained enough
-        if core_cycle_id is None or len(core_cycle_id) != 2:
+        if core_cycle_id is None or len(core_cycle_id) < 2:
 
             return []
+        
 
         adjacent_cycle_ids = [cycle_ids[visible_nodes.index(i)] for i in adjacent_nodes]
 
@@ -679,19 +678,16 @@ class VSEPR:
 
         len_cycles = [len(cycle) for cycle in cycles]
 
+        max_len = max(len_cycles)
+
         non_cycle_node = visible_nodes.index(adjacent_nodes[[i for i, cycle_id in enumerate(adjacent_cycle_ids) if cycle_id is None][0]])
 
-        # if both cycles have the same size, only larger cycle is considered
-        if len(set(len_cycles)) == 2:
+        #cycles_of_interest = [cycle for cycle in cycles if len(cycle) == max_len]
 
-            cycles_of_interest = [cycles[np.argmax(len_cycles)]]
-
-        else:
-            # if both cycles have same size, both cycles are considered
-            cycles_of_interest = cycles
+        cycles_of_interest = cycles.copy()
 
         final_dihedrals = []
-        
+
         # For each cycle of interest, the dihedral angle is constrained to be close to 120 or -120 degrees
         for cycle_of_interest in cycles_of_interest:
 
@@ -742,7 +738,7 @@ class VSEPR:
             deviations = [np.abs(real_dihedral-ideal_dihedral) for ideal_dihedral in ideal_dihedrals]
 
             argmin_dev = np.argmin(deviations)
-
+            
             final_dihedrals.append({"nodes": [visible_nodes[dihedral[0]], visible_nodes[dihedral[2]], visible_nodes[dihedral[3]]], "angle": ideal_dihedrals[argmin_dev]*np.pi/180.})
 
         return final_dihedrals
@@ -812,7 +808,8 @@ class VSEPR:
 
                 deviation = np.abs(ideal_dihedral-real_dihedral)
 
-                if deviation < 90.0:
+                #Dummy value, alway flatten, no matter the deviation
+                if deviation < 180.0:
 
                     deviations.append(deviation)
 

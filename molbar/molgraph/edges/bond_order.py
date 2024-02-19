@@ -16,6 +16,8 @@ class BondOrder:
             None
         """
 
+        initial_visible_nodes = self.return_visible_nodes()
+
         # Set metal nodes invisible as they are not considered for bond order detection (set to bond order of 1 automically)
         self.set_nodes_visible(attributes="is_metal", values=False)
 
@@ -55,6 +57,11 @@ class BondOrder:
 
                 # Determine bond orders for one unsaturated fragment
                 self._get_bond_order_for_fragment(core_nodes, visible_nodes)
+
+
+        self.set_nodes_visible(visible_nodes=initial_visible_nodes)
+
+        self._add_valences_to_nodes()
 
     def _get_bond_order_for_fragment(self, core_nodes: list, visible_nodes: list) -> None:
         """
@@ -114,6 +121,27 @@ class BondOrder:
         self.set_nodes_visible(visible_nodes=visible_nodes)
 
         self._add_amide_group()
+
+    def _add_valences_to_nodes(self):
+
+        visible_nodes = self.return_visible_nodes()
+
+        visible_edges = self.return_visible_edges(nodes_visible=True)
+
+        valences = np.zeros(len(visible_nodes), dtype=int)
+
+        for edge in visible_edges:
+
+            bo = self.edges[edge]["bo"]
+
+            valences[visible_nodes.index(edge[0])] += bo
+
+            valences[visible_nodes.index(edge[1])] += bo
+        
+        self.add_node_data(attribute="valences", new_data=valences)
+
+        valences = self.return_node_data(attribute="valences")
+
 
     def _add_weights(self, bo_matrix, elements, degrees, visible_nodes):
 
@@ -332,6 +360,9 @@ class BondOrder:
             
             is_unsaturated = self._saturate_allene(
                 unsaturated_node, elements, degree, visible_nodes, is_unsaturated)
+            
+            is_unsaturated = self._saturate_nitroxyl(
+                unsaturated_node, elements, degree, visible_nodes, is_unsaturated)
 
         return is_unsaturated
 
@@ -446,6 +477,84 @@ class BondOrder:
                 #is_unsaturated[adjacent_index] = False
 
                 self.add_edge(nitrogen_node, adjacent_node, bo=2)
+                    
+        return is_unsaturated
+    
+    def _saturate_nitroxyl(self, unsaturated_node: int, elements: list, degree: list, visible_nodes: list, is_unsaturated: list):
+        """
+        Saturates a nitroxyl group
+
+        Args:
+            unsaturated_node (int): Atom index of the unsaturated carbon atom
+            elements (list): Elements of all atoms
+            degree (list): Degree of all atoms
+            visible_nodes (list): Visible nodes of the molecule
+            is_unsaturated (list): List of all atoms that are possibly unsaturated
+            valences (list): Valences of all atoms
+
+        Returns:
+            is_unsaturated: Refined list of all atoms that are possibly unsaturated
+        """
+        if elements[unsaturated_node] == "N" and degree[unsaturated_node] == 3:
+            
+            nitrogen_node = visible_nodes[unsaturated_node]
+
+            adjacent_nodes = self.return_adjacent_nodes(core_nodes=nitrogen_node)
+
+            adjacent_degrees = []
+
+            adjacent_elements = []
+
+            for adjacent_node in adjacent_nodes:
+                
+                try:
+
+                    adjacent_index = visible_nodes.index(adjacent_node)
+
+                    adjacent_degree = degree[adjacent_index]
+                    
+                    adjacent_element = elements[adjacent_index]
+
+                    adjacent_degrees.append(adjacent_degree)
+                    adjacent_elements.append(adjacent_element)
+
+                except ValueError:
+                    
+                    return is_unsaturated
+            
+            if adjacent_elements.count("O") == 1:
+
+                adjacent_oxygen_index = adjacent_elements.index("O")
+
+                adjacent_oxygen_degree = adjacent_degrees[adjacent_oxygen_index]
+
+                if adjacent_oxygen_degree == 1:
+
+                    global_oxygen_index = adjacent_nodes[adjacent_oxygen_index]
+
+                    self.add_edge(nitrogen_node, global_oxygen_index, bo=2)
+
+                    local_oxygen_index = visible_nodes.index(global_oxygen_index)
+
+                    is_unsaturated[unsaturated_node] = False
+
+                    is_unsaturated[local_oxygen_index] = False
+            
+                for adjacent_node in adjacent_nodes:
+                        
+                    adjacent_index = visible_nodes.index(adjacent_node)
+
+                    adjacent_degree = degree[adjacent_index]
+
+                    adjacent_element = elements[adjacent_index]
+
+                    if (adjacent_element == "C" and adjacent_degree == 3):
+
+                        is_unsaturated[unsaturated_node] = False
+
+                        is_unsaturated[adjacent_index] = False
+
+                        self.add_edge(nitrogen_node, adjacent_node, bo=2)
                     
         return is_unsaturated
     

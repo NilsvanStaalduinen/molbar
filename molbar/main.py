@@ -1,7 +1,7 @@
 import sys
 import os
 import json
-from molbar.helper.debug import _get_debug_path
+from molbar.helper.debug import _get_debug_path, _mkdir_debug_path
 from molbar.helper.parser import MolParser
 from molbar.helper.printer import Printer
 from molbar.barcode import get_molbar_from_file, get_molbars_from_files, idealize_structure_from_file
@@ -58,6 +58,10 @@ def _init_barcode_calculation(arguments) -> None:
             barcode = result[0]
 
             debug_path = _get_debug_path(arguments["files"][0])
+            
+            if os.path.isdir(debug_path) == False:
+                    
+                _mkdir_debug_path(debug_path)
 
             with open(os.path.join(debug_path, "output.json"), "w") as f:
 
@@ -90,6 +94,10 @@ def _init_barcode_calculation(arguments) -> None:
             for filename, result in zip(arguments["files"], results):
 
                 debug_path = _get_debug_path(filename)
+
+                if os.path.isdir(debug_path) == False:
+
+                    _mkdir_debug_path(debug_path)
 
                 with open(os.path.join(debug_path, "output.json"), "w") as f:
 
