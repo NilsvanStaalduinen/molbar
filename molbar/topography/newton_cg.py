@@ -1,8 +1,8 @@
 import numpy as np
 import os
 from scipy.optimize import minimize
-import molbar.force_field.analytical_derivatives as fder
-import molbar.force_field.energy as fen
+import molbar.fortranlib.analytical_derivatives as fder
+import molbar.fortranlib.energy as fen
 from molbar.helper.printer import Printer
 
 class NetwonCG:
