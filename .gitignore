@@ -7,8 +7,9 @@ __pycache__/
 *.so
 
 # Distribution / packaging
+_skbuild/
 build/
-venv*/
+*venv*/
 structures/
 develop-eggs/
 dist/
@@ -35,3 +36,4 @@ coverage.xml
 
 #Other
 .ipynb
+*.sh

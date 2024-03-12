@@ -1,6 +1,6 @@
 import numpy as np
 import itertools
-import molbar.molgraph.edges.bo_matrix as bo
+import molbar.fortranlib.bo_matrix as bo
 
 
 class BondOrder:

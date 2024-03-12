@@ -18,7 +18,6 @@ class Edges:
 
             self.define_edges_from_2D(include_all=True)
 
-
             self._add_terminal_attribute()
 
             self._add_stick_attribute()
@@ -26,7 +25,7 @@ class Edges:
             return
 
         # Get the edges and the bond orders from the molecule.
-        edges, rij0 = self._get_edges_gfnff(include_all=include_all)
+        edges, rij0 = self._get_edges_d3(include_all=include_all)
 
         # Add the edges to the graph.
         for edge in edges:
