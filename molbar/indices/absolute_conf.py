@@ -1,6 +1,6 @@
 import numpy as np
 from scipy.stats import rankdata
-import molbar.indices.opd as opd
+import molbar.fortranlib.opd as opd
 
 
 class AbsoluteConfIndex:

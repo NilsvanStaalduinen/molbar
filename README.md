@@ -38,19 +38,13 @@ Using a virtual environment is highly recommended because it allows you to creat
 To activate the enviroment, type in:
 ```bash
  source path/to/venv/bin/activate
-```
-After activation, you need two packages BEFORE installation, as it is needed for the installation process itself (compiling Fortran). The other dependencies are installed automatically.
 
-```bash
-pip install wheel
-pip install numpy
-```
-Further, git needs to be installed. 
 To install Molbar, enter the following command in your terminal:
 
 ```bash
-pip install -e git+https://git.rwth-aachen.de/bannwarthlab/molbar.git#egg=molbar
+pip install molbar
 ```
+
 # MolBar Structure
 
 For l-alanine, the MolBar reads:
