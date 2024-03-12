@@ -22,13 +22,7 @@ So far, .xyz, .coord as well as .mol/.sdf containing 3D coordinates are supporte
 
 ## Getting started (tested on Linux and macOS, compiling works for Windows only in WSL)
 
-### For Windows only
-
-Since compiling in a standard Windows environment does not work, it is highly recommended to use the WSL (Windows Subsystem for Linux) extension. Simply follow this installation guide: https://learn.microsoft.com/en-us/windows/wsl/install. Note that a Fortran compiler needs to be installed manually in the WSL environment. Otherwise, the installation of MolBar will result in an error.
-
-For Python usage, it is highly recommended to use Visual Studio Code (VSC) as it provides specific extensions to code directly in WSL. A more detailed guide can be found here: https://code.visualstudio.com/docs/remote/wsl
-
-### For every OS
+### For Linux/macOS
 
 Using a virtual environment is highly recommended because it allows you to create isolated environments with their own dependencies, without interfering with other Python projects or the system Python installation. This ensures that your Python environment remains consistent and reproducible across different machines and over time. To create one, type in the following command in your terminal:
 
@@ -38,12 +32,19 @@ Using a virtual environment is highly recommended because it allows you to creat
 To activate the enviroment, type in:
 ```bash
  source path/to/venv/bin/activate
-
-To install Molbar, enter the following command in your terminal:
+```
+To install Molbar, enter`the following command in your terminal:
 
 ```bash
 pip install molbar
 ```
+
+### For Windows
+
+Since compiling in a standard Windows environment does not work yet, it is highly recommended to use the WSL (Windows Subsystem for Linux) extension. Simply follow this installation guide: https://learn.microsoft.com/en-us/windows/wsl/install. Note that a Fortran compiler needs to be installed manually in the WSL environment. Otherwise, the installation of MolBar will result in an error.
+
+For Python usage, it is highly recommended to use Visual Studio Code (VSC) as it provides specific extensions to code directly in WSL. A more detailed guide can be found here: https://code.visualstudio.com/docs/remote/wsl
+
 
 # MolBar Structure
 
