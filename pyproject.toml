@@ -48,3 +48,10 @@ Changelog = "https://git.rwth-aachen.de/bannwarthlab/molbar/-/issues"
 
 [project.scripts]
 molbar = "molbar.main:main"
+
+[tool.cibuildwheel]
+#test-requires = "pytest"
+#test-command = "pytest {project}/tests"
+# Specify environment variables
+build = "cp38*"
+manylinux-x86_64-image = "manylinux2014"
