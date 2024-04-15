@@ -1,7 +1,9 @@
 import numpy as np
 from scipy.stats import rankdata
 import molbar.fortranlib.opd as opd
-
+from scipy.spatial.transform import Rotation
+from scipy.spatial.distance import cdist
+from scipy.optimize import linear_sum_assignment
 
 class AbsoluteConfIndex:
 
@@ -46,6 +48,8 @@ class AbsoluteConfIndex:
 
         fpriorities = np.asfortranarray(self.priorities)
 
+        if not self.check_chiral():
+            return 0
         # Get the ODP index from fortran extension
 
         G_os = opd.opd.get_index(self.n_atoms, fgeometry, fpriorities)
@@ -209,3 +213,23 @@ class AbsoluteConfIndex:
         else:
 
             return 0
+
+    def check_chiral(self):
+        priorities = self.priorities.copy()
+        centroid = np.mean(self.optimized_geometry, axis=0)
+        centered_coordinates = self.optimized_geometry - centroid
+        centered_coordinates_inverted = -1*centered_coordinates
+        R, _ = Rotation.align_vectors(centered_coordinates, centered_coordinates_inverted)
+        coordinates_inverted_rotated = R.apply(centered_coordinates_inverted)
+        sorted_coordinates = np.zeros_like(centered_coordinates)
+        unique_priorities = np.unique(priorities)
+        for priority in unique_priorities:
+            mask = np.where(priorities == priority)[0]
+            filtered_coordinates = centered_coordinates[mask]
+            filtered_coordinates_inverted_rotated = coordinates_inverted_rotated[mask]
+            distance_matrix = cdist(filtered_coordinates, filtered_coordinates_inverted_rotated)
+            row_ind, col_ind = linear_sum_assignment(distance_matrix)
+            for i, j in zip(row_ind, col_ind):
+                sorted_coordinates[mask[i]] = filtered_coordinates_inverted_rotated[j]
+        rmsd = np.sqrt(np.sum((centered_coordinates-sorted_coordinates)**2)/len(centered_coordinates))
+        return rmsd > 0.5
