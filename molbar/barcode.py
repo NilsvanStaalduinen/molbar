@@ -11,6 +11,9 @@ from molbar.topography.unification import unify_fragments
 from molbar.barcodes.barcodes import _get_barcode, _get_topology_barcodes
 from molbar.helper.debug import _prepare_debug_data, _get_debug_path
 from molbar.exceptions.error import MolBarGenerationError
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning, module='molbar.indices.absolute_conf')
+warnings.filterwarnings("ignore", category=UserWarning, module='molbar.molgraph.nodes.vsepr')
 
 def idealize_structure_from_file(file: str, return_data=False, timing=False, input_constraint=None,  write_trj=False) -> Union[list, str]:
 
