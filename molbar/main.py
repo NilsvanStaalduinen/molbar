@@ -125,11 +125,4 @@ def _init_barcode_calculation(arguments) -> None:
 
     
 if __name__ == '__main__':
-
-    from molbar.io.filereader import FileReader
-
-    n_atoms, coordinates, elements = FileReader("/Users/nilsvanstaalduinen/molbar/example/binol_m.xyz").read_file()
-
-
-
     main()
