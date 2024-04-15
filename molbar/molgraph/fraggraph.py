@@ -69,7 +69,7 @@ class FragGraph:
 
         visible_nodes = self.molgraph.return_visible_nodes()
 
-        priorities = self.molgraph.return_node_data(attribute="priorities")
+        priorities = np.round(self.molgraph.return_node_data(attribute="priorities"))
 
         fragments_priorities = {id: sorted([priorities[visible_nodes.index(node)] for node in fragment], reverse=True) for id, fragment in zip(self.fragment_ids, self.fragments)}
 
