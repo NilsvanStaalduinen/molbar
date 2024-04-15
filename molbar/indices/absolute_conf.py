@@ -15,21 +15,10 @@ class AbsoluteConfIndex:
             int: chirality index
 
         """
-
-        if (self.n_atoms == 5) and (len(self.core_indices) == 1):
-
-            return self.get_bannwarth_4()
         
-        elif self.n_atoms == 4 and (len(self.core_indices) == 1):
-
-            return self.get_bannwarth_3()
-        
-        elif self.n_atoms > 4 or (len(self.core_indices) != 1):
-
+        if self.n_atoms > 2:
             return self.get_odp()
-        
         else:
-
             return 0
 
     def get_odp(self) -> int:
@@ -53,25 +42,16 @@ class AbsoluteConfIndex:
         # Get the ODP index from fortran extension
 
         G_os = opd.opd.get_index(self.n_atoms, fgeometry, fpriorities)
-        
         #G_os = self.get_opd(self.n_atoms, sorted_coordinates, sorted_priorities)
 
-        thr = 0.01
-     
-        # Return the ODP index as an integer (1 or -1), thresholding at 0.01
-        if G_os > thr:
-
+        if G_os > 1e-6:
             return 1
-
-        elif G_os < -thr:
-
+        elif G_os < -1e-6:
             return -1
-
         else:
-
             return 0
 
-    def get_opd(self, n_atoms, coordinates, priorities):
+    def get_opd_python(self, n_atoms, coordinates, priorities):
 
         G = 0.0
 
@@ -219,7 +199,7 @@ class AbsoluteConfIndex:
         centroid = np.mean(self.optimized_geometry, axis=0)
         centered_coordinates = self.optimized_geometry - centroid
         centered_coordinates_inverted = -1*centered_coordinates
-        R, _ = Rotation.align_vectors(centered_coordinates, centered_coordinates_inverted)
+        R, _ = Rotation.align_vectors(centered_coordinates, centered_coordinates_inverted, weights=priorities)
         coordinates_inverted_rotated = R.apply(centered_coordinates_inverted)
         sorted_coordinates = np.zeros_like(centered_coordinates)
         unique_priorities = np.unique(priorities)
