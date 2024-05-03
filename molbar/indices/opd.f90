@@ -10,30 +10,44 @@ subroutine get_index(n_atoms, geometry, priorities, G_os)
     real(8), intent(in) :: geometry(:, :), priorities(:)
     integer, intent(in) ::  n_atoms
     real(8), intent(out) :: G_os
-    integer :: i,j,k,l,n,m
+    integer :: i,j,k,l,n,m, n_vec
+    real(8), allocatable :: G_vec(:)
     real(8) :: G_ijkl, G, n_atoms_float
 
     n_atoms_float = n_atoms
-
-    n = 2
-
-    m = 1
-
     G = 0.0_wp
-
+    n_vec = 0
     do i = 1, n_atoms
         do j = 1, n_atoms
             do k = 1, n_atoms
                 do l = 1, n_atoms
                     if (i /= j .and. j /= k .and. k /= l .and. i /= l) then
-                        call get_G_ijkl(i,j,k,l, geometry, priorities, G_ijkl)
-                        G = G + G_ijkl
+                        n_vec = n_vec + 1
                     end if
                 end do
             end do
         end do
     end do
 
+    allocate(G_vec(n_vec))
+    m = 0
+    do i = 1, n_atoms
+        do j = 1, n_atoms
+            do k = 1, n_atoms
+                do l = 1, n_atoms
+                    if (i /= j .and. j /= k .and. k /= l .and. i /= l) then
+                        m = m + 1
+                        call get_G_ijkl(i,j,k,l, geometry, priorities, G_ijkl)
+                        !write(*,*) G_ijkl
+                        G_vec(m) = G_ijkl
+                    end if
+                end do
+            end do
+        end do
+    end do
+
+    G = sum(G_vec)
+    
     G_os = 24.0_wp/(n_atoms_float**4)*(1.0_wp/3.0_wp)*G
 
 end subroutine

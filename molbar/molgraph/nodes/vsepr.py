@@ -201,7 +201,7 @@ class VSEPR:
         Returns:
             str: VSEPR class of the node.
         """
-  
+
         if n_atoms == 1:
 
             return "dot"
@@ -231,7 +231,7 @@ class VSEPR:
         
         elif (n_atoms == 3) and (central_element == "N") and (is_in_cycle == False) and (valence == 4):
 
-            return "bent"
+            return "linear_cn2"
         
         elif (n_atoms == 3) and (central_element == "N") and (is_in_cycle == False) and (valence != 4):
 
@@ -248,9 +248,13 @@ class VSEPR:
 
             return "t_shaped"
         
-        elif (n_atoms == 4) and (nuclear_charge >= 8):
+        elif (n_atoms == 4) and (nuclear_charge >= 8) and (central_element != "Si"):
 
-            return "trigonal_pyramidal"
+            return self._get_best_fit(soap, ["trigonal_planar", "trigonal_pyramidal"])
+        
+        elif (n_atoms == 4) and (nuclear_charge >= 8) and (central_element == "Si"):
+
+            return "trigonal_planar"
         
         elif (n_atoms == 4) and (nuclear_charge < 8):
 
@@ -633,7 +637,6 @@ class VSEPR:
             return self._constrain_pyramidal_dihedral(core_index, visible_nodes)  
         
         else:
-  
             return self._constrain_planar_dihedral(core_index, visible_nodes)
 
 

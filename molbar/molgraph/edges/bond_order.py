@@ -71,9 +71,7 @@ class BondOrder:
             core_nodes (list): core nodes of one fragment
             visible_nodes (list): visible nodes of the molecule
         """
-
         self.set_nodes_visible(visible_nodes=visible_nodes)
-
         # Get adjacent nodes of the unsaturated fragment
         adjacent_nodes = self.return_adjacent_nodes(core_nodes)
         #print(np.array(core_nodes)+1)
@@ -83,7 +81,7 @@ class BondOrder:
         n_atoms = self.return_n_atoms()
 
         visible_nodes = self.return_visible_nodes()
-        #print(np.array(visible_nodes)+1)
+        #print(np.array(core_nodes)+1, np.array(visible_nodes)+1)
         # Determine which atoms are core atoms, so possible unsaturated. Adjacent atoms are saturated by definition.
         are_core = [1 if node in core_nodes else 0 for node in visible_nodes]
 
@@ -115,12 +113,13 @@ class BondOrder:
         # Get best bond order matrix for the fragment
         fragment_bo_matrix = bo.bond_order_detection.get_best_bo_matrix(
             n_atoms, cn_matrix, degrees, atomic_numbers, all_valence_combinations, are_core)
+        #print(fragment_bo_matrix)
         # print(np.argwhere(fragment_bo_matrix == 2)+1)
         self._add_weights(fragment_bo_matrix, elements, degrees, visible_nodes)
 
         self.set_nodes_visible(visible_nodes=visible_nodes)
 
-        self._add_amide_group()
+        #self._add_amide_group()
 
     def _add_valences_to_nodes(self):
 
@@ -348,21 +347,30 @@ class BondOrder:
         unsaturated_nodes = np.argwhere(is_unsaturated == True).flatten()
 
         for unsaturated_node in unsaturated_nodes:
-
             is_unsaturated = self._saturate_carbonyl_group(
                 unsaturated_node, elements, degree, visible_nodes, is_unsaturated)
-
+            if not is_unsaturated[unsaturated_node]:
+                continue
             is_unsaturated = self._saturate_carbon_cn2(
                 unsaturated_node, elements, degree, visible_nodes, is_unsaturated, valences)
-            
+            if not is_unsaturated[unsaturated_node]:
+                continue
+            is_unsaturated = self._saturate_cyanide(
+                unsaturated_node, elements, degree, visible_nodes, is_unsaturated)
+            if not is_unsaturated[unsaturated_node]:
+                continue
             is_unsaturated = self._saturate_diazo(
                 unsaturated_node, elements, degree, visible_nodes, is_unsaturated)
-            
+            if not is_unsaturated[unsaturated_node]:
+                continue
             is_unsaturated = self._saturate_allene(
                 unsaturated_node, elements, degree, visible_nodes, is_unsaturated)
-            
+            if not is_unsaturated[unsaturated_node]:
+                continue
             is_unsaturated = self._saturate_nitroxyl(
                 unsaturated_node, elements, degree, visible_nodes, is_unsaturated)
+            if not is_unsaturated[unsaturated_node]:
+                continue
 
         return is_unsaturated
 
@@ -399,6 +407,7 @@ class BondOrder:
                             oxygen_node)] = False
 
         return is_unsaturated
+    
 
     def _saturate_carbon_cn2(self, unsaturated_node: int, elements: list, degree: list, visible_nodes: list, is_unsaturated: list, valences: list):
         """
@@ -418,23 +427,22 @@ class BondOrder:
         if elements[unsaturated_node] == "C" and degree[unsaturated_node] == 2:
             
             carbon_node = visible_nodes[unsaturated_node]
-
+ 
             adjacent_nodes = self.return_adjacent_nodes(core_nodes=carbon_node)
 
             for adjacent_node in adjacent_nodes:
                 try:
                     adjacent_index = visible_nodes.index(adjacent_node)
                     adjacent_degree = degree[adjacent_index]
-                    adjacent_valence = valences[adjacent_index][0]
                     adjacent_element = elements[adjacent_index]
                 except ValueError:
                     continue
 
-                if adjacent_degree + 1 == adjacent_valence or (adjacent_element == "N" and adjacent_degree == 2) or (adjacent_element == "C" and adjacent_degree == 2):
+                if (adjacent_element == "C" and adjacent_degree == 2):
 
                     is_unsaturated[unsaturated_node] = False
 
-                    #is_unsaturated[adjacent_index] = False
+                    is_unsaturated[adjacent_index] = False
 
                     self.add_edge(carbon_node, adjacent_node, bo=2)
                     
@@ -456,28 +464,48 @@ class BondOrder:
         Returns:
             is_unsaturated: Refined list of all atoms that are possibly unsaturated
         """
-        if elements[unsaturated_node] == "N" and degree[unsaturated_node] == 1:
+        if elements[unsaturated_node] == "N" and degree[unsaturated_node] == 2:
+
+            central_node = visible_nodes[unsaturated_node]
+
+            adjacent_nodes = self.return_adjacent_nodes(core_nodes=central_node)
+
+            first_adjacent_index = visible_nodes.index(adjacent_nodes[0])
             
-            nitrogen_node = visible_nodes[unsaturated_node]
+            first_adjacent_degree = degree[first_adjacent_index]
 
-            adjacent_node = self.return_adjacent_nodes(core_nodes=nitrogen_node)[0]
+            first_element = elements[first_adjacent_index]
 
-            try:
-                adjacent_index = visible_nodes.index(adjacent_node)
-                adjacent_degree = degree[adjacent_index]
-                adjacent_element = elements[adjacent_index]
-            except ValueError:
-                
-                return is_unsaturated
+            second_adjacent_index = visible_nodes.index(adjacent_nodes[1])
 
-            if (adjacent_element == "N" and adjacent_degree == 2) or (adjacent_element == "C" and adjacent_degree == 2):
+            second_adjacent_degree = degree[second_adjacent_index]
+
+            second_element = elements[second_adjacent_index]
+
+            if (first_element == "N" and first_adjacent_degree == 1) and (second_element == "C" and second_adjacent_degree != 4):
 
                 is_unsaturated[unsaturated_node] = False
 
-                #is_unsaturated[adjacent_index] = False
+                is_unsaturated[first_adjacent_index] = False
 
-                self.add_edge(nitrogen_node, adjacent_node, bo=2)
-                    
+                is_unsaturated[second_adjacent_index] = False
+
+                self.add_edge(central_node, visible_nodes[first_adjacent_index], bo=2)
+
+                self.add_edge(central_node, visible_nodes[second_adjacent_index], bo=2)
+
+            elif (first_element == "C" and first_adjacent_degree != 4) and (second_element == "N" and second_adjacent_degree == 1):
+
+                is_unsaturated[unsaturated_node] = False
+
+                is_unsaturated[first_adjacent_index] = False
+
+                is_unsaturated[second_adjacent_index] = False
+
+                self.add_edge(central_node, visible_nodes[first_adjacent_index], bo=2)
+
+                self.add_edge(central_node, visible_nodes[second_adjacent_index], bo=2)
+            
         return is_unsaturated
     
     def _saturate_nitroxyl(self, unsaturated_node: int, elements: list, degree: list, visible_nodes: list, is_unsaturated: list):
@@ -495,6 +523,7 @@ class BondOrder:
         Returns:
             is_unsaturated: Refined list of all atoms that are possibly unsaturated
         """
+
         if elements[unsaturated_node] == "N" and degree[unsaturated_node] == 3:
             
             nitrogen_node = visible_nodes[unsaturated_node]
@@ -528,17 +557,19 @@ class BondOrder:
 
                 adjacent_oxygen_degree = adjacent_degrees[adjacent_oxygen_index]
 
-                if adjacent_oxygen_degree == 1:
+                if adjacent_oxygen_degree != 1:
 
-                    global_oxygen_index = adjacent_nodes[adjacent_oxygen_index]
+                    return is_unsaturated
 
-                    self.add_edge(nitrogen_node, global_oxygen_index, bo=2)
+                global_oxygen_index = adjacent_nodes[adjacent_oxygen_index]
 
-                    local_oxygen_index = visible_nodes.index(global_oxygen_index)
+                self.add_edge(nitrogen_node, global_oxygen_index, bo=2)
 
-                    is_unsaturated[unsaturated_node] = False
+                local_oxygen_index = visible_nodes.index(global_oxygen_index)
 
-                    is_unsaturated[local_oxygen_index] = False
+                is_unsaturated[unsaturated_node] = False
+
+                is_unsaturated[local_oxygen_index] = False
             
                 for adjacent_node in adjacent_nodes:
                         
@@ -555,6 +586,48 @@ class BondOrder:
                         is_unsaturated[adjacent_index] = False
 
                         self.add_edge(nitrogen_node, adjacent_node, bo=2)
+        return is_unsaturated
+    
+    def _saturate_cyanide(self, unsaturated_node: int, elements: list, degree: list, visible_nodes: list, is_unsaturated: list):
+        """
+        Saturates a cyanide group
+
+        Args:
+            unsaturated_node (int): Atom index of the unsaturated carbon atom
+            elements (list): Elements of all atoms
+            degree (list): Degree of all atoms
+            visible_nodes (list): Visible nodes of the molecule
+            is_unsaturated (list): List of all atoms that are possibly unsaturated
+            valences (list): Valences of all atoms
+
+        Returns:
+            is_unsaturated: Refined list of all atoms that are possibly unsaturated
+        """
+        if elements[unsaturated_node] == "N" and degree[unsaturated_node] == 1:
+            
+            nitrogen_node = visible_nodes[unsaturated_node]
+
+            adjacent_node = self.return_adjacent_nodes(core_nodes=nitrogen_node)[0]
+
+            try:
+
+                adjacent_index = visible_nodes.index(adjacent_node)
+
+                adjacent_degree = degree[adjacent_index]
+                
+                adjacent_element = elements[adjacent_index]
+
+            except ValueError:
+                
+                return is_unsaturated
+            
+            if adjacent_element == "C" and adjacent_degree == 2:
+
+                is_unsaturated[unsaturated_node] = False
+
+                is_unsaturated[adjacent_index] = False
+
+                self.add_edge(nitrogen_node, adjacent_node, bo=3)
                     
         return is_unsaturated
     
