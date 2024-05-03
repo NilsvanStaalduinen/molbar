@@ -18,7 +18,7 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
     MolGraph is a subclass of networkx.Graph. It inherits all methods from networkx.Graph and adds additional methods for the construction of molecular graphs.
     """
 
-    def __init__(self, data=None, **attr):
+    def __init__(self, total_charge=0,data=None, **attr):
         """
         Constructs MolGraph object.
         Args:
@@ -26,17 +26,12 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
         """
 
         super().__init__(data, **attr)
-
+        self.total_charge = total_charge
         self.constraints = {}
-
         self.unified_distance_matrix = np.array([])
-
         self.cycle_nodes = []
-
         self.visible_repulsion_nodes = []
-
         self.fragment_data = {}
-
         self.is_2D = False
 
     def from_file(self, filepath: str) -> None:
@@ -62,7 +57,6 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
         nodes = list(range(n_atoms))
 
         for node, coordinate, element in zip(nodes, coordinates, elements):
-
             # Get specific element data for each atom from tabulated element_data
             element_data = self._get_data_for_element(element)
 
@@ -92,7 +86,6 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
         self.element_data = self._load_data()
 
         for node, coordinate, element in zip(nodes, coordinates, elements):
-
             # Get specific element data for each atom from tabulated element_data
             element_data = self._get_data_for_element(element)
 
