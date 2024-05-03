@@ -95,6 +95,10 @@ def _prepare_debug_data(molbar: str, molgraph: MolGraph) -> None:
     timings = {}
 
     try:
+        timings["total_timing"] = molgraph.total_time
+    except AttributeError:
+        timings["total_timing"] = 0.0
+    try:
          timings["bond_order_assignment_timing"] = molgraph.bo_time
     except AttributeError:
          timings["bond_order_timing"] = 0.0
@@ -247,7 +251,7 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
 
     degrees = molgraph.get_degree()
 
-    fragment_barcode = [int(x) for x in _calculate_barcode(n_atoms, coulomb_matrix, atomic_numbers, degrees)]
+    fragment_barcode = [int(x) for x in _calculate_barcode(n_atoms, coulomb_matrix, atomic_numbers, degrees)[0]]
 
     index_conversion = {node: index for index,
                         node in enumerate(visible_nodes)}
