@@ -16,7 +16,7 @@ setup(
     name='molbar',
     author='Nils van Staalduinen',
     author_email='van.staalduinen@pc.rwth-aachen.de',
-    version='1.1.0',
+    version='1.1.2',
     description='Molecular Barcode (MolBar): Molecular Identifier for Organic and Inorganic Molecules',
     long_description=long_description,
     long_description_content_type='text/markdown',
