@@ -1,4 +1,3 @@
-
 import numpy as np
 
 
@@ -16,7 +15,7 @@ def refine_spectrum(spectrum: np.ndarray) -> np.ndarray:
 
     for i, eps in enumerate(spectrum):
 
-        deceps = np.abs(eps-int(eps))
+        deceps = np.abs(eps - int(eps))
 
         dev = deceps - 0.5
 

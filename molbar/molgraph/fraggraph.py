@@ -3,6 +3,7 @@ import networkx as nx
 from molbar.helper.rank import Rank
 from molbar.molgraph.molgraph import MolGraph
 
+
 class FragGraph:
 
     def __init__(self, molgraph: MolGraph) -> None:
@@ -22,7 +23,7 @@ class FragGraph:
     def get_fragments(self) -> list:
         """
         Returns the fragments of the molecule.
-        
+
         Returns:
             list: lists of nodes of the fragments.
         """
@@ -33,10 +34,17 @@ class FragGraph:
 
         self.fragment_ids = list(self.molgraph.fragments_data.keys())
 
-        self.fragments = [[node for node in visible_nodes if fragment_id_per_node[node] == fragment_id] for fragment_id in self.fragment_ids]
+        self.fragments = [
+            [
+                node
+                for node in visible_nodes
+                if fragment_id_per_node[node] == fragment_id
+            ]
+            for fragment_id in self.fragment_ids
+        ]
 
         return self.fragments
-    
+
     def return_n_fragments(self):
         """
         Returns the number of fragments.
@@ -46,7 +54,7 @@ class FragGraph:
         """
 
         return len(self.fragments)
-    
+
     def get_abs_conf_indices(self) -> np.ndarray:
         """
         Returns the absolute configuration indices of the fragments in the order of self.fragment_ids.
@@ -55,10 +63,15 @@ class FragGraph:
             np.ndarray: Absolute configuration indices of the fragments.
         """
 
-        abs_conf_indices = np.array([self.molgraph.fragments_data[fragment_id]["absconf_index"] for fragment_id in self.fragment_ids])
+        abs_conf_indices = np.array(
+            [
+                self.molgraph.fragments_data[fragment_id]["absconf_index"]
+                for fragment_id in self.fragment_ids
+            ]
+        )
 
         return abs_conf_indices
-    
+
     def return_fragment_priorities(self) -> np.ndarray:
         """
         Returns the priorities of the fragments in the order of self.fragment_ids.
@@ -71,11 +84,22 @@ class FragGraph:
 
         priorities = np.round(self.molgraph.return_node_data(attribute="priorities"))
 
-        fragments_priorities = {id: sorted([priorities[visible_nodes.index(node)] for node in fragment], reverse=True) for id, fragment in zip(self.fragment_ids, self.fragments)}
+        fragments_priorities = {
+            id: sorted(
+                [priorities[visible_nodes.index(node)] for node in fragment],
+                reverse=True,
+            )
+            for id, fragment in zip(self.fragment_ids, self.fragments)
+        }
 
         merged_fragment_priorities = self._get_fragment_priorities(fragments_priorities)
 
-        return np.array([merged_fragment_priorities[fragment_id] for fragment_id in self.fragment_ids])
+        return np.array(
+            [
+                merged_fragment_priorities[fragment_id]
+                for fragment_id in self.fragment_ids
+            ]
+        )
 
     def _get_fragment_priorities(self, priorities) -> list:
         """
@@ -93,17 +117,25 @@ class FragGraph:
         max_number_of_atoms_in_fragment = 0
 
         for j in range(len(priorities)):
-            max_number_of_atoms_in_fragment = max(max_number_of_atoms_in_fragment, len(priorities[j]))
+            max_number_of_atoms_in_fragment = max(
+                max_number_of_atoms_in_fragment, len(priorities[j])
+            )
 
         # Create a list of filler values to pad the fragment priorities to the same length
         filler = [0] * max_number_of_atoms_in_fragment
 
         # Pad the priorities of atoms in each fragment and calculate the fragment priorities
         equalized_priorities_of_atoms_in_fragments = [
-            sublist[:max_number_of_atoms_in_fragment] + filler[len(sublist):] for sublist in priorities]
-        
-        return {id: prio for id, prio in zip(ids, Rank(equalized_priorities_of_atoms_in_fragments).priorities)}
+            sublist[:max_number_of_atoms_in_fragment] + filler[len(sublist) :]
+            for sublist in priorities
+        ]
 
+        return {
+            id: prio
+            for id, prio in zip(
+                ids, Rank(equalized_priorities_of_atoms_in_fragments).priorities
+            )
+        }
 
     def get_fragment_distance_matrix(self) -> np.ndarray:
         """
@@ -113,7 +145,10 @@ class FragGraph:
             np.ndarray: Distance matrix of the molecule in the order of self.fragment_ids.
         """
 
-        adjacent_nodes = [self.molgraph.return_adjacent_nodes(core_nodes=fragment) for fragment in self.fragments]
+        adjacent_nodes = [
+            self.molgraph.return_adjacent_nodes(core_nodes=fragment)
+            for fragment in self.fragments
+        ]
 
         fragment_graph = self._set_up_fragment_graph(adjacent_nodes)
 
@@ -131,7 +166,11 @@ class FragGraph:
 
                     try:
 
-                        distance = nx.shortest_path_length(fragment_graph, source=ith_fragment_id, target=jth_fragment_id)
+                        distance = nx.shortest_path_length(
+                            fragment_graph,
+                            source=ith_fragment_id,
+                            target=jth_fragment_id,
+                        )
 
                     except nx.exception.NetworkXNoPath:
 
@@ -140,9 +179,9 @@ class FragGraph:
                     distance_matrix[ith_fragment_id, jth_fragment_id] = distance
 
                     distance_matrix[jth_fragment_id, ith_fragment_id] = distance
-                    
+
         return distance_matrix
-    
+
     def _set_up_fragment_graph(self, adjacent_nodes: list) -> nx.Graph:
         """
         Sets up the fragment graph.
@@ -166,7 +205,10 @@ class FragGraph:
 
                 if jth_id > ith_id:
 
-                    if len(set(ith_fragment).intersection(set(adjacent_nodes[jth_id]))) > 0:
+                    if (
+                        len(set(ith_fragment).intersection(set(adjacent_nodes[jth_id])))
+                        > 0
+                    ):
 
                         fragment_graph.add_edge(ith_id, jth_id)
 

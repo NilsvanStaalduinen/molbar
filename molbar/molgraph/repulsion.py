@@ -1,6 +1,7 @@
 import numpy as np
 from typing import Union
 
+
 class Repulsion:
 
     def return_repulsion_pairs(self) -> Union[list, list]:
@@ -23,10 +24,13 @@ class Repulsion:
 
                 if j > i:
 
-                    if j not in self.visible_repulsion_nodes or i not in self.visible_repulsion_nodes:
+                    if (
+                        j not in self.visible_repulsion_nodes
+                        or i not in self.visible_repulsion_nodes
+                    ):
 
                         continue
-                    
+
                     ith_new_index = self.visible_repulsion_nodes.index(i)
 
                     jth_new_index = self.visible_repulsion_nodes.index(j)
@@ -40,9 +44,8 @@ class Repulsion:
                     repulsion.append([i, j])
 
                     charges.append(charge)
-     
-        return repulsion, charges
 
+        return repulsion, charges
 
     def _get_repulsion_pairs(self):
         """
@@ -63,24 +66,25 @@ class Repulsion:
         if self.constraints.get("unique_repulsion") == True:
 
             repulsion = self._get_unique_repulsion_pairs(visible_nodes)
-        
+
         else:
 
             repulsion = []
 
-        repulsion_pairs = np.ones((len(visible_nodes), len(visible_nodes)))*self.charge
+        repulsion_pairs = (
+            np.ones((len(visible_nodes), len(visible_nodes))) * self.charge
+        )
 
         for combination in repulsion:
 
-            repulsion_pairs[combination[0], combination[1]] = 5*self.charge
+            repulsion_pairs[combination[0], combination[1]] = 5 * self.charge
 
-            repulsion_pairs[combination[1], combination[0]] = 5*self.charge
+            repulsion_pairs[combination[1], combination[0]] = 5 * self.charge
 
         self.repulsion_pairs = repulsion_pairs
 
         self.visible_repulsion_nodes = visible_nodes
 
-        
     def _get_unique_repulsion_pairs(self, visible_nodes: list) -> list:
         """
         Generates the unique repulsion pairs for the molecule.
@@ -100,7 +104,12 @@ class Repulsion:
 
         for edge in visible_edges:
 
-            if any([True if edge[0] in cycle and edge[1] in cycle else False for cycle in self.cycle_nodes]):
+            if any(
+                [
+                    True if edge[0] in cycle and edge[1] in cycle else False
+                    for cycle in self.cycle_nodes
+                ]
+            ):
 
                 continue
 
@@ -118,27 +127,44 @@ class Repulsion:
 
                     continue
 
-                single_bond_nodes = set(list(edge) + adjacent_nodes_0 + adjacent_nodes_1)
+                single_bond_nodes = set(
+                    list(edge) + adjacent_nodes_0 + adjacent_nodes_1
+                )
 
                 self.set_nodes_visible(visible_nodes=single_bond_nodes)
 
                 single_bond_nodes = self.return_visible_nodes()
 
-                adjacent_indices_0 = [single_bond_nodes.index(node) for node in adjacent_nodes_0]
+                adjacent_indices_0 = [
+                    single_bond_nodes.index(node) for node in adjacent_nodes_0
+                ]
 
-                adjacent_indices_1 = [single_bond_nodes.index(node) for node in adjacent_nodes_1]
+                adjacent_indices_1 = [
+                    single_bond_nodes.index(node) for node in adjacent_nodes_1
+                ]
 
                 priorities = self.return_node_data(attribute="priorities")
 
-                adjacent_priorities_0 = [priorities[node] for node in adjacent_indices_0]
+                adjacent_priorities_0 = [
+                    priorities[node] for node in adjacent_indices_0
+                ]
 
-                adjacent_priorities_1 = [priorities[node] for node in adjacent_indices_1]
+                adjacent_priorities_1 = [
+                    priorities[node] for node in adjacent_indices_1
+                ]
 
                 first_index = first_unique_or_max(adjacent_priorities_0)
 
                 second_index = first_unique_or_max(adjacent_priorities_1)
 
-                repulsion.append(sorted([single_bond_nodes[first_index], single_bond_nodes[second_index]]))
+                repulsion.append(
+                    sorted(
+                        [
+                            single_bond_nodes[first_index],
+                            single_bond_nodes[second_index],
+                        ]
+                    )
+                )
 
                 self.set_nodes_visible(visible_nodes=visible_nodes)
 
@@ -157,14 +183,14 @@ def first_unique_or_max(lst) -> int:
     """
     # Create a dictionary to store the frequency of each element
     frequency = {}
-    
+
     # Count the frequency of each element in the list
     for item in lst:
         if item in frequency:
             frequency[item] += 1
         else:
             frequency[item] = 1
-    
+
     # Find the first unique value or the maximum value
     result = None
 
@@ -176,6 +202,5 @@ def first_unique_or_max(lst) -> int:
     # If no unique value is found, return the maximum value
     if result is None:
         result = sorted(lst, reverse=True)[0]
-    
 
     return lst.index(result)

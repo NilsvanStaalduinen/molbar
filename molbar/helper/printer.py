@@ -1,8 +1,17 @@
 import numpy as np
 
+
 class Printer:
 
-    def __init__(self, n_atoms: int, energy: float, coordinates: np.ndarray, elements: np.ndarray, path: str, update=False) -> None:
+    def __init__(
+        self,
+        n_atoms: int,
+        energy: float,
+        coordinates: np.ndarray,
+        elements: np.ndarray,
+        path: str,
+        update=False,
+    ) -> None:
         """
         Constructs a Printer object.
 
@@ -18,7 +27,7 @@ class Printer:
         self.n_atoms = n_atoms
 
         self.energy = energy
-        
+
         self.coordinates = coordinates
 
         self.elements = elements
@@ -39,7 +48,15 @@ class Printer:
 
             print(self.n_atoms, file=output)
             print(self.energy, file=output)
-            
+
             for j in range(self.n_atoms):
 
-                print('{:<4s}\t{:>11.12f}\t{:>11.12f}\t{:>11.12f}'.format(self.elements[j], self.coordinates[j][0], self.coordinates[j][1], self.coordinates[j][2]), file=output)
+                print(
+                    "{:<4s}\t{:>11.12f}\t{:>11.12f}\t{:>11.12f}".format(
+                        self.elements[j],
+                        self.coordinates[j][0],
+                        self.coordinates[j][1],
+                        self.coordinates[j][2],
+                    ),
+                    file=output,
+                )

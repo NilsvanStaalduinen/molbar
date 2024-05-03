@@ -15,13 +15,21 @@ def _get_constraints(input_file: str) -> dict:
         dict: constraints from input file.
     """
 
-    with open(input_file, 'r') as file:
+    with open(input_file, "r") as file:
         input = yaml.safe_load(file)
 
     keys = list(input.keys())
 
-    possible_keys = ["bond_order_assignment",
-                     "cycle_detection", "set_edges", "set_angles", "set_dihedrals", "set_repulsion", "repulsion_charge", "constraints"]
+    possible_keys = [
+        "bond_order_assignment",
+        "cycle_detection",
+        "set_edges",
+        "set_angles",
+        "set_dihedrals",
+        "set_repulsion",
+        "repulsion_charge",
+        "constraints",
+    ]
 
     if all([True if key in possible_keys else False for key in keys]) == False:
 
@@ -49,14 +57,18 @@ def _transform_constraints(file_path: str, input: dict) -> dict:
 
         if angle_constraints != None:
 
-            input["constraints"]["angles"] = _transform_angle_constraints(file_path, angle_constraints)
+            input["constraints"]["angles"] = _transform_angle_constraints(
+                file_path, angle_constraints
+            )
 
         dihedral_constraints = input.get("constraints").get("dihedrals")
 
         if dihedral_constraints != None:
 
-            input["constraints"]["dihedrals"] = _transform_dihedral_constraints(file_path, dihedral_constraints)
-            
+            input["constraints"]["dihedrals"] = _transform_dihedral_constraints(
+                file_path, dihedral_constraints
+            )
+
     if not input:
 
         input = {}
@@ -83,16 +95,17 @@ def _transform_angle_constraints(file, angle_constraints: list) -> dict:
 
         try:
 
-            central_node = angle["atoms"][1]-1
+            central_node = angle["atoms"][1] - 1
 
-            adjacent_nodes = [angle["atoms"][0]-1, angle["atoms"][2]-1]
+            adjacent_nodes = [angle["atoms"][0] - 1, angle["atoms"][2] - 1]
 
             if adjacent_nodes[0] > adjacent_nodes[1]:
 
                 adjacent_nodes = [adjacent_nodes[1], adjacent_nodes[0]]
 
-            new_constraint = [{"nodes": adjacent_nodes,
-                               "angle": angle["value"]*np.pi/180.0}]
+            new_constraint = [
+                {"nodes": adjacent_nodes, "angle": angle["value"] * np.pi / 180.0}
+            ]
 
             if central_node in transform_angle_constraints.keys():
 
@@ -129,21 +142,29 @@ def _transform_dihedral_constraints(file, dihedral_constraints: list) -> dict:
 
         try:
 
-            dihedral_nodes = [dihedral["atoms"][0]-1, dihedral["atoms"]
-                              [1]-1, dihedral["atoms"][2]-1, dihedral["atoms"][3]-1]
+            dihedral_nodes = [
+                dihedral["atoms"][0] - 1,
+                dihedral["atoms"][1] - 1,
+                dihedral["atoms"][2] - 1,
+                dihedral["atoms"][3] - 1,
+            ]
 
             if dihedral_nodes[1] > dihedral_nodes[2]:
 
                 dihedral_nodes = [
-                    dihedral_nodes[3], dihedral_nodes[2], dihedral_nodes[1], dihedral_nodes[0]]
+                    dihedral_nodes[3],
+                    dihedral_nodes[2],
+                    dihedral_nodes[1],
+                    dihedral_nodes[0],
+                ]
 
             central_node = dihedral_nodes[1]
 
-            adjacent_nodes = [dihedral_nodes[0],
-                              dihedral_nodes[2], dihedral_nodes[3]]
+            adjacent_nodes = [dihedral_nodes[0], dihedral_nodes[2], dihedral_nodes[3]]
 
-            new_constraint = [{"nodes": adjacent_nodes,
-                               "dihedral": dihedral["value"]*np.pi/180.0}]
+            new_constraint = [
+                {"nodes": adjacent_nodes, "dihedral": dihedral["value"] * np.pi / 180.0}
+            ]
 
             if central_node in transform_dihedral_constraints.keys():
 
