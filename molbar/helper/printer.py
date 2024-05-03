@@ -42,4 +42,4 @@ class Printer:
             
             for j in range(self.n_atoms):
 
-                print('{:<4s}\t{:>11.5f}\t{:>11.5f}\t{:>11.5f}'.format(self.elements[j], self.coordinates[j][0], self.coordinates[j][1], self.coordinates[j][2]), file=output)
+                print('{:<4s}\t{:>11.12f}\t{:>11.12f}\t{:>11.12f}'.format(self.elements[j], self.coordinates[j][0], self.coordinates[j][1], self.coordinates[j][2]), file=output)
