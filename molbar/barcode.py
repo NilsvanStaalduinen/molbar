@@ -8,7 +8,7 @@ from joblib import Parallel, delayed
 from molbar.helper.input import _get_constraints, _transform_constraints
 from molbar.molgraph.molgraph import MolGraph
 from molbar.topography.unification import unify_fragments
-from molbar.barcodes.barcodes import _get_barcode, _get_topology_barcodes
+from molbar.barcodes.barcodes import concat_barcode, concat_topology_barcodes, get_molecular_formula, get_topology_barcode, get_heavy_atom_topology_barcode, get_topography_barcode, get_absconf_barcode
 from molbar.helper.debug import _prepare_debug_data, _get_debug_path
 from molbar.exceptions.error import MolBarGenerationError
 import warnings
@@ -92,7 +92,7 @@ def idealize_structure_from_coordinates(coordinates: list, elements: list, retur
     return result
 
 
-def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: list, return_data=False, threads=1, timing=False, input_constraints=None, progress=False,  mode="mb") -> Union[list, Union[str, dict]]:
+def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: list, total_charges=0, return_data=False, threads=1, timing=False, input_constraints=None, progress=False,  mode="mb") -> Union[list, Union[str, dict]]:
     """
     Sets up the MolGraph object for the calculation of the molecular barcode for a list of coordinates with a list of constraints.
     And runs the calculation in parallel if more than one thread is used.
@@ -115,23 +115,28 @@ def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: li
     """
     
     if not input_constraints:
-
         input_constraints = [{}]*len(list_of_elements)
+    if type(total_charges) == int:    
+        total_charges = [total_charges]*len(list_of_elements)
+    
+    assert len(list_of_elements) == len(list_of_coordinates), "The number of elements and coordinates must be the same."
+    assert len(input_constraints) == len(list_of_elements), "The number of constraints must be the same as the number of molecules."
+    assert len(total_charges) == len(list_of_elements), "The number of total_charges must be the same as the number of molecules"
         
     if progress:
 
-        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(file=str(i), coordinates=coord, elements=elem, single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
-                                                                              mode=mode) for i, single_constraint, coord, elem in tqdm(zip(range(len(list_of_coordinates)), input_constraints, list_of_coordinates, list_of_elements), total=len(list_of_elements), file=sys.stdout))
+        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(file=str(i), coordinates=coord, elements=elem, total_charge=total_charge,single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
+                                                                              mode=mode) for i, single_constraint, coord, elem, total_charge in tqdm(zip(range(len(list_of_coordinates)), input_constraints, list_of_coordinates, list_of_elements, total_charges), total=len(list_of_elements), file=sys.stdout))
 
     else:
 
-        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(file=str(i), coordinates=coord, elements=elem, single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
-                                                                              mode=mode) for i, single_constraint, coord, elem in zip(range(len(list_of_coordinates)), input_constraints, list_of_coordinates, list_of_elements))
+        results = Parallel(n_jobs=threads)(delayed(_run_calc_for_coordinates)(file=str(i), coordinates=coord, elements=elem, total_charge=total_charge,single_constraint=copy.deepcopy(single_constraint), debug=return_data, timing=timing,
+                                                                              mode=mode) for i, single_constraint, coord, elem, total_charge in zip(range(len(list_of_coordinates)), input_constraints, list_of_coordinates, list_of_elements, total_charges))
 
     return results
 
 
-def get_molbar_from_coordinates(coordinates: list, elements: list, return_data=False, timing=False, input_constraint=None, mode="mb") -> Union[str, dict]:
+def get_molbar_from_coordinates(coordinates: list, elements: list, total_charge=0, return_data=False, timing=False, input_constraint=None, mode="mb") -> Union[str, dict]:
     """
     Sets up the MolGraph object for the calculation of the molecular barcode for a single set of coordinates with a single constraint.
 
@@ -154,7 +159,7 @@ def get_molbar_from_coordinates(coordinates: list, elements: list, return_data=F
 
         input_constraint = {}
 
-    return _run_calc_for_coordinates("", coordinates, elements, single_constraint=input_constraint, debug=return_data, timing=timing, mode=mode)
+    return _run_calc_for_coordinates("", coordinates, elements, total_charge, single_constraint=input_constraint, debug=return_data, timing=timing, mode=mode)
 
 
 def get_molbars_from_files(files: list, return_data=False, threads=1, timing=False, input_constraints=None, progress=False, mode="mb", write_trj=False) ->Union[list, Union[str, dict]]:
@@ -214,7 +219,7 @@ def get_molbar_from_file(file: str, return_data=False, timing=False, input_const
     return _run_calc_for_file(file=file, single_constraint=input_constraint, debug=return_data, timing=timing, mode=mode, write_trj=write_trj)
 
 
-def _run_calc_for_coordinates(file: str, coordinates: list, elements: list, single_constraint={}, debug=False, mode="mb", timing=False) -> Union[list, str]:
+def _run_calc_for_coordinates(file: str, coordinates: list, elements: list, total_charge=0, single_constraint={}, debug=False, mode="mb", timing=False) -> Union[list, str]:
     """
     Sets up the MolGraph object for the calculation of the molecular barcode for a single set of coordinates with a single constraint.
 
@@ -239,17 +244,18 @@ def _run_calc_for_coordinates(file: str, coordinates: list, elements: list, sing
 
         if mode == "mb":
 
-            barcode, debug_data = _get_molbar(coordinates=coordinates, elements=elements,
+            barcode, debug_data = _get_molbar(coordinates=coordinates, elements=elements, total_charge=total_charge,
                                   single_constraint=single_constraint, debug=debug, from_file=False, write_trj=False)
 
         else:
 
-            barcode, debug_data = _get_topobar(coordinates=coordinates, elements=elements,
+            barcode, debug_data = _get_topobar(coordinates=coordinates, elements=elements, total_charge=total_charge,
                                    single_constraint=single_constraint, debug=debug, from_file=False)
 
     except:
-
-        raise MolBarGenerationError(file)
+        print("MolBar generation failed for file: " +
+              file, file=sys.stderr)
+        barcode, debug_data = None, None
 
     end = time.time()
 
@@ -313,7 +319,7 @@ def _run_calc_for_file(file, single_constraint=None, debug=False, mode="mb", tim
         return barcode
 
 
-def _get_molbar(file=None, coordinates=None, elements=None, single_constraint=None, debug=False, from_file=False, write_trj=False) -> Union[list, str]:
+def _get_molbar(file=None, coordinates=None, elements=None, total_charge=0, single_constraint=None, debug=False, from_file=False, write_trj=False) -> Union[list, str]:
     """
     Sets up the MolGraph object for the calculation of the molecular barcode for a single file with a single constraint.
     Args:
@@ -326,131 +332,81 @@ def _get_molbar(file=None, coordinates=None, elements=None, single_constraint=No
     Returns:
         Union[list, str]: Either list with filename and molecular barcode or only molecular barcode.
     """
-
     # Initialize MolGraph object.
-    molgraph = MolGraph()
-
+    molgraph = MolGraph(total_charge=total_charge)
     molgraph.file = file
-
     molgraph._commandline = write_trj
-
-    if single_constraint == False:
-
+    if not single_constraint:
         single_constraint = {}
-
     # Set the constraint for the calculation.
     molgraph.constraints = single_constraint
-
     if from_file:
         # Read the input file.
         molgraph.from_file(filepath=file)
-
     else:
-
         molgraph.from_coordinates(coordinates=coordinates, elements=elements)
-
+    start_total_time = time.time()
     molgraph.set_nodes_visible(include_all=True)
-
     molgraph.define_edges()
-
-    # Set all nodes to visible.
+    get_molecular_formula(molgraph)
+    get_topology_barcode(molgraph)
+    get_heavy_atom_topology_barcode(molgraph)
     molgraph.set_nodes_visible(include_all=True)
-
     start = time.time()
-
     molgraph.assign_bond_orders()
-
     end = time.time()
-
     molgraph.bo_time = np.round(end-start, 6)
-
-    # Set all nodes to visible.
-    molgraph.set_nodes_visible(include_all=True)
-
-    # Calculate the atomic priorities.
     start = time.time()
-
     molgraph.calculate_priorities()
-
     end = time.time()
-
     molgraph.prio_time = np.round(end-start, 6)
-
+    molgraph.set_nodes_visible(include_all=True)
     start = time.time()
-
     molgraph.detect_cycles()
-
     end = time.time()
-
     molgraph.cycle_time = np.round(end-start, 6)
-
-    # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
-
     molgraph._get_repulsion_pairs()
-
     molgraph.set_nodes_visible(include_all=True)
-
     # Calculate the VSEPR geometry of each nodes.
     molgraph.classify_nodes_geometry(is_adjacent_visible=True)
-
     # Define angle constraints and internal dihedral constraints based on VSEPR geometry.
     molgraph.constrain_nodes_angles(is_adjacent_visible=True)
-
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
-
     # Define dihedral constraints based on double bonds.
     molgraph._add_db_dihedral_constraints()
-
     molgraph.set_nodes_visible(include_all=True)
-
     molgraph._add_allene_dihedral_constraints()
-
     molgraph.set_nodes_visible(include_all=True)
-
     # Define dihedral constraints based on cycles.
     molgraph._add_cycle_dihedral_constraints()
-
     molgraph.set_nodes_visible(include_all=True)
-
-    # Set all nodes to visible.
-    molgraph.set_nodes_visible(include_all=True)
-
     # Fragmentation of the molecule based on rigidity analysis.
     molgraph.rigid_fragmentation(include_all=True)
-
     molgraph.set_nodes_visible(include_all=True)
-
     molgraph.set_edges_visible(include_all=True)
-
     # Get debug path based on file path.
     debug_path = _get_debug_path(file)
-
     # Unification of fragemnts based on force field.
     start = time.time()
-
     molgraph = unify_fragments(
         molgraph, write_trj=write_trj, debug_path=debug_path)
-
     end = time.time()
-
     molgraph.ff_time = np.round(end-start, 6)
-
-    molbar_str = _get_barcode(molgraph)
-
+    get_topography_barcode(molgraph)
+    get_absconf_barcode(molgraph)
+    molbar_str = concat_barcode(molgraph)
+    end_total_time = time.time()
+    molgraph.total_time = np.round(end_total_time-start_total_time, 6)
     if debug:
-
         debug_data = _prepare_debug_data(molbar_str, molgraph)
-
     else:
-
         debug_data = {}
-
     return molbar_str, debug_data
 
 
-def _get_topobar(file=None, coordinates=None, elements=None, single_constraint=None, debug=False, from_file=False) -> Union[list, str]:
+def _get_topobar(file=None, coordinates=None, elements=None, total_charge=0, single_constraint=None, debug=False, from_file=False) -> Union[list, str]:
     """
     Sets up the MolGraph object for the calculation of the topology part of the molecular barcode for a single file with a single constraint.
     Args:
@@ -462,35 +418,30 @@ def _get_topobar(file=None, coordinates=None, elements=None, single_constraint=N
     Returns:
         Union[list, str]: Either list with filename and molecular barcode or only molecular barcode.
     """
-
     # Initialize MolGraph object.
-    molgraph = MolGraph()
-
+    molgraph = MolGraph(total_charge)
     # Set the constraint for the calculation.
     molgraph.constraints = single_constraint
-
     if from_file:
         # Read the input file.
         molgraph.from_file(filepath=file)
     else:
         molgraph.from_coordinates(coordinates=coordinates, elements=elements)
-
+    start_total_time = time.time()
     # Define edges from coordinates of input file.
     molgraph.define_edges()
-
+    get_molecular_formula(molgraph)
+    get_topology_barcode(molgraph)
+    get_heavy_atom_topology_barcode(molgraph)
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
-
-    topobar_str = _get_topology_barcodes(molgraph)
-
+    topobar_str = concat_topology_barcodes(molgraph)
+    end_total_time = time.time()
+    molgraph.total_time = np.round(end_total_time-start_total_time, 6)
     if debug:
-
         debug_data = _prepare_debug_data(topobar_str, molgraph)
-
     else:
-
         debug_data = {}
-
     return topobar_str, debug_data
     
 
@@ -530,8 +481,12 @@ def _idealize_structure(file=None, coordinates=None, elements=None, single_const
     molgraph.set_nodes_visible(include_all=True)
 
     if molgraph.constraints.get("set_edges") != False:
-
         molgraph.define_edges()
+        get_topology_barcode(molgraph)
+        start = time.time()
+        molgraph.calculate_priorities()
+        end = time.time()
+        molgraph.prio_time = np.round(end-start, 6)
 
     molgraph._add_bond_constraints()
 
@@ -552,14 +507,7 @@ def _idealize_structure(file=None, coordinates=None, elements=None, single_const
     # Set all nodes to visible.
     molgraph.set_nodes_visible(include_all=True)
 
-    # Calculate the atomic priorities.
-    start = time.time()
-
-    molgraph.calculate_priorities()
-
-    end = time.time()
-
-    molgraph.prio_time = np.round(end-start, 6)
+    
 
     # Detects cycles if allowed by constraints.
     if molgraph.constraints.get("cycle_detection") != False:
