@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "molbar"
-version = "1.1.0"
+version = "1.1.2"
 description = "Molecular Barcode (MolBar): Molecular Identifier for Organic and Inorganic Molecules"
 authors = [
   {name = "Nils van Staalduinen", email = "van.staalduinen@pc.rwth-aachen.de"},

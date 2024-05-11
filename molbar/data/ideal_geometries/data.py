@@ -15,7 +15,7 @@ def main():
         print(file)
 
         n_atoms, geometry, atoms = FileReader(os.path.join(cur_dir, file)).read_file()
-   
+
         soap = SOAP(
             species=["C", "H"],
             periodic=False,

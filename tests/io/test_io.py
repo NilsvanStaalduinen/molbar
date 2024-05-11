@@ -100,7 +100,7 @@ def test_get_molbar_from_file():
 
                                 if input_constraint:
 
-                                    assert " -14 0 4 " == result[0].split("|")[-1]
+                                    assert " -4 0 14 " == result[0].split("|")[-1]
 
                                 else:
 
@@ -166,8 +166,8 @@ def test_get_molbars_from_files():
 
                             if input:
 
-                                assert " -14 0 4 " == result[0][0].split("|")[-1]
-                                assert " -4 0 14 " == result[1][0].split("|")[-1]
+                                assert " -4 0 14 " == result[0][0].split("|")[-1]
+                                assert " -14 0 4 " == result[1][0].split("|")[-1]
 
                             else:
 
@@ -240,7 +240,7 @@ def test_get_molbar_from_coordinates():
 
                             if input_constraint:
 
-                                assert " -14 0 4 " == result[0].split("|")[-1]
+                                assert " -4 0 14 " == result[0].split("|")[-1]
 
                             else:
 
@@ -312,8 +312,8 @@ def test_get_molbars_from_coordinates():
 
                         if input:
 
-                            assert " -14 0 4 " == result[0][0].split("|")[-1]
-                            assert " -4 0 14 " == result[1][0].split("|")[-1]
+                            assert " -4 0 14 " == result[0][0].split("|")[-1]
+                            assert " -14 0 4 " == result[1][0].split("|")[-1]
 
                         else:
 

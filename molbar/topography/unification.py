@@ -4,7 +4,10 @@ from molbar.helper.printer import Printer
 from molbar.helper.debug import _mkdir_debug_path
 from molbar.molgraph.molgraph import MolGraph
 from molbar.topography.geomopt import GeomOpt
-from molbar.topography.index_constraints import _get_angle_constraints, _get_dihedral_constraints
+from molbar.topography.index_constraints import (
+    _get_angle_constraints,
+    _get_dihedral_constraints,
+)
 from scipy.spatial.distance import cdist
 
 
@@ -33,19 +36,26 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
     n_atoms = molgraph.return_n_atoms()
 
     # Cluster nodes by fragment id
-    fragment_nodes = {fragment_id: [node for node in visible_nodes if fragment_ids[node]
-                                    == fragment_id] for fragment_id in set(fragment_ids) if fragment_id is not None}
+    fragment_nodes = {
+        fragment_id: [
+            node for node in visible_nodes if fragment_ids[node] == fragment_id
+        ]
+        for fragment_id in set(fragment_ids)
+        if fragment_id is not None
+    }
 
     fragments_data = {}
 
     if len(fragment_nodes.keys()) == 0:
 
-        molgraph.unified_coulomb_matrix = _refine_cm_matrix(np.zeros((n_atoms, n_atoms)), visible_edges, molgraph)
+        molgraph.unified_coulomb_matrix = _refine_cm_matrix(
+            np.zeros((n_atoms, n_atoms)), visible_edges, molgraph
+        )
 
         molgraph.fragments_data = fragments_data
 
         return molgraph
-    
+
     # Initialize empty cm matrix
     cm_matrix = np.empty((n_atoms, n_atoms, len(fragment_nodes.keys())))
 
@@ -66,16 +76,22 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
 
         # Unify fragment based on constraints
         fragments_data, fragment_cm_matrix, visible_nodes = _unify_fragment(
-            molgraph, fragments_data, fragment_id, fragment, write_trj=write_trj, debug_path=debug_path)
-        
+            molgraph,
+            fragments_data,
+            fragment_id,
+            fragment,
+            write_trj=write_trj,
+            debug_path=debug_path,
+        )
+
         g0s = fragments_data[fragment_id]["absconf_index"]
 
         if g0s != 0:
 
             molgraph._adjust_priorities_for_pseudochirality(fragment, g0s)
-        
+
         ith_nodes, jth_nodes = np.meshgrid(visible_nodes, visible_nodes)
-        
+
         # Store cm matrix of fragment in total cm matrix in the corresponding fragment slice
         cm_matrix[ith_nodes, jth_nodes, fragment_id] = fragment_cm_matrix
 
@@ -90,7 +106,7 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
 
     # Average cm matrix as some elements might be assigned twice if two atoms are part of several fragments
 
-    average_cm_matrix = np.sum(cm_matrix, axis=2)/count_element_in_fragments
+    average_cm_matrix = np.sum(cm_matrix, axis=2) / count_element_in_fragments
 
     refined_cm_matrix = _refine_cm_matrix(average_cm_matrix, visible_edges, molgraph)
 
@@ -100,7 +116,10 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
 
     return molgraph
 
-def _refine_cm_matrix(cm_matrix: np.ndarray, visible_edges: np.ndarray,  molgraph: MolGraph) -> np.ndarray:
+
+def _refine_cm_matrix(
+    cm_matrix: np.ndarray, visible_edges: np.ndarray, molgraph: MolGraph
+) -> np.ndarray:
     """
     Refines the Coulomb matrix by setting 1/rij to 1/dij for adjacent atoms as slight deviations can occur during the unification process.
 
@@ -109,7 +128,7 @@ def _refine_cm_matrix(cm_matrix: np.ndarray, visible_edges: np.ndarray,  molgrap
         cm_matrix (np.ndarray): Coulomb matrix of the molecule.
         visible_edges (np.ndarray): Array of visible edges.
         molgraph (MolGraph): MolGraph object of the molecule.
-    
+
     Returns:
 
         np.ndarray: Refined Coulomb matrix.
@@ -119,9 +138,9 @@ def _refine_cm_matrix(cm_matrix: np.ndarray, visible_edges: np.ndarray,  molgrap
 
         try:
 
-            cm_matrix[edge[0], edge[1]] = 1/molgraph.edges[edge]["dij"]
+            cm_matrix[edge[0], edge[1]] = 1 / molgraph.edges[edge]["dij"]
 
-            cm_matrix[edge[1], edge[0]] = 1/molgraph.edges[edge]["dij"]
+            cm_matrix[edge[1], edge[0]] = 1 / molgraph.edges[edge]["dij"]
 
         except KeyError:
 
@@ -130,8 +149,14 @@ def _refine_cm_matrix(cm_matrix: np.ndarray, visible_edges: np.ndarray,  molgrap
     return cm_matrix
 
 
-
-def _unify_fragment(molgraph: MolGraph, fragments_data: dict, fragment_id: int, fragment: list, write_trj=False, debug_path="debug") -> tuple:
+def _unify_fragment(
+    molgraph: MolGraph,
+    fragments_data: dict,
+    fragment_id: int,
+    fragment: list,
+    write_trj=False,
+    debug_path="debug",
+) -> tuple:
     """
     Unifies the coordinates of one fragment using a force field based on constraints.
 
@@ -147,13 +172,41 @@ def _unify_fragment(molgraph: MolGraph, fragments_data: dict, fragment_id: int, 
         tuple: tuple containing: fragments_data (dict): dict containing the data of all fragments, coulomb_matrix (np.array): Coulomb matrix of the fragment, visible_nodes (list): list of visible nodes of the fragment.
     """
     # Reindex constraints for fragment
-    core_nodes, core_indices, bonds, ideal_bonds, angles, ideal_angles, dihedrals, ideal_dihedrals, repulsion, charges, visible_nodes = _prepare_fragment_for_unification(
-        molgraph, fragment)
+    (
+        core_nodes,
+        core_indices,
+        bonds,
+        ideal_bonds,
+        angles,
+        ideal_angles,
+        dihedrals,
+        ideal_dihedrals,
+        repulsion,
+        charges,
+        visible_nodes,
+    ) = _prepare_fragment_for_unification(molgraph, fragment)
 
     # Initialize GeomOpt object
-    geomopt = GeomOpt(n_atoms=molgraph.return_n_atoms(), n_core=len(core_nodes), core_indices=core_indices, coordinates=molgraph.return_node_data(attribute="coordinates"), atoms=molgraph.return_node_data(attribute="elements"), masses=molgraph.return_node_data(attribute="priorities"), bonds=bonds, ideal_bonds=ideal_bonds,
-                      angles=angles, ideal_angles=ideal_angles, dihedrals=dihedrals, ideal_dihedrals=ideal_dihedrals, repulsion=repulsion, charges=charges,
-                      write_trj=write_trj, get_index=True, fragment_id=fragment_id, debug_path=debug_path)
+    geomopt = GeomOpt(
+        n_atoms=molgraph.return_n_atoms(),
+        n_core=len(core_nodes),
+        core_indices=core_indices,
+        coordinates=molgraph.return_node_data(attribute="coordinates"),
+        atoms=molgraph.return_node_data(attribute="elements"),
+        masses=molgraph.return_node_data(attribute="priorities"),
+        bonds=bonds,
+        ideal_bonds=ideal_bonds,
+        angles=angles,
+        ideal_angles=ideal_angles,
+        dihedrals=dihedrals,
+        ideal_dihedrals=ideal_dihedrals,
+        repulsion=repulsion,
+        charges=charges,
+        write_trj=write_trj,
+        get_index=True,
+        fragment_id=fragment_id,
+        debug_path=debug_path,
+    )
 
     # Unify fragment
     geomopt.optimize()
@@ -161,26 +214,33 @@ def _unify_fragment(molgraph: MolGraph, fragments_data: dict, fragment_id: int, 
     # Adjust priorities for pseudochirality, fragments have been sorted before so that possible chiral fragments
     # are treated first, that their priorities can be adjusted to account for pseudo chirality for a later otherwise
     # non-chiral fragment.
-    #molgraph._adjust_priorities_for_pseudochirality(core_indices, geomopt.absconf_index)
+    # molgraph._adjust_priorities_for_pseudochirality(core_indices, geomopt.absconf_index)
 
     # Get Coulomb matrix
     rij = cdist(geomopt.optimized_geometry, geomopt.optimized_geometry)
 
     np.fill_diagonal(rij, 1)
 
-    coulomb_matrix = 1/rij
+    coulomb_matrix = 1 / rij
 
     np.fill_diagonal(coulomb_matrix, 0)
 
     # Store fragment data
-    fragment_data = {"final_energy": geomopt.energy, "convergence": geomopt.convergence_type,
-                     "absconf_index": geomopt.absconf_index, "relconf_index": geomopt.relconf_index}
-    
-    fragment_data["priorities"] = {i+1: int(x) for i, x in enumerate(molgraph.return_node_data(attribute="priorities"))}
+    fragment_data = {
+        "final_energy": geomopt.energy,
+        "convergence": geomopt.convergence_type,
+        "absconf_index": geomopt.absconf_index,
+        "relconf_index": geomopt.relconf_index,
+    }
+
+    fragment_data["priorities"] = {
+        i + 1: int(x)
+        for i, x in enumerate(molgraph.return_node_data(attribute="priorities"))
+    }
 
     fragment_data["visible_nodes"] = visible_nodes
 
-    fragment_data["nodes"] = [str(node+1) for node in fragment]
+    fragment_data["nodes"] = [str(node + 1) for node in fragment]
 
     fragment_data["final_geometry"] = geomopt.optimized_geometry
 
@@ -188,7 +248,13 @@ def _unify_fragment(molgraph: MolGraph, fragments_data: dict, fragment_id: int, 
 
     if write_trj:
 
-        Printer(molgraph.return_n_atoms(), geomopt.energy, geomopt.optimized_geometry, molgraph.return_node_data(attribute="elements"), os.path.join(debug_path, str(fragment_id+1)+".xyz")).print()
+        Printer(
+            molgraph.return_n_atoms(),
+            geomopt.energy,
+            geomopt.optimized_geometry,
+            molgraph.return_node_data(attribute="elements"),
+            os.path.join(debug_path, str(fragment_id + 1) + ".xyz"),
+        ).print()
 
     fragment_data["elements"] = molgraph.return_node_data(attribute="elements")
 
@@ -220,44 +286,51 @@ def _prepare_fragment_for_unification(molgraph: MolGraph, fragment: list) -> tup
     core_nodes = molgraph.return_visible_nodes()
 
     # Get all angle constraints for core nodes
-    all_angle_constraints = molgraph.return_node_data(
-        attribute="angle_constraints")
+    all_angle_constraints = molgraph.return_node_data(attribute="angle_constraints")
 
     # Get all dihedral constraints for core nodes
     all_edge_dihedral_constraints = molgraph.return_edge_data(
-        attribute="dihedral_constraints", nodes_visible=True)
+        attribute="dihedral_constraints", nodes_visible=True
+    )
 
     all_node_dihedral_constraints = molgraph.return_node_data(
-        attribute="dihedral_constraints")
+        attribute="dihedral_constraints"
+    )
 
     visible_edges = molgraph.return_visible_edges(nodes_visible=True)
 
-    molgraph.set_nodes_visible(visible_nodes=fragment+adjacent_nodes)
+    molgraph.set_nodes_visible(visible_nodes=fragment + adjacent_nodes)
 
     visible_nodes = molgraph.return_visible_nodes()
 
     # Generate index conversion dict (global index -> local index)
-    index_conversion = {node: index for index,
-                        node in enumerate(visible_nodes)}
+    index_conversion = {node: index for index, node in enumerate(visible_nodes)}
 
     # Reindex angle constraints
     angles, ideal_angles = _get_angle_constraints(
-        fragment, all_angle_constraints, index_conversion)
+        fragment, all_angle_constraints, index_conversion
+    )
 
     # Reindex dihedral constraints
     dihedrals, ideal_dihedrals = _get_dihedral_constraints(
-        visible_edges, core_nodes, all_edge_dihedral_constraints, all_node_dihedral_constraints, index_conversion)
+        visible_edges,
+        core_nodes,
+        all_edge_dihedral_constraints,
+        all_node_dihedral_constraints,
+        index_conversion,
+    )
 
     # Reindex bond constraints
-    bonds = [[index_conversion[bond[0]], index_conversion[bond[1]]]
-             for bond in molgraph.return_visible_edges(nodes_visible=True)]
+    bonds = [
+        [index_conversion[bond[0]], index_conversion[bond[1]]]
+        for bond in molgraph.return_visible_edges(nodes_visible=True)
+    ]
 
     # Get ideal bond lengths
-    ideal_bonds = molgraph.return_edge_data(
-        attribute="dij", nodes_visible=True)
-    
+    ideal_bonds = molgraph.return_edge_data(attribute="dij", nodes_visible=True)
+
     # Filter out edges that are not constrained, C=C=C structures, outside C atoms are defined as edge
-    bonds = [bond for bond, dij in zip(bonds,ideal_bonds) if dij]
+    bonds = [bond for bond, dij in zip(bonds, ideal_bonds) if dij]
 
     ideal_bonds = [dij for dij in ideal_bonds if dij]
 
@@ -266,13 +339,29 @@ def _prepare_fragment_for_unification(molgraph: MolGraph, fragment: list) -> tup
     repulsion, charges = molgraph.return_repulsion_pairs()
 
     # Reindex bond constraints
-    repulsion = [[index_conversion[combination[0]], index_conversion[combination[1]]]
-             for combination in repulsion]
-    
-    core_nodes = [core_node for core_node in core_nodes if len(
-        molgraph.return_adjacent_nodes(core_nodes=core_node)) > 1]
+    repulsion = [
+        [index_conversion[combination[0]], index_conversion[combination[1]]]
+        for combination in repulsion
+    ]
+
+    core_nodes = [
+        core_node
+        for core_node in core_nodes
+        if len(molgraph.return_adjacent_nodes(core_nodes=core_node)) > 1
+    ]
 
     core_indices = [visible_nodes.index(node) for node in core_nodes]
 
-    return core_nodes, core_indices, bonds, ideal_bonds, angles, ideal_angles, dihedrals, ideal_dihedrals, repulsion, charges, visible_nodes
-
+    return (
+        core_nodes,
+        core_indices,
+        bonds,
+        ideal_bonds,
+        angles,
+        ideal_angles,
+        dihedrals,
+        ideal_dihedrals,
+        repulsion,
+        charges,
+        visible_nodes,
+    )

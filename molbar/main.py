@@ -4,7 +4,12 @@ import json
 from molbar.helper.debug import _get_debug_path, _mkdir_debug_path
 from molbar.helper.parser import MolParser
 from molbar.helper.printer import Printer
-from molbar.barcode import get_molbar_from_file, get_molbars_from_files, idealize_structure_from_file
+from molbar.barcode import (
+    get_molbar_from_file,
+    get_molbars_from_files,
+    idealize_structure_from_file,
+)
+
 
 def main() -> None:
     """
@@ -22,14 +27,23 @@ def main() -> None:
 
         _init_barcode_calculation(arguments)
 
+
 def _init_idealization(arguments) -> None:
 
     if len(arguments["files"]) > 1:
 
-        raise NotImplementedError("Idealization of multiple files is not implemented yet.")
+        raise NotImplementedError(
+            "Idealization of multiple files is not implemented yet."
+        )
 
-    result = idealize_structure_from_file(arguments["files"][0], return_data=arguments["data"], timing=arguments["time"], input_constraint=arguments["constraints"][0], write_trj=True)
- 
+    result = idealize_structure_from_file(
+        arguments["files"][0],
+        return_data=arguments["data"],
+        timing=arguments["time"],
+        input_constraint=arguments["constraints"][0],
+        write_trj=True,
+    )
+
     if arguments["data"]:
 
         debug_path = _get_debug_path(arguments["files"][0])
@@ -43,9 +57,23 @@ def _init_idealization(arguments) -> None:
     coordinates = result[1]
     elements = result[2]
 
-    filepath = arguments["files"][0].replace(".xyz", "").replace(".mol", "").replace(".sdf", "").replace(".coord", "") + ".opt"
+    filepath = (
+        arguments["files"][0]
+        .replace(".xyz", "")
+        .replace(".mol", "")
+        .replace(".sdf", "")
+        .replace(".coord", "")
+        + ".opt"
+    )
 
-    Printer(n_atoms=n_atoms, energy=energy, coordinates=coordinates, elements=elements, path=filepath).print()
+    Printer(
+        n_atoms=n_atoms,
+        energy=energy,
+        coordinates=coordinates,
+        elements=elements,
+        path=filepath,
+    ).print()
+
 
 def _init_barcode_calculation(arguments) -> None:
 
@@ -53,14 +81,21 @@ def _init_barcode_calculation(arguments) -> None:
 
         if arguments["data"]:
 
-            result = get_molbar_from_file(arguments["files"][0], return_data=arguments["data"], timing=arguments["time"], input_constraint=arguments["constraints"][0], mode=arguments["mode"], write_trj=True)
+            result = get_molbar_from_file(
+                arguments["files"][0],
+                return_data=arguments["data"],
+                timing=arguments["time"],
+                input_constraint=arguments["constraints"][0],
+                mode=arguments["mode"],
+                write_trj=True,
+            )
 
             barcode = result[0]
 
             debug_path = _get_debug_path(arguments["files"][0])
-            
+
             if os.path.isdir(debug_path) == False:
-                    
+
                 _mkdir_debug_path(debug_path)
 
             with open(os.path.join(debug_path, "output.json"), "w") as f:
@@ -69,13 +104,25 @@ def _init_barcode_calculation(arguments) -> None:
 
         else:
 
-            barcode = get_molbar_from_file(arguments["files"][0], return_data=arguments["data"], timing=arguments["time"], input_constraint=arguments["constraints"][0], mode=arguments["mode"])
+            barcode = get_molbar_from_file(
+                arguments["files"][0],
+                return_data=arguments["data"],
+                timing=arguments["time"],
+                input_constraint=arguments["constraints"][0],
+                mode=arguments["mode"],
+            )
 
         if arguments["save"] == True:
 
-            output = arguments["files"][0].replace(".xyz", ".mb").replace(".coord", ".mb").replace(".sdf", ".mb").replace(".mol", ".mb")
+            output = (
+                arguments["files"][0]
+                .replace(".xyz", ".mb")
+                .replace(".coord", ".mb")
+                .replace(".sdf", ".mb")
+                .replace(".mol", ".mb")
+            )
 
-            with open(output, 'w') as output_file:
+            with open(output, "w") as output_file:
 
                 print(barcode, file=output_file)
 
@@ -87,7 +134,16 @@ def _init_barcode_calculation(arguments) -> None:
 
         if arguments["data"]:
 
-            results = get_molbars_from_files(arguments["files"], return_data=arguments["data"], threads=arguments["threads"], timing=arguments["time"], input_constraints=arguments["constraints"], progress=arguments["progress"], mode=arguments["mode"], write_trj=True)
+            results = get_molbars_from_files(
+                arguments["files"],
+                return_data=arguments["data"],
+                threads=arguments["threads"],
+                timing=arguments["time"],
+                input_constraints=arguments["constraints"],
+                progress=arguments["progress"],
+                mode=arguments["mode"],
+                write_trj=True,
+            )
 
             barcodes = [result[0] for result in results]
 
@@ -102,18 +158,31 @@ def _init_barcode_calculation(arguments) -> None:
                 with open(os.path.join(debug_path, "output.json"), "w") as f:
 
                     json.dump(result[1], f, indent=4)
-    
+
         else:
 
-            barcodes = get_molbars_from_files(arguments["files"], return_data=arguments["data"], threads=arguments["threads"], timing=arguments["time"], input_constraints=arguments["constraints"], progress=arguments["progress"], mode=arguments["mode"])
+            barcodes = get_molbars_from_files(
+                arguments["files"],
+                return_data=arguments["data"],
+                threads=arguments["threads"],
+                timing=arguments["time"],
+                input_constraints=arguments["constraints"],
+                progress=arguments["progress"],
+                mode=arguments["mode"],
+            )
 
         if arguments["save"] == True:
 
             for filename, barcode in zip(arguments["files"], barcodes):
 
-                output = filename.replace(".xyz", ".mb").replace(".coord", ".mb").replace(".sdf", ".mb").replace(".mol", ".mb")
+                output = (
+                    filename.replace(".xyz", ".mb")
+                    .replace(".coord", ".mb")
+                    .replace(".sdf", ".mb")
+                    .replace(".mol", ".mb")
+                )
 
-                with open(output, 'w') as output_file:
+                with open(output, "w") as output_file:
 
                     print(barcode, file=output_file)
 
@@ -123,6 +192,6 @@ def _init_barcode_calculation(arguments) -> None:
 
                 print(barcode, file=sys.stdout)
 
-    
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

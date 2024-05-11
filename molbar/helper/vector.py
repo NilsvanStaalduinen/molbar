@@ -1,5 +1,6 @@
 import numpy as np
 
+
 class Vector:
     """
     A class to represent a set of vectors.
@@ -20,7 +21,7 @@ class Vector:
 
     def __init__(self, cartesian_points) -> None:
         """
-        Constructs all the necassary attributes for the Vector object. 
+        Constructs all the necassary attributes for the Vector object.
 
         Args:
             cartesian_points (np.ndarray): set of cartesian points
@@ -31,7 +32,7 @@ class Vector:
 
     def distance_vector(self) -> np.ndarray:
         """
-        Calculates distance vector between two vectors. 
+        Calculates distance vector between two vectors.
 
         Returns:
             distance vector (np.ndarray):  distance vector between the i and j vector
@@ -42,7 +43,7 @@ class Vector:
 
     def unit_vector(self) -> np.ndarray:
         """
-        Calculates unit vector between two vectors. 
+        Calculates unit vector between two vectors.
 
         Returns:
             unit vector (np.ndarray):  unit vector between two vectors.
@@ -51,19 +52,17 @@ class Vector:
 
         distance_vector = self.distance_vector()
 
-        
         if np.linalg.norm(distance_vector) != 0:
 
-            return distance_vector/ np.linalg.norm(distance_vector)
-        
+            return distance_vector / np.linalg.norm(distance_vector)
+
         else:
 
             return np.zeros(3)
 
-
     def calculate_distance(self) -> float:
         """
-        Calculates distance between two vectors i and j.  
+        Calculates distance between two vectors i and j.
 
         Returns:
             distance (float): distance between the two vectors.
@@ -73,11 +72,10 @@ class Vector:
         distance_vector = self.distance_vector()
 
         return np.linalg.norm(distance_vector)
-        
 
     def calculate_angle(self) -> float:
         """
-        Calculates the angle between three vectors.  
+        Calculates the angle between three vectors.
 
         Returns:
             distance (float): angle between the i,j and k vector
@@ -97,22 +95,21 @@ class Vector:
 
     def calculate_dihedral(self) -> float:
         """
-        Calculates the dihedral between four vectors.  
+        Calculates the dihedral between four vectors.
 
         Returns:
             float: dihedral between i, j, k and l vector
         """
-        
-        
+
         b = self.cartesian_points[:-1] - self.cartesian_points[1:]
 
         b[0] *= -1
 
-        v = np.array( [ v - (v.dot(b[1])/b[1].dot(b[1])) * b[1] for v in [b[0], b[2]]])
+        v = np.array([v - (v.dot(b[1]) / b[1].dot(b[1])) * b[1] for v in [b[0], b[2]]])
 
         # Normalize vectors
 
-        v /= np.sqrt(np.einsum('...i,...i', v, v)).reshape(-1,1)
+        v /= np.sqrt(np.einsum("...i,...i", v, v)).reshape(-1, 1)
 
         b1 = b[1] / np.linalg.norm(b[1])
 
@@ -122,4 +119,4 @@ class Vector:
 
         y = np.dot(m, v[1])
 
-        return np.degrees(np.arctan2( y, x ))
+        return np.degrees(np.arctan2(y, x))

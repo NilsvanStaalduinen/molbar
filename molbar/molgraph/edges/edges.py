@@ -11,9 +11,9 @@ class Edges:
         Defines the edges of the molecule based on the coordinates of the atoms.
 
         Args:
-            include_all (bool, optional): If True, all nodes are included. Defaults to False so that only visible nodes are included.        
+            include_all (bool, optional): If True, all nodes are included. Defaults to False so that only visible nodes are included.
         """
- 
+
         if self.is_2D:
 
             self.define_edges_from_2D(include_all=True)
@@ -32,8 +32,7 @@ class Edges:
 
             dij = rij0[edge[0]] + rij0[edge[1]]
 
-            self.add_edge(edge[0], edge[1], bo=1,
-                          visible=True, dij=dij, rigid=False)
+            self.add_edge(edge[0], edge[1], bo=1, visible=True, dij=dij, rigid=False)
 
         self._add_terminal_attribute()
 
@@ -45,12 +44,18 @@ class Edges:
 
         for edge in edges:
 
-            self.add_edge(edge[0], edge[1], bo=1,
-                          visible=True, dij=rij0[edge[0]][edge[1]], rigid=False)
+            self.add_edge(
+                edge[0],
+                edge[1],
+                bo=1,
+                visible=True,
+                dij=rij0[edge[0]][edge[1]],
+                rigid=False,
+            )
 
     def get_edges_from_2D(self, include_all=False):
         try:
-            with open(self.filepath, 'r') as f:
+            with open(self.filepath, "r") as f:
                 for _ in range(3):
                     comment = f.readline()
 
@@ -64,7 +69,7 @@ class Edges:
                 rij0 = self._define_rij0(include_all=include_all)
 
                 line = f.readline().split()
-                while line[0] != 'M':
+                while line[0] != "M":
 
                     atom1 = int(line[0]) - 1
                     atom2 = int(line[1]) - 1
@@ -80,7 +85,9 @@ class Edges:
 
         return edges, rij0
 
-    def return_edges(self, attributes=None, values=None, nodes_visible=False, include_all=False) -> list:
+    def return_edges(
+        self, attributes=None, values=None, nodes_visible=False, include_all=False
+    ) -> list:
         """
         Returns the edges of the molecule with certain attributes and values.
 
@@ -103,14 +110,17 @@ class Edges:
 
             values = [values]
 
-        elif (isinstance(attributes, Iterable) and isinstance(values, Iterable)) and (len(attributes) != len(values)):
+        elif (isinstance(attributes, Iterable) and isinstance(values, Iterable)) and (
+            len(attributes) != len(values)
+        ):
 
             raise ValueError("attributes and values must have the same length")
 
         elif not attributes and not values and not include_all:
 
             raise ValueError(
-                "You must provide either (attributes and values) as str (one attribute) or as lists/np.array (several attributes) or visible_nodes as a list.")
+                "You must provide either (attributes and values) as str (one attribute) or as lists/np.array (several attributes) or visible_nodes as a list."
+            )
 
         if include_all:
 
@@ -122,17 +132,36 @@ class Edges:
 
             if nodes_visible:
 
-                visible_edges = [(node1, node2) for node1, node2, data in self.edges(data=True) if all(
-                    [node in visible_nodes for node in (node1, node2)]) and (data.get("visible") == True)]
+                visible_edges = [
+                    (node1, node2)
+                    for node1, node2, data in self.edges(data=True)
+                    if all([node in visible_nodes for node in (node1, node2)])
+                    and (data.get("visible") == True)
+                ]
 
             else:
 
-                visible_edges = [(node1, node2) for node1, node2, data in self.edges(
-                    data=True) if (data.get("visible") == True)]
+                visible_edges = [
+                    (node1, node2)
+                    for node1, node2, data in self.edges(data=True)
+                    if (data.get("visible") == True)
+                ]
 
-            return [(node1, node2) for node1, node2, data in self.edges(data=True) if all([data.get(attribute) == value for attribute, value in zip(attributes, values)]) and ((node1, node2) in visible_edges)]
+            return [
+                (node1, node2)
+                for node1, node2, data in self.edges(data=True)
+                if all(
+                    [
+                        data.get(attribute) == value
+                        for attribute, value in zip(attributes, values)
+                    ]
+                )
+                and ((node1, node2) in visible_edges)
+            ]
 
-    def return_edge_data(self, attribute: str, nodes_visible=False, include_all=False) -> np.ndarray:
+    def return_edge_data(
+        self, attribute: str, nodes_visible=False, include_all=False
+    ) -> np.ndarray:
         """
         Returns the data of the edges.
 
@@ -147,8 +176,9 @@ class Edges:
 
         if include_all:
 
-            edge_data = [data.get(attribute)
-                         for node1, node2, data in self.edges(data=True)]
+            edge_data = [
+                data.get(attribute) for node1, node2, data in self.edges(data=True)
+            ]
 
         else:
 
@@ -156,13 +186,20 @@ class Edges:
 
                 visible_nodes = self.return_visible_nodes()
 
-                edge_data = [data.get(attribute) for node1, node2, data in self.edges(data=True) if all(
-                    [node in visible_nodes for node in (node1, node2)]) and (data.get("visible") == True)]
+                edge_data = [
+                    data.get(attribute)
+                    for node1, node2, data in self.edges(data=True)
+                    if all([node in visible_nodes for node in (node1, node2)])
+                    and (data.get("visible") == True)
+                ]
 
             else:
 
-                edge_data = [data.get(attribute) for node1, node2, data in self.edges(
-                    data=True) if (data.get("visible") == True)]
+                edge_data = [
+                    data.get(attribute)
+                    for node1, node2, data in self.edges(data=True)
+                    if (data.get("visible") == True)
+                ]
 
         try:
 
@@ -194,13 +231,20 @@ class Edges:
 
                 visible_nodes = self.return_visible_nodes()
 
-                edges = [(node1, node2) for node1, node2, data in self.edges(data=True) if all(
-                    [node in visible_nodes for node in (node1, node2)]) and (data.get("visible") == True)]
+                edges = [
+                    (node1, node2)
+                    for node1, node2, data in self.edges(data=True)
+                    if all([node in visible_nodes for node in (node1, node2)])
+                    and (data.get("visible") == True)
+                ]
 
             else:
 
-                edges = [(node1, node2) for node1, node2, data in self.edges(
-                    data=True) if (data.get("visible") == True)]
+                edges = [
+                    (node1, node2)
+                    for node1, node2, data in self.edges(data=True)
+                    if (data.get("visible") == True)
+                ]
 
         return edges
 
@@ -226,17 +270,26 @@ class Edges:
 
                 visible_nodes = self.return_visible_nodes()
 
-                edges = [(node1, node2) for node1, node2, data in self.edges(data=True) if all(
-                    [node in visible_nodes for node in (node1, node2)]) and (data.get("visible") == False)]
+                edges = [
+                    (node1, node2)
+                    for node1, node2, data in self.edges(data=True)
+                    if all([node in visible_nodes for node in (node1, node2)])
+                    and (data.get("visible") == False)
+                ]
 
             else:
 
-                edges = [(node1, node2) for node1, node2, data in self.edges(
-                    data=True) if (data.get("visible") == False)]
+                edges = [
+                    (node1, node2)
+                    for node1, node2, data in self.edges(data=True)
+                    if (data.get("visible") == False)
+                ]
 
         return edges
 
-    def return_edges(self, attributes=None, values=None, nodes_visible=False, include_all=False) -> list:
+    def return_edges(
+        self, attributes=None, values=None, nodes_visible=False, include_all=False
+    ) -> list:
         """
         Returns the edges of the molecule with certain attributes and values.
 
@@ -259,14 +312,17 @@ class Edges:
 
             values = [values]
 
-        elif (isinstance(attributes, Iterable) and isinstance(values, Iterable)) and (len(attributes) != len(values)):
+        elif (isinstance(attributes, Iterable) and isinstance(values, Iterable)) and (
+            len(attributes) != len(values)
+        ):
 
             raise ValueError("attributes and values must have the same length")
 
         elif not attributes and not values and not include_all:
 
             raise ValueError(
-                "You must provide either (attributes and values) as str (one attribute) or as lists/np.array (several attributes) or visible_nodes as a list.")
+                "You must provide either (attributes and values) as str (one attribute) or as lists/np.array (several attributes) or visible_nodes as a list."
+            )
 
         if include_all:
 
@@ -278,17 +334,36 @@ class Edges:
 
             if nodes_visible:
 
-                visible_edges = [(node1, node2) for node1, node2, data in self.edges(data=True) if all(
-                    [node in visible_nodes for node in (node1, node2)]) and (data.get("visible") == True)]
+                visible_edges = [
+                    (node1, node2)
+                    for node1, node2, data in self.edges(data=True)
+                    if all([node in visible_nodes for node in (node1, node2)])
+                    and (data.get("visible") == True)
+                ]
 
             else:
 
-                visible_edges = [(node1, node2) for node1, node2, data in self.edges(
-                    data=True) if (data.get("visible") == True)]
+                visible_edges = [
+                    (node1, node2)
+                    for node1, node2, data in self.edges(data=True)
+                    if (data.get("visible") == True)
+                ]
 
-            return [(node1, node2) for node1, node2, data in self.edges(data=True) if all([data.get(attribute) == value for attribute, value in zip(attributes, values)]) and ((node1, node2) in visible_edges)]
+            return [
+                (node1, node2)
+                for node1, node2, data in self.edges(data=True)
+                if all(
+                    [
+                        data.get(attribute) == value
+                        for attribute, value in zip(attributes, values)
+                    ]
+                )
+                and ((node1, node2) in visible_edges)
+            ]
 
-    def set_edges_visible(self, attributes=None, values=None, visible_edges=None, include_all=False) -> None:
+    def set_edges_visible(
+        self, attributes=None, values=None, visible_edges=None, include_all=False
+    ) -> None:
         """
         Sets the edges of the molecule with certain attributes and values visible.
 
@@ -308,18 +383,24 @@ class Edges:
 
             values = [values]
 
-        elif (isinstance(attributes, Iterable) and isinstance(values, Iterable)) and (len(attributes) != len(values)):
+        elif (isinstance(attributes, Iterable) and isinstance(values, Iterable)) and (
+            len(attributes) != len(values)
+        ):
 
             raise ValueError("attributes and values must have the same length")
 
-        elif isinstance(visible_edges, Iterable) and isinstance(visible_edges, str) == False:
+        elif (
+            isinstance(visible_edges, Iterable)
+            and isinstance(visible_edges, str) == False
+        ):
 
             pass
 
         elif not attributes and not values and not include_all:
 
             raise ValueError(
-                "You must provide either (attributes and values) as str (one attribute) or as lists/np.array (several attributes) or visible_nodes as a list.")
+                "You must provide either (attributes and values) as str (one attribute) or as lists/np.array (several attributes) or visible_nodes as a list."
+            )
 
         if include_all:
 
@@ -341,8 +422,16 @@ class Edges:
 
         elif attributes and values:
 
-            visible_edges = [(node1, node2) for node1, node2, data in self.edges(data=True) if all(
-                [data.get(attribute) == value for attribute, value in zip(attributes, values)])]
+            visible_edges = [
+                (node1, node2)
+                for node1, node2, data in self.edges(data=True)
+                if all(
+                    [
+                        data.get(attribute) == value
+                        for attribute, value in zip(attributes, values)
+                    ]
+                )
+            ]
 
             for edge in self.edges():
 
@@ -355,9 +444,12 @@ class Edges:
         else:
 
             raise ValueError(
-                "Either (attribute and value) or visible_nodes must be provided.")
+                "Either (attribute and value) or visible_nodes must be provided."
+            )
 
-    def set_edges_unvisible(self, attributes=None, values=None, include_all=False, default_all_visible=True):
+    def set_edges_unvisible(
+        self, attributes=None, values=None, include_all=False, default_all_visible=True
+    ):
         """
         Sets the edges of the molecule with certain attributes and values unvisible.
 
@@ -383,11 +475,19 @@ class Edges:
             return
 
         if default_all_visible:
-            
+
             self.add_edges_from(self.edges, visible=True)
 
-        unvisible_edges = [(node1, node2) for node1, node2, data in self.edges(data=True) if all(
-            [data.get(attribute) == value for attribute, value in zip(attributes, values)])]
+        unvisible_edges = [
+            (node1, node2)
+            for node1, node2, data in self.edges(data=True)
+            if all(
+                [
+                    data.get(attribute) == value
+                    for attribute, value in zip(attributes, values)
+                ]
+            )
+        ]
 
         for edge in unvisible_edges:
 
@@ -419,8 +519,7 @@ class Edges:
 
         for source in visible_nodes:
 
-            distances[source] = {node: matrix[source, node]
-                                 for node in visible_nodes}
+            distances[source] = {node: matrix[source, node] for node in visible_nodes}
 
         return distances
 
@@ -439,7 +538,14 @@ class Edges:
 
             visible_nodes = self.return_visible_nodes(include_all=include_all)
 
-            return {source: {target: nx.shortest_path(self, source, target) for target in visible_nodes if source != target} for source in visible_nodes}
+            return {
+                source: {
+                    target: nx.shortest_path(self, source, target)
+                    for target in visible_nodes
+                    if source != target
+                }
+                for source in visible_nodes
+            }
 
         else:
 
@@ -451,7 +557,14 @@ class Edges:
 
             subgraph.add_edges_from(self.return_visible_edges())
 
-            return {source: {target: nx.shortest_path(subgraph, source, target) for target in visible_nodes if source != target} for source in visible_nodes}
+            return {
+                source: {
+                    target: nx.shortest_path(subgraph, source, target)
+                    for target in visible_nodes
+                    if source != target
+                }
+                for source in visible_nodes
+            }
 
     def get_shortest_path(self, source: int, target: int, include_all=False) -> list:
         """
@@ -536,11 +649,10 @@ class Edges:
 
                     nodes = extra_constraint["atoms"]
 
-                    self.add_edge(nodes[0]-1, nodes[1]-1, bo=1,
-                                  visible=True, dij=extra_constraint["value"])
-                    
-
-
-
-
-
+                    self.add_edge(
+                        nodes[0] - 1,
+                        nodes[1] - 1,
+                        bo=1,
+                        visible=True,
+                        dij=extra_constraint["value"],
+                    )

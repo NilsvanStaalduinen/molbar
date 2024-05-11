@@ -13,12 +13,24 @@ from molbar.molgraph.repulsion import Repulsion
 from molbar.molgraph.nodes.priorities import Priorities
 
 
-class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Priorities, Cycle, Repulsion, VSEPR, Dihedral):
+class MolGraph(
+    nx.Graph,
+    FileReader,
+    Nodes,
+    Edges,
+    Coordination,
+    BondOrder,
+    Priorities,
+    Cycle,
+    Repulsion,
+    VSEPR,
+    Dihedral,
+):
     """
     MolGraph is a subclass of networkx.Graph. It inherits all methods from networkx.Graph and adds additional methods for the construction of molecular graphs.
     """
 
-    def __init__(self, data=None, **attr):
+    def __init__(self, total_charge=0, data=None, **attr):
         """
         Constructs MolGraph object.
         Args:
@@ -26,17 +38,12 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
         """
 
         super().__init__(data, **attr)
-
+        self.total_charge = total_charge
         self.constraints = {}
-
         self.unified_distance_matrix = np.array([])
-
         self.cycle_nodes = []
-
         self.visible_repulsion_nodes = []
-
         self.fragment_data = {}
-
         self.is_2D = False
 
     def from_file(self, filepath: str) -> None:
@@ -62,13 +69,17 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
         nodes = list(range(n_atoms))
 
         for node, coordinate, element in zip(nodes, coordinates, elements):
-
             # Get specific element data for each atom from tabulated element_data
             element_data = self._get_data_for_element(element)
 
             # Add node to graph
-            self.add_node(node, coordinates=coordinate,
-                          elements=element, visible=True, **element_data)
+            self.add_node(
+                node,
+                coordinates=coordinate,
+                elements=element,
+                visible=True,
+                **element_data,
+            )
 
     def from_coordinates(self, coordinates: np.ndarray, elements: np.ndarray) -> None:
         """
@@ -92,13 +103,17 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
         self.element_data = self._load_data()
 
         for node, coordinate, element in zip(nodes, coordinates, elements):
-
             # Get specific element data for each atom from tabulated element_data
             element_data = self._get_data_for_element(element)
 
             # Add node to graph
-            self.add_node(node, coordinates=coordinate,
-                          elements=element, visible=True, **element_data)
+            self.add_node(
+                node,
+                coordinates=coordinate,
+                elements=element,
+                visible=True,
+                **element_data,
+            )
 
     def return_n_atoms(self, include_all=False) -> int:
         """
@@ -115,7 +130,13 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
             return self.number_of_nodes()
 
-        return len([node for node, data in self.nodes(data=True) if data.get("visible") == True])
+        return len(
+            [
+                node
+                for node, data in self.nodes(data=True)
+                if data.get("visible") == True
+            ]
+        )
 
     def return_cn_matrix(self, include_all=False) -> np.ndarray:
         """
@@ -192,8 +213,9 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
         subgraph.add_edges_from(visible_edges)
 
         connected_components = list(
-            [list(fragment) for fragment in nx.connected_components(subgraph)])
-        
+            [list(fragment) for fragment in nx.connected_components(subgraph)]
+        )
+
         connected_components_data = []
 
         # Sort connected components by size and priority to account for pseudochirality later.
@@ -201,11 +223,13 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
             adjacent_nodes = self.return_adjacent_nodes(core_nodes=fragment)
 
-            self.set_nodes_visible(visible_nodes=fragment+adjacent_nodes)
+            self.set_nodes_visible(visible_nodes=fragment + adjacent_nodes)
 
             try:
 
-                priorities = rankdata(self.return_node_data(attribute="priorities"), method="min")
+                priorities = rankdata(
+                    self.return_node_data(attribute="priorities"), method="min"
+                )
 
                 sum_priorities = np.sum(priorities)
 
@@ -219,10 +243,13 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
             if n_atoms_in_fragment > 2:
 
-                connected_components_data.append((fragment, n_atoms_in_fragment, sum_priorities))
+                connected_components_data.append(
+                    (fragment, n_atoms_in_fragment, sum_priorities)
+                )
 
         sorted_components = sorted(
-            connected_components_data, key=lambda x: (x[1], x[2]), reverse=True)
+            connected_components_data, key=lambda x: (x[1], x[2]), reverse=True
+        )
 
         return [fragment[0] for fragment in sorted_components]
 
@@ -241,11 +268,11 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
 
             self.set_nodes_visible(include_all=True)
 
+        self.set_edges_unvisible(attributes=["rigid", "cycle_id"], values=[False, None])
+
         self.set_edges_unvisible(
-            attributes=["rigid", "cycle_id"], values=[False, None])
-        
-        self.set_edges_unvisible(
-            attributes=["stick"], values=[True], default_all_visible=False)
+            attributes=["stick"], values=[True], default_all_visible=False
+        )
 
         fragments = self.connected_components()
 
@@ -254,11 +281,12 @@ class MolGraph(nx.Graph, FileReader, Nodes, Edges, Coordination, BondOrder, Prio
         fragment_id = 0
 
         for fragment in fragments:
-            
+
             self.set_nodes_visible(visible_nodes=fragment)
 
-            self.add_node_data(attribute="fragment_id", new_data=[
-                               fragment_id]*len(fragment))
+            self.add_node_data(
+                attribute="fragment_id", new_data=[fragment_id] * len(fragment)
+            )
 
             fragment_id += 1
 

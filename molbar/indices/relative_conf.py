@@ -2,9 +2,12 @@ import numpy as np
 from scipy.spatial import distance_matrix
 from scipy.stats import rankdata
 
+
 class RelativeConfIndex:
 
-    def get_relconf_index(self, geometry: np.ndarray, charges:np.ndindex, integer=True) -> int or float:
+    def get_relconf_index(
+        self, geometry: np.ndarray, charges: np.ndindex, integer=True
+    ) -> int or float:
         """
         Calculates the relative configuration index for a given geometry.
 
@@ -18,7 +21,7 @@ class RelativeConfIndex:
         """
         n_atoms = geometry.shape[0]
 
-        if (n_atoms == 1):
+        if n_atoms == 1:
 
             return 0.0
 
@@ -30,15 +33,14 @@ class RelativeConfIndex:
 
             p2 = np.outer(charges, charges.T)
 
-            qij = np.multiply(p2*100, 1/rij)
-        
+            qij = np.multiply(p2 * 100, 1 / rij)
+
             B = qij.sum()
 
         if integer == True:
 
-            return int(np.round(B,3))
-        
+            return int(np.round(B, 3))
+
         else:
 
             return B
-        
