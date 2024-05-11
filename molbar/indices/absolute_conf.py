@@ -1,10 +1,7 @@
 import numpy as np
-from scipy.stats import rankdata
 import molbar.fortranlib.opd as opd
+from molbar.helper.trafo import trafo
 from scipy.spatial.transform import Rotation
-from scipy.spatial.distance import cdist
-from scipy.optimize import linear_sum_assignment
-
 
 class AbsoluteConfIndex:
 
@@ -16,12 +13,15 @@ class AbsoluteConfIndex:
             int: chirality index
 
         """
-
-        if self.n_atoms > 2:
+        if self.n_atoms == 4 and self.n_core == 1:
+            return self.get_bannwarth_3()
+        elif self.n_atoms == 5 and self.n_core == 1:
+            return self.get_bannwarth_4()
+        elif self.n_atoms > 2:
             return self.get_odp()
         else:
             return 0
-
+        
     def get_odp(self) -> int:
         """
         Gets absolute configuration index based on the ODP index  "M. Osipov, B. Pickup, D. Dunmur, Mol. Phys. 1995, 84, 1193–1206."
@@ -44,7 +44,6 @@ class AbsoluteConfIndex:
 
         G_os = opd.opd.get_index(self.n_atoms, fgeometry, fpriorities)
         # G_os = self.get_opd(self.n_atoms, sorted_coordinates, sorted_priorities)
-
         if G_os > 1e-6:
             return 1
         elif G_os < -1e-6:
@@ -207,30 +206,20 @@ class AbsoluteConfIndex:
         else:
 
             return 0
-
+        
     def check_chiral(self):
-        priorities = self.priorities.copy()
-        centroid = np.mean(self.optimized_geometry, axis=0)
-        centered_coordinates = self.optimized_geometry - centroid
-        centered_coordinates_inverted = -1 * centered_coordinates
+        centered_coordinates = trafo(self.optimized_geometry, self.priorities)
+        centered_coordinates_inverted = -1*centered_coordinates.copy()
         R, _ = Rotation.align_vectors(
-            centered_coordinates, centered_coordinates_inverted, weights=priorities
-        )
+        centered_coordinates, centered_coordinates_inverted)
         coordinates_inverted_rotated = R.apply(centered_coordinates_inverted)
-        sorted_coordinates = np.zeros_like(centered_coordinates)
-        unique_priorities = np.unique(priorities)
-        for priority in unique_priorities:
-            mask = np.where(priorities == priority)[0]
-            filtered_coordinates = centered_coordinates[mask]
-            filtered_coordinates_inverted_rotated = coordinates_inverted_rotated[mask]
-            distance_matrix = cdist(
-                filtered_coordinates, filtered_coordinates_inverted_rotated
-            )
-            row_ind, col_ind = linear_sum_assignment(distance_matrix)
-            for i, j in zip(row_ind, col_ind):
-                sorted_coordinates[mask[i]] = filtered_coordinates_inverted_rotated[j]
         rmsd = np.sqrt(
-            np.sum((centered_coordinates - sorted_coordinates) ** 2)
+            np.sum((centered_coordinates - coordinates_inverted_rotated) ** 2)
             / len(centered_coordinates)
-        )
-        return rmsd > 0.5
+            )
+        if rmsd < 0.5:
+            return False
+        else:
+            return True
+
+
