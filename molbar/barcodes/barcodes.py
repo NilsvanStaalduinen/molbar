@@ -124,7 +124,7 @@ def _get_topology_barcode(molgraph: MolGraph) -> np.ndarray:
 
     degrees = molgraph.get_degree()
 
-    eps, C = _calculate_barcode(n_atoms, adjacency_matrix, atomic_numbers, degrees)
+    eps, C = _calculate_barcode(n_atoms, adjacency_matrix, atomic_numbers, degrees, return_eigenvec=True)
 
     return eps, C
 
@@ -224,7 +224,7 @@ def _get_absconf_barcode(molgraph: MolGraph) -> np.ndarray:
     )
 
 
-def _calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
+def _calculate_barcode(n_atoms, matrix, nuclear_charges, degrees, return_eigenvec=False) -> np.ndarray:
     """
     Calculates the adjacency spectrum of a molecule.
 
@@ -255,10 +255,13 @@ def _calculate_barcode(n_atoms, matrix, nuclear_charges, degrees) -> np.ndarray:
     barcode_matrix = off_diagonal_barcode_matrix * matrix + diagonal_barcode_matrix
 
     # Calculate the eigenvalues of the barcode matrix and round them to one decimal point
+    if return_eigenvec:
+        eps, C = np.linalg.eigh(barcode_matrix)
+        return eps * 10, C
+    else:
+        eps = np.linalg.eigvalsh(barcode_matrix) * 10
+        return eps, None
 
-    eps, C = np.linalg.eigh(barcode_matrix)
-
-    return eps * 10, C
 
 
 def _calculate_absconf_barcode(n_fragments, matrix, abs_conf_indices, priorities):
