@@ -191,7 +191,7 @@ class Dihedral:
 
                 continue
 
-            elif cycle_ids[visible_edges.index(edge)]:
+            elif cycle_ids[visible_edges.index(edge)] is not None:
 
                 continue
 
