@@ -182,6 +182,8 @@ def main():
     args = parser.parse_args()
     filename = args.file
     parent_dir = os.path.dirname(filename)
+    if parent_dir == "":
+        parent_dir = "."
     es = EnsembleSplitter(filename=filename)
     es.split_ensemble(threads=args.threads, show_progress_bar=args.progress)
     es.print_ensembles(parent_dir)
