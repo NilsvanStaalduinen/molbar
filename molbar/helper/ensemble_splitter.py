@@ -171,7 +171,7 @@ def main():
     Main function that is called when the script is executed via ensplit."""
     import argparse
     # Step 1: Create the parser
-    parser = argparse.ArgumentParser(description="Description of your program")
+    parser = argparse.ArgumentParser(description="Helper script to split an ensemble file into single ensembles with same unique molecular barcode.")
 
     # Step 2: Add arguments
     parser.add_argument('file', type=str, help='Input file')
