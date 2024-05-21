@@ -1,6 +1,7 @@
 import numpy as np
 import molbar.fortranlib.opd as opd
-from molbar.helper.trafo import trafo
+from molbar.helper.symcheck import SymCheck
+from molbar.helper.printer import Printer
 from scipy.spatial.transform import Rotation
 
 class AbsoluteConfIndex:
@@ -37,13 +38,11 @@ class AbsoluteConfIndex:
         # fpriorities = np.asfortranarray(rankdata(self.priorities, method="min"))
 
         fpriorities = np.asfortranarray(self.priorities)
-
         if not self.check_chiral():
             return 0
         # Get the ODP index from fortran extension
-
         G_os = opd.opd.get_index(self.n_atoms, fgeometry, fpriorities)
-        # G_os = self.get_opd(self.n_atoms, sorted_coordinates, sorted_priorities)
+        # G_os = sel.get_opd(self.n_atoms, sorted_coordinates, sorted_priorities)
         if G_os > 1e-6:
             return 1
         elif G_os < -1e-6:
@@ -208,7 +207,10 @@ class AbsoluteConfIndex:
             return 0
         
     def check_chiral(self):
-        centered_coordinates = trafo(self.optimized_geometry, self.priorities)
+        symCheck = SymCheck(self.optimized_geometry, self.priorities)
+        if not symCheck.check_for_possible_chiral():
+            return False        
+        centered_coordinates = symCheck.return_aligned_coords()
         centered_coordinates_inverted = -1*centered_coordinates.copy()
         R, _ = Rotation.align_vectors(
         centered_coordinates, centered_coordinates_inverted)
