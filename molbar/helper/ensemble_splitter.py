@@ -12,7 +12,6 @@ class EnsembleSplitter:
             assert isinstance(filename, str), "The filename must be a string."
             self.filename = filename
             self.list_of_coordinates, self.list_of_elements, self.list_of_comments = self.split_file_ensemble(filename)
-            print(len(self.list_of_coordinates), len(self.list_of_elements), len(self.list_of_comments))
         if list_of_coordinates is not None:
             assert list_of_elements is not None, "If a list of coordinates is provided, the list of elements must be provided."
             assert filename is None, "If a list of coordinates is provided, the filename must be None."
@@ -166,8 +165,27 @@ class EnsembleSplitter:
                     list_of_coordinates.append(np.array(coordinates))
                     list_of_elements.append(np.array(elements))
         return list_of_coordinates, list_of_elements, list_of_comments
-     
+
+def main():
+    """
+    Main function that is called when the script is executed via ensplit."""
+    import argparse
+    # Step 1: Create the parser
+    parser = argparse.ArgumentParser(description="Description of your program")
+
+    # Step 2: Add arguments
+    parser.add_argument('file', type=str, help='Input file')
+    parser.add_argument('-T', '--threads', type=int, default=1, help='Number of threads')
+    parser.add_argument('-p', '--progress', action='store_true', help='Show progress bar')
+
+    # Step 3: Parse the arguments
+    args = parser.parse_args()
+    filename = args.file
+    parent_dir = os.path.dirname(filename)
+    es = EnsembleSplitter(filename=filename)
+    es.split_ensemble(threads=args.threads, show_progress_bar=args.progress)
+    es.print_ensembles(parent_dir)
+
 if __name__ == "__main__":
-    es = EnsembleSplitter(filename="ensemble.xyz")
-    es.split_ensemble(threads=4, show_progress_bar=True)
-    print(es.return_ensembles())
+    main()
+    
