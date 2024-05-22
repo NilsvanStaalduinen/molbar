@@ -48,6 +48,7 @@ Changelog = "https://git.rwth-aachen.de/bannwarthlab/molbar/-/issues"
 
 [project.scripts]
 molbar = "molbar.main:main"
+ensplit = "molbar.helper.ensemble_splitter:main"
 
 [tool.cibuildwheel]
 test-requires = "pytest"
