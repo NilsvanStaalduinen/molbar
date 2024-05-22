@@ -33,9 +33,13 @@ class EnsembleSplitter:
         self.unique_molbars = np.unique(self.molbars)
         ensemble_idxs = self.order_ensembles()
         ensembles_with_molID = self.group_molecules_into_ensembles()
+        ensembles_with_molID, boltzmann_averages = self.get_ensemble_energies(ensembles_with_molID)
         ordered_grouped_molecules = []
         file_names = []
-        for ensemble_idx, group in enumerate(ensemble_idxs):
+        grouped_boltzman_averages = [np.mean([boltzmann_averages[idx] for idx in idx_group]) for idx_group in ensemble_idxs]
+        argsort_ensemble_idxs = np.argsort(grouped_boltzman_averages)
+        for ensemble_idx in argsort_ensemble_idxs:
+            group = ensemble_idxs[ensemble_idx]
             file_name = f"ensemble_{ensemble_idx+1}"
             ordered_grouped_molecules.append(ensembles_with_molID[group[0]])
             file_names.append(file_name+".xyz")
@@ -58,6 +62,48 @@ class EnsembleSplitter:
             groups.append(group)
         return groups
     
+    def get_ensemble_energies(self, groups):
+
+        def boltzmann_average(energies, temperature):
+            k_B = 1.380649e-23  # Boltzmann constant in J/K
+            min_energy = np.min(energies)
+            boltzmann_factors = np.exp(-(np.array(energies)-min_energy) / (k_B * temperature))
+            partition_function = np.sum(boltzmann_factors)
+            average_energy = np.sum(np.array(energies) * boltzmann_factors) / partition_function
+            return average_energy
+        
+        def is_float(value):
+            try:
+                float(value)
+                return True
+            except ValueError:
+                return False
+            
+        sorted_groups = []
+        boltzmann_averages = []
+        for idxs in groups:
+            ensemble_comments = [self.list_of_comments[idx] for idx in idxs]
+            try:
+                energies = []
+                for comment in ensemble_comments:
+                    split_comment = comment.split()
+                    found_energy = False
+                    for word in split_comment:
+                        if is_float(word):
+                            energies.append(float(word))
+                            found_energy = True
+                            break
+                    if not found_energy:
+                        energies.append(None)
+                sorted_idxs = np.argsort(energies)
+                new_idxs = np.array(idxs)[sorted_idxs]
+                sorted_groups.append(new_idxs)
+            except ValueError:
+                energies = None
+            boltzmann_averages.append(boltzmann_average(energies, 298.15))
+        return sorted_groups, boltzmann_averages
+        
+    
     def return_ensembles(self):
         """
         Returns the ensembles as a list of lists where each list contains the coordinates, elements, and comments of a molecule.
@@ -77,35 +123,14 @@ class EnsembleSplitter:
         Args:
             target_directory (str): The target directory where the ensembles should be printed.
         """
-        def is_float(value):
-            try:
-                float(value)
-                return True
-            except ValueError:
-                return False
+        
         if not os.path.exists(target_directory):
             os.makedirs(target_directory)
         for idxs, filename in zip(self.ordered_grouped_molecules, self.file_names):
             full_path = os.path.join(target_directory, filename)
             if os.path.isfile(full_path):
                 os.remove(full_path)
-            ensemble_comments = [self.list_of_comments[idx] for idx in idxs]
-            try:
-                energies = []
-                for comment in ensemble_comments:
-                    split_comment = comment.split()
-                    found_energy = False
-                    for word in split_comment:
-                        if is_float(word):
-                            energies.append(float(word))
-                            found_energy = True
-                            break
-                    if not found_energy:
-                        energies.append(None)
-                sorted_idxs = np.argsort(energies)
-                idxs = np.array(idxs)[sorted_idxs]
-            except ValueError:
-                energies = None
+ 
             ensemble_coordinates = [self.list_of_coordinates[idx] for idx in idxs]
             ensemble_elements = [self.list_of_elements[idx] for idx in idxs]
             ensemble_comments = [self.list_of_comments[idx] for idx in idxs]
