@@ -77,11 +77,40 @@ class EnsembleSplitter:
         Args:
             target_directory (str): The target directory where the ensembles should be printed.
         """
+        def is_float(value):
+            try:
+                float(value)
+                return True
+            except ValueError:
+                return False
         if not os.path.exists(target_directory):
             os.makedirs(target_directory)
         for idxs, filename in zip(self.ordered_grouped_molecules, self.file_names):
+            full_path = os.path.join(target_directory, filename)
+            if os.path.isfile(full_path):
+                os.remove(full_path)
+            ensemble_comments = [self.list_of_comments[idx] for idx in idxs]
+            try:
+                energies = []
+                for comment in ensemble_comments:
+                    split_comment = comment.split()
+                    found_energy = False
+                    for word in split_comment:
+                        if is_float(word):
+                            energies.append(float(word))
+                            found_energy = True
+                            break
+                    if not found_energy:
+                        energies.append(None)
+                sorted_idxs = np.argsort(energies)
+                idxs = np.array(idxs)[sorted_idxs]
+            except ValueError:
+                energies = None
+            ensemble_coordinates = [self.list_of_coordinates[idx] for idx in idxs]
+            ensemble_elements = [self.list_of_elements[idx] for idx in idxs]
+            ensemble_comments = [self.list_of_comments[idx] for idx in idxs]
             for idx in idxs:
-                Printer(n_atoms=len(self.list_of_coordinates[idx]), energy=self.list_of_comments[idx], coordinates=self.list_of_coordinates[idx], elements=self.list_of_elements[idx], path=os.path.join(target_directory, filename), update=True).print()
+                Printer(n_atoms=len(self.list_of_coordinates[idx]), energy=self.list_of_comments[idx], coordinates=self.list_of_coordinates[idx], elements=self.list_of_elements[idx], path=full_path, update=True).print()
     
     def order_ensembles(self):
         """
