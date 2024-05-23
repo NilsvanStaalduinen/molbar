@@ -197,27 +197,27 @@ class EnsembleSplitter:
             list_of_comments = []
             coordinates = []
             elements =[]
+            counter = -1
             for idx, line in enumerate(lines):
                 split_line = line.split()
                 if idx == 0:
                     n_atoms = int(line)
-                    counter = 0
-                elif counter < n_atoms and counter > 0:
+                    counter += 1
+                elif counter <= n_atoms and counter > 0:
                     elements.append(split_line[0])
                     coordinates.append([float(split_line[1]), float(split_line[2]), float(split_line[3])])
                     counter += 1
-                elif counter == -1:
+                elif counter == 0:
+                    list_of_comments.append(line.replace("\n", ""))
+                    counter += 1
+                elif counter == n_atoms + 1:
+                    counter = -1               
+                    list_of_coordinates.append(np.array(coordinates))
+                    list_of_elements.append(np.array(elements))
                     n_atoms = int(line)
                     coordinates = []
                     elements =[]
                     counter = 0
-                elif counter == 0:
-                    list_of_comments.append(line.replace("\n", ""))
-                    counter += 1
-                elif counter == n_atoms:
-                    counter = -1                    
-                    list_of_coordinates.append(np.array(coordinates))
-                    list_of_elements.append(np.array(elements))
         return list_of_coordinates, list_of_elements, list_of_comments
 
 def main():
