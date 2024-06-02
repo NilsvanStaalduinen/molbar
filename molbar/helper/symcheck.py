@@ -179,9 +179,23 @@ class SymCheck:
         Returns:
         bool: True if all values are distinct within the threshold, False otherwise.
         """
-        arr = np.sort(self.moments)
-        differences = np.diff(arr)
-        return np.all(differences > threshold)
+        #arr = np.sort(self.moments)
+        #differences = np.diff(arr)
+        return ~np.allclose(self.moments, self.moments[0], atol=threshold)
+
+def main():
+    import sys
+    from molbar.molgraph.molgraph import MolGraph
+    from molbar.helper.printer import Printer
+    molGraph = MolGraph()
+    molGraph.from_file(sys.argv[1])
+    coordinates = molGraph.return_node_data(attribute="coordinates")
+    masses = molGraph.return_node_data(attribute="masses")
+    symcheck = SymCheck(coordinates, masses)
+    final_geometry = symcheck.return_aligned_coords()
+    new_path = f"{sys.argv[1].split('.')[0]}_aligned.xyz"
+    Printer(n_atoms=molGraph.return_n_atoms(), energy="", coordinates=final_geometry, elements=molGraph.return_node_data(attribute="elements"), path=new_path).print()
+
 
 if __name__ == '__main__':
     from molbar.io.filereader import FileReader
@@ -196,7 +210,6 @@ if __name__ == '__main__':
     with open(f"{path}/output.json", "r") as f:
         data = json.load(f)
         masses = list(data["fragment_data"][str(idx)]["priorities"].values())
-    print(masses)
     symcheck = SymCheck(coordinates, masses)
     final_geometry = symcheck.return_aligned_coords()
     possible_chiral = symcheck.check_for_possible_chiral()

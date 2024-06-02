@@ -28,19 +28,26 @@ class Priorities:
         occ_vec = np.where(eps > 0, 2, 0)
         P = C @ np.diag(occ_vec) @ C.T
         densities = np.diag(P)
-        normed_densities = densities / np.linalg.norm(densities)
-        rounded_normed_densities = np.round(normed_densities, 11)
+        #normed_densities = densities / np.linalg.norm(densities)
+        rounded_normed_densities = np.round(densities, 5)
         return rounded_normed_densities
 
-    def calculate_priorities(self, include_all=False):
+    def calculate_priorities(self, type="topology", include_all=False):
         """
         Returns the priority of each atom based on the mass spheres around it.
 
         Returns:
             np.ndarray: Array of priority values for each atom.
         """
-        densities = self.get_densities(self.topology_spectrum, self.topology_orbitals)
+        if type == "topology":
+            spectrum = self.topology_spectrum
+            orbitals = self.topology_orbitals
+        elif type == "topography":
+            spectrum = self.topography_spectrum
+            orbitals = self.topography_orbitals
+        densities = self.get_densities(spectrum, orbitals)
         priorities = rankdata(densities, method="min")
+        self.add_node_data(attribute="densities", new_data=densities)
         self.add_node_data(attribute="priorities", new_data=priorities)
 
     def _adjust_priorities_for_pseudochirality(

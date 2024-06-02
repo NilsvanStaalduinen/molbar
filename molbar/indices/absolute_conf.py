@@ -6,6 +6,34 @@ from scipy.spatial.transform import Rotation
 
 class AbsoluteConfIndex:
 
+    def __init__(self, optimized_geometry, priorities, core_indices):
+        """
+        Initializes instance variables for idealization.
+
+        Parameters
+        ----------
+        optimized_geometry : np.ndarray
+            The optimized geometry of the molecule.
+        priorities : np.ndarray
+            The priorities of the atoms.
+        core_indices : np.ndarray
+            The indices of the core atoms.
+
+        Returns
+        -------
+        None
+        """
+
+        self.optimized_geometry = optimized_geometry
+
+        self.priorities = priorities
+
+        self.core_indices = core_indices
+
+        self.n_atoms = len(optimized_geometry)
+
+        self.n_core = len(core_indices)
+
     def get_absconf_index(self) -> int:
         """
         Determines absolute configuration index based on "M. Osipov, B. Pickup, D. Dunmur, Mol. Phys. 1995, 84, 1193–1206."
@@ -36,7 +64,7 @@ class AbsoluteConfIndex:
 
         # Convert the priorities array to Fortran order
         # fpriorities = np.asfortranarray(rankdata(self.priorities, method="min"))
-
+        
         fpriorities = np.asfortranarray(self.priorities)
         if not self.check_chiral():
             return 0

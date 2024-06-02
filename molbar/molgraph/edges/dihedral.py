@@ -153,7 +153,7 @@ class Dihedral:
         visible_edges = self.return_visible_edges()
 
         # Get all double bonds
-        double_bonds = self.return_edges(attributes="bo", values=2)
+        double_bonds = self.return_edges(attributes=["bo", "rigid"], values=[2, True])
 
         triple_bonds = self.return_edges(attributes="bo", values=3)
 
@@ -217,8 +217,8 @@ class Dihedral:
                 continue
 
             else:
+                self.add_edge(edge[0], edge[1], rigid=False)
 
-                continue
         # Add extra constraints
 
         self._add_db_extra_constraint(extra_constraints)
@@ -301,13 +301,19 @@ class Dihedral:
         # Get the coordinates of the double bond atoms and their adjacent atoms
         coordinates = self.return_node_data(attribute="coordinates")
 
-        to_be_excluded = self._exclude_NH_groups_from_db_dihedral(
-            edge, ith_adjacent_nodes, jth_adjacent_nodes, visible_nodes
-        )
+        is_metal = self.return_node_data(attribute="is_metal")
 
-        if to_be_excluded:
-
+        if any(is_metal):
+            self.add_edge(edge[0], edge[1], rigid=False)
             return
+
+        #to_be_excluded = self._exclude_NH_groups_from_db_dihedral(
+        #    edge, ith_adjacent_nodes, jth_adjacent_nodes, visible_nodes
+        #)
+
+        #if to_be_excluded:
+
+        #    return
 
         # Iterate over all adjacent nodes of the first double bond node, so that each double bond is constrained by 4 dihedrals
         for ith_node in ith_adjacent_nodes:
@@ -446,7 +452,7 @@ class Dihedral:
             edge_constraints.append(new_constraint)
 
             self.add_edge(
-                dihedral[1], dihedral[2], dihedral_constraints=edge_constraints
+                dihedral[1], dihedral[2], dihedral_constraints=edge_constraints, rigid=True
             )
 
     def _add_cycle_dihedral_constraints(self) -> None:

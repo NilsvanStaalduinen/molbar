@@ -285,7 +285,7 @@ class Nodes:
                 "Either (attribute and value) or visible_nodes must be provided."
             )
 
-    def set_nodes_unvisible(self, attribute: str, value=None, include_all=False):
+    def set_nodes_unvisible(self, attributes=None, values=None, unvisible_nodes=None, include_all=False):
         """
         Sets the nodes of the graph that have the specified attributes and values to unvisible.
 
@@ -294,18 +294,65 @@ class Nodes:
             value (_type_, optional): Value the attribute of the nodes should have to filter the nodes. Defaults to None.
             include_all (bool, optional): If True, all nodes are set unvisble. Defaults to False.
         """
+        if isinstance(attributes, str):
+
+            attributes = [attributes]
+
+            values = [values]
+
+        elif (isinstance(attributes, Iterable) and isinstance(values, Iterable)) and (
+            isinstance(attributes, str) == False and isinstance(values, str) == False
+        ):
+
+            assert len(attributes) == len(
+                values
+            ), "attributes and values must have the same length"
+
+        elif (
+            isinstance(unvisible_nodes, Iterable)
+            and isinstance(unvisible_nodes, str) == False
+        ):
+
+            pass
+
+        elif isinstance(unvisible_nodes, int):
+
+            unvisible_nodes = [unvisible_nodes]
+
+        elif not include_all:
+
+            raise ValueError(
+                "You must provide either (attributes and values) as str (one attribute) or as lists/np.array (several attributes) or visible_nodes as a list."
+            )
 
         if include_all:
             self.add_nodes_from(self.nodes, visible=False)
             return
 
-        self.add_nodes_from(self.nodes, visible=True)
+        if unvisible_nodes is not None:
 
-        unvisible_nodes = [
-            node for node, data in self.nodes(data=True) if data[attribute] == value
-        ]
+            self.add_nodes_from(unvisible_nodes, visible=False)
 
-        self.add_nodes_from(unvisible_nodes, visible=False)
+        elif attributes and values:
+
+            unvisible_nodes = [
+                node
+                for node, data in self.nodes(data=True)
+                if all(
+                    [
+                        data.get(attribute) == value
+                        for attribute, value in zip(attributes, values)
+                    ]
+                )
+            ]
+
+            self.add_nodes_from(unvisible_nodes, visible=False)
+
+        else:
+
+            raise ValueError(
+                "Either (attribute and value) or visible_nodes must be provided."
+            )
 
     def return_adjacent_nodes(
         self, core_nodes=None, include_all=False, is_adjacent_visible=True

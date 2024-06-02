@@ -11,7 +11,7 @@ class Printer:
         elements: np.ndarray,
         path: str,
         update=False,
-    ) -> None:
+    ) -> None: 
         """
         Constructs a Printer object.
 
@@ -47,7 +47,7 @@ class Printer:
         with open(self.path, self.edit_mode) as output:
 
             print(self.n_atoms, file=output)
-            print(self.energy, file=output)
+            print(f"energy: {self.energy}", file=output)
 
             for j in range(self.n_atoms):
 

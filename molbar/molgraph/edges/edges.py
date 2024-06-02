@@ -25,7 +25,8 @@ class Edges:
             return
 
         # Get the edges and the bond orders from the molecule.
-        edges, rij0 = self._get_edges_d3(include_all=include_all)
+        #edges, rij0 = self._get_edges_d3(include_all=include_all)
+        edges, rij0 = self._get_edges_gfnff(include_all=include_all)
 
         # Add the edges to the graph.
         for edge in edges:
@@ -613,7 +614,7 @@ class Edges:
 
             if degree1 == 1 or degree2 == 1:
 
-                self.add_edge(edge[0], edge[1], terminal=True)
+                self.add_edge(edge[0], edge[1], terminal=True, rigid=True)
 
     def _add_stick_attribute(self) -> None:
         """

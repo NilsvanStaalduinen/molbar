@@ -32,6 +32,8 @@ class Cycle:
 
         cycles = [cycle for cycle in cycle_basis if len(cycle) <= 8]
 
+        self._find_connected_cycles(cycles)
+
         if not include_all:
 
             cycles = self._add_metal_cycles(cycles)
@@ -51,6 +53,29 @@ class Cycle:
         self.set_nodes_visible(include_all=True)
 
         self.cycle_nodes = cycles
+
+    def _find_connected_cycles(self, cycles: list) -> list:
+        adjacent_nodes_per_cycle = []
+        cycles_nodes = set(node for cycle in cycles for node in cycle)
+        self.set_nodes_visible(visible_nodes=cycles_nodes)
+        for cycle in cycles:
+            adjacent_nodes = self.return_adjacent_nodes(cycle)
+            adjacent_nodes_per_cycle.append(adjacent_nodes)
+        connected_cycles = []
+        for i, cycle in enumerate(cycles):
+            for j, adjacent_nodes in enumerate(adjacent_nodes_per_cycle):
+                if j > i:
+                    if len(set(cycle).intersection(set(adjacent_nodes))) > 1:
+                        connected_cycles.append([i,j])
+        for connected_cycle in connected_cycles:
+            first_cycle = set(cycles[connected_cycle[0]])
+            second_cycle = set(cycles[connected_cycle[1]])
+            both_cycles = first_cycle.union(second_cycle)
+            self.set_nodes_visible(visible_nodes=both_cycles)
+            edges = self.return_visible_edges(nodes_visible=True)
+            for edge in edges:
+                if (edge[0] in first_cycle) and (edge[1] in second_cycle) or (edge[0] in second_cycle) and (edge[1] in first_cycle):
+                    self.add_edge(edge[0], edge[1], rigid=True)
 
     def _add_cycles_to_nodes(self, cycles: list) -> None:
         """
