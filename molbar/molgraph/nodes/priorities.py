@@ -24,15 +24,15 @@ class Priorities:
         ]
         return Rank(same_length_priorities).priorities
 
-    def get_densities(self, eps, C):
+    def get_densities(self, eps, C, thrs=8):
         occ_vec = np.where(eps > 0, 2, 0)
         P = C @ np.diag(occ_vec) @ C.T
         densities = np.diag(P)
         #normed_densities = densities / np.linalg.norm(densities)
-        rounded_normed_densities = np.round(densities, 5)
+        rounded_normed_densities = np.round(densities, thrs)
         return rounded_normed_densities
 
-    def calculate_priorities(self, type="topology", include_all=False):
+    def calculate_priorities(self, type="topology", thrs=8, include_all=False):
         """
         Returns the priority of each atom based on the mass spheres around it.
 
@@ -45,7 +45,7 @@ class Priorities:
         elif type == "topography":
             spectrum = self.topography_spectrum
             orbitals = self.topography_orbitals
-        densities = self.get_densities(spectrum, orbitals)
+        densities = self.get_densities(spectrum, orbitals, thrs)
         priorities = rankdata(densities, method="min")
         self.add_node_data(attribute="densities", new_data=densities)
         self.add_node_data(attribute="priorities", new_data=priorities)

@@ -574,7 +574,7 @@ def _get_molbar(
     molgraph.ff_time = np.round(end - start, 6)
     get_topography_barcode(molgraph)
     start = time.time()
-    molgraph.calculate_priorities(type="topography")
+    molgraph.calculate_priorities(type="topology")
     end = time.time()
     molgraph.prio_time = np.round(end - start, 6)
     determine_absolute_configuration(molgraph)

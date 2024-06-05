@@ -37,10 +37,12 @@ def determine_absolute_configuration(molgraph):
     cm_matrix = molgraph.unified_coulomb_matrix
     degrees = molgraph.get_degree()
     eps, C = _calculate_barcode(n_atoms, cm_matrix, atomic_numbers, degrees, return_eigenvec=True)
-    densities = Priorities().get_densities(eps, C)
+    densities = Priorities().get_densities(eps, C, 5)
     molgraph.set_nodes_visible(include_all=True)
     priorities = rankdata(densities, method="min")
     for fragment_id, fragment_data in fragments_data.items():
+        if fragment_data["absconf_index"] != 0:
+            continue
         molgraph.set_nodes_visible(visible_nodes=fragment_data["visible_nodes"])
         geometry = fragment_data["final_geometry"]
         global_indices = np.array(fragment_data["visible_nodes"])

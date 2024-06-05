@@ -247,7 +247,7 @@ class AbsoluteConfIndex:
             np.sum((centered_coordinates - coordinates_inverted_rotated) ** 2)
             / len(centered_coordinates)
             )
-        if rmsd < 0.5:
+        if rmsd < 0.3:
             return False
         else:
             return True
