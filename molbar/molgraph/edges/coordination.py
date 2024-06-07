@@ -130,6 +130,10 @@ class Coordination:
         rij_norm = np.where(rij_norm < 1.0, rij_norm, np.inf)
 
         bonds = list(zip(*np.where(rij_norm < 1.0)))
+        
+        elements = self.return_node_data(attribute="elements", include_all=include_all)
+
+        rij0[np.where(elements == "H")[0]] += 0.1
 
         return bonds, rij0
 
@@ -199,5 +203,9 @@ class Coordination:
                     if rij_bohr[i, j] < 1.25 * rij_ref:
 
                         bonds.append((i, j))
+
+        elements = self.return_node_data(attribute="elements", include_all=include_all)
+
+        rij0[np.where(elements == "H")[0]] += 0.1
 
         return bonds, rij0
