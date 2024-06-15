@@ -335,7 +335,7 @@ class VSEPR:
 
             return "trigonal_planar"
         
-        elif (n_atoms == 4) and (central_element == "N") and (is_in_cycle) and (valence == 3) and ("H" not in all_elements) and (smallest_cycle_size == 3) and (n_cycles == 1):
+        elif (n_atoms == 4) and (central_element == "N") and (is_in_cycle) and (valence == 3) and ("H" not in all_elements) and (smallest_cycle_size == 3):
 
             return "trigonal_pyramidal"
         
@@ -912,33 +912,40 @@ class VSEPR:
         elif n_non_cycle_nodes > 1:
             return []
         non_cycle_node = non_cycle_nodes[0]
+        non_cycle_node_index = visible_nodes.index(non_cycle_node)
         cycle_node_indices = [visible_nodes.index(i) for i in adjacent_nodes if i != non_cycle_node]
         core_node = visible_nodes[core_node_index]
         self.nodes[core_node]["vsepr_classes"] = "rectangular_seesaw"
         core_node_index = visible_nodes.index(core_node)
         cycle_ids = self.return_node_data(attribute="cycle_id")
+        rect_seesaw = False
         try:
             orthogonal_node_index = [cycle_node_index for cycle_node_index in cycle_node_indices if  set(core_cycle_id).issubset(set(cycle_ids[cycle_node_index]))][0]
-        except IndexError:
-            return []
-        linear_dependent_nodes = [node for node in cycle_node_indices if (node != orthogonal_node_index) and (node != core_node_index)]
-
-        angle_data = [
+            linear_dependent_nodes = [node for node in cycle_node_indices if (node != orthogonal_node_index) and (node != core_node_index)]
+            angle_data = [
             {"nodes": [visible_nodes[linear_dependent_nodes[0]], visible_nodes[linear_dependent_nodes[1]]], "angle": np.pi},
             {"nodes": [visible_nodes[linear_dependent_nodes[0]], visible_nodes[orthogonal_node_index]], "angle": np.pi/2.},
             {"nodes": [visible_nodes[linear_dependent_nodes[1]], visible_nodes[orthogonal_node_index]], "angle": np.pi/2.},
             {"nodes": [visible_nodes[linear_dependent_nodes[0]], non_cycle_node], "angle": np.pi/2.},
             {"nodes": [visible_nodes[linear_dependent_nodes[1]], non_cycle_node], "angle": np.pi/2.},
-            {"nodes": [visible_nodes[orthogonal_node_index], non_cycle_node], "angle": np.pi/2.}
-        ]
+            {"nodes": [visible_nodes[orthogonal_node_index], non_cycle_node], "angle": np.pi/2.}]
+            self.nodes[core_node]["angle_constraints"] = angle_data
 
-        self.nodes[core_node]["angle_constraints"] = angle_data
-
-        dihedral_nodes = [[linear_dependent_nodes[0], core_node_index, orthogonal_node_index, linear_dependent_nodes[1]], 
-                     [linear_dependent_nodes[1], core_node_index, orthogonal_node_index, linear_dependent_nodes[0]],
-                    [orthogonal_node_index, core_node_index, linear_dependent_nodes[0], visible_nodes.index(non_cycle_nodes[0])],
-                    [orthogonal_node_index, core_node_index, linear_dependent_nodes[1], visible_nodes.index(non_cycle_nodes[0])]]
+            dihedral_nodes = [[linear_dependent_nodes[0], core_node_index, orthogonal_node_index, linear_dependent_nodes[1]], 
+                        [linear_dependent_nodes[1], core_node_index, orthogonal_node_index, linear_dependent_nodes[0]],
+                        [orthogonal_node_index, core_node_index, linear_dependent_nodes[0], visible_nodes.index(non_cycle_nodes[0])],
+                        [orthogonal_node_index, core_node_index, linear_dependent_nodes[1], visible_nodes.index(non_cycle_nodes[0])]]
+            rect_seesaw = True
         
+        except IndexError:
+            dihedral_nodes = [[cycle_node_indices[0], core_node_index, cycle_node_indices[1], non_cycle_node_index], 
+                     [cycle_node_indices[0], core_node_index, cycle_node_indices[2], non_cycle_node_index],
+                    [cycle_node_indices[1], core_node_index, cycle_node_indices[0], non_cycle_node_index],
+                    [cycle_node_indices[1], core_node_index, cycle_node_indices[2], non_cycle_node_index],
+                    [cycle_node_indices[2], core_node_index, cycle_node_indices[0], non_cycle_node_index],
+                    [cycle_node_indices[2], core_node_index, cycle_node_indices[1], non_cycle_node_index]]
+            
+
         
         coordinates = self.return_node_data(attribute="coordinates")
         real_dihedrals = [
@@ -948,10 +955,12 @@ class VSEPR:
         assigned_dihedrals = []
         for i, real_dihedral in enumerate(real_dihedrals):
             deviations = []
-            if i < 2:
+            if i < 2 and rect_seesaw:
                 ideal_dihedrals = [180.0, -180.0]
-            else:
+            elif i >= 2 and rect_seesaw:
                 ideal_dihedrals = [90.0, -90.0]
+            else:
+                ideal_dihedrals = [120., -120.]
             for ideal_dihedral in ideal_dihedrals:
                 deviation = np.abs(ideal_dihedral - real_dihedral)
                 if deviation < 180.0:
