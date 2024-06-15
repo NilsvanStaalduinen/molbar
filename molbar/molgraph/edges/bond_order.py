@@ -384,15 +384,7 @@ class BondOrder:
 
                         possible_valence_for_atom = [4]
 
-                    elif degree == 2:
-
-                        possible_valence_for_atom = [3]
-
-                    elif degree == 1:
-
-                        possible_valence_for_atom = [3]
-
-                    else:
+                    elif degree == 3:
 
                         adjacent_nodes = self.return_adjacent_nodes(core_nodes=node)
 
@@ -410,6 +402,14 @@ class BondOrder:
                             if element == "O" and degree[node] == 1:
                                 possible_valence_for_atom = [5,3]
                                 break
+                    
+                    elif degree == 2:
+
+                        possible_valence_for_atom = [3]
+
+                    elif degree == 1:
+
+                        possible_valence_for_atom = [3]
                         
             
                 elif atom == "Si":
