@@ -125,7 +125,7 @@ class BondOrder:
         all_valence_combinations = self._get_combinations_of_valences(
             elements, atomic_valences, degrees, are_core, visible_nodes
         )
-
+        
         # Get connectivity matrix of the fragment
         cn_matrix = self.return_cn_matrix()
         # Get best bond order matrix for the fragment
@@ -394,15 +394,21 @@ class BondOrder:
 
                         if not "O" in elements:
                             possible_valence_for_atom = [4,3]
-                            continue
+                        else:
+                            oxygen_counter = 0
+                            for node, element in zip(adjacent_nodes, elements):
+                                if element == "O" and degree[node] == 1:
+                                    oxygen_counter += 1
 
-                        possible_valence_for_atom = [4,3]
+                            if oxygen_counter == 1:
+                                possible_valence_for_atom = [5,4]
+                            elif oxygen_counter == 2:
+                                possible_valence_for_atom = [6,5]
+                            elif oxygen_counter == 3:
+                                possible_valence_for_atom = [6]
+                            else:
+                                possible_valence_for_atom = [4,3]
                         
-                        for node, element in zip(adjacent_nodes, elements):
-                            if element == "O" and degree[node] == 1:
-                                possible_valence_for_atom = [5,3]
-                                break
-                    
                     elif degree == 2:
 
                         possible_valence_for_atom = [3]
@@ -410,8 +416,11 @@ class BondOrder:
                     elif degree == 1:
 
                         possible_valence_for_atom = [3]
+
+                    else:
+
+                        possible_valence_for_atom = [degree]
                         
-            
                 elif atom == "Si":
 
                     if degree == 2:
@@ -515,8 +524,8 @@ class BondOrder:
             #is_unsaturated = self._saturate_nitroxyl(
             #    unsaturated_node, elements, degree, visible_nodes, is_unsaturated
             #)
-            if not is_unsaturated[unsaturated_node]:
-                continue
+            #if not is_unsaturated[unsaturated_node]:
+            #    continue
             
 
         return is_unsaturated
@@ -643,9 +652,9 @@ class BondOrder:
 
                     adjacent_element = elements[adjacent_index]
 
-                    if adjacent_element == "C" and adjacent_degree == 3:
+                    #if adjacent_element == "C" and adjacent_degree == 3:
 
-                        self.add_edge(nitrogen_node, adjacent_node, bo=2, rigid=False)
+                    #    self.add_edge(nitrogen_node, adjacent_node, bo=2, rigid=False)
     
         return is_unsaturated
     
