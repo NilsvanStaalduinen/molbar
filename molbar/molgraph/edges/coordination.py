@@ -206,6 +206,6 @@ class Coordination:
 
         elements = self.return_node_data(attribute="elements", include_all=include_all)
 
-        rij0[np.where(elements == "H")[0]] += 0.1
+        rij0[np.where(elements == "H")[0]] += 0.2
 
         return bonds, rij0
