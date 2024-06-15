@@ -45,10 +45,11 @@ class BondOrder:
                 )
             ]
         )
-
+        
         is_unsaturated = self._saturate_groups(
             is_unsaturated, visible_nodes, elements, degree, valences
         )
+        
 
         # Add attribute "possible_unsaturated" to all nodes
         self.add_node_data(attribute="possible_unsaturated", new_data=is_unsaturated)
@@ -73,6 +74,10 @@ class BondOrder:
         self.set_nodes_visible(visible_nodes=initial_visible_nodes)
 
         self._add_valences_to_nodes()
+
+        self._flexify_nitroso()
+
+        self._flexify_nitrogen_valence_5()
 
     def _get_bond_order_for_fragment(
         self, core_nodes: list, visible_nodes: list
@@ -118,14 +123,11 @@ class BondOrder:
 
         # Get all possible valence combinations for all atoms in the order of visible_nodes
         all_valence_combinations = self._get_combinations_of_valences(
-            elements, atomic_valences, degrees, are_core
+            elements, atomic_valences, degrees, are_core, visible_nodes
         )
 
         # Get connectivity matrix of the fragment
         cn_matrix = self.return_cn_matrix()
-
-        # print(elements)
-        # print(are_core)
         # Get best bond order matrix for the fragment
         fragment_bo_matrix = bo.bond_order_detection.get_best_bo_matrix(
             n_atoms,
@@ -136,7 +138,6 @@ class BondOrder:
             are_core,
         )
         # print(fragment_bo_matrix)
-        # print(np.argwhere(fragment_bo_matrix == 2)+1)
         self._add_weights(fragment_bo_matrix, elements, degrees, visible_nodes)
 
         self.set_nodes_visible(visible_nodes=visible_nodes)
@@ -198,8 +199,64 @@ class BondOrder:
                     else:
                         # Add bond order as edge weight to the graph
                         self.add_edge(
-                            visible_nodes[i], visible_nodes[j], bo=bo_matrix[i, j], rigid=True
-                        )
+                            visible_nodes[i], visible_nodes[j], bo=bo_matrix[i, j], rigid=True)
+
+    def _flexify_nitroso(self):
+
+        self.set_nodes_visible(include_all=True)
+
+        visible_edges = self.return_visible_edges(nodes_visible=True)
+
+        visible_nodes = self.return_visible_nodes()
+
+        visible_elements = self.return_node_data(attribute="elements")
+
+        degrees = self.get_degree()
+
+        for edge in visible_edges:
+
+            elements_in_edge = [
+                visible_elements[visible_nodes.index(node)] for node in edge
+            ]
+
+            if "N" in elements_in_edge and "O" in elements_in_edge:
+
+                oxygen_index = edge[elements_in_edge.index("O")]
+
+                nitrogen_index = edge[elements_in_edge.index("N")]
+
+                adjacent_to_nitrogen = self.return_adjacent_nodes(nitrogen_index)
+
+                oxygen_degree = degrees[visible_nodes.index(oxygen_index)]
+
+                if oxygen_degree == 1:
+
+                    for atom in adjacent_to_nitrogen:
+
+                        if atom != oxygen_index:
+
+                            self.add_edge(nitrogen_index, atom, rigid=False)
+
+    def _flexify_nitrogen_valence_5(self):
+
+        self.set_nodes_visible(include_all=True)
+
+        visible_nodes = self.return_visible_nodes()
+
+        visible_elements = self.return_node_data(attribute="elements")
+
+        valences = self.return_node_data(attribute="valences")
+
+        for node, element, valence in zip(visible_nodes, visible_elements, valences):
+
+            if element == "N" and valence >= 4:
+                    
+                    adjacent_nodes = self.return_adjacent_nodes(node)
+    
+                    for atom in adjacent_nodes:
+
+                        self.add_edge(node, atom, rigid=False)
+
 
     def _add_amide_group(self):
 
@@ -269,7 +326,7 @@ class BondOrder:
                             self.add_edge(carbon_index, nitrogen_index, bo=2, rigid=False)
 
     def _get_combinations_of_valences(
-        self, atoms, atomic_valences: list, degrees: list, are_core: list
+        self, atoms, atomic_valences: list, degrees: list, are_core: list, visible_nodes: list
     ) -> list:
         """
         Checks for each which valences are possible (valence must be greater than actual coordination number) and creates itertools.product
@@ -290,6 +347,8 @@ class BondOrder:
                 # For each atom, gets all possible valences
 
                 possible_valences = atomic_valences[n]
+
+                node = visible_nodes[n]
 
                 if atom == "S":
 
@@ -335,8 +394,24 @@ class BondOrder:
 
                     else:
 
-                        possible_valence_for_atom = [4, 3]
+                        adjacent_nodes = self.return_adjacent_nodes(core_nodes=node)
 
+                        degree = self.get_degree(include_all=True)
+
+                        elements = [self.nodes(data=True)[node]["elements"] for node in adjacent_nodes]
+
+                        if not "O" in elements:
+                            possible_valence_for_atom = [4,3]
+                            continue
+
+                        possible_valence_for_atom = [4,3]
+                        
+                        for node, element in zip(adjacent_nodes, elements):
+                            if element == "O" and degree[node] == 1:
+                                possible_valence_for_atom = [5,3]
+                                break
+                        
+            
                 elif atom == "Si":
 
                     if degree == 2:
@@ -402,6 +477,7 @@ class BondOrder:
             )
             if not is_unsaturated[unsaturated_node]:
                 continue
+            
             is_unsaturated = self._saturate_carbon_cn2(
                 unsaturated_node,
                 elements,
@@ -412,9 +488,11 @@ class BondOrder:
             )
             if not is_unsaturated[unsaturated_node]:
                 continue
+            
             is_unsaturated = self._saturate_cyanide(
                 unsaturated_node, elements, degree, visible_nodes, is_unsaturated
             )
+
             if not is_unsaturated[unsaturated_node]:
                 continue
             is_unsaturated = self._saturate_diazo(
@@ -422,21 +500,24 @@ class BondOrder:
             )
             if not is_unsaturated[unsaturated_node]:
                 continue
-            is_unsaturated = self._saturate_amine_oxide(
-                unsaturated_node, elements, degree, visible_nodes, is_unsaturated
-            )
-            if not is_unsaturated[unsaturated_node]:
-                continue
+            
+            #is_unsaturated = self._saturate_amine_oxide(
+            #    unsaturated_node, elements, degree, visible_nodes, is_unsaturated
+            #)
+            #if not is_unsaturated[unsaturated_node]:
+            #    continue
+            
             is_unsaturated = self._saturate_allene(
                 unsaturated_node, elements, degree, visible_nodes, is_unsaturated
             )
             if not is_unsaturated[unsaturated_node]:
                 continue
-            is_unsaturated = self._saturate_nitroxyl(
-                unsaturated_node, elements, degree, visible_nodes, is_unsaturated
-            )
+            #is_unsaturated = self._saturate_nitroxyl(
+            #    unsaturated_node, elements, degree, visible_nodes, is_unsaturated
+            #)
             if not is_unsaturated[unsaturated_node]:
                 continue
+            
 
         return is_unsaturated
 
@@ -463,7 +544,7 @@ class BondOrder:
             adjacent_oxygen_index = [
                 i
                 for i, node in enumerate(adjacent_nodes)
-                if elements[visible_nodes.index(node)] == "O"
+                if (elements[visible_nodes.index(node)] == "O") or (elements[visible_nodes.index(node)] == "S")
             ]
 
             if adjacent_oxygen_index:
@@ -534,19 +615,27 @@ class BondOrder:
         is_unsaturated: list,
     ):
         
-        if elements[unsaturated_node] == "N" and degree[unsaturated_node] == 2:
+        if elements[unsaturated_node] == "O" and degree[unsaturated_node] == 1:
 
             central_node = visible_nodes[unsaturated_node]
 
-            adjacent_nodes = self.return_adjacent_nodes(core_nodes=central_node)
+            nitrogen_node = self.return_adjacent_nodes(core_nodes=central_node)[0]
 
-            adjacent_elements = []
+            nitrogen_index = visible_nodes.index(nitrogen_node)
 
-            adjacent_degrees = []
+            adjacent_element = elements[nitrogen_index]
 
-            for adjacent_node in adjacent_nodes:
+            if adjacent_element == "N":
 
-                try:
+                is_unsaturated[nitrogen_index] = False
+                
+                is_unsaturated[unsaturated_node] = False
+
+                self.add_edge(central_node, nitrogen_node, bo=2, rigid=False)
+
+                adjacent_nodes = self.return_adjacent_nodes(core_nodes=nitrogen_node)
+
+                for adjacent_node in adjacent_nodes:
 
                     adjacent_index = visible_nodes.index(adjacent_node)
 
@@ -554,24 +643,56 @@ class BondOrder:
 
                     adjacent_element = elements[adjacent_index]
 
-                    adjacent_degrees.append(adjacent_degree)
+                    if adjacent_element == "C" and adjacent_degree == 3:
 
-                    adjacent_elements.append(adjacent_element)
-
-                except ValueError:
-
-                    return is_unsaturated
-                
-            if adjacent_elements.count("O") == 1 and adjacent_degrees[adjacent_elements.index("O")] == 2 and adjacent_elements.count("N") == 1 and adjacent_degrees[adjacent_elements.index("N")] == 3:
-                
-                nitrogen_node = adjacent_nodes[adjacent_elements.index("N")]
-
-                is_unsaturated[unsaturated_node] = False
-
-                is_unsaturated[nitrogen_node] = False
-
-                self.add_edge(central_node, nitrogen_node, bo=2, rigid=True)
+                        self.add_edge(nitrogen_node, adjacent_node, bo=2, rigid=False)
     
+        return is_unsaturated
+    
+    def _saturate_(
+        self,
+        unsaturated_node: int,
+        elements: list,
+        degree: list,
+        visible_nodes: list,
+        is_unsaturated: list,
+    ):
+        """
+        Saturates a nitrogen atom with a degree of 1 and its adjacent atoms.
+
+        Args:
+            unsaturated_node (int): Atom index of the unsaturated carbon atom
+            elements (list): Elements of all atoms
+            degree (list): Degree of all atoms
+            visible_nodes (list): Visible nodes of the molecule
+            is_unsaturated (list): List of all atoms that are possibly unsaturated
+            valences (list): Valences of all atoms
+
+        Returns:
+            is_unsaturated: Refined list of all atoms that are possibly unsaturated
+        """
+        if elements[unsaturated_node] == "N" and degree[unsaturated_node] == 1:
+
+            central_node = visible_nodes[unsaturated_node]
+
+            adjacent_nodes = self.return_adjacent_nodes(core_nodes=central_node)
+
+            for adjacent_node in adjacent_nodes:
+
+                first_adjacent_index = visible_nodes.index(adjacent_node)
+
+                first_adjacent_degree = degree[first_adjacent_index]
+
+                first_element = elements[first_adjacent_index]
+
+                if (first_element == "N" and first_adjacent_degree == 2):
+
+                    is_unsaturated[unsaturated_node] = False
+
+                    is_unsaturated[first_adjacent_index] = False
+
+                    self.add_edge(central_node, visible_nodes[first_adjacent_index], bo=2, rigid=True)
+
         return is_unsaturated
   
     def _saturate_diazo(
