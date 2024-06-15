@@ -56,6 +56,7 @@ include molbar/helper/printer.py
 include molbar/helper/rank.py
 include molbar/helper/symcheck.py
 include molbar/helper/ensemble_splitter.py
+include molbar/helper/invert.py
 include molbar/helper/vector.py
 include molbar/indices/determine_chirality.py
 include molbar/indices/absolute_conf.py
