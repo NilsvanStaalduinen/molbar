@@ -40,6 +40,7 @@ setup(
         'console_scripts': [
             'molbar = molbar.main:main',
             'ensplit = molbar.helper.ensemble_splitter:main',
-            'princax = molbar.helper.symcheck:main']
+            'princax = molbar.helper.symcheck:main',
+            "invstruc = molbar.helper.invstruc:main"]
     }
 )

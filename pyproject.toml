@@ -50,6 +50,7 @@ Changelog = "https://git.rwth-aachen.de/bannwarthlab/molbar/-/issues"
 molbar = "molbar.main:main"
 ensplit = "molbar.helper.ensemble_splitter:main"
 princax = "molbar.helper.symcheck:main"
+invstruc = "molbar.helper.invstruc:main"
 
 [tool.cibuildwheel]
 test-requires = "pytest"
