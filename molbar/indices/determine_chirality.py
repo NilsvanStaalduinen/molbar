@@ -34,7 +34,7 @@ def determine_absolute_configuration(molgraph):
             atomic_numbers[global_core_indices] += shift
     molgraph.set_nodes_visible(include_all=True)
     n_atoms = molgraph.return_n_atoms()
-    cm_matrix = molgraph.unified_coulomb_matrix
+    cm_matrix = np.round(molgraph.unified_coulomb_matrix,4)
     degrees = molgraph.get_degree()
     eps, C = _calculate_barcode(n_atoms, cm_matrix, atomic_numbers, degrees, return_eigenvec=True)
     densities = Priorities().get_densities(eps, C, 5)
