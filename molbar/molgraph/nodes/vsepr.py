@@ -132,6 +132,21 @@ class VSEPR:
             [Vector(coordinates[[core_index, i]]).unit_vector() for i in range(n_atoms)]
         )
 
+        if n_atoms == 4 or n_atoms == 5:
+            try:
+                non_core_indices = [i for i in range(n_atoms) if i != core_index]
+                volumes = []
+                for i in non_core_indices:
+                    for j in non_core_indices:
+                        for k in non_core_indices:
+                            if k > j and j > i:
+                                volumes.append(np.abs(np.linalg.det(coordinates[[i, j, k]])))
+                volume = np.mean(volumes)
+            except np.linalg.LinAlgError:
+                volume = 0.
+        else:
+            volume = 0.
+
         # Calculate SOAP for central node
         soap = self._get_soap(coordinates, n_atoms, core_index)
 
@@ -146,7 +161,8 @@ class VSEPR:
             is_metal,
             is_in_cycle,
             n_cycles,
-            smallest_cycle_size
+            smallest_cycle_size,
+            volume
         )
 
         return vsepr_class
@@ -231,7 +247,8 @@ class VSEPR:
         adjacent_metal=False,
         is_in_cycle=False,
         n_cycles=0,
-        smallest_cycle_size=0
+        smallest_cycle_size=0,
+        volume=0.
     ):
         """
         Classifies the geometry of one node of the molecule according to VSEPR theory based on the SOAP of the node.
@@ -323,17 +340,15 @@ class VSEPR:
 
             return "t_shaped"
 
-        elif (n_atoms == 4) and (nuclear_charge >= 8) and (central_element not in ["Si", "P", "S"]):
+        elif (n_atoms == 4) and (nuclear_charge >= 8):
 
-            return self._get_best_fit(soap, ["trigonal_planar", "trigonal_pyramidal"])
-        
-        elif (n_atoms == 4) and (nuclear_charge >= 8) and (central_element in ["P", "S"]):
+            if volume < 0.1:
 
-            return "trigonal_pyramidal"
+                return "trigonal_planar"
+            
+            elif volume > 0.1:
 
-        elif (n_atoms == 4) and (nuclear_charge >= 8) and (central_element in ["Si"]):
-
-            return "trigonal_planar"
+                return "trigonal_pyramidal"
         
         elif (n_atoms == 4) and (central_element == "N") and (is_in_cycle) and (valence == 3) and ("H" not in all_elements) and (smallest_cycle_size == 3):
 
@@ -370,20 +385,16 @@ class VSEPR:
 
             return "ferrocene"
 
-        elif (n_atoms == 5) and (
-            nuclear_charge < 28
-            or central_element == "Ge"
-            or central_element == "Sn"
-            or central_element == "Pb"
-            or central_element == "As"
-        ):
+        elif (n_atoms == 5):
 
-            return "tetrahedral"
+            if volume < 0.1:
 
-        elif n_atoms == 5:
+                return "square_planar"
+            
+            elif volume > 0.1:
 
-            return self._get_best_fit(soap, ["tetrahedral", "square_planar", "seesaw"])
-
+                return "tetrahedral"
+            
         ################## n_adj=6 ##################
 
         elif n_atoms == 6:
