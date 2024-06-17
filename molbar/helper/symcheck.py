@@ -170,7 +170,7 @@ class SymCheck:
                 return False
         return True
 
-    def check_for_distinct_moments(self, threshold=1e-8):
+    def check_for_distinct_moments(self, threshold=1e-5):
         """
         Check if all values in a NumPy array are distinct within a certain threshold.
         Parameters:
@@ -181,8 +181,12 @@ class SymCheck:
         """
         #arr = np.sort(self.moments)
         #differences = np.diff(arr)
-        return ~np.allclose(self.moments, self.moments[0], atol=threshold)
-
+        for i in range(len(self.moments)-1):
+            for j in range(i+1, len(self.moments)):
+                if np.abs(self.moments[i] - self.moments[j]) < threshold:
+                    return False
+        return True
+    
 def main():
     import sys
     from molbar.molgraph.molgraph import MolGraph
