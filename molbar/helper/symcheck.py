@@ -191,13 +191,30 @@ def main():
     import sys
     from molbar.molgraph.molgraph import MolGraph
     from molbar.helper.printer import Printer
+    import os
+    import argparse
+    # Step 1: Create the parser
+    parser = argparse.ArgumentParser(description="Helper script to split an align the molecule to the principal axes.")
+
+    # Step 2: Add arguments
+    parser.add_argument('file', type=str, help='Input file')
+    parser.add_argument('-r', '--replace', action='store_true', help='Overwrite the input file with the aligned coordinates.')
+    # Step 3: Parse the arguments
+    args = parser.parse_args()
+    path = args.file
+    if args.replace:
+        new_path = path
+    else:
+        directory = os.path.dirname(path)
+        filename = os.path.basename(path)
+        new_filename = filename.split(".")[0] + "_aligned.xyz"
+        new_path = os.path.join(directory, new_filename)
     molGraph = MolGraph()
-    molGraph.from_file(sys.argv[1])
+    molGraph.from_file(path)
     coordinates = molGraph.return_node_data(attribute="coordinates")
     masses = molGraph.return_node_data(attribute="masses")
     symcheck = SymCheck(coordinates, masses)
     final_geometry = symcheck.return_aligned_coords()
-    new_path = f"{sys.argv[1].split('.')[0]}_aligned.xyz"
     Printer(n_atoms=molGraph.return_n_atoms(), energy="", coordinates=final_geometry, elements=molGraph.return_node_data(attribute="elements"), path=new_path).print()
 
 
