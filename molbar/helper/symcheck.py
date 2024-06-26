@@ -162,7 +162,7 @@ class SymCheck:
         Returns:
         bool: True if the molecule is possible chiral, False otherwise.
         """
-        if not self.check_for_distinct_moments():
+        if self.check_for_distinct_moments():
             return False
         operations = ["xy", "yz", "xz", "inv"]
         for operation in operations:
@@ -183,7 +183,7 @@ class SymCheck:
         #differences = np.diff(arr)
         for i in range(len(self.moments)-1):
             for j in range(i+1, len(self.moments)):
-                if np.abs(self.moments[i] - self.moments[j]) < threshold:
+                if np.abs(self.moments[i] - self.moments[j]) > threshold:
                     return False
         return True
     

@@ -243,7 +243,7 @@ class MolGraph(
         self.set_edges_unvisible(attributes=["rigid", "cycle_id"], values=[False, None])
 
         self.set_edges_unvisible(
-            attributes=["stick"], values=[True], default_all_visible=False
+            attributes=["stick", "cycle_id"], values=[True, None], default_all_visible=False
         )
 
         fragments = self.connected_components()

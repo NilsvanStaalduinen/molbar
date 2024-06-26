@@ -387,11 +387,11 @@ class VSEPR:
 
         elif (n_atoms == 5):
 
-            if volume < 0.1:
+            if volume < 0.25:
 
                 return "square_planar"
             
-            elif volume > 0.1:
+            elif volume > 0.25:
 
                 return "tetrahedral"
             
