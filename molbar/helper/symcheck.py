@@ -1,6 +1,6 @@
 import numpy as np
-from scipy.optimize import linear_sum_assignment
-
+from scipy.optimize import linear_sum_assignment, minimize
+from scipy.spatial.transform import Rotation as R
 
 class SymCheck:
     """
@@ -127,7 +127,7 @@ class SymCheck:
         cost_matrix[self.mask] = large_value
         return cost_matrix
 
-    def check_for_symmetry_operation(self, operation):
+    def get_cost_for_symmetry_operation(self, operation):
         """
         Check if a symmetry operation is present in the molecule.
         Parameters:
@@ -150,9 +150,8 @@ class SymCheck:
         cost_matrix = self.get_cost_function(self.rotated_coords, flipped_coordinates)
         row_ind, col_ind = linear_sum_assignment(cost_matrix)
         total_cost = cost_matrix[row_ind, col_ind].sum().mean()
-        if total_cost < self.threshold:
-            return True
-        return False
+        return total_cost
+
 
     def check_for_possible_chiral(self):
         """
@@ -162,15 +161,47 @@ class SymCheck:
         Returns:
         bool: True if the molecule is possible chiral, False otherwise.
         """
-        if self.check_for_distinct_moments():
+        n_distinct = self.check_for_distinct_moments()
+        if n_distinct == 0:
             return False
+        elif n_distinct == 1:
+            if self.handle_non_asymmetric() < self.threshold:
+                return False
+            return True
         operations = ["xy", "yz", "xz", "inv"]
         for operation in operations:
-            if self.check_for_symmetry_operation(operation):
+            if self.get_cost_for_symmetry_operation(operation) < self.threshold:
                 return False
         return True
 
-    def check_for_distinct_moments(self, threshold=1e-5):
+    def handle_non_asymmetric(self):
+        if self.distinct_moments[0] == 0:
+            axis = "x"
+            symmetry_operations = ["xy", "xz"]
+        elif self.distinct_moments[0] == 1:
+            axis = "y"
+            symmetry_operations = ["xy", "yz"]
+        else:
+            axis = "z"
+            symmetry_operations = ["xz", "yz"]
+        costs = []
+        for operation in symmetry_operations:
+            cost = self.get_cost_for_symmetry_operation(operation)
+            costs.append(cost)
+        best_symmetry_operation = symmetry_operations[np.argmin(costs)]
+        self.rotated_coords_backup = np.copy(self.rotated_coords)
+        def objective_function(angle, axis, best_symmetry_operation):
+            angle_radians = np.deg2rad(angle)
+            # Create a rotation object for rotation around the z-axis
+            rotation = R.from_euler(axis, angle_radians)
+            # Apply the rotation to the coordinates
+            self.rotated_coords = rotation.apply(self.rotated_coords_backup)
+            cost = self.get_cost_for_symmetry_operation(best_symmetry_operation)
+            return cost
+        result = minimize(objective_function, 0., method='Nelder-Mead', args=(axis, best_symmetry_operation))
+        return result.fun
+
+    def check_for_distinct_moments(self, threshold=1e-1):
         """
         Check if all values in a NumPy array are distinct within a certain threshold.
         Parameters:
@@ -179,13 +210,18 @@ class SymCheck:
         Returns:
         bool: True if all values are distinct within the threshold, False otherwise.
         """
-        #arr = np.sort(self.moments)
-        #differences = np.diff(arr)
-        for i in range(len(self.moments)-1):
-            for j in range(i+1, len(self.moments)):
-                if np.abs(self.moments[i] - self.moments[j]) > threshold:
-                    return False
-        return True
+        differences = np.zeros((3, 3))
+        for i in range(3):
+            for j in range(3):
+                if j > i:
+                    moments = [self.moments[i], self.moments[j]]
+                    if np.abs(np.diff(moments)) < threshold:
+                        differences[i, j] = 1
+                        differences[j, i] = 1
+        cost = np.sum(differences, axis=0)
+        n_distinct = np.sum(cost == 0)
+        self.distinct_moments = np.where(cost == 0)[0]
+        return n_distinct
     
 def main():
     import sys

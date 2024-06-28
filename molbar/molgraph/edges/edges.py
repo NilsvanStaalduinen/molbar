@@ -630,9 +630,19 @@ class Edges:
 
         self.set_nodes_visible(visible_nodes=nodes_with_cn2)
 
-        for edge in self.return_visible_edges(nodes_visible=True):
+        connected_components = self.connected_components()
 
-            self.add_edge(edge[0], edge[1], stick=True)
+        for component in connected_components:
+
+            if len(component) > 3:
+
+                self.set_nodes_visible(visible_nodes=component)
+
+                self.add_node_data(attribute="stick", new_data=[True] * len(component))
+
+                for edge in self.return_visible_edges(nodes_visible=True):
+
+                    self.add_edge(edge[0], edge[1], stick=True)
 
         self.set_nodes_visible(visible_nodes=visible_nodes)
 

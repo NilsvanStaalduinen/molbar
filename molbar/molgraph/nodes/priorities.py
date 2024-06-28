@@ -25,7 +25,7 @@ class Priorities:
         return Rank(same_length_priorities).priorities
 
     def get_densities(self, eps, C, thrs=8):
-        occ_vec = np.where(eps > 0, 2, 0)
+        occ_vec = np.where(eps > 1e-3, 2, 0)
         P = C @ np.diag(occ_vec) @ C.T
         densities = np.diag(P)
         #normed_densities = densities / np.linalg.norm(densities)
@@ -49,7 +49,7 @@ class Priorities:
         priorities = rankdata(densities, method="min")
         self.add_node_data(attribute="densities", new_data=densities)
         self.add_node_data(attribute="priorities", new_data=priorities)
-
+        
     def _adjust_priorities_for_pseudochirality(
         self, fragment_indices, absconf_index
     ) -> None:
