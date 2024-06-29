@@ -634,7 +634,7 @@ class Edges:
 
         for component in connected_components:
 
-            if len(component) > 3:
+            if len(component) > 1:
 
                 self.set_nodes_visible(visible_nodes=component)
 
