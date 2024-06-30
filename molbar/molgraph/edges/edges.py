@@ -624,17 +624,19 @@ class Edges:
 
         degrees = self.get_degree()
 
+        elements = self.return_node_data(attribute="elements")
+
         visible_nodes = self.return_visible_nodes()
 
-        nodes_with_cn2 = [node for node in visible_nodes if degrees[node] == 2]
+        nodes_with_condition = [node for node in visible_nodes if degrees[node] == 2 and elements[node] == "C"]
 
-        self.set_nodes_visible(visible_nodes=nodes_with_cn2)
+        self.set_nodes_visible(visible_nodes=nodes_with_condition)
 
         connected_components = self.connected_components()
 
         for component in connected_components:
 
-            if len(component) > 1:
+            if len(component) >= 2:
 
                 self.set_nodes_visible(visible_nodes=component)
 

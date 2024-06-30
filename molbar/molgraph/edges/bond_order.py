@@ -38,7 +38,7 @@ class BondOrder:
                     True
                     if (node_data[1].get("visible") == True)
                     and (degree[i] < valences[i][0])
-                    and node_data[1].get("stick") is None
+                    and (node_data[1].get("stick") is None or (node_data[1].get("stick") == True and node_data[1].get("cycle_id") is not None))
                     else False
                 )
                 for i, node_data in enumerate(
