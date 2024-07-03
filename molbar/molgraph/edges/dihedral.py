@@ -17,6 +17,8 @@ class Dihedral:
 
         vsepr_classes = self.return_node_data(attribute="vsepr_classes")
 
+        allowed_classes = set(["trigonal_planar", "bent"])
+
         for central_node in visible_nodes:
 
             if (
@@ -28,24 +30,29 @@ class Dihedral:
                     core_nodes=[central_node], is_adjacent_visible=True
                 )
 
-                first_element = elements[visible_nodes.index(adjacent_nodes[0])]
-
-                second_element = elements[visible_nodes.index(adjacent_nodes[1])]
-
                 first_vsepr = vsepr_classes[visible_nodes.index(adjacent_nodes[0])]
 
                 second_vsepr = vsepr_classes[visible_nodes.index(adjacent_nodes[1])]
 
+                first_element = elements[visible_nodes.index(adjacent_nodes[0])]
+
+                second_element = elements[visible_nodes.index(adjacent_nodes[1])]
+
+                adjacent_vsepr_classes = set([first_vsepr, second_vsepr])
+
+
                 if (
-                    first_element == "C"
-                    and second_element == "C"
-                    and first_vsepr == "trigonal_planar"
-                    and second_vsepr == "trigonal_planar"
-                ):
+                    adjacent_vsepr_classes.issubset(allowed_classes) and first_element == "C" and second_element == "C"
+                ):  
 
                     self._add_allene_dihedral(
                         central_node, adjacent_nodes, visible_nodes
                     )
+                else:
+
+                    self.add_edge(central_node, adjacent_nodes[0], rigid=False)
+
+                    self.add_edge(central_node, adjacent_nodes[1], rigid=False)
 
     def _add_allene_dihedral(
         self, central_node, core_nodes: np.ndarray, visible_nodes: np.ndarray

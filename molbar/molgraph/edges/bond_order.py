@@ -693,7 +693,7 @@ class BondOrder:
 
                 adjacent_hydrogen_degree = adjacent_degrees[adjacent_hydrogen_index]
 
-                if adjacent_carbon_degree != 2 and adjacent_hydrogen_degree != 1:
+                if (adjacent_carbon_degree != 2) or (adjacent_hydrogen_degree != 1):
 
                     return is_unsaturated
 

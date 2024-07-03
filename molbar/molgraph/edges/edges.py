@@ -628,7 +628,11 @@ class Edges:
 
         visible_nodes = self.return_visible_nodes()
 
-        nodes_with_condition = [node for node in visible_nodes if degrees[node] == 2 and elements[node] == "C"]
+        adjacent_nodes = [self.neighbors(node) for node in visible_nodes]
+
+        adjacent_elements = [[elements[node] for node in nodes] for nodes in adjacent_nodes]
+
+        nodes_with_condition = [node for idx, node in enumerate(visible_nodes) if (degrees[idx] == 2) and (elements[idx] == "C")]
 
         self.set_nodes_visible(visible_nodes=nodes_with_condition)
 

@@ -325,9 +325,20 @@ class VSEPR:
             and (central_element == "N")
             and (is_in_cycle == False)
             and (valence != 4)
+            and ("H" not in all_elements)
         ):
 
             return "bent"
+        
+        elif (
+            (n_atoms == 3)
+            and (central_element == "N")
+            and (is_in_cycle == False)
+            and (valence != 4)
+            and ("H" in all_elements)
+        ):
+
+            return "linear_cn2" 
 
         elif (n_atoms == 3) and (is_in_cycle == True):
 

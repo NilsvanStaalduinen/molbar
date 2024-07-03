@@ -552,7 +552,7 @@ def _get_molbar(
     molgraph.set_nodes_visible(include_all=True)
     # Calculate the VSEPR geometry of each nodes.
     molgraph.classify_nodes_geometry(is_adjacent_visible=True)
-    molgraph._add_stick_attribute()
+    molgraph.set_nodes_visible(include_all=True)
     # Define angle constraints and internal dihedral constraints based on VSEPR geometry.
     molgraph.constrain_nodes_angles(is_adjacent_visible=True)
     # Set all nodes to visible.
