@@ -338,7 +338,7 @@ class VSEPR:
             and ("H" in all_elements)
         ):
 
-            return "linear_cn2" 
+            return "bent" 
 
         elif (n_atoms == 3) and (is_in_cycle == True):
 
