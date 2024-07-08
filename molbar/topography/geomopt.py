@@ -1,10 +1,7 @@
 import numpy as np
 from molbar.topography.newton_cg import NetwonCG
-from molbar.indices.relative_conf import RelativeConfIndex
-from molbar.indices.absolute_conf import AbsoluteConfIndex
 
-
-class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
+class GeomOpt(NetwonCG):
 
     def __init__(
         self,
@@ -13,7 +10,6 @@ class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
         core_indices=None,
         coordinates=None,
         atoms=None,
-        masses=None,
         bonds=None,
         ideal_bonds=None,
         angles=None,
@@ -56,8 +52,6 @@ class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
         self.coordinates = coordinates
 
         self.atoms = atoms
-
-        self.priorities = masses
 
         # Set constraints
         if (bonds is not None) and (len(bonds) > 0):
@@ -167,11 +161,6 @@ class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
         # Run Newton-CG optimization with force field
         self.run_idealization()
 
-        # Get relative and absolute configuration indices if get_index is True
-        if self.get_index:
-
-            self.get_indices()
-
     def check_parameters(self):
         """
         Checks if all necessary parameters are provided for force field initialization.
@@ -185,7 +174,6 @@ class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
                 "n_atoms",
                 "coordinates",
                 "atoms",
-                "priorities",
                 "bonds",
                 "ideal_bonds",
                 "angles",
@@ -237,14 +225,3 @@ class GeomOpt(NetwonCG, RelativeConfIndex, AbsoluteConfIndex):
                 raise ValueError(
                     "Repulsion and charge arrays have different number of columns"
                 )
-
-    def get_indices(self):
-        """
-        Gets relative and absolute configuration indices
-        """
-        # Get relative configuration index (for diastereomers)
-        self.relconf_index = self.get_relconf_index(
-            self.optimized_geometry, self.priorities
-        )
-        # Get absolute configuration index (for enantiomers)
-        self.absconf_index = self.get_absconf_index()

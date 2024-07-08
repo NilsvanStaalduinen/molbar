@@ -17,6 +17,7 @@ from molbar.barcodes.barcodes import (
     get_topography_barcode,
     get_absconf_barcode,
 )
+from molbar.indices.determine_chirality import determine_absolute_configuration
 from molbar.helper.debug import _prepare_debug_data, _get_debug_path
 from molbar.exceptions.error import MolBarGenerationError
 import warnings
@@ -531,26 +532,27 @@ def _get_molbar(
     molgraph.define_edges()
     get_molecular_formula(molgraph)
     get_topology_barcode(molgraph)
-    get_heavy_atom_topology_barcode(molgraph)
-    molgraph.set_nodes_visible(include_all=True)
     start = time.time()
-    molgraph.assign_bond_orders()
-    end = time.time()
-    molgraph.bo_time = np.round(end - start, 6)
-    start = time.time()
-    molgraph.calculate_priorities()
+    molgraph.calculate_priorities(type="topology")
     end = time.time()
     molgraph.prio_time = np.round(end - start, 6)
+    get_heavy_atom_topology_barcode(molgraph)
     molgraph.set_nodes_visible(include_all=True)
     start = time.time()
     molgraph.detect_cycles()
     end = time.time()
     molgraph.cycle_time = np.round(end - start, 6)
     molgraph.set_nodes_visible(include_all=True)
+    start = time.time()
+    molgraph.assign_bond_orders()
+    end = time.time()
+    molgraph.bo_time = np.round(end - start, 6)
+    molgraph.set_nodes_visible(include_all=True)
     molgraph._get_repulsion_pairs()
     molgraph.set_nodes_visible(include_all=True)
     # Calculate the VSEPR geometry of each nodes.
     molgraph.classify_nodes_geometry(is_adjacent_visible=True)
+    molgraph.set_nodes_visible(include_all=True)
     # Define angle constraints and internal dihedral constraints based on VSEPR geometry.
     molgraph.constrain_nodes_angles(is_adjacent_visible=True)
     # Set all nodes to visible.
@@ -575,6 +577,8 @@ def _get_molbar(
     end = time.time()
     molgraph.ff_time = np.round(end - start, 6)
     get_topography_barcode(molgraph)
+    molgraph.prio_time = np.round(end - start, 6)
+    determine_absolute_configuration(molgraph)
     get_absconf_barcode(molgraph)
     molbar_str = concat_barcode(molgraph)
     end_total_time = time.time()
@@ -680,7 +684,7 @@ def _idealize_structure(
         molgraph.define_edges()
         get_topology_barcode(molgraph)
         start = time.time()
-        molgraph.calculate_priorities()
+        molgraph.calculate_priorities(type="topology")
         end = time.time()
         molgraph.prio_time = np.round(end - start, 6)
 
@@ -739,6 +743,7 @@ def _idealize_structure(
     molgraph.set_nodes_visible(include_all=True)
 
     molgraph.set_edges_visible(include_all=True)
+
 
     if molgraph.constraints.get("set_repulsion") != False:
 

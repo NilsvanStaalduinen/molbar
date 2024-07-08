@@ -25,7 +25,7 @@ def get_heavy_atom_topology_barcode(molgraph):
 def get_topography_barcode(molgraph):
     molgraph.set_nodes_visible(include_all=True)
     start = time.time()
-    molgraph.topography_spectrum = _get_topography_barcode(molgraph)
+    molgraph.topography_spectrum, molgraph.topography_orbitals = _get_topography_barcode(molgraph)
     end = time.time()
     molgraph.topography_time = np.round(end - start, 6)
 
@@ -180,9 +180,9 @@ def _get_topography_barcode(molgraph: MolGraph) -> np.ndarray:
 
     degrees = molgraph.get_degree()
 
-    eps, _ = _calculate_barcode(n_atoms, cm_matrix, atomic_numbers, degrees)
-
-    return eps
+    eps, C = _calculate_barcode(n_atoms, cm_matrix, atomic_numbers, degrees, return_eigenvec=True)
+   
+    return eps, C
 
 
 def _get_absconf_barcode(molgraph: MolGraph) -> np.ndarray:
@@ -254,15 +254,46 @@ def _calculate_barcode(n_atoms, matrix, nuclear_charges, degrees, return_eigenve
     # Create the barcode matrix
     barcode_matrix = off_diagonal_barcode_matrix * matrix + diagonal_barcode_matrix
 
+    barcode_matrix = symmetrize(barcode_matrix)
+    
     # Calculate the eigenvalues of the barcode matrix and round them to one decimal point
     if return_eigenvec:
-        eps, C = np.linalg.eigh(barcode_matrix)
+        try:
+            eps, C = np.linalg.eigh(barcode_matrix)
+        except np.linalg.LinAlgError:
+            eps = np.linalg.eigvalsh(barcode_matrix)
+            C = compute_eigenvectors(barcode_matrix, eps)
         return eps * 10, C
     else:
-        eps = np.linalg.eigvalsh(barcode_matrix) * 10
-        return eps, None
+        eps = np.linalg.eigvalsh(barcode_matrix)
+        return eps * 10, None
+    
+def symmetrize(matrix):
+    return (matrix + matrix.T) / 2
 
+def compute_eigenvectors(A, eigenvalues):
+    """
+    Compute the eigenvectors of a matrix A given its eigenvalues.
+    Used in case when the np.linalg.eigh function fails to compute the eigenvectors.
+    Args:
+        A (_type_): _description_
+        eigenvalues (_type_): _description_
 
+    Returns:
+        _type_: _description_
+    """
+
+    n = A.shape[0]
+    eigenvectors = []
+    identity = np.eye(n)
+    for eigenvalue in eigenvalues:
+        # Solve (A - λI)v = 0
+        M = A - eigenvalue * identity
+        # Find a non-trivial solution to Mv = 0, using np.linalg.svd
+        U, S, Vh = np.linalg.svd(M)
+        null_space = Vh.T[:, -1]
+        eigenvectors.append(null_space)
+    return np.array(eigenvectors).T
 
 def _calculate_absconf_barcode(n_fragments, matrix, abs_conf_indices, priorities):
 

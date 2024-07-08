@@ -25,7 +25,8 @@ class Edges:
             return
 
         # Get the edges and the bond orders from the molecule.
-        edges, rij0 = self._get_edges_d3(include_all=include_all)
+        #edges, rij0 = self._get_edges_d3(include_all=include_all)
+        edges, rij0 = self._get_edges_gfnff(include_all=include_all)
 
         # Add the edges to the graph.
         for edge in edges:
@@ -613,7 +614,7 @@ class Edges:
 
             if degree1 == 1 or degree2 == 1:
 
-                self.add_edge(edge[0], edge[1], terminal=True)
+                self.add_edge(edge[0], edge[1], terminal=True, rigid=True)
 
     def _add_stick_attribute(self) -> None:
         """
@@ -623,15 +624,31 @@ class Edges:
 
         degrees = self.get_degree()
 
+        elements = self.return_node_data(attribute="elements")
+
         visible_nodes = self.return_visible_nodes()
 
-        nodes_with_cn2 = [node for node in visible_nodes if degrees[node] == 2]
+        adjacent_nodes = [self.neighbors(node) for node in visible_nodes]
 
-        self.set_nodes_visible(visible_nodes=nodes_with_cn2)
+        adjacent_elements = [[elements[node] for node in nodes] for nodes in adjacent_nodes]
 
-        for edge in self.return_visible_edges(nodes_visible=True):
+        nodes_with_condition = [node for idx, node in enumerate(visible_nodes) if (degrees[idx] == 2) and (elements[idx] == "C")]
 
-            self.add_edge(edge[0], edge[1], stick=True)
+        self.set_nodes_visible(visible_nodes=nodes_with_condition)
+
+        connected_components = self.connected_components()
+
+        for component in connected_components:
+
+            if len(component) >= 2:
+
+                self.set_nodes_visible(visible_nodes=component)
+
+                self.add_node_data(attribute="stick", new_data=[True] * len(component))
+
+                for edge in self.return_visible_edges(nodes_visible=True):
+
+                    self.add_edge(edge[0], edge[1], stick=True)
 
         self.set_nodes_visible(visible_nodes=visible_nodes)
 

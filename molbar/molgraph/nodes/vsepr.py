@@ -93,9 +93,17 @@ class VSEPR:
 
             is_in_cycle = True
 
+            n_cycles = len(central_cycle_ids[0])
+
+            smallest_cycle_size = self.return_node_data(attribute="smallest_cycle_size")[0]
+
         else:
 
             is_in_cycle = False
+
+            n_cycles = 0
+
+            smallest_cycle_size = 0
 
         nuclear_charge = self.return_node_data(attribute="atomic_numbers")[0]
 
@@ -115,17 +123,6 @@ class VSEPR:
         # Check if one of the adjacent nodes or central node is a metal
         is_metal = any(self.return_node_data(attribute="is_metal"))
 
-        all_in_cycle = all(
-            [
-                (
-                    all([True if id in central_cycle_ids else False for id in ids])
-                    if ids is not None
-                    else False
-                )
-                for ids in self.return_node_data(attribute="cycle_id")
-            ]
-        )
-
         n_atoms = self.return_n_atoms()
 
         self.set_nodes_visible(visible_nodes=initial_visible_nodes)
@@ -134,6 +131,21 @@ class VSEPR:
         coordinates = np.array(
             [Vector(coordinates[[core_index, i]]).unit_vector() for i in range(n_atoms)]
         )
+
+        if n_atoms == 4 or n_atoms == 5:
+            try:
+                non_core_indices = [i for i in range(n_atoms) if i != core_index]
+                volumes = []
+                for i in non_core_indices:
+                    for j in non_core_indices:
+                        for k in non_core_indices:
+                            if k > j and j > i:
+                                volumes.append(np.abs(np.linalg.det(coordinates[[i, j, k]])))
+                volume = np.mean(volumes)
+            except np.linalg.LinAlgError:
+                volume = 0.
+        else:
+            volume = 0.
 
         # Calculate SOAP for central node
         soap = self._get_soap(coordinates, n_atoms, core_index)
@@ -148,7 +160,9 @@ class VSEPR:
             list(elements),
             is_metal,
             is_in_cycle,
-            all_in_cycle,
+            n_cycles,
+            smallest_cycle_size,
+            volume
         )
 
         return vsepr_class
@@ -232,7 +246,9 @@ class VSEPR:
         all_elements: list,
         adjacent_metal=False,
         is_in_cycle=False,
-        all_in_cycle=False,
+        n_cycles=0,
+        smallest_cycle_size=0,
+        volume=0.
     ):
         """
         Classifies the geometry of one node of the molecule according to VSEPR theory based on the SOAP of the node.
@@ -244,13 +260,11 @@ class VSEPR:
             n_atoms (int): number of nodes in local geometry
             adjacent_metal (bool, optional): Whether one of the adjacent nodes is a metal. Defaults to False.
             is_in_cycle (bool, optional): Whether the node is in a cycle. Defaults to False.
-            in_chain (bool, optional): Whether the node is in a chain. Defaults to False.
-            all_in_cycle (bool, optional): Whether all nodes (central + adjacent) are in a cycle. Defaults to False.
+
 
         Returns:
             str: VSEPR class of the node.
-        """
-
+        """ 
         if n_atoms == 1:
 
             return "dot"
@@ -311,9 +325,20 @@ class VSEPR:
             and (central_element == "N")
             and (is_in_cycle == False)
             and (valence != 4)
+            and ("H" not in all_elements)
         ):
 
             return "bent"
+        
+        elif (
+            (n_atoms == 3)
+            and (central_element == "N")
+            and (is_in_cycle == False)
+            and (valence != 4)
+            and ("H" in all_elements)
+        ):
+
+            return "bent" 
 
         elif (n_atoms == 3) and (is_in_cycle == True):
 
@@ -326,11 +351,21 @@ class VSEPR:
 
             return "t_shaped"
 
-        elif (n_atoms == 4) and (nuclear_charge >= 8) and (central_element != "Si"):
+        elif (n_atoms == 4) and (nuclear_charge >= 8):
 
-            return self._get_best_fit(soap, ["trigonal_planar", "trigonal_pyramidal"])
+            if volume < 0.1:
 
-        elif (n_atoms == 4) and (nuclear_charge >= 8) and (central_element == "Si"):
+                return "trigonal_planar"
+            
+            elif volume > 0.1:
+
+                return "trigonal_pyramidal"
+        
+        elif (n_atoms == 4) and (central_element == "N") and (is_in_cycle) and (valence == 3) and ("H" not in all_elements) and (smallest_cycle_size == 3):
+
+            return "trigonal_pyramidal"
+        
+        elif (n_atoms == 4) and (central_element == "N"):
 
             return "trigonal_planar"
 
@@ -361,20 +396,16 @@ class VSEPR:
 
             return "ferrocene"
 
-        elif (n_atoms == 5) and (
-            nuclear_charge < 28
-            or central_element == "Ge"
-            or central_element == "Sn"
-            or central_element == "Pb"
-            or central_element == "As"
-        ):
+        elif (n_atoms == 5):
 
-            return "tetrahedral"
+            if volume < 0.25:
 
-        elif n_atoms == 5:
+                return "square_planar"
+            
+            elif volume > 0.25:
 
-            return self._get_best_fit(soap, ["tetrahedral", "square_planar", "seesaw"])
-
+                return "tetrahedral"
+            
         ################## n_adj=6 ##################
 
         elif n_atoms == 6:
@@ -466,6 +497,14 @@ class VSEPR:
 
             extra_constraints = {}
 
+        # Get new vsepr classes as they might have changed _constrain_node_angle
+
+        self.set_nodes_visible(visible_nodes=visible_nodes)
+
+        vsepr_classes = self.return_node_data(
+            attribute="vsepr_classes", include_all=include_all
+        )
+
         for node, vsepr_class in zip(visible_nodes, vsepr_classes):
 
             node_angle = self._constrain_node_angle(
@@ -493,13 +532,9 @@ class VSEPR:
 
             angle_data.append(node_angle)
 
-        # Get new vsepr classes as they might have changed _constrain_node_angle
-
         self.set_nodes_visible(visible_nodes=visible_nodes)
 
-        vsepr_classes = self.return_node_data(
-            attribute="vsepr_classes", include_all=include_all
-        )
+        self.add_node_data(attribute="angle_constraints", new_data=angle_data)
 
         dihedral_data = [
             self._constrain_node_dihedral(
@@ -513,8 +548,6 @@ class VSEPR:
         ]
 
         self.set_nodes_visible(visible_nodes=visible_nodes)
-
-        self.add_node_data(attribute="angle_constraints", new_data=angle_data)
 
         self.add_node_data(attribute="dihedral_constraints", new_data=dihedral_data)
 
@@ -781,19 +814,6 @@ class VSEPR:
 
             return final_angles
 
-        elif vsepr_class == "trigonal_pyramidal" and central_node_in_cycle == False:
-
-            local_priorities = self.return_node_data(attribute="priorities")
-
-            adjacent_priorities = [
-                local_priorities[visible_nodes.index(i)] for i in adjacent_atoms
-            ]
-
-            if len(set(adjacent_priorities)) != 3:
-
-                self.nodes[node]["vsepr_classes"] = "trigonal_planar"
-
-                vsepr_class == "trigonal_planar"
 
         coordinates = self.return_node_data(attribute="coordinates")
 
@@ -850,6 +870,7 @@ class VSEPR:
 
         if vsepr_class not in [
             "tetrahedral",
+            "seesaw",
             "trigonal_pyramidal",
             "trigonal_planar",
             "square_planar",
@@ -870,7 +891,9 @@ class VSEPR:
 
         core_index = visible_nodes.index(node)
 
-        if vsepr_class == "tetrahedral":
+        if (vsepr_class == "tetrahedral"):
+                
+            #return self._constrain_pyramidal_dihedral(core_index, visible_nodes)
 
             return self._constrain_squezzed_tetrahedral_dihedral(
                 core_index, adjacent_nodes, visible_nodes
@@ -884,7 +907,7 @@ class VSEPR:
             return self._constrain_planar_dihedral(core_index, visible_nodes)
 
     def _constrain_squezzed_tetrahedral_dihedral(
-        self, core_index: int, adjacent_nodes: np.ndarray, visible_nodes: np.ndarray
+        self, core_node_index: int, adjacent_nodes: np.ndarray, visible_nodes: np.ndarray
     ):
         """
         Constrain the dihedral angles of a node with tetrahedral geometry if node is part of two cycles and the tetrahedral geometry is far from ideal.
@@ -893,158 +916,148 @@ class VSEPR:
         Returns:
             list: list of dictionaries containing the nodes and the ideal dihedral angle
         """
-        priorities = self.return_node_data(attribute="priorities")
-
         cycle_ids = self.return_node_data(attribute="cycle_id")
-
-        adjacent_priorities = [
-            priorities[visible_nodes.index(i)] for i in adjacent_nodes
-        ]
-
-        # If tetrahedral node is achiral return no dihedral constraints
-        if len(set(adjacent_priorities)) != 4:
-
-            return []
-
-        core_cycle_id = cycle_ids[core_index]
-
+        core_cycle_id = cycle_ids[core_node_index]
         # If tetrahedral node is not part of two cycles return no dihedral constraints as otherwise it is constrained enough
         if core_cycle_id is None or len(core_cycle_id) < 2:
-
             return []
-
         adjacent_cycle_ids = [cycle_ids[visible_nodes.index(i)] for i in adjacent_nodes]
-
-        sum_adjacent_not_in_cycle = sum(
-            1 for cycle_id in adjacent_cycle_ids if cycle_id is None
-        )
-
-        # If no adjacent is no part of a cycle return no dihedral constraints as otherwise it is constrained enough.
-        if sum_adjacent_not_in_cycle != 1:
-
+        non_cycle_nodes = [adjacent_node for cycle_id, adjacent_node in zip(adjacent_cycle_ids, adjacent_nodes) if cycle_id is None or len(set(cycle_id).intersection(core_cycle_id)) == 0]
+        n_non_cycle_nodes = len(non_cycle_nodes)
+        ## If no adjacent is no part of a cycle return no dihedral constraints as otherwise it is constrained enough.
+        if n_non_cycle_nodes == 0:
+            cycle_size = self.return_node_data(attribute="smallest_cycle_size")[core_node_index]
+            if cycle_size == 3:
+                return []
+            else:
+                return self._constrain_pyramidal_dihedral(core_node_index, visible_nodes)
+        elif n_non_cycle_nodes > 1:
             return []
+        non_cycle_node = non_cycle_nodes[0]
+        non_cycle_node_index = visible_nodes.index(non_cycle_node)
+        cycle_node_indices = [visible_nodes.index(i) for i in adjacent_nodes if i != non_cycle_node]
+        core_node = visible_nodes[core_node_index]
+        self.nodes[core_node]["vsepr_classes"] = "rectangular_seesaw"
+        core_node_index = visible_nodes.index(core_node)
+        cycle_ids = self.return_node_data(attribute="cycle_id")
+        rect_seesaw = False
+        try:
+            orthogonal_node_index = [cycle_node_index for cycle_node_index in cycle_node_indices if  set(core_cycle_id).issubset(set(cycle_ids[cycle_node_index]))][0]
+            linear_dependent_nodes = [node for node in cycle_node_indices if (node != orthogonal_node_index) and (node != core_node_index)]
+            angle_data = [
+            {"nodes": [visible_nodes[linear_dependent_nodes[0]], visible_nodes[linear_dependent_nodes[1]]], "angle": np.pi},
+            {"nodes": [visible_nodes[linear_dependent_nodes[0]], visible_nodes[orthogonal_node_index]], "angle": np.pi/2.},
+            {"nodes": [visible_nodes[linear_dependent_nodes[1]], visible_nodes[orthogonal_node_index]], "angle": np.pi/2.},
+            {"nodes": [visible_nodes[linear_dependent_nodes[0]], non_cycle_node], "angle": np.pi/2.},
+            {"nodes": [visible_nodes[linear_dependent_nodes[1]], non_cycle_node], "angle": np.pi/2.},
+            {"nodes": [visible_nodes[orthogonal_node_index], non_cycle_node], "angle": np.pi/2.}]
+            self.nodes[core_node]["angle_constraints"] = angle_data
 
-        cycles = [self.cycle_nodes[idx] for idx in core_cycle_id]
+            dihedral_nodes = [[linear_dependent_nodes[0], core_node_index, orthogonal_node_index, linear_dependent_nodes[1]], 
+                        [linear_dependent_nodes[1], core_node_index, orthogonal_node_index, linear_dependent_nodes[0]],
+                        [orthogonal_node_index, core_node_index, linear_dependent_nodes[0], visible_nodes.index(non_cycle_nodes[0])],
+                        [orthogonal_node_index, core_node_index, linear_dependent_nodes[1], visible_nodes.index(non_cycle_nodes[0])]]
+            rect_seesaw = True
+        
+        except IndexError:
+            dihedral_nodes = [[cycle_node_indices[0], core_node_index, cycle_node_indices[1], non_cycle_node_index], 
+                     [cycle_node_indices[0], core_node_index, cycle_node_indices[2], non_cycle_node_index],
+                    [cycle_node_indices[1], core_node_index, cycle_node_indices[0], non_cycle_node_index],
+                    [cycle_node_indices[1], core_node_index, cycle_node_indices[2], non_cycle_node_index],
+                    [cycle_node_indices[2], core_node_index, cycle_node_indices[0], non_cycle_node_index],
+                    [cycle_node_indices[2], core_node_index, cycle_node_indices[1], non_cycle_node_index]]
+            
 
-        len_cycles = [len(cycle) for cycle in cycles]
-
-        max_len = max(len_cycles)
-
-        non_cycle_node = visible_nodes.index(
-            adjacent_nodes[
-                [
-                    i
-                    for i, cycle_id in enumerate(adjacent_cycle_ids)
-                    if cycle_id is None
-                ][0]
-            ]
-        )
-
-        # cycles_of_interest = [cycle for cycle in cycles if len(cycle) == max_len]
-
-        cycles_of_interest = cycles.copy()
-
-        final_dihedrals = []
-
-        # For each cycle of interest, the dihedral angle is constrained to be close to 120 or -120 degrees
-        for cycle_of_interest in cycles_of_interest:
-
-            dihedrals_for_cycle = self.constrain_tetrahedral_dihedral_for_one_cycle(
-                core_index,
-                non_cycle_node,
-                priorities,
-                cycle_of_interest,
-                adjacent_nodes,
-                visible_nodes,
-            )
-
-            final_dihedrals += dihedrals_for_cycle
-
-        return final_dihedrals
-
-    def constrain_tetrahedral_dihedral_for_one_cycle(
-        self,
-        core_index: int,
-        non_cycle_node: int,
-        priorities: np.ndarray,
-        cycle_of_interest: np.ndarray,
-        adjacent_nodes: np.ndarray,
-        visible_nodes: np.ndarray,
-    ):
-        """
-        Get dihedral angles for one cycle for a node with tetrahedral geometry if node is part of two cycles and the tetrahedral geometry is far from ideal.
-
-        Args:
-            core_index (int): index of the central node in visible_nodes
-            non_cycle_node (int): index of the non-cycle node in visible_nodes
-            priorities (np.ndarray): priorities of all visible nodes
-            cycle_of_interest (np.ndarray): cycle of interest
-            adjacent_nodes (np.ndarray): adjacent nodes of the central node
-            visible_nodes (np.ndarray): visible nodes of the molecule
-        """
-
-        adjacent_node_in_larger_cycle = [
-            visible_nodes.index(i) for i in adjacent_nodes if i in cycle_of_interest
-        ]
-
-        priorities_in_larger_cycle = [
-            priorities[i] for i in adjacent_node_in_larger_cycle
-        ]
-
-        max_priority = np.argmax(priorities_in_larger_cycle)
-
-        min_priority = np.argmin(priorities_in_larger_cycle)
-
-        node_with_max_priority = adjacent_node_in_larger_cycle[max_priority]
-
-        node_with_min_priority = adjacent_node_in_larger_cycle[min_priority]
-
-        dihedrals = [
-            [
-                node_with_min_priority,
-                core_index,
-                node_with_max_priority,
-                non_cycle_node,
-            ],
-            [
-                node_with_max_priority,
-                core_index,
-                node_with_min_priority,
-                non_cycle_node,
-            ],
-        ]
-
+        
         coordinates = self.return_node_data(attribute="coordinates")
+        real_dihedrals = [
+            Vector(coordinates[dihedral]).calculate_dihedral()
+            for dihedral in dihedral_nodes
+        ]
+        assigned_dihedrals = []
+        for i, real_dihedral in enumerate(real_dihedrals):
+            deviations = []
+            if i < 2 and rect_seesaw:
+                ideal_dihedrals = [180.0, -180.0]
+            elif i >= 2 and rect_seesaw:
+                ideal_dihedrals = [90.0, -90.0]
+            else:
+                ideal_dihedrals = [120., -120.]
+            for ideal_dihedral in ideal_dihedrals:
+                deviation = np.abs(ideal_dihedral - real_dihedral)
+                if deviation < 180.0:
+                    deviations.append(deviation)
+                else:
+                    deviations.append(np.inf)
+            smallest_deviation = np.argmin(deviations)
+            if deviations[smallest_deviation] != np.inf:
+                assigned_dihedrals.append(ideal_dihedrals[smallest_deviation])
+            else:
+                assigned_dihedrals.append(np.inf)
 
-        final_dihedrals = []
-
-        for dihedral in dihedrals:
-
-            real_dihedral = Vector(coordinates[dihedral]).calculate_dihedral()
-
-            ideal_dihedrals = [120.0, -120.0]
-
-            deviations = [
-                np.abs(real_dihedral - ideal_dihedral)
-                for ideal_dihedral in ideal_dihedrals
-            ]
-
-            argmin_dev = np.argmin(deviations)
-
-            final_dihedrals.append(
-                {
-                    "nodes": [
-                        visible_nodes[dihedral[0]],
-                        visible_nodes[dihedral[2]],
-                        visible_nodes[dihedral[3]],
-                    ],
-                    "angle": ideal_dihedrals[argmin_dev] * np.pi / 180.0,
-                }
-            )
+        final_dihedrals = [
+            {
+                "nodes": [
+                    visible_nodes[dihedral[0]],
+                    visible_nodes[dihedral[2]],
+                    visible_nodes[dihedral[3]],
+                ],
+                "angle": assigned_angle * np.pi / 180.0,
+            }
+            for dihedral, assigned_angle in zip(dihedral_nodes, assigned_dihedrals)
+            if assigned_angle != np.inf
+        ]
 
         return final_dihedrals
 
     def _constrain_pyramidal_dihedral(self, core_index, visible_nodes):
+        cycle_ids = self.return_node_data(attribute="cycle_id")
+        core_cycle_id = cycle_ids[core_index]
+        if core_cycle_id is None:
+            return []
+        cycle_size = self.return_node_data(attribute="smallest_cycle_size")[core_index]
+        if cycle_size == 3:
+            cycle_ids = self.return_node_data(attribute="cycle_id")
+            core_cycle_id = cycle_ids[core_index]
+            core_node = visible_nodes[core_index]
+            adjacent_nodes = self.return_adjacent_nodes(core_node)
+            adjacent_cycle_ids = [cycle_ids[visible_nodes.index(i)] for i in adjacent_nodes]
+            non_cycle_nodes = [adjacent_node for cycle_id, adjacent_node in zip(adjacent_cycle_ids, adjacent_nodes) if cycle_id is None or len(set(cycle_id).intersection(core_cycle_id)) == 0]
+            if len(non_cycle_nodes) == 1:
+                non_cycle_node = non_cycle_nodes[0]
+                cycle_nodes = [node for node in adjacent_nodes if node != non_cycle_node]
+                cycle_node_indices = [visible_nodes.index(node) for node in cycle_nodes]
+                non_cycle_node_index = visible_nodes.index(non_cycle_node)
+                angle_data = [{"nodes": [cycle_nodes[0], non_cycle_node], "angle": 110.*np.pi/180.0},
+                            {"nodes": [cycle_nodes[1], non_cycle_node], "angle": 110.*np.pi/180.0}]
+                self.nodes[core_node]["angle_constraints"] = angle_data
+                self.nodes[core_node]["vsepr_classes"] = "trigonal_pyramidal_squeezed"
+                dihedral_nodes = [[cycle_node_indices[0], core_index, cycle_node_indices[1], non_cycle_node_index],
+                                [cycle_node_indices[1], core_index, cycle_node_indices[0], non_cycle_node_index]]
+                coordinates = self.return_node_data(attribute="coordinates")
+                real_dihedrals = [
+                    Vector(coordinates[dihedral]).calculate_dihedral()
+                    for dihedral in dihedral_nodes
+                ]
+                assigned_dihedrals = []
+                ideal_dihedrals = [110.0, -110.0]
+                for real_dihedral in real_dihedrals:
+                    deviations = [np.abs(ideal_dihedral - real_dihedral) for ideal_dihedral in ideal_dihedrals]
+                    smallest_deviation = np.argmin(deviations)
+                    assigned_dihedrals.append(ideal_dihedrals[smallest_deviation])
+
+                final_dihedrals = [
+                    {
+                        "nodes": [
+                            visible_nodes[dihedral[0]],
+                            visible_nodes[dihedral[2]],
+                            visible_nodes[dihedral[3]],
+                        ],
+                        "angle": assigned_angle * np.pi / 180.0,
+                    }
+                    for dihedral, assigned_angle in zip(dihedral_nodes, assigned_dihedrals)
+                ]
+                return final_dihedrals
 
         ideal_dihedrals = [120.0, -120.0]
 

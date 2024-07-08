@@ -38,6 +38,9 @@ setup(
     python_requires='>=3.8',
     entry_points={
         'console_scripts': [
-            'molbar = molbar.main:main']
+            'molbar = molbar.main:main',
+            'ensplit = molbar.helper.ensemble_splitter:main',
+            'princax = molbar.helper.symcheck:main',
+            "invstruc = molbar.helper.invstruc:main"]
     }
 )

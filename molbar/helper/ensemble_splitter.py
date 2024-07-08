@@ -21,7 +21,7 @@ class EnsembleSplitter:
             self.list_of_elements = list_of_elements
             self.list_of_comments = None
 
-    def split_ensemble(self, threads=1, show_progress_bar=False):
+    def split_ensemble(self, threads=1, show_progress_bar=False, topo=False):
         """
         Splits a collection of ensembles into single ensembles where each ensemble is characterized by a unique molecular barcode, so it containts only conformers.
 
@@ -29,7 +29,7 @@ class EnsembleSplitter:
             threads (int, optional): The number of threads to use. Defaults to 1.
             show_progress_bar (bool, optional): Whether to show a progress bar. Defaults to False.
         """
-        self.molbars = self.get_molbars(threads=threads, progress_bar=show_progress_bar)
+        self.molbars = self.get_molbars(threads=threads, progress_bar=show_progress_bar, topo=topo)
         self.unique_molbars = np.unique(self.molbars)
         ensemble_idxs = self.order_ensembles()
         ensembles_with_molID = self.group_molecules_into_ensembles()
@@ -165,7 +165,7 @@ class EnsembleSplitter:
         order = enantiomers + single
         return order
 
-    def get_molbars(self, threads=1, progress_bar=False):
+    def get_molbars(self, threads=1, progress_bar=False, topo=False):
         """
         Returns the molecular barcodes for the ensemble.
 
@@ -173,7 +173,11 @@ class EnsembleSplitter:
             threads (int, optional): The number of threads to use. Defaults to 1.
             progress_bar (bool, optional): Whether to show a progress bar. Defaults to False.
         """
-        molbars = get_molbars_from_coordinates(self.list_of_coordinates, self.list_of_elements, threads=threads, progress=progress_bar)
+        if topo:
+            mode = "topo"
+        else:
+            mode = "mb"
+        molbars = get_molbars_from_coordinates(self.list_of_coordinates, self.list_of_elements, threads=threads, progress=progress_bar, mode=mode)
         return molbars
 
     def split_file_ensemble(self, filename):
@@ -231,15 +235,19 @@ def main():
     parser.add_argument('file', type=str, help='Input file')
     parser.add_argument('-T', '--threads', type=int, default=1, help='Number of threads')
     parser.add_argument('-p', '--progress', action='store_true', help='Show progress bar')
-
+    parser.add_argument('-topo', '--topo', action='store_true', help='Only evaluate topology')
     # Step 3: Parse the arguments
     args = parser.parse_args()
+    if args.topo:
+        topo = True
+    else:
+        topo = False
     filename = args.file
     parent_dir = os.path.dirname(filename)
     if parent_dir == "":
         parent_dir = "."
     es = EnsembleSplitter(filename=filename)
-    es.split_ensemble(threads=args.threads, show_progress_bar=args.progress)
+    es.split_ensemble(threads=args.threads, show_progress_bar=args.progress, topo=topo)
     es.print_ensembles(parent_dir)
 
 if __name__ == "__main__":

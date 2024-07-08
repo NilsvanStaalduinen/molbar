@@ -204,8 +204,6 @@ class MolGraph(
 
         visible_edges = self.return_visible_edges(nodes_visible=True)
 
-        visible_nodes = self.return_visible_nodes()
-
         subgraph = nx.Graph()
 
         subgraph.add_nodes_from(self.return_visible_nodes())
@@ -215,43 +213,7 @@ class MolGraph(
         connected_components = list(
             [list(fragment) for fragment in nx.connected_components(subgraph)]
         )
-
-        connected_components_data = []
-
-        # Sort connected components by size and priority to account for pseudochirality later.
-        for fragment in connected_components:
-
-            adjacent_nodes = self.return_adjacent_nodes(core_nodes=fragment)
-
-            self.set_nodes_visible(visible_nodes=fragment + adjacent_nodes)
-
-            try:
-
-                priorities = rankdata(
-                    self.return_node_data(attribute="priorities"), method="min"
-                )
-
-                sum_priorities = np.sum(priorities)
-
-            except TypeError:
-
-                return connected_components
-
-            n_atoms_in_fragment = len(fragment) + len(adjacent_nodes)
-
-            self.set_nodes_visible(visible_nodes=visible_nodes)
-
-            if n_atoms_in_fragment > 2:
-
-                connected_components_data.append(
-                    (fragment, n_atoms_in_fragment, sum_priorities)
-                )
-
-        sorted_components = sorted(
-            connected_components_data, key=lambda x: (x[1], x[2]), reverse=True
-        )
-
-        return [fragment[0] for fragment in sorted_components]
+        return connected_components
 
     def rigid_fragmentation(self, include_all=False) -> None:
         """
@@ -268,10 +230,20 @@ class MolGraph(
 
             self.set_nodes_visible(include_all=True)
 
+        self.set_edges_visible(include_all=True)
+
+        degrees = self.get_degree()
+
+        visible_nodes = np.array(self.return_visible_nodes())
+
+        unvisible_nodes = visible_nodes[np.where(degrees == 1)[0]]
+
+        self.set_nodes_unvisible(unvisible_nodes=unvisible_nodes)
+
         self.set_edges_unvisible(attributes=["rigid", "cycle_id"], values=[False, None])
 
         self.set_edges_unvisible(
-            attributes=["stick"], values=[True], default_all_visible=False
+            attributes=["stick", "cycle_id"], values=[True, None], default_all_visible=False
         )
 
         fragments = self.connected_components()
@@ -280,7 +252,11 @@ class MolGraph(
 
         fragment_id = 0
 
-        for fragment in fragments:
+        sorted_fragments = sorted(
+            fragments, key=lambda x: len(x), reverse=True
+        )
+
+        for fragment in sorted_fragments:
 
             self.set_nodes_visible(visible_nodes=fragment)
 

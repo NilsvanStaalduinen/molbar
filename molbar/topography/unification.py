@@ -83,13 +83,7 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
             write_trj=write_trj,
             debug_path=debug_path,
         )
-
-        g0s = fragments_data[fragment_id]["absconf_index"]
-
-        if g0s != 0:
-
-            molgraph._adjust_priorities_for_pseudochirality(fragment, g0s)
-
+             
         ith_nodes, jth_nodes = np.meshgrid(visible_nodes, visible_nodes)
 
         # Store cm matrix of fragment in total cm matrix in the corresponding fragment slice
@@ -193,7 +187,6 @@ def _unify_fragment(
         core_indices=core_indices,
         coordinates=molgraph.return_node_data(attribute="coordinates"),
         atoms=molgraph.return_node_data(attribute="elements"),
-        masses=molgraph.return_node_data(attribute="priorities"),
         bonds=bonds,
         ideal_bonds=ideal_bonds,
         angles=angles,
@@ -214,7 +207,7 @@ def _unify_fragment(
     # Adjust priorities for pseudochirality, fragments have been sorted before so that possible chiral fragments
     # are treated first, that their priorities can be adjusted to account for pseudo chirality for a later otherwise
     # non-chiral fragment.
-    # molgraph._adjust_priorities_for_pseudochirality(core_indices, geomopt.absconf_index)
+    #molgraph._adjust_priorities_for_pseudochirality(core_indices, geomopt.absconf_index)
 
     # Get Coulomb matrix
     rij = cdist(geomopt.optimized_geometry, geomopt.optimized_geometry)
@@ -225,28 +218,30 @@ def _unify_fragment(
 
     np.fill_diagonal(coulomb_matrix, 0)
 
+    topography_matrix = coulomb_matrix.copy()
+
+    np.fill_diagonal(topography_matrix, molgraph.return_node_data(attribute="atomic_numbers"))
+
     # Store fragment data
     fragment_data = {
         "final_energy": geomopt.energy,
         "convergence": geomopt.convergence_type,
-        "absconf_index": geomopt.absconf_index,
-        "relconf_index": geomopt.relconf_index,
-    }
-
-    fragment_data["priorities"] = {
-        i + 1: int(x)
-        for i, x in enumerate(molgraph.return_node_data(attribute="priorities"))
     }
 
     fragment_data["visible_nodes"] = visible_nodes
 
     fragment_data["nodes"] = [str(node + 1) for node in fragment]
 
+    fragment_data["core_indices"] = core_indices
+
     fragment_data["final_geometry"] = geomopt.optimized_geometry
 
     fragment_data["coulomb_matrix"] = coulomb_matrix
 
     if write_trj:
+
+        fragment_spectrum, _ = np.linalg.eigh(topography_matrix)
+        fragment_data["topography"] = list(fragment_spectrum)
 
         Printer(
             molgraph.return_n_atoms(),
