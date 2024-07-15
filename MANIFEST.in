@@ -54,7 +54,11 @@ include molbar/helper/input.py
 include molbar/helper/parser.py
 include molbar/helper/printer.py
 include molbar/helper/rank.py
+include molbar/helper/symcheck.py
+include molbar/helper/ensemble_splitter.py
+include molbar/helper/invert.py
 include molbar/helper/vector.py
+include molbar/indices/determine_chirality.py
 include molbar/indices/absolute_conf.py
 include molbar/indices/opd.f90
 include molbar/indices/relative_conf.py
@@ -72,6 +76,7 @@ include molbar/molgraph/edges/unsaturated_graph.f90
 include molbar/molgraph/edges/valence_conditions.f90
 include molbar/molgraph/fraggraph.py
 include molbar/molgraph/molgraph.py
+include molbar/molgraph/modify.py
 include molbar/molgraph/nodes/nodes.py
 include molbar/molgraph/nodes/priorities.py
 include molbar/molgraph/nodes/vsepr.py
@@ -80,5 +85,7 @@ include molbar/topography/geomopt.py
 include molbar/topography/index_constraints.py
 include molbar/topography/newton_cg.py
 include molbar/topography/unification.py
+include molbar/runcalc/runcalc.py
+include molbar/runcalc/idealize.py
 include requirements.txt
 include setup.py

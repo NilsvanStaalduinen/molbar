@@ -3,7 +3,8 @@ import shutil
 import numpy as np
 from io import StringIO
 from contextlib import redirect_stderr
-from molbar.barcode import get_molbar_from_file, get_molbars_from_files, idealize_structure_from_file, get_molbar_from_coordinates, get_molbars_from_coordinates
+from molbar.barcode import get_molbar_from_file, get_molbars_from_files, get_molbar_from_coordinates, get_molbars_from_coordinates
+from molbar.runcalc.idealize import idealize_structure_from_file
 from molbar.io.filereader import FileReader
 from molbar.helper.input import _get_constraints, _transform_constraints
 
@@ -100,7 +101,7 @@ def test_get_molbar_from_file():
 
                                 if input_constraint:
 
-                                    assert " -14 0 4 " == result[0].split("|")[-1]
+                                    assert " -4 0 14 " == result[0].split("|")[-1]
 
                                 else:
 
@@ -166,8 +167,8 @@ def test_get_molbars_from_files():
 
                             if input:
 
-                                assert " -14 0 4 " == result[0][0].split("|")[-1]
-                                assert " -4 0 14 " == result[1][0].split("|")[-1]
+                                assert " -4 0 14 " == result[0][0].split("|")[-1]
+                                assert " -14 0 4 " == result[1][0].split("|")[-1]
 
                             else:
 
@@ -192,6 +193,8 @@ def test_get_molbars_from_files():
 
                         assert os.path.exists(debugpaths[0])
                         assert os.path.exists(debugpaths[1])
+
+                    if write_trj == True:
 
                         try:
                             # Remove the directory and its contents
@@ -240,7 +243,7 @@ def test_get_molbar_from_coordinates():
 
                             if input_constraint:
 
-                                assert " -14 0 4 " == result[0].split("|")[-1]
+                                assert " -4 0 14 " == result[0].split("|")[-1]
 
                             else:
 
@@ -276,11 +279,13 @@ def test_get_molbars_from_coordinates():
 
     constraint_path_p = os.path.join(script_path, "../../example/binol_p.yml")
 
-    n_atoms, coordinates_m, elements = FileReader(filepath_m).read_file()
+    n_atoms, coordinates_m, elements1 = FileReader(filepath_m).read_file()
 
-    n_atoms, coordinates_p, elements = FileReader(filepath_p).read_file()
+    n_atoms, coordinates_p, elements2 = FileReader(filepath_p).read_file()
 
-    elements = [elements, elements]
+    #elements2 = [6 if element == "C" else 1 for element in elements2]
+
+    elements = [elements1, elements2]
 
     coordinates = [coordinates_m, coordinates_p]
 
@@ -312,8 +317,8 @@ def test_get_molbars_from_coordinates():
 
                         if input:
 
-                            assert " -14 0 4 " == result[0][0].split("|")[-1]
-                            assert " -4 0 14 " == result[1][0].split("|")[-1]
+                            assert " -4 0 14 " == result[0][0].split("|")[-1]
+                            assert " -14 0 4 " == result[1][0].split("|")[-1]
 
                         else:
 

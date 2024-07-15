@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "molbar"
-version = "1.1.1"
+version = "1.1.2"
 description = "Molecular Barcode (MolBar): Molecular Identifier for Organic and Inorganic Molecules"
 authors = [
   {name = "Nils van Staalduinen", email = "van.staalduinen@pc.rwth-aachen.de"},
@@ -48,6 +48,9 @@ Changelog = "https://git.rwth-aachen.de/bannwarthlab/molbar/-/issues"
 
 [project.scripts]
 molbar = "molbar.main:main"
+ensplit = "molbar.helper.ensemble_splitter:main"
+princax = "molbar.helper.symcheck:main"
+invstruc = "molbar.helper.invstruc:main"
 
 [tool.cibuildwheel]
 test-requires = "pytest"

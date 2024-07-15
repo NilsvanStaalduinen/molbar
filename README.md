@@ -19,12 +19,13 @@ https://chemrxiv.org/engage/chemrxiv/article-details/65e3cd80e9ebbb4db9c71da0)
 - **Bug reports:** https://git.rwth-aachen.de/bannwarthlab/molbar/-/issues
 - **Email contact:** van.staalduinen@pc.rwth-aachen.de
 
-It does this by fragmentating a molecule into rigid parts which are then idealized with a specialized non-physical force field. The molecule is then described by different matrices encoding topology (connectivity), topography (3D positions of atoms after input unification), and absolute configuration (by calculating a chirality index). The final barcode is the concatenated spectra of these matrices. It should work well for organic and inorganic molecules with typical 2c2e bonding. Here it can describe organic and inorganic molecules based on their relative and absolute configuration, including centric, axial/helical, and planar chirality.
+It does this by fragmentating a molecule into rigid parts which are then idealized with a specialized non-physical force field. The molecule is then described by different matrices encoding topology (connectivity), topography (3D positions of atoms after input unification), and absolute configuration (by calculating a chirality index). The final barcode is the concatenated spectra of these matrices.
 
 ## Current Limitations 
 
-**The input file (.xyz/.sdf/.mol/.com/.gjf/.cif) must contain 3D coordinates and explicit hydrogens.**
-Near-term feature development will address 2D coordinates as a starting point, computational cost, and metal complexes with η bonds.
+**So far, the input file must contain 3D coordinates and explicit hydrogens.**
+
+Further, it should work well for organic and inorganic molecules with typical 2c2e bonding. It can describe molecules based on their relative and absolute configuration, including centric, axial/helical and planar chirality.
 
 As the usual starting point are 3D Cartesian coordinates, right now, problems can occur if it is not easy to determine which atoms are bonded, especially for metal complexes with η-bonds. Further, problems can occur if the geometry around a metal in a complex cannot be classified by one of the standard VSEPR model. If you are not sure, just use the -d option when using MolBar as a commandline tool or use  write_trj=True when using MolBar as a Python module to look at the optimized trajectories of each fragment. If something is unclear to you or something unusual happens, I would appreciate if you report it by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de).
 
@@ -152,7 +153,7 @@ If you need to process multiple molecules at once, it is recommended to use this
   def get_molbar_from_file(file: str, return_data=False, timing=False, input_constraint=None, mode="mb", write_trj=False) -> Union[str, dict]:
 
       Args:
-          file (str): The path to the file containing the molecule information (either .xyz/.sdf/.mol/.com/.gjf/.cif format).
+          file (str): The path to the file containing the molecule information (either .xyz/.sdf/.mol format).
           return_data (bool): Whether to return MolBar data.
           timing (bool): Whether to print the duration of this calculation.
           input_constraint (dict, optional): A dict of extra constraints for the calculation. See below for more information. USED ONLY IN EXCEPTIONAL CASES.
@@ -186,7 +187,7 @@ If you need to process multiple molecules at once, it is recommended to use this
 
       Args:
 
-          files (list): The list of paths to the files containing the molecule information (either .xyz/.sdf/.mol/.com/.gjf/.cif format).
+          files (list): The list of paths to the files containing the molecule information (either .xyz/.sdf/.mol format).
           return_data (bool): Whether to return MolBar data.
           threads (int): Number of threads to use for the calculation. If you need to process multiple molecules at once, it is recommended to use this function and specify the number of threads that can be used to process multiple molecules simultaneously.
           timing (bool):  Whether to print the duration of this calculation.
