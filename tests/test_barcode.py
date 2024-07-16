@@ -32,7 +32,7 @@ def test_permutation():
     script_path = os.path.dirname(os.path.abspath(__file__))
     filepath1 = os.path.join(script_path, "../example/ru_001.xyz")
 
-    molGraph = MolGraph(filepath1)
+    molGraph = MolGraph()
     molGraph.from_file(filepath1)
     coordinates = molGraph.return_node_data("coordinates")
     elements = molGraph.return_node_data("elements")
