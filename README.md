@@ -6,7 +6,7 @@
 <img src="logo.png" alt="logo" width="400" />
 </div>
 
-This package provides an implementation of the Molecular Barcode (MolBar) as a quantum chemistry-inspired molecular identifier to ensure data uniqueness in databases, supporting organic and inorganic molecules while attempting to describe relative and absolute configuration including centric, axial/helical and planar chirality.
+This package offers an implementation of the Molecular Barcode (MolBar), a molecular identifier inspired by quantum chemistry, designed to ensure data uniqueness in chemical structure databases. The identifier is optimized for computational chemistry applications, such as black-box chemical space exploration, by generating the identifier directly from 3D Cartesian coordinates and encoding the 3D shape of the molecule, including information typically not found in a Molfile. This encompasses details about highly distorted structures that deviate significantly from VSEPR geometries. It supports both organic and inorganic molecules and aims to describe relative and absolute configurations, including centric, axial/helical, and planar chirality.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![PyPI Downloads](https://img.shields.io/pypi/dm/molbar.svg?label=PyPI%20downloads)](https://pypi.org/project/molbar/)
@@ -23,11 +23,11 @@ It does this by fragmentating a molecule into rigid parts which are then idealiz
 
 ## Current Limitations 
 
-**So far, the input file must contain 3D coordinates and explicit hydrogens.**
+**The input file must contain 3D coordinates and explicit hydrogens.**
 
-Further, it should work well for organic and inorganic molecules with typical 2c2e bonding. It can describe molecules based on their relative and absolute configuration, including centric, axial/helical and planar chirality.
+MolBar should work well for organic and inorganic molecules with typical 2c2e bonding. It can describe molecules based on their relative and absolute configuration, including centric, axial/helical and planar chirality.
 
-As the usual starting point are 3D Cartesian coordinates, right now, problems can occur if it is not easy to determine which atoms are bonded, especially for metal complexes with η-bonds. Further, problems can occur if the geometry around a metal in a complex cannot be classified by one of the standard VSEPR model. If you are not sure, just use the -d option when using MolBar as a commandline tool or use  write_trj=True when using MolBar as a Python module to look at the optimized trajectories of each fragment. If something is unclear to you or something unusual happens, I would appreciate if you report it by posting issues or by e-mail (van.staalduinen@pc.rwth-aachen.de).
+Given that 3D Cartesian coordinates are the usual starting point, problems may arise when determining which atoms are bonded, particularly in metal complexes with η-bonds. Additionally, challenges can occur if the geometry around a metal in a complex cannot be classified by one of the standard VSEPR models. Solutions to these issues are being developed and are released with the next versions. If you encounter difficulties, you can use the -d option when using MolBar as a command-line tool or set write_trj=True when using MolBar as a Python module to examine the optimized trajectories of each fragment. If anything is unclear or if you encounter any unusual behavior, please report it by posting issues or via email at van.staalduinen@pc.rwth-aachen.de.
 
 For rigidity analysis, MolBar only considers double/triple bonds and rings to be rigid. For example, an obstacle to rotation due to bulkiness of substituents is not taken into account, but can be added manually from the input file (additional dihedral constraint, but that should be used as an exception and carefully).
 
@@ -39,13 +39,13 @@ For rigidity analysis, MolBar only considers double/triple bonds and rings to be
 Using a virtual environment is highly recommended because it allows you to create isolated environments with their own dependencies, without interfering with other Python projects or the system Python installation. This ensures that your Python environment remains consistent and reproducible across different machines and over time. To create one, type in the following command in your terminal:
 
 ```bash
- python3 -m venv path/to/venv
+ python3 -m venv your_path
 ```
-To activate the enviroment, type in:
+To activate the environment, type in:
 ```bash
- source path/to/venv/bin/activate
+ source your_path/bin/activate
 ```
-To install Molbar, enter`the following command in your terminal:
+To install Molbar, enter the following command in your terminal:
 
 ```bash
 pip install molbar
@@ -64,53 +64,79 @@ For l-alanine, the MolBar reads:
 
 ```text
 
-MolBar | 1.0.0 | C3NO2H7 | -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 | -209 -8 130 160 354 633 | -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 | -31 0 0 0 11
+MolBar | 1.1.2 | C3NO2H7 | 0 | -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 | -209 -8 130 160 354 633 | -108 -79 -42 -24 11 11 11 47 75 140 293 433 891 | -11 0 0 0 31
 
 ```
 
-MolBar is constructed as follows: 
+The different parts of MolBar are defined as follows:
 
 ```text
-Version: 1.0.0
+Version: 1.1.2
 Molecular Formula: C3H7NO2 
 Topology Spectrum: -339 -140 -110 -32 13 20 20 20 160 237 432 528 850 (Encoding atomic connectivity)
 Heavy Atom Topology Spectrum: -209 -8 130 160 354 633 (Encoding atomic connectivity without hydrogen atoms. So if for two molecules, the topology spectra are different but the tautomer spectra are the same, both molecules are tautomeric structures)
-Topography Spectrum : -154 -117 -67 -40 9 9 9 60 74 156 342 457 922 (3D arrangement of atoms in Cartesian space, also describes diastereomerism)
-Absolute Configuration: -31 0 0 0 11 (Encoding absolute configuration for each fragment)
+Topography Spectrum : -108 -79 -42 -24 11 11 11 47 75 140 293 433 891 (3D arrangement of atoms in Cartesian space, also describes diastereomerism)
+Chirality: -11 0 0 0 31 (Encoding absolute configuration for each fragment)
 ```
+
+The chirality barcode can only be compared between two molecules if their topology and topography barcodes are identical. If the chirality barcodes differ only in their sign, this indicates that the two molecules are enantiomers.
+
+# Generating MolBar
+
+MolBar can be generated using either of the following methods:
+
+	1.	Python Interface: Refer to the Python Module Usage for detailed instructions on generating MolBar using Python.
+
+	2.	Command Line Interface with the following command: molbar coord.xyz (see Command Line Usage for more information)
+
 
 ## Python Module Usage
 
 MolBar can be generated by Python function calls:
 
-1. for a single molecule with ```get_molbars_from_coordinates``` by specifying the Cartesian coordinates as a list,
+1. for a single molecule with ```get_molbar_from_coordinates``` by specifying the Cartesian coordinates as a list,
 2. for several molecules at once with ```get_molbars_from_coordinates``` by giving a list of lists with Cartesian coordinates,
-3. for a single molecule with ```get_molbars_from_file``` by specifying a file path,
+3. for a single molecule with ```get_molbar_from_file``` by specifying a file path,
 4. for several molecules at once with ```get_molbars_from_files``` by specifying a list of file paths.
 
 ### 1. get_molbar_from_coordinates
+NOTE:
+If you need to process multiple molecules at once, it is recommended to use ```get_molbars_from_coordinates``` instead of ```get_molbar_from_coordinates```.
 
 ```python
   from molbar.barcode import get_molbar_from_coordinates
 
   def get_molbar_from_coordinates(coordinates: list, elements: list, return_data=False, timing=False, input_constraint=None, mode="mb") -> Union[str, dict]
 
-      Args:
+```
+#### Arguments:
 
-          coordinates (list): Molecular geometry provided by atomic Cartesian coordinates with shape (n_atoms, 3).
-          elements (list): A list of elements in that molecule.
-          return_data (bool): Whether to return MolBar data.
-          timing (bool): Whether to print the duration of this calculation.
-          input_constraint (dict, optional): A dict of extra constraints for the calculation. See below for more information. USED ONLY IN EXCEPTIONAL CASES.
-          mode (str): Whether to calculate the molecular barcode ("mb") or only the topology part of the molecular barcode ("topo").
+```python
+  coordinates (list): Molecular geometry provided by atomic Cartesian coordinates with shape (n_atoms, 3).
+```
+```python
+  elements (list):A list of elements in that molecule. Either the element symbols or atomic numbers can be used.
+```
+```python
+  return_data (bool): Whether to return MolBar data. MolBar can return detailed data, including information about bonding, VSEPR geometries, fragments, and more. This data is useful for understanding what MolBar recognizes and can be leveraged for other projects.
+```
+```python
+  timing (bool): Whether to print the duration of this calculation.
+```
+```python
+  input_constraint (dict, optional): A dict of extra constraints for the calculation. See below for more information. USED ONLY IN EXCEPTIONAL CASES.
+```
+```python
+  mode (str): Whether to calculate the molecular barcode ("mb") or only the topology part of the molecular barcode ("topo").
+```
 
-      Returns:
+#### Returns:
 
-          Union[str, dict]: Either MolBar or the MolBar and MolBar data.
+```python
+  Union[str, dict]: Either MolBar or the MolBar and MolBar data.
+```
 
-  ```
-
-Example for input constraints as a Python dict. Input constraint should be used only in exceptional cases. However, it may be useful to constrain bonds with a additional dihedral for the barcode that are normally considered single bonds but whose rotation is hindered (e.g., 90° binol systems with bulky substituents).
+Input constraints should be used only in exceptional cases. However, they may be useful to constrain the molecule with additional dihedrals for rotations that are normally considered around single bonds but whose rotation is hindered (e.g., 90° binol systems with bulky substituents).
 
   ```python
   {
@@ -128,42 +154,75 @@ If you need to process multiple molecules at once, it is recommended to use this
   from molbar.barcode import get_molbars_from_coordinates
 
   def get_molbars_from_coordinates(list_of_coordinates: list, list_of_elements: list, return_data=False, threads=1, timing=False, input_constraints=None, progress=False,  mode="mb") -> Union[list, Union[str, dict]]:
+```
 
-      Args:
+#### Arguments:
 
-          list_of_coordinates (list): A list of molecular geometries provided by atomic Cartesian coordinates with shape (n_molecules, n_atoms, 3).
-          list_of_elements (list): A list of element lists for each molecule in the list_of_coordinates with shape (n_molecules, n_atoms).
-          return_data (bool): Whether to return MolBar data.
-          threads (int): Number of threads to use for the calculation. If you need to process multiple molecules at once, it is recommended to use this function and specify the number of threads that can be used to process multiple molecules simultaneously.
-          timing (bool):  Whether to print the duration of this calculation.
-          input_constraints (list, optional): A list of constraints for the calculation. Each constraint in that list is a Python dict as shown above for get_molbar_from_coordinates.
-          progress (bool): Whether to show a progress bar.
-          mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
+```python
+  list_of_coordinates (list): A list of molecular geometries provided by atomic Cartesian coordinates with shape (n_molecules, n_atoms, 3).
+```
+```python
+  list_of_elements (list): A list of element lists for each molecule in the list_of_coordinates with shape (n_molecules, n_atoms).  Either the element symbols or atomic numbers can be used.
+```
+```python
+  return_data (bool): Whether to return MolBar data. MolBar can return detailed data, including information about bonding, VSEPR geometries, fragments, and more. This data is useful for understanding what MolBar recognizes and can be leveraged for other projects.
+```
+```python
+  threads (int): Number of threads to use for the calculation. If you need to process multiple molecules at once, it is recommended to use this function and specify the number of threads that can be used to process multiple molecules simultaneously.
+```
+```python
+  timing (bool):  Whether to print the duration of this calculation.
+```
+```python
+  input_constraints (list, optional): A list of constraints for the calculation. Each constraint in that list is a Python dict as shown above for get_molbar_from_coordinates.
+```
+```python
+  progress (bool): Whether to show a progress bar.
+```
+```python
+  mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
+```
 
-      Returns:
+#### Returns:
 
-          Union[list, Union[str, dict]]: Either MolBar or the MolBar and MolBar data.
+```python
+  Union[list, Union[str, dict]]: Either MolBar or the MolBar and MolBar data.
 ```
 
 ### 3. get_molbar_from_file
+NOTE:
+If you need to process multiple molecules provided by files at once, it is recommended to use ```get_molbars_from_files``` instead of ```get_molbar_from_file```.
 
   ```python
   from molbar.barcode import get_molbar_from_file
 
   def get_molbar_from_file(file: str, return_data=False, timing=False, input_constraint=None, mode="mb", write_trj=False) -> Union[str, dict]:
+```
+#### Arguments:
 
-      Args:
-          file (str): The path to the file containing the molecule information (either .xyz/.sdf/.mol format).
-          return_data (bool): Whether to return MolBar data.
-          timing (bool): Whether to print the duration of this calculation.
-          input_constraint (dict, optional): A dict of extra constraints for the calculation. See below for more information. USED ONLY IN EXCEPTIONAL CASES.
-          mode (str): Whether to calculate the molecular barcode ("mb") or only the topology part of the molecular barcode ("topo").
-          write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
-      
-      Returns:
+```python
+  file (str): The path to the file containing the molecule information. The file can be in formats such as XYZ, Turbomole coord, SDF/MOL, CIF, PDB, Gaussian (.com, .gjf, .log), and many others. For a complete list, refer to the ASE documentation, ASE I/O Formats: https://wiki.fysik.dtu.dk/ase/ase/io/io.html). The file must contain 3D coordinates and explicit hydrogen atoms.
+```
+```python
+  return_data (bool): Whether to return MolBar data. MolBar can return detailed data, including information about bonding, VSEPR geometries, fragments, and more. This data is useful for understanding what MolBar recognizes and can be leveraged for other projects.
+```
+```python
+  timing (bool): Whether to print the duration of this calculation.
+```
+```python
+  input_constraint (dict, optional): A dict of extra constraints for the calculation. See below for more information. USED ONLY IN EXCEPTIONAL CASES.
+```
+```python
+  mode (str): Whether to calculate the molecular barcode ("mb") or only the topology part of the molecular barcode ("topo").
+```
+```python
+  write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
+```
+    
+#### Returns:
 
-          Union[str, dict]: Either MolBar or the MolBar and MolBar data.
-
+```python
+  Union[str, dict]: Either MolBar or the MolBar and MolBar data.
   ```
 
 Example for input file in .yml format. Input constraint should be used only in exceptional cases. However, it may be useful to constrain bonds with a additional dihedral for the barcode that are normally considered single bonds but whose rotation is hindered (e.g., 90° binol systems with bulky substituents).
@@ -184,21 +243,37 @@ If you need to process multiple molecules at once, it is recommended to use this
   from molbar.barcode import get_molbars_from_files
 
   def get_molbars_from_files(files: list, return_data=False, threads=1, timing=False, input_constraints=None, progress=False, mode="mb", write_trj=False) ->Union[list, Union[str, dict]]:
+  ```
 
-      Args:
+#### Arguments:
+```python
+  files (list): The list of paths to the files containing the molecule information. The file can be in formats such as XYZ, Turbomole coord, SDF/MOL, CIF, PDB, Gaussian (.com, .gjf, .log), and many others. For a complete list, refer to the ASE documentation, ASE I/O Formats: https://wiki.fysik.dtu.dk/ase/ase/io/io.html). The file must contain 3D coordinates and explicit hydrogen atoms.
+```
+```python
+  return_data (bool): Whether to return MolBar data. MolBar can return detailed data, including information about bonding, VSEPR geometries, fragments, and more. This data is useful for understanding what MolBar recognizes and can be leveraged for other projects.
+```
+```python
+  threads (int): Number of threads to use for the calculation. If you need to process multiple molecules at once, it is recommended to use this function and specify the number of threads that can be used to process multiple molecules simultaneously.
+```
+```python
+  timing (bool):  Whether to print the duration of this calculation. 
+```
+```python
+  input_constraints (list, optional): A list of file paths to the input files for the calculation. Each constrained is specified by a file path to a .yml file, as shown above for get_molbar_from_file.
+```
+```python
+  progress (bool): Whether to show a progress bar.
+```
+```python
+  mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
+```
+```python
+  write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
+```
 
-          files (list): The list of paths to the files containing the molecule information (either .xyz/.sdf/.mol format).
-          return_data (bool): Whether to return MolBar data.
-          threads (int): Number of threads to use for the calculation. If you need to process multiple molecules at once, it is recommended to use this function and specify the number of threads that can be used to process multiple molecules simultaneously.
-          timing (bool):  Whether to print the duration of this calculation.
-          input_constraints (list, optional): A list of file paths to the input files for the calculation. Each constrained is specified by a file path to a .yml file, as shown above for get_molbar_from_file.
-          progress (bool): Whether to show a progress bar.
-          mode (str): Whether to calculate the molecular barcode ("mb") or the topology part of the molecular barcode ("topo").
-          write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
-
-      Returns:
-
-          Union[list, Union[str, dict]]: Either MolBar or the MolBar and MolBar data.
+#### Returns:
+```python
+      Union[list, Union[str, dict]]: Either MolBar or the MolBar and MolBar data.
 
   ```
 
@@ -222,30 +297,57 @@ The latter option (-s) is used to store the barcode to .mb files.
 
 Further, the commandline tool provides several options:
 
-```text
-usage: molbar [-h] [-r] [-i INP [INP ...]] [-d] [-T THREADS] [-s] [-t] [-p] [-m {mb,topo,opt}] files [files ...]
+```bash
+Basic usage example: 
+molbar coord.xyz
 
+Usage with multiple files: 
+molbar *.xyz -T 8
+
+Usage for topology barcode only: 
+molbar coord.mol -m topo
+
+Usage to return additional data: 
+molbar coord.pdb -d
+
+Usage to print timings: 
+molbar coord.com -t
+```
+#### Arguments and Options:
+
+```bash
 positional arguments:
-  files                 file(s)
+  file(s)    
 
-options:
+  The file can be in formats such as XYZ, Turbomole coord, SDF/MOL, CIF, PDB, Gaussian (.com, .gjf, .log), and many others. For a complete list, refer to the ASE documentation, ASE I/O Formats: https://wiki.fysik.dtu.dk/ase/ase/io/io.html). The file must contain 3D coordinates and explicit hydrogen atoms.
+```
+```bash
   -m {mb,topo,opt}, --mode {mb,topo,opt}
-                      The mode to use for the calculations (either "mb" (default, calculates MolBar), "topo" (topology part only)
-                      or "opt" (using stand-alone force field idealization, writes ".opt" with final structure))
 
-  -i INP [INP ...], --inp INP [INP ...]
-                        Path to input file in .yml format to add further constraints. Example input can be found below.
+  The mode to use for the calculations (either "mb" (default, calculates MolBar), "topo" (topology part only)
+  or "opt" (using stand-alone force field idealization, writes ".opt" with final structure))
+```
+```bash
+  -i path/to/input --inp path/to/input
 
+  Path to input file in .yml format to add further constraints. Example input can be found below.
+```
+```bash
   -d, --data           Whether to print MolBar data. 
                         Writes a "filename/" directory containing a json file with
                         important information that defines MolBar. Writes idealization trajectories of each fragment to same directory.
-
-  -T THREADS, --threads THREADS
+```
+```bash
+  -T number_of_threads, --threads number_of_threads
                         The number of threads to use for parallel processing of several files. MolBar generation for a single file is not parallelized. Should be used together with -s/--save (e.g. molbar *.xyz -T 8 -s)
-
+```
+```bash
   -s, --save            Whether to save the result to a file of type "filename.mb"
+```
+```bash
   -t, --time            Print out timings.
-
+```
+```bash
   -p, --progress        Use a progress bar when several files are handled.
 ```
 
@@ -264,7 +366,7 @@ constraints:
 
 The force field can be used to idealize the structure of a whole molecule where the coordinates are either given in Python by a file:
 
-1. as a commandline tool with the ```molbar coord.xyz -m opt``` option
+1. as a command line tool with the ```molbar coord.xyz -m opt``` option
 2. in Python with ```idealize_structure_from_file``` by providing a file path
 3. in Python with ```idealize_structure_from_coordinates``` by providing Cartesian coordinates as a list
  
@@ -280,27 +382,47 @@ This writes a coord.opt file that contains the idealized coordinates.
   from molbar.barcode import idealize_structure_from_file
 
   def idealize_structure_from_file(file: str, return_data=False, timing=False, input_constraint=None,  write_trj=False) -> Union[list, str]
-
-      Args:
-
-          file (str): The path to the input file to be processed.
-          return_data (bool): Whether to print MolBar data.
-          timing (bool): Whether to print the duration of this calculation.
-          input_constraint (str): The path to the input file containing the constraint for the calculation. See down below for more information.
-          write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
-      Returns:
-          n_atoms (int): Number of atoms in the molecule.
-          energy (float): Final energy of the molecule after idealization.
-          coordinates (list): Final coordinates of the molecule after idealization.
-          elements (list): Elements of the molecule.
-          data (dict): Molbar data.
+```
+#### Arguments:
+```python
+  file (str): The path to the input file to be processed. 
+  
+  The file can be in formats such as XYZ, Turbomole coord, SDF/MOL, CIF, PDB, Gaussian (.com, .gjf, .log), and many others. For a complete list, refer to the ASE documentation, ASE I/O Formats: https://wiki.fysik.dtu.dk/ase/ase/io/io.html). The file must contain 3D coordinates and explicit hydrogen atoms.
+```
+```python
+  return_data (bool): Whether to return MolBar data. MolBar can return detailed data, including information about bonding, VSEPR geometries, fragments, and more. This data is useful for understanding what MolBar recognizes and can be leveraged for other projects.
+```
+```python
+  timing (bool): Whether to print the duration of this calculation.
+```
+```python
+  input_constraint (str): The path to the input file containing the constraint for the calculation. See down below for more information.
+```
+```python
+  write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
+```
+#### Returns:
+```python
+  n_atoms (int): Number of atoms in the molecule.
+```
+```python
+  energy (float): Final energy of the molecule after idealization.
+```
+```python
+  coordinates (list): Final coordinates of the molecule after idealization.
+```
+```python
+  elements (list): Elements of the molecule.
+```
+```python
+    data (dict): Molbar data.
 ```
 
 This is an example input as a yml file:
 ```yml
 bond_order_assignment: False  # False if bond order assignment should be skipped, only reasonable opt mode (standalone force-field optimization)
 cycle_detection: True # False if cycle detection should be skipped, only reasonable opt mode (standalone force-field optimization).
-repulsion_charge: 100.0 # Charged used for the Coulomb term in the Force field, every atom-atom pair uses the same charge, only reasonable opt mode (standalone force-field optimization). Defaults to 100.0
+repulsion_charge: 100.0 # Charge used for the Coulomb term in the Force field, every atom-atom pair uses the same charge, only reasonable opt mode (standalone force-field optimization). Defaults to 100.0
 set_edges: True #False if no bonds should be constrained automatically.
 set_angles: True #False if no angles should be constrained automatically.
 set_dihedrals: True # False if no dihedrals should be constrained automatically.
@@ -326,20 +448,40 @@ constraints:
 from molbar.barcode import idealize_structure_from_coordinates
 
 def idealize_structure_from_coordinates(coordinates: list, elements: list, return_data=False, timing=False, input_constraint=None) -> Union[list, str]:
+```
+#### Arguments:
 
-      Args:
-          coordinates (list): Cartesian coordinates of the molecule.
-          elements (list): Elements of the molecule.
-          return_data (bool, optional): Whether to return MolBar data.
-          timing (bool, optional): Whether to print the duration of this calculation.
-          input_constraint (dict, optional): The constraint for the calculation. See documentation for more information.
-          
-      Returns:
-          n_atoms (int): Number of atoms in the molecule.
-          energy (float): Final energy of the molecule after idealization.
-          coordinates (list): Final coordinates of the molecule after idealization.
-          elements (list): Elements of the molecule.
-          data (dict): MolBar data.
+```python
+  coordinates (list): Cartesian coordinates of the molecule.
+```
+```python
+  elements (list): Elements of the molecule. Either the element symbols or atomic numbers can be used.
+```
+```python
+  return_data (bool, optional): Whether to return MolBar data. MolBar can return detailed data, including information about bonding, VSEPR geometries, fragments, and more. This data is useful for understanding what MolBar recognizes and can be leveraged for other projects.
+```
+```python
+  timing (bool, optional): Whether to print the duration of this calculation.
+```
+```python
+  input_constraint (dict, optional): The constraint for the calculation. See documentation for more information.
+```
+  
+#### Returns:
+```python
+  n_atoms (int): Number of atoms in the molecule.
+```
+```python
+  energy (float): Final energy of the molecule after idealization.
+```
+```python
+  coordinates (list): Final coordinates of the molecule after idealization.
+```
+```python
+  elements (list): Elements of the molecule.
+```
+```python
+    data (dict): Molbar data.
 ```
 
 This is an example input as a Python dict:
@@ -358,18 +500,80 @@ This is an example input as a Python dict:
   }
 ```
 
-## Acknowledgements
+# Additional Command line Scripts provided by the MolBar package.
+
+## Ensplit
+Helper script to split an ensemble file into individual ensembles, each with a unique molecular barcode:
+
+```bash
+ensplit ensemble.trj -T 8 -topo
+```
+
+```bash
+file                  Input file 
+
+The file can be in formats such as XYZ, Turbomole coord, SDF/MOL, CIF, PDB, Gaussian (.com, .gjf, .log), and many others. For a complete list, refer to the ASE documentation, ASE I/O Formats: https://wiki.fysik.dtu.dk/ase/ase/io/io.html). The file must contain 3D coordinates and explicit hydrogen atoms.
+
+```
+```bash
+  -T THREADS, --threads number_of_threads. Number of threads for processing multiple files.
+```
+```bash
+  -p, --progress        Show progress bar
+```
+```bash
+  -topo, --topo         Only evaluate topology
+```
+
+## Princax
+
+Helper script to align the molecule to the principal axes.
+
+```bash
+princax coord.xyz -r
+```
+
+```bash
+file                  Input file 
+
+The file can be in formats such as XYZ, Turbomole coord, SDF/MOL, CIF, PDB, Gaussian (.com, .gjf, .log), and many others. For a complete list, refer to the ASE documentation, ASE I/O Formats: https://wiki.fysik.dtu.dk/ase/ase/io/io.html). The file must contain 3D coordinates and explicit hydrogen atoms.
+
+```
+```bash
+-r, --replace  Overwrite the input file with the aligned coordinates, or print to a new file if not specified.
+```
+
+## Invstruc
+
+Helper script to invert structures to yield enantiomers.
+
+```bash
+invstruc coord.xyz
+```
+
+```bash
+file                  Input file 
+
+The file can be in formats such as XYZ, Turbomole coord, SDF/MOL, CIF, PDB, Gaussian (.com, .gjf, .log), and many others. For a complete list, refer to the ASE documentation, ASE I/O Formats: https://wiki.fysik.dtu.dk/ase/ase/io/io.html). The file must contain 3D coordinates and explicit hydrogen atoms.
+
+```
+
+## Acknowledgments
 
 MolBar relies on the following libraries
 and packages:
 
+*   [ase](https://wiki.fysik.dtu.dk/ase/)
+*   [dscribe](https://singroup.github.io/dscribe/latest/)
 *   [networkx](https://networkx.org/)
 *   [NumPy](https://numpy.org)
+*   [Numba](https://numba.pydata.org)
 *   [SciPy](https://scipy.org)
 *   [tqdm](https://github.com/tqdm/tqdm)
 *   [joblib](https://joblib.readthedocs.io/en/latest/)
 
 Thank you!
+
 
 ## License and Disclaimer
 
