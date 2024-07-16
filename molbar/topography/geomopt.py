@@ -1,6 +1,7 @@
 import numpy as np
 from molbar.topography.newton_cg import NetwonCG
 
+
 class GeomOpt(NetwonCG):
 
     def __init__(

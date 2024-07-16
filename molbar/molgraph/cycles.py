@@ -66,7 +66,7 @@ class Cycle:
             for j, adjacent_nodes in enumerate(adjacent_nodes_per_cycle):
                 if j > i:
                     if len(set(cycle).intersection(set(adjacent_nodes))) > 1:
-                        connected_cycles.append([i,j])
+                        connected_cycles.append([i, j])
         for connected_cycle in connected_cycles:
             first_cycle = set(cycles[connected_cycle[0]])
             second_cycle = set(cycles[connected_cycle[1]])
@@ -74,7 +74,12 @@ class Cycle:
             self.set_nodes_visible(visible_nodes=both_cycles)
             edges = self.return_visible_edges(nodes_visible=True)
             for edge in edges:
-                if (edge[0] in first_cycle) and (edge[1] in second_cycle) or (edge[0] in second_cycle) and (edge[1] in first_cycle):
+                if (
+                    (edge[0] in first_cycle)
+                    and (edge[1] in second_cycle)
+                    or (edge[0] in second_cycle)
+                    and (edge[1] in first_cycle)
+                ):
                     self.add_edge(edge[0], edge[1], rigid=True)
 
     def _add_cycles_to_nodes(self, cycles: list) -> None:

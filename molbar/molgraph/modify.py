@@ -19,6 +19,7 @@ from molbar.barcodes.barcodes import (
 from molbar.indices.determine_chirality import determine_absolute_configuration
 from molbar.helper.debug import _prepare_debug_data
 
+
 def determine_graph(molgraph: MolGraph, mode="mb"):
     """
     Determines the graph of the molecule.
@@ -35,7 +36,9 @@ def determine_graph(molgraph: MolGraph, mode="mb"):
     """
     _execute_method_with_timings(molgraph.define_edges, include_all=True)
     get_topology_barcode(molgraph)
-    _, molgraph.prio_time = _execute_method_with_timings(molgraph.calculate_priorities, type="topology", include_all=True)
+    _, molgraph.prio_time = _execute_method_with_timings(
+        molgraph.calculate_priorities, type="topology", include_all=True
+    )
     if mode == "mb":
         molgraph.set_nodes_visible(include_all=True)
         molgraph.set_edges_visible(include_all=True)
@@ -43,6 +46,7 @@ def determine_graph(molgraph: MolGraph, mode="mb"):
         molgraph.set_nodes_visible(include_all=True)
         molgraph.set_edges_visible(include_all=True)
         _, molgraph.bo_time = _execute_method_with_timings(molgraph.assign_bond_orders)
+
 
 def determine_3D_properties(molgraph: MolGraph):
     """
@@ -61,15 +65,16 @@ def determine_3D_properties(molgraph: MolGraph):
     molgraph.set_edges_visible(include_all=True)
     molgraph.classify_nodes_geometry(is_adjacent_visible=True)
 
+
 def determine_constraints(molgraph: MolGraph):
-    """"
+    """ "
     Determines the constraints of the molecule.
     That includes the following steps:
     - Constrain nodes angles
     - Define dihedral constraints based on double bonds
     - Define dihedral constraints based on allene bonds
     - Define dihedral constraints based on cycles
-    
+
     Args:
         molgraph (MolGraph): The MolGraph object.
 
@@ -90,6 +95,7 @@ def determine_constraints(molgraph: MolGraph):
     # Define dihedral constraints based on cycles.
     molgraph._add_cycle_dihedral_constraints()
 
+
 def get_unified_fragments(molgraph: MolGraph, write_trj=False, debug_path=None):
     """
     Unifies the fragments of the molecule.
@@ -106,7 +112,10 @@ def get_unified_fragments(molgraph: MolGraph, write_trj=False, debug_path=None):
     molgraph.rigid_fragmentation(include_all=True)
     molgraph.set_nodes_visible(include_all=True)
     molgraph.set_edges_visible(include_all=True)
-    molgraph, molgraph.ff_time = _execute_method_with_timings(unify_fragments, molgraph, write_trj=write_trj, debug_path=debug_path)
+    molgraph, molgraph.ff_time = _execute_method_with_timings(
+        unify_fragments, molgraph, write_trj=write_trj, debug_path=debug_path
+    )
+
 
 def get_3D_barcode(molgraph: MolGraph):
     """
@@ -132,13 +141,15 @@ def get_3D_barcode(molgraph: MolGraph):
     molgraph.set_edges_visible(include_all=True)
     get_absconf_barcode(molgraph)
 
+
 def _execute_method_with_timings(func, *args, **kwargs):
     start = time.time()
     result = func(*args, **kwargs)
     end = time.time()
     return result, np.round(end - start, 6)
 
-def  _get_molbar_from_molGraph(
+
+def _get_molbar_from_molGraph(
     file=None,
     coordinates=None,
     elements=None,
@@ -193,10 +204,10 @@ def  _get_molbar_from_molGraph(
             debug_data = {}
         if write_trj:
             _print_debug_data(debug_data, debug_path)
-        return molbar_str, debug_data 
+        return molbar_str, debug_data
     determine_3D_properties(molgraph)
     determine_constraints(molgraph)
-    get_unified_fragments(molgraph,write_trj=write_trj, debug_path=debug_path)
+    get_unified_fragments(molgraph, write_trj=write_trj, debug_path=debug_path)
     get_3D_barcode(molgraph)
     molbar_str = concat_barcode(molgraph)
     end_total_time = time.time()

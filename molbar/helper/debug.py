@@ -5,7 +5,7 @@ from molbar.molgraph.molgraph import MolGraph
 from molbar.barcodes.barcodes import _calculate_barcode
 from molbar.topography.index_constraints import (
     _get_angle_constraints,
-    _get_dihedral_constraints
+    _get_dihedral_constraints,
 )
 
 
@@ -320,7 +320,7 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
     ]
 
     index_conversion = {node: index for index, node in enumerate(visible_nodes)}
-    
+
     angles, ideal_angles = _get_angle_constraints(
         fragment, all_angle_constraints, index_conversion
     )
@@ -338,12 +338,10 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
         index_conversion,
     )
 
-
     dihedral_data = [
         {"nodes": [int(node + 1) for node in dihedral], "value": value}
         for dihedral, value in zip(dihedrals, ideal_dihedrals)
     ]
-    
 
     bonds = [
         [index_conversion[bond[0]], index_conversion[bond[1]]]
@@ -382,6 +380,7 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
     fragment_data.pop("visible_nodes")
 
     return fragment_data
+
 
 def _print_debug_data(data: dict, debug_path: str) -> None:
     """

@@ -6,22 +6,130 @@ import numbers
 from molbar.helper.input import _get_constraints, _transform_constraints
 from molbar.molgraph.modify import _get_molbar_from_molGraph
 
+
 def _load_element_data():
     elements = [
-        "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne",
-        "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca",
-        "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn",
-        "Ga", "Ge", "As", "Se", "Br", "Kr", "Rb", "Sr", "Y", "Zr",
-        "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn",
-        "Sb", "Te", "I", "Xe", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
-        "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb",
-        "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg",
-        "Tl", "Pb", "Bi", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th",
-        "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf", "Es", "Fm",
-        "Md", "No", "Lr", "Rf", "Db", "Sg", "Bh", "Hs", "Mt", "Ds",
-        "Rg", "Cn", "Nh", "Fl", "Mc", "Lv", "Ts", "Og"
+        "H",
+        "He",
+        "Li",
+        "Be",
+        "B",
+        "C",
+        "N",
+        "O",
+        "F",
+        "Ne",
+        "Na",
+        "Mg",
+        "Al",
+        "Si",
+        "P",
+        "S",
+        "Cl",
+        "Ar",
+        "K",
+        "Ca",
+        "Sc",
+        "Ti",
+        "V",
+        "Cr",
+        "Mn",
+        "Fe",
+        "Co",
+        "Ni",
+        "Cu",
+        "Zn",
+        "Ga",
+        "Ge",
+        "As",
+        "Se",
+        "Br",
+        "Kr",
+        "Rb",
+        "Sr",
+        "Y",
+        "Zr",
+        "Nb",
+        "Mo",
+        "Tc",
+        "Ru",
+        "Rh",
+        "Pd",
+        "Ag",
+        "Cd",
+        "In",
+        "Sn",
+        "Sb",
+        "Te",
+        "I",
+        "Xe",
+        "Cs",
+        "Ba",
+        "La",
+        "Ce",
+        "Pr",
+        "Nd",
+        "Pm",
+        "Sm",
+        "Eu",
+        "Gd",
+        "Tb",
+        "Dy",
+        "Ho",
+        "Er",
+        "Tm",
+        "Yb",
+        "Lu",
+        "Hf",
+        "Ta",
+        "W",
+        "Re",
+        "Os",
+        "Ir",
+        "Pt",
+        "Au",
+        "Hg",
+        "Tl",
+        "Pb",
+        "Bi",
+        "Po",
+        "At",
+        "Rn",
+        "Fr",
+        "Ra",
+        "Ac",
+        "Th",
+        "Pa",
+        "U",
+        "Np",
+        "Pu",
+        "Am",
+        "Cm",
+        "Bk",
+        "Cf",
+        "Es",
+        "Fm",
+        "Md",
+        "No",
+        "Lr",
+        "Rf",
+        "Db",
+        "Sg",
+        "Bh",
+        "Hs",
+        "Mt",
+        "Ds",
+        "Rg",
+        "Cn",
+        "Nh",
+        "Fl",
+        "Mc",
+        "Lv",
+        "Ts",
+        "Og",
     ]
     return elements
+
 
 def _process_single_constraint(single_constraint=None, file=None):
     """
@@ -47,7 +155,8 @@ def _process_single_constraint(single_constraint=None, file=None):
         return single_constraint
     else:
         raise ValueError("Invalid input constraint.")
-    
+
+
 def _validate_coordinates(coordinates: Union[np.ndarray, list]):
     """
     Validate the input coordinates for the calculation.
@@ -62,11 +171,18 @@ def _validate_coordinates(coordinates: Union[np.ndarray, list]):
     if isinstance(coordinates, np.ndarray):
         assert np.shape(coordinates)[1] == 3, "Coordinates must be a 3D array."
     elif isinstance(coordinates, list):
-        assert all(len(coord) == 3 for coord in coordinates), "Coordinates must be a 3D array."
+        assert all(
+            len(coord) == 3 for coord in coordinates
+        ), "Coordinates must be a 3D array."
     else:
         raise ValueError("Invalid input for coordinates.")
 
-def _validate_elements(elements: Union[list, np.ndarray], coordinates: Union[list, np.ndarray], allowed_elements: list):
+
+def _validate_elements(
+    elements: Union[list, np.ndarray],
+    coordinates: Union[list, np.ndarray],
+    allowed_elements: list,
+):
     """
     Validate the input elements for the calculation.
 
@@ -74,13 +190,19 @@ def _validate_elements(elements: Union[list, np.ndarray], coordinates: Union[lis
         elements (Union[list, np.ndarray]): The input elements for the calculation.
         coordinates (Union[list, np.ndarray]): The input coordinates for the calculation.
         allowed_elements (list): A list of allowed elements.
-    
+
     Raises:
         AssertionError: Number of elements must match number of coordinates.
         AssertionError: Invalid element in elements. Must be something like 'C', 'H', 'O', etc. or an atomic number.
     """
-    assert len(elements) == len(coordinates), "Number of elements must match number of coordinates."
-    assert all((element in allowed_elements) or isinstance(element, numbers.Integral) for element in elements), "Invalid element in elements. Must be something like 'C', 'H', 'O', etc. or an atomic number."
+    assert len(elements) == len(
+        coordinates
+    ), "Number of elements must match number of coordinates."
+    assert all(
+        (element in allowed_elements) or isinstance(element, numbers.Integral)
+        for element in elements
+    ), "Invalid element in elements. Must be something like 'C', 'H', 'O', etc. or an atomic number."
+
 
 def _process_input(file=None, coordinates=None, elements=None, single_constraint=None):
     """
@@ -105,12 +227,16 @@ def _process_input(file=None, coordinates=None, elements=None, single_constraint
 
     if file is not None:
         if coordinates is not None:
-            raise ValueError("Both file and coordinates provided, only one input allowed.")
+            raise ValueError(
+                "Both file and coordinates provided, only one input allowed."
+            )
         assert isinstance(file, str), "File must be a filepath."
         from_file = True
     elif coordinates is not None:
         if file is not None:
-            raise ValueError("Both file and coordinates provided, only one input allowed.")
+            raise ValueError(
+                "Both file and coordinates provided, only one input allowed."
+            )
         from_file = False
         allowed_elements = _load_element_data()
         _validate_coordinates(coordinates)
@@ -119,9 +245,12 @@ def _process_input(file=None, coordinates=None, elements=None, single_constraint
         else:
             raise ValueError("Elements must be provided with coordinates.")
     else:
-        raise ValueError("No input provided, either file or coordinates must be provided.")
+        raise ValueError(
+            "No input provided, either file or coordinates must be provided."
+        )
 
     return input_constraint, from_file
+
 
 def _run_molbar_calculation(
     file=None,
@@ -132,7 +261,7 @@ def _run_molbar_calculation(
     debug=False,
     mode="mb",
     timing=False,
-    write_trj=False
+    write_trj=False,
 ) -> Union[list, str]:
     """
     Calls the MolBar calculation for a single molecule with a single constraint and collects the results.
@@ -151,7 +280,9 @@ def _run_molbar_calculation(
     Returns:
         Union[list, str]: _description_
     """
-    input_constraint, from_file = _process_input(file, coordinates, elements, single_constraint)
+    input_constraint, from_file = _process_input(
+        file, coordinates, elements, single_constraint
+    )
 
     start = time.time()
     try:
@@ -177,21 +308,3 @@ def _run_molbar_calculation(
         return barcode, debug_data
     else:
         return barcode
-    
-
-
-
-
-
-
-
-
-
-
-  
-
-    
-
-
-
-

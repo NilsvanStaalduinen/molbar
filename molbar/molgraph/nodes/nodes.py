@@ -5,6 +5,7 @@ import networkx as nx
 from collections.abc import Iterable
 from scipy.spatial.distance import cdist
 
+
 class Nodes:
 
     def _load_data(self):
@@ -108,9 +109,7 @@ class Nodes:
             None
         """
         visible_nodes = [
-            (node, data)
-            for node, data in self.nodes(data=True)
-            if data.get("visible")
+            (node, data) for node, data in self.nodes(data=True) if data.get("visible")
         ]
         assert len(visible_nodes) == len(
             new_data
@@ -200,10 +199,7 @@ class Nodes:
             assert len(attributes) == len(
                 values
             ), "attributes and values must have the same length"
-        elif (
-            isinstance(visible_nodes, Iterable)
-            and not isinstance(visible_nodes, str)
-        ):
+        elif isinstance(visible_nodes, Iterable) and not isinstance(visible_nodes, str):
             pass
         elif isinstance(visible_nodes, int):
             visible_nodes = [visible_nodes]
@@ -240,7 +236,9 @@ class Nodes:
                 "Either (attribute and value) or visible_nodes must be provided."
             )
 
-    def set_nodes_unvisible(self, attributes=None, values=None, unvisible_nodes=None, include_all=False):
+    def set_nodes_unvisible(
+        self, attributes=None, values=None, unvisible_nodes=None, include_all=False
+    ):
         """
         Sets the nodes of the graph that have the specified attributes and values to unvisible.
 
@@ -258,9 +256,8 @@ class Nodes:
             assert len(attributes) == len(
                 values
             ), "attributes and values must have the same length"
-        elif (
-            isinstance(unvisible_nodes, Iterable)
-            and not isinstance(unvisible_nodes, str)
+        elif isinstance(unvisible_nodes, Iterable) and not isinstance(
+            unvisible_nodes, str
         ):
             pass
         elif isinstance(unvisible_nodes, int):
@@ -356,7 +353,5 @@ class Nodes:
                 ]
             else:
                 return [
-                    node
-                    for node, data in self.nodes(data=True)
-                    if data.get("visible")
+                    node for node, data in self.nodes(data=True) if data.get("visible")
                 ]

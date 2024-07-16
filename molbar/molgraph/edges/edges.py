@@ -14,7 +14,7 @@ class Edges:
             include_all (bool, optional): If True, all nodes are included. Defaults to False so that only visible nodes are included.
         """
         # Get the edges and the bond orders from the molecule.
-        #edges, rij0 = self._get_edges_d3(include_all=include_all)
+        # edges, rij0 = self._get_edges_d3(include_all=include_all)
         edges, rij0 = self._get_edges_gfnff(include_all=include_all)
         # Add the edges to the graph.
         for edge in edges:
@@ -201,10 +201,7 @@ class Edges:
             len(attributes) != len(values)
         ):
             raise ValueError("attributes and values must have the same length")
-        elif (
-            isinstance(visible_edges, Iterable)
-            and not isinstance(visible_edges, str)
-        ):
+        elif isinstance(visible_edges, Iterable) and not isinstance(visible_edges, str):
             pass
         elif not attributes and not values and not include_all:
             raise ValueError(
@@ -364,7 +361,11 @@ class Edges:
         degrees = self.get_degree()
         elements = self.return_node_data(attribute="elements")
         visible_nodes = self.return_visible_nodes()
-        nodes_with_condition = [node for idx, node in enumerate(visible_nodes) if (degrees[idx] == 2) and (elements[idx] == "C")]
+        nodes_with_condition = [
+            node
+            for idx, node in enumerate(visible_nodes)
+            if (degrees[idx] == 2) and (elements[idx] == "C")
+        ]
         self.set_nodes_visible(visible_nodes=nodes_with_condition)
         connected_components = self.connected_components()
         for component in connected_components:

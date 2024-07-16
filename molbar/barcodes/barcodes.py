@@ -25,7 +25,9 @@ def get_heavy_atom_topology_barcode(molgraph):
 def get_topography_barcode(molgraph):
     molgraph.set_nodes_visible(include_all=True)
     start = time.time()
-    molgraph.topography_spectrum, molgraph.topography_orbitals = _get_topography_barcode(molgraph)
+    molgraph.topography_spectrum, molgraph.topography_orbitals = (
+        _get_topography_barcode(molgraph)
+    )
     end = time.time()
     molgraph.topography_time = np.round(end - start, 6)
 
@@ -124,7 +126,9 @@ def _get_topology_barcode(molgraph: MolGraph) -> np.ndarray:
 
     degrees = molgraph.get_degree()
 
-    eps, C = _calculate_barcode(n_atoms, adjacency_matrix, atomic_numbers, degrees, return_eigenvec=True)
+    eps, C = _calculate_barcode(
+        n_atoms, adjacency_matrix, atomic_numbers, degrees, return_eigenvec=True
+    )
 
     return eps, C
 
@@ -180,8 +184,10 @@ def _get_topography_barcode(molgraph: MolGraph) -> np.ndarray:
 
     degrees = molgraph.get_degree()
 
-    eps, C = _calculate_barcode(n_atoms, cm_matrix, atomic_numbers, degrees, return_eigenvec=True)
-   
+    eps, C = _calculate_barcode(
+        n_atoms, cm_matrix, atomic_numbers, degrees, return_eigenvec=True
+    )
+
     return eps, C
 
 
@@ -224,7 +230,9 @@ def _get_absconf_barcode(molgraph: MolGraph) -> np.ndarray:
     )
 
 
-def _calculate_barcode(n_atoms, matrix, nuclear_charges, degrees, return_eigenvec=False) -> np.ndarray:
+def _calculate_barcode(
+    n_atoms, matrix, nuclear_charges, degrees, return_eigenvec=False
+) -> np.ndarray:
     """
     Calculates the adjacency spectrum of a molecule.
 
@@ -255,7 +263,7 @@ def _calculate_barcode(n_atoms, matrix, nuclear_charges, degrees, return_eigenve
     barcode_matrix = off_diagonal_barcode_matrix * matrix + diagonal_barcode_matrix
 
     barcode_matrix = symmetrize(barcode_matrix)
-    
+
     # Calculate the eigenvalues of the barcode matrix and round them to one decimal point
     if return_eigenvec:
         try:
@@ -267,9 +275,11 @@ def _calculate_barcode(n_atoms, matrix, nuclear_charges, degrees, return_eigenve
     else:
         eps = np.linalg.eigvalsh(barcode_matrix)
         return eps * 10, None
-    
+
+
 def symmetrize(matrix):
     return (matrix + matrix.T) / 2
+
 
 def compute_eigenvectors(A, eigenvalues):
     """
@@ -294,6 +304,7 @@ def compute_eigenvectors(A, eigenvalues):
         null_space = Vh.T[:, -1]
         eigenvectors.append(null_space)
     return np.array(eigenvectors).T
+
 
 def _calculate_absconf_barcode(n_fragments, matrix, abs_conf_indices, priorities):
 

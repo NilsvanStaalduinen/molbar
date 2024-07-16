@@ -5,10 +5,7 @@ from molbar.helper.debug import _get_debug_path, _mkdir_debug_path
 from molbar.helper.parser import MolParser
 from molbar.helper.printer import Printer
 from molbar.runcalc.idealize import idealize_structure_from_file
-from molbar.barcode import (
-    get_molbar_from_file,
-    get_molbars_from_files
-)
+from molbar.barcode import get_molbar_from_file, get_molbars_from_files
 
 
 def main() -> None:
@@ -20,6 +17,7 @@ def main() -> None:
         _init_idealization(arguments)
     else:
         _init_barcode_calculation(arguments)
+
 
 def _init_idealization(arguments: dict) -> None:
     """
@@ -148,6 +146,7 @@ def _init_barcode_calculation(arguments: dict) -> None:
         else:
             for barcode in barcodes:
                 print(barcode, file=sys.stdout)
+
 
 if __name__ == "__main__":
     main()

@@ -83,7 +83,7 @@ def unify_fragments(molgraph: MolGraph, write_trj=False, debug_path="debug"):
             write_trj=write_trj,
             debug_path=debug_path,
         )
-             
+
         ith_nodes, jth_nodes = np.meshgrid(visible_nodes, visible_nodes)
 
         # Store cm matrix of fragment in total cm matrix in the corresponding fragment slice
@@ -207,7 +207,7 @@ def _unify_fragment(
     # Adjust priorities for pseudochirality, fragments have been sorted before so that possible chiral fragments
     # are treated first, that their priorities can be adjusted to account for pseudo chirality for a later otherwise
     # non-chiral fragment.
-    #molgraph._adjust_priorities_for_pseudochirality(core_indices, geomopt.absconf_index)
+    # molgraph._adjust_priorities_for_pseudochirality(core_indices, geomopt.absconf_index)
 
     # Get Coulomb matrix
     rij = cdist(geomopt.optimized_geometry, geomopt.optimized_geometry)
@@ -220,7 +220,9 @@ def _unify_fragment(
 
     topography_matrix = coulomb_matrix.copy()
 
-    np.fill_diagonal(topography_matrix, molgraph.return_node_data(attribute="atomic_numbers"))
+    np.fill_diagonal(
+        topography_matrix, molgraph.return_node_data(attribute="atomic_numbers")
+    )
 
     # Store fragment data
     fragment_data = {

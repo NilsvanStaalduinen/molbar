@@ -75,18 +75,20 @@ class Coordination:
         n_atoms = self.return_n_atoms(include_all=include_all)
         # Get distance matrix of all atoms
         rij = self.return_distance_matrix(include_all=include_all)
-        elements = self.return_node_data(attribute="atomic_numbers", include_all=include_all)
+        elements = self.return_node_data(
+            attribute="atomic_numbers", include_all=include_all
+        )
         rij_bohr = rij / 0.52917726
         np.fill_diagonal(rij, 1.0)
         # Get matrix containing the sum of the covalent radii of the atoms
         rij0 = self.return_node_data(attribute="rcov", include_all=include_all)
         rij0_bohr = rij0 / 0.52917726
         bonds = []
-        rij_norm = np.ones_like(rij, dtype=float)*np.inf
+        rij_norm = np.ones_like(rij, dtype=float) * np.inf
         for i in range(n_atoms):
             for j in range(n_atoms):
                 if j > i:
-                    value = rij[i, j] / (4./3.*(rij0[i] + rij0[j]))
+                    value = rij[i, j] / (4.0 / 3.0 * (rij0[i] + rij0[j]))
                     # Calculate the shift of the sum of the covalent radii of the atoms based on the D3 coordination number. More Information can be found in the cited paper.
                     rij_norm[i, j] = value
                     rij_norm[j, i] = value

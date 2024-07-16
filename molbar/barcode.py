@@ -199,7 +199,9 @@ def get_molbars_from_files(
                 write_trj=write_trj,
             )
             for single_constraint, charge, file in tqdm(
-                zip(input_constraints, total_charges, files), total=len(files), file=sys.stdout
+                zip(input_constraints, total_charges, files),
+                total=len(files),
+                file=sys.stdout,
             )
         )
     else:
@@ -213,7 +215,9 @@ def get_molbars_from_files(
                 mode=mode,
                 write_trj=write_trj,
             )
-            for single_constraint, charge, file in zip(input_constraints, total_charges, files)
+            for single_constraint, charge, file in zip(
+                input_constraints, total_charges, files
+            )
         )
     return results
 

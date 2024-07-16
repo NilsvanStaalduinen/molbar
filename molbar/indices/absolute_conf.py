@@ -4,6 +4,7 @@ from molbar.helper.symcheck import SymCheck
 from molbar.helper.printer import Printer
 from scipy.spatial.transform import Rotation
 
+
 class AbsoluteConfIndex:
 
     def __init__(self, optimized_geometry, priorities, core_indices):
@@ -50,7 +51,7 @@ class AbsoluteConfIndex:
             return self.get_odp()
         else:
             return 0
-        
+
     def get_odp(self) -> int:
         """
         Gets absolute configuration index based on the ODP index  "M. Osipov, B. Pickup, D. Dunmur, Mol. Phys. 1995, 84, 1193–1206."
@@ -64,7 +65,7 @@ class AbsoluteConfIndex:
 
         # Convert the priorities array to Fortran order
         # fpriorities = np.asfortranarray(rankdata(self.priorities, method="min"))
-        
+
         fpriorities = np.asfortranarray(self.priorities)
         if not self.check_chiral():
             return 0
@@ -233,23 +234,22 @@ class AbsoluteConfIndex:
         else:
 
             return 0
-        
+
     def check_chiral(self):
         symCheck = SymCheck(self.optimized_geometry, self.priorities)
         if not symCheck.check_for_possible_chiral():
-            return False        
+            return False
         centered_coordinates = symCheck.return_aligned_coords()
-        centered_coordinates_inverted = -1*centered_coordinates.copy()
+        centered_coordinates_inverted = -1 * centered_coordinates.copy()
         R, _ = Rotation.align_vectors(
-        centered_coordinates, centered_coordinates_inverted)
+            centered_coordinates, centered_coordinates_inverted
+        )
         coordinates_inverted_rotated = R.apply(centered_coordinates_inverted)
         rmsd = np.sqrt(
             np.sum((centered_coordinates - coordinates_inverted_rotated) ** 2)
             / len(centered_coordinates)
-            )
+        )
         if rmsd < 0.3:
             return False
         else:
             return True
-
-

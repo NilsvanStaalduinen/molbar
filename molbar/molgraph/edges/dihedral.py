@@ -40,10 +40,11 @@ class Dihedral:
 
                 adjacent_vsepr_classes = set([first_vsepr, second_vsepr])
 
-
                 if (
-                    adjacent_vsepr_classes.issubset(allowed_classes) and first_element == "C" and second_element == "C"
-                ):  
+                    adjacent_vsepr_classes.issubset(allowed_classes)
+                    and first_element == "C"
+                    and second_element == "C"
+                ):
 
                     self._add_allene_dihedral(
                         central_node, adjacent_nodes, visible_nodes
@@ -314,11 +315,11 @@ class Dihedral:
             self.add_edge(edge[0], edge[1], rigid=False)
             return
 
-        #to_be_excluded = self._exclude_NH_groups_from_db_dihedral(
+        # to_be_excluded = self._exclude_NH_groups_from_db_dihedral(
         #    edge, ith_adjacent_nodes, jth_adjacent_nodes, visible_nodes
-        #)
+        # )
 
-        #if to_be_excluded:
+        # if to_be_excluded:
 
         #    return
 
@@ -459,7 +460,10 @@ class Dihedral:
             edge_constraints.append(new_constraint)
 
             self.add_edge(
-                dihedral[1], dihedral[2], dihedral_constraints=edge_constraints, rigid=True
+                dihedral[1],
+                dihedral[2],
+                dihedral_constraints=edge_constraints,
+                rigid=True,
             )
 
     def _add_cycle_dihedral_constraints(self) -> None:

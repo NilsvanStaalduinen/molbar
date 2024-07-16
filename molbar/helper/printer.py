@@ -11,7 +11,7 @@ class Printer:
         elements: np.ndarray,
         path: str,
         update=False,
-    ) -> None: 
+    ) -> None:
         """
         Constructs a Printer object.
 

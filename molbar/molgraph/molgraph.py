@@ -94,9 +94,9 @@ class MolGraph(
         self.element_data = self._load_data()
         allowed_elements = list(self.element_data["atomic_numbers"].keys())
         if all([(isinstance(element, numbers.Integral)) for element in elements]):
-            elements = [allowed_elements[element-1] for element in elements]
+            elements = [allowed_elements[element - 1] for element in elements]
         for node, coordinate, element in zip(nodes, coordinates, elements):
-            #Get specific element data for each atom from tabulated element_data
+            # Get specific element data for each atom from tabulated element_data
             element_data = self._get_data_for_element(element)
             # Add node to graph
             self.add_node(
@@ -120,11 +120,7 @@ class MolGraph(
         if include_all:
             return self.number_of_nodes()
         return len(
-            [
-                node
-                for node, data in self.nodes(data=True)
-                if data.get("visible")
-            ]
+            [node for node, data in self.nodes(data=True) if data.get("visible")]
         )
 
     def return_cn_matrix(self, include_all=False) -> np.ndarray:
@@ -203,14 +199,14 @@ class MolGraph(
         self.set_nodes_unvisible(unvisible_nodes=unvisible_nodes)
         self.set_edges_unvisible(attributes=["rigid", "cycle_id"], values=[False, None])
         self.set_edges_unvisible(
-            attributes=["stick", "cycle_id"], values=[True, None], default_all_visible=False
+            attributes=["stick", "cycle_id"],
+            values=[True, None],
+            default_all_visible=False,
         )
         fragments = self.connected_components()
         self.set_edges_visible(include_all=True)
         fragment_id = 0
-        sorted_fragments = sorted(
-            fragments, key=lambda x: len(x), reverse=True
-        )
+        sorted_fragments = sorted(fragments, key=lambda x: len(x), reverse=True)
 
         for fragment in sorted_fragments:
             self.set_nodes_visible(visible_nodes=fragment)
@@ -226,5 +222,3 @@ class MolGraph(
         """
         self.set_nodes_visible(include_all=True)
         self.set_edges_visible(include_all=True)
-        
-

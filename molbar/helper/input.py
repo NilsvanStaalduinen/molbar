@@ -83,6 +83,7 @@ def _transform_constraints(file_path: str, input: dict) -> dict:
 
     return input
 
+
 def _transform_bond_constraints(file, bond_constraints: list) -> dict:
     """
     Transforms the angle constraints from the input file to format that is used for MolGraph.
@@ -104,10 +105,7 @@ def _transform_bond_constraints(file, bond_constraints: list) -> dict:
 
             bond_atoms = sorted(bond["atoms"])
 
-
-            new_constraint = [
-                {"nodes": bond["atoms"][1], "bond_length": bond["value"]}
-            ]
+            new_constraint = [{"nodes": bond["atoms"][1], "bond_length": bond["value"]}]
 
             if bond_atoms[0] in transform_bond_constraints.keys():
 

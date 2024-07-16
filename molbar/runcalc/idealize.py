@@ -8,6 +8,7 @@ from molbar.molgraph.molgraph import MolGraph
 from molbar.barcodes.barcodes import get_topology_barcode
 from molbar.topography.unification import unify_fragments
 
+
 def idealize_structure_from_file(
     file: str, return_data=False, timing=False, input_constraint=None, write_trj=False
 ) -> Union[list, str]:
@@ -101,6 +102,7 @@ def idealize_structure_from_coordinates(
         print("Duration [s]: " + str(np.round(end - start, 3)), file=sys.stderr)
 
     return result
+
 
 def _idealize_structure(
     file=None,
@@ -208,7 +210,6 @@ def _idealize_structure(
     molgraph.set_nodes_visible(include_all=True)
 
     molgraph.set_edges_visible(include_all=True)
-
 
     if molgraph.constraints.get("set_repulsion") != False:
 
