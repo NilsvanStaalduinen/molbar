@@ -379,7 +379,7 @@ This writes a coord.opt file that contains the idealized coordinates.
 
 ### In Python from a file:
 ```python
-  from molbar.barcode import idealize_structure_from_file
+  from molbar.idealize import idealize_structure_from_file
 
   def idealize_structure_from_file(file: str, return_data=False, timing=False, input_constraint=None,  write_trj=False) -> Union[list, str]
 ```
@@ -445,7 +445,7 @@ constraints:
 
 ### In Python from a list of Cartesian coordinates:
 ```python
-from molbar.barcode import idealize_structure_from_coordinates
+from molbar.idealize import idealize_structure_from_coordinates
 
 def idealize_structure_from_coordinates(coordinates: list, elements: list, return_data=False, timing=False, input_constraint=None) -> Union[list, str]:
 ```
