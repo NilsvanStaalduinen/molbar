@@ -4,7 +4,7 @@ import numpy as np
 from io import StringIO
 from contextlib import redirect_stderr
 from molbar.barcode import get_molbar_from_file, get_molbars_from_files, get_molbar_from_coordinates, get_molbars_from_coordinates
-from molbar.runcalc.idealize import idealize_structure_from_file
+from molbar.idealize import idealize_structure_from_file
 from molbar.io.filereader import FileReader
 from molbar.helper.input import _get_constraints, _transform_constraints
 

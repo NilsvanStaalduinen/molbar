@@ -4,7 +4,7 @@ import json
 from molbar.helper.debug import _get_debug_path, _mkdir_debug_path
 from molbar.helper.parser import MolParser
 from molbar.helper.printer import Printer
-from molbar.runcalc.idealize import idealize_structure_from_file
+from molbar.idealize import idealize_structure_from_file
 from molbar.barcode import get_molbar_from_file, get_molbars_from_files
 
 
