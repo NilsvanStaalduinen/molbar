@@ -1,7 +1,6 @@
 import sys
 import copy
-import time
-import numpy as np
+import numbers
 from tqdm import tqdm
 from typing import Union
 from joblib import Parallel, delayed
@@ -50,7 +49,7 @@ def get_molbars_from_coordinates(
 
     if not input_constraints:
         input_constraints = [None] * len(list_of_elements)
-    if isinstance(total_charges, int):
+    if isinstance(total_charges, numbers.Integral):
         total_charges = [total_charges] * len(list_of_elements)
     assert len(list_of_elements) == len(
         list_of_coordinates
@@ -183,9 +182,14 @@ def get_molbars_from_files(
 
         input_constraints = [None] * len(files)
 
-    if isinstance(total_charges, int):
-
+    if isinstance(total_charges, numbers.Integral):
         total_charges = [total_charges] * len(files)
+    assert len(input_constraints) == len(
+        files
+    ), "The number of constraints must be the same as the number of molecules."
+    assert len(total_charges) == len(
+        files
+    ), "The number of total_charges must be the same as the number of molecules"
 
     if progress:
         results = Parallel(n_jobs=threads)(
