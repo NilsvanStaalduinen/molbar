@@ -37,6 +37,7 @@ class MolGraph(
             data (optional): Additional data needed for the construction fo the Networkx graph. Defaults to None.
         """
         super().__init__(data, **attr)
+        assert isinstance(total_charge, numbers.Integral), "Total charge must be an integer."
         self.total_charge = total_charge
         self.constraints = {}
         self.unified_distance_matrix = np.array([])
