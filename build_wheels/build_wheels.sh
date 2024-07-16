@@ -14,13 +14,13 @@ homebrew_path=/opt/homebrew/bin
 # Create distribution directory if it doesn't exist
 mkdir -p $dist_path
 
-cibuildwheel --output-dir $dist_path --platform linux --archs x86_64
+#cibuildwheel --output-dir $dist_path --platform linux --archs x86_64
 
 # Deactivate any active virtual environment
 deactivate
 
 # Loop through the Python versions 8 through 12
-for version in {8..8}
+for version in {8..12}
 do
     venv_name="${path_to_venv}/${base_venv_name}${version}"
     
