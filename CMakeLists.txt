@@ -61,7 +61,7 @@ if (UNIX)
     LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic")
+    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic -lm")
   endif()
 endif()
 
@@ -126,7 +126,7 @@ if (UNIX)
     LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic")
+    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic -lm")
   endif()
 endif()
 
@@ -237,7 +237,7 @@ if (UNIX)
     LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic")
+    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic -lm")
   endif()
 endif()
 
@@ -290,7 +290,7 @@ if (UNIX)
     LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic")
+    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic -lm")
   endif()
 endif()
 
