@@ -20,7 +20,7 @@ mkdir -p $dist_path
 deactivate
 
 # Loop through the Python versions 8 through 12
-for version in {8..12}
+for version in {12..12}
 do
     venv_name="${path_to_venv}/${base_venv_name}${version}"
     
@@ -53,6 +53,9 @@ do
     # Change to the molbar project directory
     cd $molbar_path
     
+    #export CC=/opt/homebrew/bin/gcc-11
+    #export CXX=/opt/homebrew/bin/g++-11
+    #export FC=/opt/homebrew/bin/gfortran-11
     export MACOSX_DEPLOYMENT_TARGET=11.0
     echo "Building wheel"
     python3 setup.py bdist_wheel

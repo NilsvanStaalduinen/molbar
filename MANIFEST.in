@@ -56,7 +56,7 @@ include molbar/helper/printer.py
 include molbar/helper/rank.py
 include molbar/helper/symcheck.py
 include molbar/helper/ensemble_splitter.py
-include molbar/helper/invert.py
+include molbar/helper/invstruc.py
 include molbar/helper/vector.py
 include molbar/indices/determine_chirality.py
 include molbar/indices/absolute_conf.py
@@ -86,7 +86,7 @@ include molbar/topography/index_constraints.py
 include molbar/topography/newton_cg.py
 include molbar/topography/unification.py
 include molbar/runcalc/runcalc.py
-include molbar/runcalc/idealize.py
+include molbar/idealize.py
 include requirements.txt
 include setup.py
 exclude build_wheels/
