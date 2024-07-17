@@ -2,12 +2,6 @@ cmake_minimum_required(VERSION 3.16.0)
 
 project(molbar C Fortran)
 
-# Static linking of Fortran libraries
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static-libgfortran -static-libgcc -static-libstdc++")
-
-# Force building of static libraries
-set(BUILD_SHARED_LIBS OFF)
-
 option(SKBUILD "Should be ON of being build by skbuild, 
 and OFF of being build by regular cmake" OFF)
 
@@ -64,10 +58,10 @@ set_target_properties(${generated_module_file} PROPERTIES PREFIX "")
 if (UNIX)
   if (APPLE)
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  '-Wl,-dylib,-undefined,dynamic_lookup')
+    LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-  LINK_FLAGS  '-Wl,--allow-shlib-undefined')
+    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic")
   endif()
 endif()
 
@@ -129,10 +123,10 @@ set_target_properties(${generated_module_file} PROPERTIES PREFIX "")
 if (UNIX)
   if (APPLE)
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  '-Wl,-dylib,-undefined,dynamic_lookup')
+    LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-  LINK_FLAGS  '-Wl,--allow-shlib-undefined')
+    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic")
   endif()
 endif()
 
@@ -240,10 +234,10 @@ set_target_properties(${generated_module_file} PROPERTIES PREFIX "")
 if (UNIX)
   if (APPLE)
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  '-Wl,-dylib,-undefined,dynamic_lookup')
+    LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-  LINK_FLAGS  '-Wl,--allow-shlib-undefined')
+    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic")
   endif()
 endif()
 
@@ -293,10 +287,10 @@ set_target_properties(${generated_module_file} PROPERTIES PREFIX "")
 if (UNIX)
   if (APPLE)
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  '-Wl,-dylib,-undefined,dynamic_lookup')
+    LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-  LINK_FLAGS  '-Wl,--allow-shlib-undefined')
+    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic")
   endif()
 endif()
 
