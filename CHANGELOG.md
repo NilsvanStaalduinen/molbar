@@ -28,10 +28,10 @@ MolBar 1.1.2 is a maintenance release that fixes bugs discovered after the 1.1.1
   
   This has been resolved by adding better error management and type annotations. Now, every input is checked if it is of valid type with assertions.
 
+- Enhanced numerical stability for the chirality index by improving the determination of asymmetry in molecules through symmetry operations recognition.
+- Ensured static linking for libgfortran, libquadmath, and libgcc in the bo_matrix Fortran module to avoid dynamic dependencies. 
 - Improved code quality by performing a comprehensive code cleanup and starting to increase the test suite coverage.
 - Adopted the use of the Black linter for consistent code formatting.
-- Enhanced numerical stability for the chirality index by improving the determination of asymmetry in molecules through symmetry operations recognition.
-- Addressed potential issues with static linking of Fortran libraries to ensure users do not need to have these libraries installed.
 
 
 ## [1.1.1] - 2024-03-14
