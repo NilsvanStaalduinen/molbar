@@ -1,7 +1,6 @@
 import json
 import os
 import shutil
-import numpy as np
 from molbar.molgraph.molgraph import MolGraph
 from molbar.barcodes.barcodes import _calculate_barcode
 from molbar.topography.index_constraints import (
@@ -381,3 +380,20 @@ def _debug_fragment(molgraph: MolGraph, fragment_id: int) -> dict:
     fragment_data.pop("visible_nodes")
 
     return fragment_data
+
+
+def _print_debug_data(data: dict, debug_path: str) -> None:
+    """
+    Writes debug.json file containing all information about the molecule.
+
+    Args:
+        data (dict): debug data.
+        debug_path (str): path to debug file.
+
+    Returns:
+        None
+    """
+
+    with open(os.path.join(debug_path, "output.json"), "w") as f:
+
+        json.dump(data, f, indent=4)

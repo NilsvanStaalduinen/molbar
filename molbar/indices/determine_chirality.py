@@ -5,6 +5,7 @@ from molbar.molgraph.nodes.priorities import Priorities
 
 from molbar.indices.absolute_conf import AbsoluteConfIndex
 
+
 def determine_absolute_configuration(molgraph):
     """
     Iterate again over all fragments and calculate the absolute configuration index to account for pseudochirality.
@@ -34,9 +35,11 @@ def determine_absolute_configuration(molgraph):
             atomic_numbers[global_core_indices] += shift
     molgraph.set_nodes_visible(include_all=True)
     n_atoms = molgraph.return_n_atoms()
-    cm_matrix = np.round(molgraph.unified_coulomb_matrix,4)
+    cm_matrix = np.round(molgraph.unified_coulomb_matrix, 4)
     degrees = molgraph.get_degree()
-    eps, C = _calculate_barcode(n_atoms, cm_matrix, atomic_numbers, degrees, return_eigenvec=True)
+    eps, C = _calculate_barcode(
+        n_atoms, cm_matrix, atomic_numbers, degrees, return_eigenvec=True
+    )
     densities = Priorities().get_densities(eps, C, 5)
     molgraph.set_nodes_visible(include_all=True)
     priorities = rankdata(densities, method="min")

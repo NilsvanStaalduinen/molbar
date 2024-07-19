@@ -3,7 +3,10 @@ import os
 from scipy.optimize import minimize
 import molbar.fortranlib.analytical_derivatives as fder
 import molbar.fortranlib.energy as fen
+import molbar.fortranlib.analytical_derivatives as fder
+import molbar.fortranlib.energy as fen
 from molbar.helper.printer import Printer
+
 
 
 class NetwonCG:
@@ -45,14 +48,39 @@ class NetwonCG:
             self.k_angle,
             self.k_dihedral,
         )
+        self.args = (
+            self.n_atoms,
+            self.bonds,
+            self.ideal_bonds,
+            self.angles,
+            self.ideal_angles,
+            self.dihedrals,
+            self.ideal_dihedrals,
+            self.repulsion,
+            self.charges,
+            self.k_bond,
+            self.k_angle,
+            self.k_dihedral,
+        )
 
         # Set options for optimization
+        options = {"maxiter": 1e3, "xtol": 1e-15, "disp": False}
         options = {"maxiter": 1e3, "xtol": 1e-15, "disp": False}
 
         # Run optimization
         # If write_trj is true, the trajectory will be written to a file
-        if self.write_trj:
+        if self.write_trj and self.debug_path is not None:
 
+            res = minimize(
+                self.get_energy,
+                x0,
+                method="Newton-CG",
+                jac=self.get_gradient,
+                hess=self.get_hessian,
+                args=self.args,
+                options=options,
+                callback=self.print_opt_path,
+            )
             res = minimize(
                 self.get_energy,
                 x0,
@@ -65,6 +93,16 @@ class NetwonCG:
             )
 
         else:
+
+            res = minimize(
+                self.get_energy,
+                x0,
+                method="Newton-CG",
+                jac=self.get_gradient,
+                hess=self.get_hessian,
+                args=self.args,
+                options=options,
+            )
 
             res = minimize(
                 self.get_energy,
@@ -106,6 +144,21 @@ class NetwonCG:
             self.k_angle,
             self.k_dihedral,
         )
+        energy = self.get_energy(
+            log,
+            self.n_atoms,
+            self.bonds,
+            self.ideal_bonds,
+            self.angles,
+            self.ideal_angles,
+            self.dihedrals,
+            self.ideal_dihedrals,
+            self.repulsion,
+            self.charges,
+            self.k_bond,
+            self.k_angle,
+            self.k_dihedral,
+        )
 
         # Print trajectory and energy to file
 
@@ -117,7 +170,31 @@ class NetwonCG:
             self.opt_path,
             update=True,
         ).print()
+        Printer(
+            self.n_atoms,
+            energy,
+            current_geometry,
+            self.atoms,
+            self.opt_path,
+            update=True,
+        ).print()
 
+    def get_energy(
+        self,
+        x: np.ndarray,
+        n_atoms: int,
+        bonds: np.ndarray,
+        ideal_bonds: np.ndarray,
+        angles: np.ndarray,
+        ideal_angles: np.ndarray,
+        dihedrals: np.ndarray,
+        ideal_dihedrals: np.ndarray,
+        repulsion: np.ndarray,
+        charges: np.ndarray,
+        k_bond: float,
+        k_angle: float,
+        k_dihedral: float,
+    ):
     def get_energy(
         self,
         x: np.ndarray,
@@ -156,7 +233,23 @@ class NetwonCG:
             energy (float): energy of current geometry
         """
         current_geometry = np.asfortranarray(x.reshape(-1, 3)).transpose()
+        current_geometry = np.asfortranarray(x.reshape(-1, 3)).transpose()
 
+        energy = fen.force_field_energy.get_energy(
+            n_atoms,
+            current_geometry,
+            bonds,
+            ideal_bonds,
+            angles,
+            ideal_angles,
+            dihedrals,
+            ideal_dihedrals,
+            repulsion,
+            charges,
+            k_bond,
+            k_angle,
+            k_dihedral,
+        )
         energy = fen.force_field_energy.get_energy(
             n_atoms,
             current_geometry,
@@ -175,6 +268,22 @@ class NetwonCG:
 
         return energy
 
+    def get_gradient(
+        self,
+        x: np.ndarray,
+        n_atoms: int,
+        bonds: np.ndarray,
+        ideal_bonds: np.ndarray,
+        angles: np.ndarray,
+        ideal_angles: np.ndarray,
+        dihedrals: np.ndarray,
+        ideal_dihedrals: np.ndarray,
+        repulsion: np.ndarray,
+        charges: np.ndarray,
+        k_bond: float,
+        k_angle: float,
+        k_dihedral: float,
+    ):
     def get_gradient(
         self,
         x: np.ndarray,
@@ -215,6 +324,23 @@ class NetwonCG:
 
         current_geometry = np.asfortranarray(x.reshape(-1, 3)).transpose()
 
+        current_geometry = np.asfortranarray(x.reshape(-1, 3)).transpose()
+
+        gradient, self.hessian = fder.derivatives.get_derivatives(
+            n_atoms,
+            current_geometry,
+            bonds,
+            ideal_bonds,
+            angles,
+            ideal_angles,
+            dihedrals,
+            ideal_dihedrals,
+            repulsion,
+            charges,
+            k_bond,
+            k_angle,
+            k_dihedral,
+        )
         gradient, self.hessian = fder.derivatives.get_derivatives(
             n_atoms,
             current_geometry,
@@ -233,6 +359,22 @@ class NetwonCG:
 
         return gradient
 
+    def get_hessian(
+        self,
+        x: np.ndarray,
+        n_atoms: int,
+        bonds: np.ndarray,
+        ideal_bonds: np.ndarray,
+        angles: np.ndarray,
+        ideal_angles: np.ndarray,
+        dihedrals: np.ndarray,
+        ideal_dihedrals: np.ndarray,
+        repulsion: np.ndarray,
+        charges: np.ndarray,
+        k_bond: float,
+        k_angle: float,
+        k_dihedral: float,
+    ):
     def get_hessian(
         self,
         x: np.ndarray,
@@ -273,6 +415,9 @@ class NetwonCG:
 
         # current_geometry = np.asfortranarray(x.reshape(-1,3)).transpose()
 
+        # current_geometry = np.asfortranarray(x.reshape(-1,3)).transpose()
+
+        # hessian = fder.derivatives.get_hessian(n_atoms, current_geometry, bonds, ideal_bonds, angles, ideal_angles, dihedrals, ideal_dihedrals, repulsion, charges, k_bond, k_angle, k_dihedral)
         # hessian = fder.derivatives.get_hessian(n_atoms, current_geometry, bonds, ideal_bonds, angles, ideal_angles, dihedrals, ideal_dihedrals, repulsion, charges, k_bond, k_angle, k_dihedral)
 
         return self.hessian

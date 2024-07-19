@@ -2,8 +2,6 @@ import os
 from skbuild import setup
 
 # I want my readme to be part of the setup, so let's read it.
-with open('README.md', 'r') as fh:
-    long_description = fh.read()
 
 lib_folder = os.path.dirname(os.path.realpath(__file__))
 requirement_path = lib_folder + '/requirements.txt'
@@ -11,6 +9,10 @@ requirement_path = lib_folder + '/requirements.txt'
 if os.path.isfile(requirement_path):
     with open(requirement_path) as f:
         install_requirements = list(f.read().splitlines())
+
+with open(os.path.join(lib_folder, 'README.md'), 'r') as fh:
+    long_description = fh.read()
+
 
 setup(
     name='molbar',

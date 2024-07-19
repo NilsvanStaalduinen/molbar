@@ -2,6 +2,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment, minimize
 from scipy.spatial.transform import Rotation as R
 
+
 class SymCheck:
     """
     A class to check for symmetry operations in a molecule.
@@ -22,8 +23,11 @@ class SymCheck:
         self.n_atoms = len(coordinates)
         self.masses = masses
         self.threshold = threshold
-        self.rotated_coords, self.moments, self.principal_axes = self.align_to_principal_axes()
+        self.rotated_coords, self.moments, self.principal_axes = (
+            self.align_to_principal_axes()
+        )
         self.mask = self.get_mask()
+
     def return_aligned_coords(self):
         """
         Align the coordinates to the principal axes.
@@ -31,6 +35,7 @@ class SymCheck:
         np.ndarray: The aligned coordinates.
         """
         return self.rotated_coords
+
     def return_moments_of_inertia(self):
         """
         Return the moments of inertia.
@@ -38,6 +43,7 @@ class SymCheck:
         np.ndarray: The moments of inertia.
         """
         return self.moments
+
     def return_principal_axes(self):
         """
         Return the principal axes.
@@ -45,6 +51,7 @@ class SymCheck:
         np.ndarray: The principal axes.
         """
         return self.principal_axes
+
     def return_center_of_mass(self):
         """
         Calculate the center of mass of the molecule.
@@ -53,6 +60,7 @@ class SymCheck:
         """
         total_mass = np.sum(self.masses)
         return np.sum(self.coordinates.T * self.masses, axis=1) / total_mass
+
     def translate_to_origin(self):
         """
         Translate the molecule to the origin.
@@ -61,7 +69,7 @@ class SymCheck:
         """
         com = self.return_center_of_mass()
         return self.coordinates - com
-    
+
     def get_inertia_tensor(self, coordinates, masses):
         """
         Calculate the inertia tensor of the molecule.
@@ -71,15 +79,13 @@ class SymCheck:
         Returns:
         np.ndarray: The inertia tensor.
         """
-        Ixx = np.sum(masses*(coordinates[:,1]**2+coordinates[:,2]**2))
-        Iyy = np.sum(masses*(coordinates[:,0]**2+coordinates[:,2]**2))
-        Izz = np.sum(masses*(coordinates[:,0]**2+coordinates[:,1]**2))
-        Ixy = -np.sum(masses*coordinates[:,0]*coordinates[:,1])
-        Ixz = -np.sum(masses*coordinates[:,0]*coordinates[:,2])
-        Iyz = -np.sum(masses*coordinates[:,1]*coordinates[:,2])
-        inertia_tensor = np.array([[Ixx, Ixy, Ixz],
-                                    [Ixy, Iyy, Iyz],
-                                    [Ixz, Iyz, Izz]])
+        Ixx = np.sum(masses * (coordinates[:, 1] ** 2 + coordinates[:, 2] ** 2))
+        Iyy = np.sum(masses * (coordinates[:, 0] ** 2 + coordinates[:, 2] ** 2))
+        Izz = np.sum(masses * (coordinates[:, 0] ** 2 + coordinates[:, 1] ** 2))
+        Ixy = -np.sum(masses * coordinates[:, 0] * coordinates[:, 1])
+        Ixz = -np.sum(masses * coordinates[:, 0] * coordinates[:, 2])
+        Iyz = -np.sum(masses * coordinates[:, 1] * coordinates[:, 2])
+        inertia_tensor = np.array([[Ixx, Ixy, Ixz], [Ixy, Iyy, Iyz], [Ixz, Iyz, Izz]])
         return inertia_tensor
 
     def align_to_principal_axes(self):
@@ -96,7 +102,7 @@ class SymCheck:
         eigenvectors = eigenvectors[:, idx]
         rotated_coords = np.dot(translated_coords, eigenvectors)
         return rotated_coords, eigenvalues, eigenvectors
-    
+
     def get_mask(self):
         """
         Create a mask to prevent the same atom from being matched non-equivalent atoms in the Hungarian algorithm when checking if two atoms are on the same positions before and after a symmetry operation.
@@ -112,7 +118,7 @@ class SymCheck:
             mask[:, :, idx] = mask_layer
         final_mask = np.all(mask, axis=-1)
         return final_mask
-    
+
     def get_cost_function(self, coordinates, flipped_coordinates):
         """
         Calculate the cost function for the Hungarian algorithm.
@@ -123,7 +129,9 @@ class SymCheck:
         np.ndarray: The cost matrix.
         """
         large_value = np.inf
-        cost_matrix = np.abs(flipped_coordinates[:, np.newaxis] - coordinates).sum(axis=2)
+        cost_matrix = np.abs(flipped_coordinates[:, np.newaxis] - coordinates).sum(
+            axis=2
+        )
         cost_matrix[self.mask] = large_value
         return cost_matrix
 
@@ -146,12 +154,11 @@ class SymCheck:
         elif operation == "inv":
             flipped_coordinates *= -1
         else:
-            raise ValueError(f"Invalid operation: {operation}")    
+            raise ValueError(f"Invalid operation: {operation}")
         cost_matrix = self.get_cost_function(self.rotated_coords, flipped_coordinates)
         row_ind, col_ind = linear_sum_assignment(cost_matrix)
         total_cost = cost_matrix[row_ind, col_ind].sum().mean()
         return total_cost
-
 
     def check_for_possible_chiral(self):
         """
@@ -190,6 +197,7 @@ class SymCheck:
             costs.append(cost)
         best_symmetry_operation = symmetry_operations[np.argmin(costs)]
         self.rotated_coords_backup = np.copy(self.rotated_coords)
+
         def objective_function(angle, axis, best_symmetry_operation):
             angle_radians = np.deg2rad(angle)
             # Create a rotation object for rotation around the z-axis
@@ -198,7 +206,13 @@ class SymCheck:
             self.rotated_coords = rotation.apply(self.rotated_coords_backup)
             cost = self.get_cost_for_symmetry_operation(best_symmetry_operation)
             return cost
-        result = minimize(objective_function, 0., method='Nelder-Mead', args=(axis, best_symmetry_operation))
+
+        result = minimize(
+            objective_function,
+            0.0,
+            method="Nelder-Mead",
+            args=(axis, best_symmetry_operation),
+        )
         return result.fun
 
     def check_for_distinct_moments(self, threshold=1e-1):
@@ -222,19 +236,28 @@ class SymCheck:
         n_distinct = np.sum(cost == 0)
         self.distinct_moments = np.where(cost == 0)[0]
         return n_distinct
-    
+
+
 def main():
     import sys
     from molbar.molgraph.molgraph import MolGraph
     from molbar.helper.printer import Printer
     import os
     import argparse
+
     # Step 1: Create the parser
-    parser = argparse.ArgumentParser(description="Helper script to split an align the molecule to the principal axes.")
+    parser = argparse.ArgumentParser(
+        description="Helper script to split an align the molecule to the principal axes."
+    )
 
     # Step 2: Add arguments
-    parser.add_argument('file', type=str, help='Input file')
-    parser.add_argument('-r', '--replace', action='store_true', help='Overwrite the input file with the aligned coordinates.')
+    parser.add_argument("file", type=str, help="Input file")
+    parser.add_argument(
+        "-r",
+        "--replace",
+        action="store_true",
+        help="Overwrite the input file with the aligned coordinates.",
+    )
     # Step 3: Parse the arguments
     args = parser.parse_args()
     path = args.file
@@ -251,12 +274,18 @@ def main():
     masses = molGraph.return_node_data(attribute="masses")
     symcheck = SymCheck(coordinates, masses)
     final_geometry = symcheck.return_aligned_coords()
-    Printer(n_atoms=molGraph.return_n_atoms(), energy="", coordinates=final_geometry, elements=molGraph.return_node_data(attribute="elements"), path=new_path).print()
+    Printer(
+        n_atoms=molGraph.return_n_atoms(),
+        energy="",
+        coordinates=final_geometry,
+        elements=molGraph.return_node_data(attribute="elements"),
+        path=new_path,
+    ).print()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     from molbar.io.filereader import FileReader
-    from molbar.helper.printer import Printer   
+    from molbar.helper.printer import Printer
     import json
 
     name = "c76_m"
@@ -270,5 +299,10 @@ if __name__ == '__main__':
     symcheck = SymCheck(coordinates, masses)
     final_geometry = symcheck.return_aligned_coords()
     possible_chiral = symcheck.check_for_possible_chiral()
-    Printer(n_atoms=n_atoms, energy="", coordinates=final_geometry, elements=elements, path=f"{path}trafo.xyz").print()
-    
+    Printer(
+        n_atoms=n_atoms,
+        energy="",
+        coordinates=final_geometry,
+        elements=elements,
+        path=f"{path}trafo.xyz",
+    ).print()

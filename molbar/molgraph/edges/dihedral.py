@@ -3,6 +3,7 @@ from molbar.helper.vector import Vector
 import warnings
 
 
+
 class Dihedral:
 
     def __init__(self) -> None:
@@ -19,13 +20,26 @@ class Dihedral:
 
         allowed_classes = set(["trigonal_planar", "bent"])
 
+        allowed_classes = set(["trigonal_planar", "bent"])
+
         for central_node in visible_nodes:
 
             if (
                 elements[visible_nodes.index(central_node)] == "C"
                 and vsepr_classes[visible_nodes.index(central_node)] == "linear_cn2"
             ):
+            if (
+                elements[visible_nodes.index(central_node)] == "C"
+                and vsepr_classes[visible_nodes.index(central_node)] == "linear_cn2"
+            ):
 
+                adjacent_nodes = self.return_adjacent_nodes(
+                    core_nodes=[central_node], is_adjacent_visible=True
+                )
+
+                first_vsepr = vsepr_classes[visible_nodes.index(adjacent_nodes[0])]
+
+                second_vsepr = vsepr_classes[visible_nodes.index(adjacent_nodes[1])]
                 adjacent_nodes = self.return_adjacent_nodes(
                     core_nodes=[central_node], is_adjacent_visible=True
                 )
@@ -40,10 +54,11 @@ class Dihedral:
 
                 adjacent_vsepr_classes = set([first_vsepr, second_vsepr])
 
-
                 if (
-                    adjacent_vsepr_classes.issubset(allowed_classes) and first_element == "C" and second_element == "C"
-                ):  
+                    adjacent_vsepr_classes.issubset(allowed_classes)
+                    and first_element == "C"
+                    and second_element == "C"
+                ):
 
                     self._add_allene_dihedral(
                         central_node, adjacent_nodes, visible_nodes
@@ -53,11 +68,24 @@ class Dihedral:
                     self.add_edge(central_node, adjacent_nodes[0], rigid=False)
 
                     self.add_edge(central_node, adjacent_nodes[1], rigid=False)
+                    self.add_edge(central_node, adjacent_nodes[0], rigid=False)
+
+                    self.add_edge(central_node, adjacent_nodes[1], rigid=False)
 
     def _add_allene_dihedral(
         self, central_node, core_nodes: np.ndarray, visible_nodes: np.ndarray
     ) -> None:
+    def _add_allene_dihedral(
+        self, central_node, core_nodes: np.ndarray, visible_nodes: np.ndarray
+    ) -> None:
 
+        first_adjacent_nodes = [
+            node
+            for node in self.return_adjacent_nodes(
+                core_nodes=[core_nodes[0]], is_adjacent_visible=True
+            )
+            if node != central_node
+        ]
         first_adjacent_nodes = [
             node
             for node in self.return_adjacent_nodes(
@@ -73,7 +101,19 @@ class Dihedral:
             )
             if node != central_node
         ]
+        second_adjacent_nodes = [
+            node
+            for node in self.return_adjacent_nodes(
+                core_nodes=[core_nodes[1]], is_adjacent_visible=True
+            )
+            if node != central_node
+        ]
 
+        self.set_nodes_visible(
+            visible_nodes=list(core_nodes)
+            + first_adjacent_nodes
+            + second_adjacent_nodes
+        )
         self.set_nodes_visible(
             visible_nodes=list(core_nodes)
             + first_adjacent_nodes
@@ -102,6 +142,12 @@ class Dihedral:
                     core_nodes[1],
                     second_adjacent_node,
                 ]
+                dihedral = [
+                    first_adjacent_node,
+                    core_nodes[0],
+                    core_nodes[1],
+                    second_adjacent_node,
+                ]
 
                 local_nodes = [local_visible_nodes.index(node) for node in dihedral]
 
@@ -117,9 +163,14 @@ class Dihedral:
                     90.0: np.abs(90.0 - real_dihedral),
                     -90.0: np.abs(-90.0 - real_dihedral),
                 }
+                deviations = {
+                    90.0: np.abs(90.0 - real_dihedral),
+                    -90.0: np.abs(-90.0 - real_dihedral),
+                }
 
                 ideal_dihedral = min(deviations, key=deviations.get)
 
+                abs_deviation = np.abs(ideal_dihedral - real_dihedral)
                 abs_deviation = np.abs(ideal_dihedral - real_dihedral)
 
                 if abs_deviation > 45.0:
@@ -133,6 +184,9 @@ class Dihedral:
                         "nodes": [dihedral[0], dihedral[3]],
                         "dihedral": ideal_dihedral * np.pi / 180.0,
                     }
+                        "nodes": [dihedral[0], dihedral[3]],
+                        "dihedral": ideal_dihedral * np.pi / 180.0,
+                    }
 
                 else:
 
@@ -141,7 +195,15 @@ class Dihedral:
                         "dihedral": ideal_dihedral * np.pi / 180.0,
                     }
 
+                        "nodes": [dihedral[3], dihedral[0]],
+                        "dihedral": ideal_dihedral * np.pi / 180.0,
+                    }
+
                 edge_constraints.append(new_constraint)
+
+        self.add_edge(
+            dihedral[1], dihedral[2], dihedral_constraints=edge_constraints, rigid=True
+        )
 
         self.add_edge(
             dihedral[1], dihedral[2], dihedral_constraints=edge_constraints, rigid=True
@@ -161,6 +223,7 @@ class Dihedral:
 
         # Get all double bonds
         double_bonds = self.return_edges(attributes=["bo", "rigid"], values=[2, True])
+        double_bonds = self.return_edges(attributes=["bo", "rigid"], values=[2, True])
 
         triple_bonds = self.return_edges(attributes="bo", values=3)
 
@@ -174,10 +237,13 @@ class Dihedral:
         vsepr_classes = self.return_node_data(
             attribute="vsepr_classes", include_all=True
         )
+            attribute="vsepr_classes", include_all=True
+        )
 
         # Get all extra constraints defined by the input file
         if self.constraints.get("constraints") != None:
 
+            extra_constraints = self.constraints["constraints"].get("dihedrals")
             extra_constraints = self.constraints["constraints"].get("dihedrals")
 
         # If no extra constraints are defined, set extra_constraints to an empty dictionary
@@ -193,16 +259,21 @@ class Dihedral:
             # the edge node with the smaller node id is the key and the value is a list of all constraints for this central node.
 
             # Check if the ith_node and the jth_node are part of the same cycle. If they are part of the same cycle, the dihedral constraint is not added.
+            # Check if the ith_node and the jth_node are part of the same cycle. If they are part of the same cycle, the dihedral constraint is not added.
 
             if extra_constraints and (extra_constraints.get(edge[0]) != None):
 
                 continue
 
             elif cycle_ids[visible_edges.index(edge)] is not None:
+            elif cycle_ids[visible_edges.index(edge)] is not None:
 
                 continue
 
             # Check if the vsepr classes of the double bond nodes are allowed
+            elif (vsepr_classes[edge[0]] in allowed_vsepr_classes) and (
+                vsepr_classes[edge[1]] in allowed_vsepr_classes
+            ):
             elif (vsepr_classes[edge[0]] in allowed_vsepr_classes) and (
                 vsepr_classes[edge[1]] in allowed_vsepr_classes
             ):
@@ -219,11 +290,22 @@ class Dihedral:
                 and vsepr_classes[edge[0]] == "linear_cn2"
             ):
 
+
+            elif (
+                vsepr_classes[edge[0]] in allowed_vsepr_classes
+                and vsepr_classes[edge[1]] == "linear_cn2"
+            ) or (
+                vsepr_classes[edge[1]] in allowed_vsepr_classes
+                and vsepr_classes[edge[0]] == "linear_cn2"
+            ):
+
                 self.add_edge(edge[0], edge[1], rigid=True)
 
                 continue
 
             else:
+                self.add_edge(edge[0], edge[1], rigid=False)
+
                 self.add_edge(edge[0], edge[1], rigid=False)
 
         # Add extra constraints
@@ -250,6 +332,12 @@ class Dihedral:
                     constraint["nodes"][1],
                     constraint["nodes"][2],
                 ]
+                dihedral = [
+                    constraint["nodes"][0],
+                    central_node,
+                    constraint["nodes"][1],
+                    constraint["nodes"][2],
+                ]
 
                 edge_constraints = [
                     {
@@ -262,8 +350,26 @@ class Dihedral:
                     self.nodes(data=True)[central_node]["rcov"]
                     + self.nodes(data=True)[constraint["nodes"][1]]["rcov"]
                 )
+                    {
+                        "nodes": [dihedral[0], dihedral[3]],
+                        "dihedral": constraint["dihedral"],
+                    }
+                ]
+
+                rcovij = (
+                    self.nodes(data=True)[central_node]["rcov"]
+                    + self.nodes(data=True)[constraint["nodes"][1]]["rcov"]
+                )
 
                 # Add constraint to the graph, bond order is set to 2, so that is considered in the fragmentation scheme to be rigid.
+                self.add_edge(
+                    dihedral[1],
+                    dihedral[2],
+                    dihedral_constraints=edge_constraints,
+                    bo=1,
+                    dij=rcovij,
+                    rigid=True,
+                )
                 self.add_edge(
                     dihedral[1],
                     dihedral[2],
@@ -289,7 +395,21 @@ class Dihedral:
             )
             if node not in edge
         ]
+        ith_adjacent_nodes = [
+            node
+            for node in self.return_adjacent_nodes(
+                int(edge[0]), is_adjacent_visible=True
+            )
+            if node not in edge
+        ]
 
+        jth_adjacent_nodes = [
+            node
+            for node in self.return_adjacent_nodes(
+                int(edge[1]), is_adjacent_visible=True
+            )
+            if node not in edge
+        ]
         jth_adjacent_nodes = [
             node
             for node in self.return_adjacent_nodes(
@@ -303,22 +423,31 @@ class Dihedral:
             visible_nodes=list(edge) + ith_adjacent_nodes + jth_adjacent_nodes
         )
 
+        self.set_nodes_visible(
+            visible_nodes=list(edge) + ith_adjacent_nodes + jth_adjacent_nodes
+        )
+
         visible_nodes = self.return_visible_nodes()
 
         # Get the coordinates of the double bond atoms and their adjacent atoms
         coordinates = self.return_node_data(attribute="coordinates")
 
         is_metal = self.return_node_data(attribute="is_metal")
+        coordinates = self.return_node_data(attribute="coordinates")
 
+        is_metal = self.return_node_data(attribute="is_metal")
+
+        if any(is_metal):
+            self.add_edge(edge[0], edge[1], rigid=False)
         if any(is_metal):
             self.add_edge(edge[0], edge[1], rigid=False)
             return
 
-        #to_be_excluded = self._exclude_NH_groups_from_db_dihedral(
+        # to_be_excluded = self._exclude_NH_groups_from_db_dihedral(
         #    edge, ith_adjacent_nodes, jth_adjacent_nodes, visible_nodes
-        #)
+        # )
 
-        #if to_be_excluded:
+        # if to_be_excluded:
 
         #    return
 
@@ -348,6 +477,17 @@ class Dihedral:
         jth_adjacent_nodes: np.ndarray,
         visible_nodes: np.ndarray,
     ) -> bool:
+                self.set_nodes_visible(
+                    visible_nodes=list(edge) + ith_adjacent_nodes + jth_adjacent_nodes
+                )
+
+    def _exclude_NH_groups_from_db_dihedral(
+        self,
+        edge: list,
+        ith_adjacent_nodes: np.ndarray,
+        jth_adjacent_nodes: np.ndarray,
+        visible_nodes: np.ndarray,
+    ) -> bool:
         """
         Checks whether the double bond is part of a NH group. If it is part of a NH group, the double bond is excluded from the dihedral constraint.
 
@@ -363,10 +503,17 @@ class Dihedral:
 
         elements = self.return_node_data(attribute="elements")
 
+        elements = self.return_node_data(attribute="elements")
+
         ith_element = elements[visible_nodes.index(edge[0])]
 
         jth_element = elements[visible_nodes.index(edge[1])]
 
+        if (
+            len(ith_adjacent_nodes) == 1
+            and elements[visible_nodes.index(ith_adjacent_nodes[0])] == "H"
+            and ith_element == "N"
+        ):
         if (
             len(ith_adjacent_nodes) == 1
             and elements[visible_nodes.index(ith_adjacent_nodes[0])] == "H"
@@ -380,11 +527,20 @@ class Dihedral:
             and elements[visible_nodes.index(jth_adjacent_nodes[0])] == "H"
             and jth_element == "N"
         ):
+        elif (
+            len(jth_adjacent_nodes) == 1
+            and elements[visible_nodes.index(jth_adjacent_nodes[0])] == "H"
+            and jth_element == "N"
+        ):
 
             return True
 
+
         return False
 
+    def _add_single_db_dihedral(
+        self, dihedral: list, coordinates: np.ndarray, visible_nodes: np.ndarray
+    ) -> None:
     def _add_single_db_dihedral(
         self, dihedral: list, coordinates: np.ndarray, visible_nodes: np.ndarray
     ) -> None:
@@ -398,10 +554,16 @@ class Dihedral:
         """
 
         local_nodes = [visible_nodes.index(node) for node in dihedral]
+        local_nodes = [visible_nodes.index(node) for node in dihedral]
         # Calculate the real dihedral angle
         real_dihedral = Vector(coordinates[local_nodes]).calculate_dihedral()
 
         # Calculate the deviation from the all three possible ideal dihedral angles (-180°, 0, 180°)
+        deviations = {
+            -180.0: np.abs(-180.0 - real_dihedral),
+            0.0: np.abs(0.0 - real_dihedral),
+            180.0: np.abs(180.0 - real_dihedral),
+        }
         deviations = {
             -180.0: np.abs(-180.0 - real_dihedral),
             0.0: np.abs(0.0 - real_dihedral),
@@ -412,9 +574,12 @@ class Dihedral:
         ideal_dihedral = min(deviations, key=deviations.get)
         # Calculate the absolute deviation
         abs_deviation = np.abs(ideal_dihedral - real_dihedral)
+        abs_deviation = np.abs(ideal_dihedral - real_dihedral)
 
         # Get existing dihedral constraints for the edge.
         edge_constraints = self.get_edge_data(
+            dihedral[1], dihedral[2], default=None
+        ).get("dihedral_constraints")
             dihedral[1], dihedral[2], default=None
         ).get("dihedral_constraints")
 
@@ -425,10 +590,16 @@ class Dihedral:
                 "nodes": [dihedral[0], dihedral[3]],
                 "dihedral": ideal_dihedral * np.pi / 180.0,
             }
+                "nodes": [dihedral[0], dihedral[3]],
+                "dihedral": ideal_dihedral * np.pi / 180.0,
+            }
 
         else:
 
             new_constraint = {
+                "nodes": [dihedral[3], dihedral[0]],
+                "dihedral": ideal_dihedral * np.pi / 180.0,
+            }
                 "nodes": [dihedral[3], dihedral[0]],
                 "dihedral": ideal_dihedral * np.pi / 180.0,
             }
@@ -449,9 +620,16 @@ class Dihedral:
                 dihedral_constraints=[new_constraint],
                 rigid=True,
             )
+            self.add_edge(
+                dihedral[1],
+                dihedral[2],
+                dihedral_constraints=[new_constraint],
+                rigid=True,
+            )
 
             self.set_nodes_visible(visible_nodes=[dihedral[1], dihedral[2]])
 
+            self.add_node_data(attribute="in_accepted_db", new_data=[True] * 2)
             self.add_node_data(attribute="in_accepted_db", new_data=[True] * 2)
 
         else:
@@ -459,7 +637,10 @@ class Dihedral:
             edge_constraints.append(new_constraint)
 
             self.add_edge(
-                dihedral[1], dihedral[2], dihedral_constraints=edge_constraints, rigid=True
+                dihedral[1],
+                dihedral[2],
+                dihedral_constraints=edge_constraints,
+                rigid=True,
             )
 
     def _add_cycle_dihedral_constraints(self) -> None:
@@ -471,11 +652,23 @@ class Dihedral:
         all_cycle_ids = self.return_edge_data(
             attribute="cycle_id", nodes_visible=True, include_all=False
         )
+            attribute="cycle_id", nodes_visible=True, include_all=False
+        )
 
         # Get all edges that are visible
         edges = self.return_visible_edges(nodes_visible=True)
 
         # Get all unique cycle ids
+        cycles = list(
+            set(
+                [
+                    cycle_id
+                    for cycle_ids in all_cycle_ids
+                    if cycle_ids is not None
+                    for cycle_id in cycle_ids
+                ]
+            )
+        )
         cycles = list(
             set(
                 [
@@ -496,8 +689,20 @@ class Dihedral:
             ]
             for cycle in cycles
         ]
+        edges_in_cycles = [
+            [
+                edge
+                for i, edge in enumerate(edges)
+                if (all_cycle_ids[i] is not None) and (cycle in all_cycle_ids[i])
+            ]
+            for cycle in cycles
+        ]
 
         # Get all nodes that are part of a cycle
+        nodes_in_cycle = [
+            set([node for edge in edges_in_cycle for node in edge])
+            for edges_in_cycle in edges_in_cycles
+        ]
         nodes_in_cycle = [
             set([node for edge in edges_in_cycle for node in edge])
             for edges_in_cycle in edges_in_cycles
@@ -530,6 +735,7 @@ class Dihedral:
 
         # Get the path the defines the cycle.
         shortest_path = self.get_shortest_path(starting_edge[0], starting_edge[1])
+        shortest_path = self.get_shortest_path(starting_edge[0], starting_edge[1])
 
         # Iterate over all paths in the cycle so that every node is the first node in the path once.
         for _ in range((len(nodes_in_cycle))):
@@ -552,18 +758,26 @@ class Dihedral:
         first_cycles = self.get_edge_data(path[0], path[1], default=None).get(
             "cycle_id"
         )
+        first_cycles = self.get_edge_data(path[0], path[1], default=None).get(
+            "cycle_id"
+        )
 
         # Get the cycles the second edge is part of.
+        second_cycles = self.get_edge_data(path[2], path[3], default=None).get(
+            "cycle_id"
+        )
         second_cycles = self.get_edge_data(path[2], path[3], default=None).get(
             "cycle_id"
         )
 
         ## If the first and the second edge are part of the same cycles, the dihedral constraint is added to the graph.
         # if len(first_cycles) == len(second_cycles):
+        # if len(first_cycles) == len(second_cycles):
 
         #    if set(first_cycles) != set(second_cycles):
 
         ##        return
+        # else:
         # else:
 
         #    return
@@ -581,6 +795,9 @@ class Dihedral:
         edge_constraints = self.get_edge_data(path[1], path[2], default=None).get(
             "dihedral_constraints"
         )
+        edge_constraints = self.get_edge_data(path[1], path[2], default=None).get(
+            "dihedral_constraints"
+        )
 
         # Order the nodes in the dihedral constraint so that the first and the second node are ordered in ascending order.
         if path[1] > path[2]:
@@ -595,9 +812,11 @@ class Dihedral:
         if edge_constraints is None:
 
             self.add_edge(path[1], path[2], dihedral_constraints=[new_constraint])
+            self.add_edge(path[1], path[2], dihedral_constraints=[new_constraint])
 
         else:
 
             edge_constraints.append(new_constraint)
 
+            self.add_edge(path[1], path[2], dihedral_constraints=edge_constraints)
             self.add_edge(path[1], path[2], dihedral_constraints=edge_constraints)

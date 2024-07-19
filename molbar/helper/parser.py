@@ -1,8 +1,10 @@
 from argparse import ArgumentParser
 
 
+
 class MolParser(ArgumentParser):
     """
+    ArgumentParser-derived objects to collect the arguments given by the commandline.
     ArgumentParser-derived objects to collect the arguments given by the commandline.
 
     Methods:
@@ -19,6 +21,7 @@ class MolParser(ArgumentParser):
     def __init__(self) -> None:
         """
         Constructs MolParser object.
+        Constructs MolParser object.
 
         Args:
             None
@@ -27,7 +30,15 @@ class MolParser(ArgumentParser):
         super().__init__()
 
         self.add_argument("files", type=str, nargs="+", help="file(s)")
+        self.add_argument("files", type=str, nargs="+", help="file(s)")
 
+        self.add_argument(
+            "-i",
+            "--inp",
+            type=str,
+            nargs="+",
+            help="Path to input file to add further constraints. Example input can be found in the documentation.",
+        )
         self.add_argument(
             "-i",
             "--inp",
@@ -43,7 +54,21 @@ class MolParser(ArgumentParser):
             default=False,
             help='Whether to write MolBar data. Writes a "filename/" directory containing a json file with important information that defines MolBar. Writes idealization trajectories of each fragment to same directory. ',
         )
+        self.add_argument(
+            "-d",
+            "--data",
+            action="store_true",
+            default=False,
+            help='Whether to write MolBar data. Writes a "filename/" directory containing a json file with important information that defines MolBar. Writes idealization trajectories of each fragment to same directory. ',
+        )
 
+        self.add_argument(
+            "-T",
+            "--threads",
+            type=int,
+            default=1,
+            help="The number of threads to use for parallel processing of several files. MolBar generation for a single file is not parallelized. Usage as molbar *.xyz -T 8 -s",
+        )
         self.add_argument(
             "-T",
             "--threads",
@@ -59,7 +84,21 @@ class MolParser(ArgumentParser):
             default=False,
             help='Whether to save the result to a file of type "filename.mb"',
         )
+        self.add_argument(
+            "-s",
+            "--save",
+            action="store_true",
+            default=False,
+            help='Whether to save the result to a file of type "filename.mb"',
+        )
 
+        self.add_argument(
+            "-t",
+            "--time",
+            action="store_true",
+            default=False,
+            help="Print out timings.",
+        )
         self.add_argument(
             "-t",
             "--time",
@@ -74,6 +113,21 @@ class MolParser(ArgumentParser):
             action="store_true",
             default=False,
             help="Use a progress bar to illustrate the progress.",
+        )
+        self.add_argument(
+            "-p",
+            "--progress",
+            action="store_true",
+            default=False,
+            help="Use a progress bar to illustrate the progress.",
+        )
+
+        self.add_argument(
+            "-c",
+            "--charge",
+            type=int,
+            default=0,
+            help="The total charge of the molecule(s).",
         )
 
         self.add_argument(
@@ -103,17 +157,21 @@ class MolParser(ArgumentParser):
             if len(self.arguments.files) != len(self.arguments.inp):
 
                 raise ValueError("Number of files and control files do not match.")
+                raise ValueError("Number of files and control files do not match.")
 
             constraints = self.arguments.inp
+
 
         else:
 
             empty_constraints = None
 
             constraints = [empty_constraints] * len(self.arguments.files)
+            constraints = [empty_constraints] * len(self.arguments.files)
 
         return {
             "files": self.arguments.files,
+            "charge": self.arguments.charge,
             "data": self.arguments.data,
             "threads": self.arguments.threads,
             "save": self.arguments.save,

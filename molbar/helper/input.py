@@ -53,6 +53,14 @@ def _transform_constraints(file_path: str, input: dict) -> dict:
 
     if input and input.get("constraints") != None:
 
+        bond_constraints = input.get("constraints").get("bonds")
+
+        if bond_constraints != None:
+
+            input["constraints"]["bonds"] = _transform_bond_constraints(
+                file_path, bond_constraints
+            )
+
         angle_constraints = input.get("constraints").get("angles")
 
         if angle_constraints != None:
@@ -74,6 +82,44 @@ def _transform_constraints(file_path: str, input: dict) -> dict:
         input = {}
 
     return input
+
+
+def _transform_bond_constraints(file, bond_constraints: list) -> dict:
+    """
+    Transforms the angle constraints from the input file to format that is used for MolGraph.
+    Args:
+        bond_constraints (list): List of bond constraints in input file
+
+    Raises:
+        NotYMLFormat: If input file is not in MolBar input YML format.
+
+    Returns:
+        dict: bond constraints in MolGraph format. {node1: [{"nodes": [node1], "bond_length": length}, ...], node2:... ]
+    """
+
+    transform_bond_constraints = {}
+
+    for bond in bond_constraints:
+
+        try:
+
+            bond_atoms = sorted(bond["atoms"])
+
+            new_constraint = [{"nodes": bond["atoms"][1], "bond_length": bond["value"]}]
+
+            if bond_atoms[0] in transform_bond_constraints.keys():
+
+                transform_bond_constraints[bond_atoms[0]] += new_constraint
+
+            else:
+
+                transform_bond_constraints[bond_atoms[0]] = new_constraint
+
+        except KeyError:
+
+            raise NotInputFormat(file)
+
+    return transform_bond_constraints
 
 
 def _transform_angle_constraints(file, angle_constraints: list) -> dict:
