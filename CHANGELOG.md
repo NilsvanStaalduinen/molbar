@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.2] - 2024-07-16
+## [1.1.2] - 2024-07-19
 
 MolBar 1.1.2 is a maintenance release that fixes bugs discovered after the 1.1.1 release and focuses mainly on robustness and stability.
 
