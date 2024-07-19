@@ -4,12 +4,16 @@
 echo "Using Python version: $(python --version)"
 
 # Define paths and version variables
-molbar_path=~/molbar_project/source
+molbar_path=~/molbar
 molbar_version=1.1.2
 dist_path=$molbar_path/dist
 base_venv_name="venv_3"
 path_to_venv=$molbar_path/build_wheels
-homebrew_path=/opt/homebrew/bin
+homebrew_path=/usr/local/bin
+build_macos_target=11.0
+final_macos_target=11.0
+#architecture="x86_64"
+architecture="arm64"
 # Create distribution directory if it doesn't exist
 mkdir -p $dist_path
 
@@ -54,14 +58,14 @@ do
     cd $molbar_path
     
     # Set environment variables for building with the macOS 11.0 SDK
-    export MACOSX_DEPLOYMENT_TARGET=14.0
+    export MACOSX_DEPLOYMENT_TARGET=$build_macos_target
 
     echo "Building wheel"
     python3 setup.py bdist_wheel
 
     # Construct wheel file name
-    wheelname_old="molbar-${molbar_version}-cp3${version}-cp3${version}-macosx_14_0_arm64.whl"
-    wheelname="molbar-${molbar_version}-cp3${version}-cp3${version}-macosx_11_0_arm64.whl"
+    wheelname_old="molbar-${molbar_version}-cp3${version}-cp3${version}-macosx_${build_macos_target%.*}_0_${architecture}.whl"
+    wheelname="molbar-${molbar_version}-cp3${version}-cp3${version}-macosx_${build_macos_target%.*}_0_${architecture}.whl"
 
     # Repair wheel with delocate
     echo "Repairing wheel: ${dist_path}/${wheelname}"
@@ -72,7 +76,7 @@ do
 
     echo "Testing wheel: ${wheelname}"
 
-    export MACOSX_DEPLOYMENT_TARGET=14.0
+    export MACOSX_DEPLOYMENT_TARGET=$final_macos_target
     
     # Install and test the wheel
     pip install $dist_path/$wheelname
