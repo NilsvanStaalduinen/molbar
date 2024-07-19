@@ -1,6 +1,5 @@
 
 
-
 # MolBar
 
 <div align="center">
@@ -35,7 +34,6 @@ For rigidity analysis, MolBar only considers double/triple bonds and rings to be
 
 ## Getting started (tested on Linux and macOS, compiling works for Windows only in WSL)
 
-### For Linux/macOS
 ### For Linux/macOS
 
 Using a virtual environment is highly recommended because it allows you to create isolated environments with their own dependencies, without interfering with other Python projects or the system Python installation. This ensures that your Python environment remains consistent and reproducible across different machines and over time. To create one, type in the following command in your terminal:

@@ -26,24 +26,10 @@ class MolGraph(
     VSEPR,
     Dihedral,
 ):
-class MolGraph(
-    nx.Graph,
-    FileReader,
-    Nodes,
-    Edges,
-    Coordination,
-    BondOrder,
-    Priorities,
-    Cycle,
-    Repulsion,
-    VSEPR,
-    Dihedral,
-):
     """
     MolGraph is a subclass of networkx.Graph. It inherits all methods from networkx.Graph and adds additional methods for the construction of molecular graphs.
     """
 
-    def __init__(self, total_charge=0, data=None, **attr):
     def __init__(self, total_charge=0, data=None, **attr):
         """
         Constructs MolGraph object.
@@ -89,13 +75,6 @@ class MolGraph(
                 visible=True,
                 **element_data,
             )
-            self.add_node(
-                node,
-                coordinates=coordinate,
-                elements=element,
-                visible=True,
-                **element_data,
-            )
 
     def from_coordinates(self, coordinates: np.ndarray, elements: np.ndarray) -> None:
         """
@@ -121,13 +100,6 @@ class MolGraph(
             # Get specific element data for each atom from tabulated element_data
             element_data = self._get_data_for_element(element)
             # Add node to graph
-            self.add_node(
-                node,
-                coordinates=coordinate,
-                elements=element,
-                visible=True,
-                **element_data,
-            )
             self.add_node(
                 node,
                 coordinates=coordinate,
@@ -204,9 +176,6 @@ class MolGraph(
         subgraph.add_nodes_from(self.return_visible_nodes())
         subgraph.add_edges_from(visible_edges)
         connected_components = list(
-            [list(fragment) for fragment in nx.connected_components(subgraph)]
-        )
-        return connected_components
             [list(fragment) for fragment in nx.connected_components(subgraph)]
         )
         return connected_components

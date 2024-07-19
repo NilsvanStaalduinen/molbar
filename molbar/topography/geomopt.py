@@ -27,29 +27,6 @@ class GeomOpt(NetwonCG):
         fragment_id=0,
         debug_path="debug",
     ) -> None:
-    def __init__(
-        self,
-        n_atoms=None,
-        n_core=None,
-        core_indices=None,
-        coordinates=None,
-        atoms=None,
-        bonds=None,
-        ideal_bonds=None,
-        angles=None,
-        ideal_angles=None,
-        dihedrals=None,
-        ideal_dihedrals=None,
-        repulsion=None,
-        charges=None,
-        k_bond=1e6,
-        k_angle=2e3,
-        k_dihedral=2e3,
-        write_trj=False,
-        get_index=False,
-        fragment_id=0,
-        debug_path="debug",
-    ) -> None:
         """
         Initializes instance variables for idealization.
 
@@ -64,7 +41,6 @@ class GeomOpt(NetwonCG):
         -------
         None
         """
-
 
         # Set basic parameters
 
@@ -84,9 +60,6 @@ class GeomOpt(NetwonCG):
             self.bonds = np.asfortranarray(
                 [[bond[0] + 1, bond[1] + 1] for bond in bonds]
             ).T
-            self.bonds = np.asfortranarray(
-                [[bond[0] + 1, bond[1] + 1] for bond in bonds]
-            ).T
 
         else:
 
@@ -99,11 +72,7 @@ class GeomOpt(NetwonCG):
             self.angles = np.asfortranarray(
                 [[angle[0] + 1, angle[1] + 1, angle[2] + 1] for angle in angles]
             ).T
-            self.angles = np.asfortranarray(
-                [[angle[0] + 1, angle[1] + 1, angle[2] + 1] for angle in angles]
-            ).T
         else:
-
 
             self.angles = np.asfortranarray([])
 
@@ -115,7 +84,6 @@ class GeomOpt(NetwonCG):
 
             self.ideal_angles = np.asfortranarray([])
 
-
         if (dihedrals is not None) and (len(dihedrals) > 0):
 
             self.dihedrals = np.asfortranarray(
@@ -124,21 +92,13 @@ class GeomOpt(NetwonCG):
                     for dihedral in dihedrals
                 ]
             ).T
-            self.dihedrals = np.asfortranarray(
-                [
-                    [dihedral[0] + 1, dihedral[1] + 1, dihedral[2] + 1, dihedral[3] + 1]
-                    for dihedral in dihedrals
-                ]
-            ).T
 
         else:
-
 
             self.dihedrals = np.asfortranarray([])
 
         if (ideal_dihedrals is not None) and (len(ideal_dihedrals) > 0):
 
-            self.ideal_dihedrals = np.asfortranarray(ideal_dihedrals)
             self.ideal_dihedrals = np.asfortranarray(ideal_dihedrals)
 
         else:
@@ -146,10 +106,6 @@ class GeomOpt(NetwonCG):
             self.ideal_dihedrals = np.asfortranarray([])
 
         if (repulsion is not None) and len(repulsion) > 0:
-
-            self.repulsion = np.asfortranarray(
-                [[repulsive[0] + 1, repulsive[1] + 1] for repulsive in repulsion]
-            ).T
 
             self.repulsion = np.asfortranarray(
                 [[repulsive[0] + 1, repulsive[1] + 1] for repulsive in repulsion]
@@ -169,7 +125,6 @@ class GeomOpt(NetwonCG):
 
         self.fragment_id = fragment_id
 
-
         self.debug_path = debug_path
 
         # Initialize instance variables for storing idealization results
@@ -184,7 +139,6 @@ class GeomOpt(NetwonCG):
 
         self.k_angle = k_angle
 
-        self.k_dihedral = k_dihedral
         self.k_dihedral = k_dihedral
 
     def optimize(self):
@@ -204,7 +158,6 @@ class GeomOpt(NetwonCG):
 
         # Initialize NetwonCG object
         NetwonCG.__init__(self)
-
 
         # Run Newton-CG optimization with force field
         self.run_idealization()
@@ -232,21 +185,6 @@ class GeomOpt(NetwonCG):
                 "charges",
             ]
         )
-        necessary_parameters = np.array(
-            [
-                "n_atoms",
-                "coordinates",
-                "atoms",
-                "bonds",
-                "ideal_bonds",
-                "angles",
-                "ideal_angles",
-                "dihedrals",
-                "ideal_dihedrals",
-                "repulsion",
-                "charges",
-            ]
-        )
 
         parameters = vars(self)
 
@@ -254,11 +192,6 @@ class GeomOpt(NetwonCG):
 
         if any(checked):
 
-            raise ValueError(
-                "The following parameters are missing for force field initalization: {}".format(
-                    necessary_parameters[np.where(checked == True)]
-                )
-            )
             raise ValueError(
                 "The following parameters are missing for force field initalization: {}".format(
                     necessary_parameters[np.where(checked == True)]
@@ -272,10 +205,6 @@ class GeomOpt(NetwonCG):
                     "Bond and ideal bond arrays have different number of columns"
                 )
 
-                raise ValueError(
-                    "Bond and ideal bond arrays have different number of columns"
-                )
-
         if len(self.angles) > 0:
 
             if self.angles.shape[1] != len(self.ideal_angles):
@@ -284,17 +213,8 @@ class GeomOpt(NetwonCG):
                     "Angle and ideal angle arrays have different number of columns"
                 )
 
-                raise ValueError(
-                    "Angle and ideal angle arrays have different number of columns"
-                )
-
         if len(self.dihedrals) > 0:
             if self.dihedrals.shape[1] != len(self.ideal_dihedrals):
-
-                raise ValueError(
-                    "Dihedral and ideal dihedral arrays have different number of columns"
-                )
-
 
                 raise ValueError(
                     "Dihedral and ideal dihedral arrays have different number of columns"

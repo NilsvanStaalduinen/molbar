@@ -13,19 +13,16 @@ class Cycle:
             include_all (bool, optional): If all nodes and not only the visible no  des should be considered. The default value is False.
 
         Returns:
-        Returns:
             None
         """
 
         first_visible_nodes = self.return_visible_nodes()
 
         if include_all:
-        if include_all:
 
             cycle_basis = nx.minimum_cycle_basis(self)
 
         else:
-
 
             self.set_nodes_visible(attributes="is_metal", values=False)
 
@@ -34,8 +31,6 @@ class Cycle:
             cycle_basis = self._get_minimum_cycle_basis(self.subgraph(visible_nodes))
 
         cycles = [cycle for cycle in cycle_basis if len(cycle) <= 8]
-
-        self._find_connected_cycles(cycles)
 
         self._find_connected_cycles(cycles)
 
@@ -49,9 +44,6 @@ class Cycle:
 
         self.set_nodes_visible(visible_nodes=first_visible_nodes)
 
-        self.add_node_data(
-            attribute="smallest_cycle_size", new_data=[0] * len(first_visible_nodes)
-        )
         self.add_node_data(
             attribute="smallest_cycle_size", new_data=[0] * len(first_visible_nodes)
         )
@@ -143,7 +135,6 @@ class Cycle:
 
         return cycles
 
-
     def _refine_cycle_basis(self, cycles: list) -> list:
 
         cycle_nodes = set(node for cycle in cycles for node in cycle)
@@ -157,22 +148,12 @@ class Cycle:
             for starting_node in cycle_nodes
             for cycle in self._find_cycles_from_starting_node(starting_node)
         ]
-        cycles = [
-            cycle
-            for starting_node in cycle_nodes
-            for cycle in self._find_cycles_from_starting_node(starting_node)
-        ]
 
         cycles = [
             list(unique_cycle)
             for unique_cycle in set(tuple(sorted(cycle)) for cycle in cycles)
         ]
-        cycles = [
-            list(unique_cycle)
-            for unique_cycle in set(tuple(sorted(cycle)) for cycle in cycles)
-        ]
 
-        # cycles = self._remove_epoxide_rings(cycles)
         # cycles = self._remove_epoxide_rings(cycles)
 
         minimal_cycle_sizes = [self.minimal_cycle_sizes[node] for node in cycle_nodes]
@@ -180,12 +161,8 @@ class Cycle:
         self.add_node_data(
             attribute="smallest_cycle_size", new_data=minimal_cycle_sizes
         )
-        self.add_node_data(
-            attribute="smallest_cycle_size", new_data=minimal_cycle_sizes
-        )
 
         return cycles
-
 
     def _find_cycles_from_starting_node(self, starting_node: int) -> list:
 
@@ -194,14 +171,7 @@ class Cycle:
         start_adjacent_nodes = self.return_adjacent_nodes(
             [starting_node], is_adjacent_visible=True
         )
-        start_adjacent_nodes = self.return_adjacent_nodes(
-            [starting_node], is_adjacent_visible=True
-        )
 
-        queue = set(
-            tuple([starting_node, adjacent_atom])
-            for adjacent_atom in start_adjacent_nodes
-        )
         queue = set(
             tuple([starting_node, adjacent_atom])
             for adjacent_atom in start_adjacent_nodes
@@ -216,9 +186,6 @@ class Cycle:
             for adjacent_node in self.return_adjacent_nodes(
                 [latest_node], is_adjacent_visible=True
             ):
-            for adjacent_node in self.return_adjacent_nodes(
-                [latest_node], is_adjacent_visible=True
-            ):
 
                 if (adjacent_node == starting_node) & (len(current_cycle) > 2):
 
@@ -227,37 +194,23 @@ class Cycle:
                         if self.minimal_cycle_sizes[new_cycle_node] > len(
                             current_cycle
                         ):
-                        if self.minimal_cycle_sizes[new_cycle_node] > len(
-                            current_cycle
-                        ):
 
                             self.minimal_cycle_sizes[new_cycle_node] = len(
                                 current_cycle
                             )
-                            self.minimal_cycle_sizes[new_cycle_node] = len(
-                                current_cycle
-                            )
 
-                    if tuple(sorted(current_cycle)) not in [
-                        tuple(sorted(ring)) for ring in smaller_cycles
-                    ]:
                     if tuple(sorted(current_cycle)) not in [
                         tuple(sorted(ring)) for ring in smaller_cycles
                     ]:
 
                         smaller_cycles.add(tuple(current_cycle))
 
-
                 # If the adjacent atom is already part of the current ring, skip it
                 elif adjacent_node in current_cycle:
 
                     continue
 
-
                 # If the ring size exceeds 12 atoms, skip it. And if the ring size is larger than the smallest ring size of the startung atom, skip it. (we want the smallest ring)
-                elif (len(current_cycle) > self.minimal_cycle_sizes[starting_node]) | (
-                    len(current_cycle) >= 8
-                ):
                 elif (len(current_cycle) > self.minimal_cycle_sizes[starting_node]) | (
                     len(current_cycle) >= 8
                 ):
@@ -271,17 +224,9 @@ class Cycle:
                     if tuple(sorted(expanded_ring)) not in [
                         tuple(sorted(ring)) for ring in smaller_cycles
                     ]:
-                    if tuple(sorted(expanded_ring)) not in [
-                        tuple(sorted(ring)) for ring in smaller_cycles
-                    ]:
 
                         queue.add(tuple(expanded_ring))
 
-        return [
-            cycle
-            for cycle in smaller_cycles
-            if (len(cycle) == self.minimal_cycle_sizes[starting_node])
-        ]
         return [
             cycle
             for cycle in smaller_cycles
@@ -292,16 +237,12 @@ class Cycle:
 
         # Create a dictionary with the smallest ring size for each ring atom
         minimum_ring_size_per_atom = defaultdict(lambda: float("inf"))
-        minimum_ring_size_per_atom = defaultdict(lambda: float("inf"))
 
         # Loop over all rings in the cycle basis
         for cycle in cycles:
             # Loop over all atoms in the ring
             for atom in cycle:
                 # Update the smallest ring size for each atom in the ring, if the current ring is smaller than the stored smallest ring size
-                minimum_ring_size_per_atom[atom] = min(
-                    len(cycle), minimum_ring_size_per_atom[atom]
-                )
                 minimum_ring_size_per_atom[atom] = min(
                     len(cycle), minimum_ring_size_per_atom[atom]
                 )
@@ -336,17 +277,7 @@ class Cycle:
             metal_cycle_basis = self._get_minimum_cycle_basis(
                 self.subgraph(visible_nodes)
             )
-            metal_cycle_basis = self._get_minimum_cycle_basis(
-                self.subgraph(visible_nodes)
-            )
 
-            metal_cycles = [
-                cycle
-                for cycle in metal_cycle_basis
-                if (len(cycle) <= 8)
-                and (len(cycle) > 3)
-                and any([metal_node in cycle for metal_node in metal_nodes])
-            ]
             metal_cycles = [
                 cycle
                 for cycle in metal_cycle_basis
@@ -358,13 +289,9 @@ class Cycle:
             for cycle in metal_cycles:
 
                 visible_nodes = [node for node in cycle if node not in metal_nodes]
-                visible_nodes = [node for node in cycle if node not in metal_nodes]
 
                 self.set_nodes_visible(visible_nodes=visible_nodes)
 
-                if any(
-                    data is None for data in self.return_node_data(attribute="cycle_id")
-                ):
                 if any(
                     data is None for data in self.return_node_data(attribute="cycle_id")
                 ):
@@ -384,7 +311,6 @@ class Cycle:
             None
         """
 
-
         cycle_nodes = set(node for cycle in cycles for node in cycle)
 
         minimal_cycle_sizes = {}
@@ -401,16 +327,12 @@ class Cycle:
 
             minimal_cycle_sizes[node] = min_size
 
-
         self.set_nodes_visible(visible_nodes=cycle_nodes)
 
         visible_nodes = self.return_visible_nodes()
 
         minimal_cycle_sizes = [minimal_cycle_sizes[node] for node in visible_nodes]
 
-        self.add_node_data(
-            attribute="smallest_cycle_size", new_data=minimal_cycle_sizes
-        )
         self.add_node_data(
             attribute="smallest_cycle_size", new_data=minimal_cycle_sizes
         )
