@@ -1,9 +1,10 @@
 import numpy as np
 from ase.io import read
 
+
 class FileReader:
     """
-    A class to read a file containing molecular information such as coordinates and elements. 
+    A class to read a file containing molecular information such as coordinates and elements.
 
     Methods:
         read_file(): Reads number of atoms in the molecule and geometry from either a .xyz-, coord- or .sdf/.mol-file.
@@ -17,7 +18,7 @@ class FileReader:
             filepath (str): Path to file.
         """
 
-        if not hasattr(self, 'filepath'):
+        if not hasattr(self, "filepath"):
 
             self.filepath = filepath
 
@@ -27,6 +28,7 @@ class FileReader:
 
         Args:
             filepath (str): Path to file. Defaults to self.filepath.
+            The file can be in formats such as XYZ, Turbomole coord, SDF/MOL, CIF, PDB, Gaussian (.com, .gjf, .log), and many others. For a complete list, refer to the ASE documentation, ASE I/O Formats: https://wiki.fysik.dtu.dk/ase/ase/io/io.html).
         Returns:
             Tuple containing the number of atoms in the molecule (int), cartesian coordinates (np.ndarray) and present atoms (np.ndarray).
 
@@ -37,9 +39,9 @@ class FileReader:
 
         molecule = read(self.filepath)
         # Get the atomic symbols and positions
-        atoms = molecule.get_chemical_symbols()  # This gives you a list of atomic symbols
+        atoms = (
+            molecule.get_chemical_symbols()
+        )  # This gives you a list of atomic symbols
         geometry = np.array(molecule.get_positions())
         n_atoms = len(atoms)
         return n_atoms, geometry, atoms
-    
-  

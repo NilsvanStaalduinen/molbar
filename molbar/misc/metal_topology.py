@@ -1,9 +1,10 @@
 import numpy as np
 
+
 class MetalTopo:
 
     def __init__(self) -> None:
-        
+
         pass
 
     def detach_ligands(self):
@@ -20,7 +21,6 @@ class MetalTopo:
 
             self._detach_formate(metal_node=metal_node, visible_nodes=visible_nodes)
 
-        
     def _detach_formate(self, metal_node, visible_nodes):
 
         self.set_nodes_visible(visible_nodes=visible_nodes)
@@ -39,11 +39,12 @@ class MetalTopo:
 
         for carbon_node in carbon_nodes:
 
-            self._remove_edges_in_formate(metal_node=metal_node, carbon_node=carbon_node)
+            self._remove_edges_in_formate(
+                metal_node=metal_node, carbon_node=carbon_node
+            )
 
-            
     def _remove_edges_in_formate(self, metal_node, carbon_node):
-        
+
         adjacent_carbon_nodes = self.return_adjacent_nodes(core_nodes=carbon_node)
 
         self.set_nodes_visible(visible_nodes=adjacent_carbon_nodes)
@@ -70,20 +71,10 @@ class MetalTopo:
 
                 self.remove_edge(ligand_node, metal_node)
 
-        
         if carbon_node > metal_node:
 
             self.remove_edge(metal_node, carbon_node)
-        
+
         else:
 
             self.remove_edge(carbon_node, metal_node)
-
-
-
-
-
-
-
-
-

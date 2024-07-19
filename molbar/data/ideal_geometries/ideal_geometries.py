@@ -15,9 +15,14 @@ if __name__ == "__main__":
 
         n_atoms, geometry, atoms = FileReader(file).read_file()
 
-        geometry = np.array([x-geometry[0] for x in geometry])
+        geometry = np.array([x - geometry[0] for x in geometry])
 
-        geometry = np.array([x/np.linalg.norm(x) if i != 0 else [0.0, 0.0, 0.0] for i, x in enumerate(geometry)])
+        geometry = np.array(
+            [
+                x / np.linalg.norm(x) if i != 0 else [0.0, 0.0, 0.0]
+                for i, x in enumerate(geometry)
+            ]
+        )
 
         print(file)
 
@@ -37,11 +42,9 @@ if __name__ == "__main__":
 
                     alpha = float(round(Vector(geometry[nodes]).calculate_angle()))
 
-                    angles.append({"nodes": nodes, "angle": alpha}) 
+                    angles.append({"nodes": nodes, "angle": alpha})
 
         dihedrals = []
-
-        
 
         for i in range(1, n_atoms):
 
@@ -55,7 +58,9 @@ if __name__ == "__main__":
 
                         try:
 
-                            theta = float(round(Vector(geometry[nodes]).calculate_dihedral()))
+                            theta = float(
+                                round(Vector(geometry[nodes]).calculate_dihedral())
+                            )
 
                         except ValueError:
 
@@ -66,10 +71,12 @@ if __name__ == "__main__":
                             dihedral = 0.0
 
                         dihedrals.append({"nodes": nodes, "dihedral": theta})
-        
-        ideal_geometries[file.replace(".xyz", "")] =  {"angles": angles, "dihedrals": dihedrals}
 
-    with open ("../ideal_geometries.json", "w") as f:
+        ideal_geometries[file.replace(".xyz", "")] = {
+            "angles": angles,
+            "dihedrals": dihedrals,
+        }
+
+    with open("../ideal_geometries.json", "w") as f:
 
         json.dump(ideal_geometries, f, indent=4)
-    
