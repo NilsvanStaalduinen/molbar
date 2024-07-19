@@ -10,7 +10,6 @@ class Coordination:
     def _define_rij0(self, include_all=False) -> np.ndarray:
         """
         Construct a matrix containing the sum of the covalent radii of the atoms.
-        Construct a matrix containing the sum of the covalent radii of the atoms.
 
         Args:
             include_all (bool, optional): If all atoms in the molecule should be considered else only visible atoms. Defaults to False.
@@ -33,7 +32,6 @@ class Coordination:
 
     def _return_d4(self, rij, rij0, en) -> np.ndarray:
         """
-        Detemines the coordination number from the D4 dispersion correction found in
         Detemines the coordination number from the D4 dispersion correction found in
         Stefan Grimme, Jens Antony, Stephan Ehrlich, and Helge KriegJ. Chem. Phys. 132, 154104 (2010); DOI:10.1063/1.3382344
 
@@ -67,7 +65,6 @@ class Coordination:
     def _get_edges_d3(self, include_all=False) -> list:
         """
         Determine whether there is an edge between two atoms or not based on the distance between them and a threshold.
-
 
         Args:
             include_all (bool, optional): If all atoms in the molecule should be considered else only visible atoms. Defaults to False.

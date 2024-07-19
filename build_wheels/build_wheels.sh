@@ -4,13 +4,15 @@
 echo "Using Python version: $(python --version)"
 
 # Define paths and version variables
-molbar_path=~/molbar
+#molbar_path=~/molbar
+molbar_path=~/molbar_project/source
 molbar_version=1.1.2
 dist_path=$molbar_path/dist
 base_venv_name="venv_3"
 path_to_venv=$molbar_path/build_wheels
-homebrew_path=/usr/local/bin
-build_macos_target=11.0
+#homebrew_path=/usr/local/bin
+homebrew_path=/opt/homebrew/bin
+build_macos_target=14.0
 final_macos_target=11.0
 #architecture="x86_64"
 architecture="arm64"

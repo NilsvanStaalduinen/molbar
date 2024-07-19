@@ -66,18 +66,6 @@ def concat_barcode(molgraph: MolGraph) -> str:
         molgraph.absconfiguration_spectrum
     )
     return f"MolBar | {mb_version} | {molecular_formula} | {total_charge} | {topology_spectrum_str} | {heavy_atom_topology_spectrum_str} | {topography_spectrum_str} | {absconfiguration_spectrum_str} "
-    mb_version = version("molbar")
-    molecular_formula = molgraph.molecular_formula
-    total_charge = int(molgraph.total_charge)
-    topology_spectrum_str = _get_rounded_spectrum_as_str(molgraph.topology_spectrum)
-    heavy_atom_topology_spectrum_str = _get_rounded_spectrum_as_str(
-        molgraph.heavy_atom_topology_spectrum
-    )
-    topography_spectrum_str = _get_rounded_spectrum_as_str(molgraph.topography_spectrum)
-    absconfiguration_spectrum_str = _get_rounded_spectrum_as_str(
-        molgraph.absconfiguration_spectrum
-    )
-    return f"MolBar | {mb_version} | {molecular_formula} | {total_charge} | {topology_spectrum_str} | {heavy_atom_topology_spectrum_str} | {topography_spectrum_str} | {absconfiguration_spectrum_str} "
 
 
 def _get_molecular_formular(elements: list) -> str:
@@ -96,13 +84,8 @@ def _get_molecular_formular(elements: list) -> str:
         f"{element}{count}" if count > 1 else element
         for element, count in sorted_elements
     )
-    return "".join(
-        f"{element}{count}" if count > 1 else element
-        for element, count in sorted_elements
-    )
 
 
-def concat_topology_barcodes(molgraph):
 def concat_topology_barcodes(molgraph):
     """
     Calculates the topology barcodes only of a molecule.
@@ -113,12 +96,6 @@ def concat_topology_barcodes(molgraph):
     Returns:
         A list containing the barcode of the molecule.
     """
-    mb_version = version("molbar")
-    molecular_formula = molgraph.molecular_formula
-    topology_spectrum_str = _get_rounded_spectrum_as_str(molgraph.topology_spectrum)
-    heavy_atom_topology_spectrum_str = _get_rounded_spectrum_as_str(
-        molgraph.heavy_atom_topology_spectrum
-    )
     mb_version = version("molbar")
     molecular_formula = molgraph.molecular_formula
     topology_spectrum_str = _get_rounded_spectrum_as_str(molgraph.topology_spectrum)
@@ -170,7 +147,6 @@ def _get_heavy_atom_topology_barcode(molgraph: MolGraph) -> np.ndarray:
     elements = molgraph.return_node_data(attribute="elements")
 
     heavy_atom_indices = [i for i, element in enumerate(elements) if element != "H"]
-    heavy_atom_indices = [i for i, element in enumerate(elements) if element != "H"]
 
     molgraph.set_nodes_visible(visible_nodes=heavy_atom_indices)
 
@@ -182,9 +158,6 @@ def _get_heavy_atom_topology_barcode(molgraph: MolGraph) -> np.ndarray:
 
     degrees = molgraph.get_degree(include_all=False)
 
-    eps, _ = _calculate_barcode(n_atoms, adjacency_matrix, atomic_numbers, degrees)
-
-    return eps
     eps, _ = _calculate_barcode(n_atoms, adjacency_matrix, atomic_numbers, degrees)
 
     return eps
@@ -243,7 +216,6 @@ def _get_absconf_barcode(molgraph: MolGraph) -> np.ndarray:
     np.fill_diagonal(fragment_distance_matrix, 1)
 
     fragment_coulomb_matrix = 1 / fragment_distance_matrix
-    fragment_coulomb_matrix = 1 / fragment_distance_matrix
 
     n_fragments = fraggraph.return_n_fragments()
 
@@ -253,9 +225,6 @@ def _get_absconf_barcode(molgraph: MolGraph) -> np.ndarray:
 
     molgraph.fragment_priorities = np.array(fragment_priorities, dtype=int)
 
-    return _calculate_absconf_barcode(
-        n_fragments, fragment_coulomb_matrix, abs_conf_indices, fragment_priorities
-    )
     return _calculate_absconf_barcode(
         n_fragments, fragment_coulomb_matrix, abs_conf_indices, fragment_priorities
     )
@@ -279,7 +248,6 @@ def _calculate_barcode(
 
     # Calculate the matrix diagonal values
     matrix_diagonal = (degrees + 1) * nuclear_charges
-    matrix_diagonal = (degrees + 1) * nuclear_charges
 
     # Create the diagonal barcode matrix
     diagonal_barcode_matrix = np.diag(matrix_diagonal)
@@ -287,9 +255,6 @@ def _calculate_barcode(
     # Create the off-diagonal barcode matrix
     off_diagonal_barcode_matrix = np.zeros((n_atoms, n_atoms))
     off_diagonal_barcode_matrix[:, :] = matrix_diagonal
-    off_diagonal_barcode_matrix = 0.5 * (
-        off_diagonal_barcode_matrix + off_diagonal_barcode_matrix.transpose()
-    )
     off_diagonal_barcode_matrix = 0.5 * (
         off_diagonal_barcode_matrix + off_diagonal_barcode_matrix.transpose()
     )
@@ -358,7 +323,6 @@ def _calculate_absconf_barcode(n_fragments, matrix, abs_conf_indices, priorities
     barcode_matrix = matrix * atomic_matrix
 
     spectrum = np.linalg.eigvalsh(barcode_matrix) * 10
-    spectrum = np.linalg.eigvalsh(barcode_matrix) * 10
 
     return spectrum
 
@@ -376,20 +340,11 @@ def _sort_element_counts(element_counts):
     return element_counts_sorted
 
 
-
 def _get_rounded_spectrum_as_str(spectrum):
 
     decimal_spectrum = [
         Decimal(eps).quantize(Decimal("1.000"), rounding=ROUND_HALF_UP)
         for eps in spectrum
-    ]
-    decimal_spectrum = [
-        Decimal(eps).quantize(Decimal("1.000"), rounding=ROUND_HALF_UP)
-        for eps in spectrum
-    ]
-
-    rounded_spectrum = [
-        eps.quantize(Decimal("1"), rounding=ROUND_HALF_UP) for eps in decimal_spectrum
     ]
 
     rounded_spectrum = [

@@ -12,7 +12,6 @@ class Edges:
 
         Args:
             include_all (bool, optional): If True, all nodes are included. Defaults to False so that only visible nodes are included.
-            include_all (bool, optional): If True, all nodes are included. Defaults to False so that only visible nodes are included.
         """
         # Get the edges and the bond orders from the molecule.
         # edges, rij0 = self._get_edges_d3(include_all=include_all)
@@ -82,9 +81,6 @@ class Edges:
                 and ((node1, node2) in visible_edges)
             ]
 
-    def return_edge_data(
-        self, attribute: str, nodes_visible=False, include_all=False
-    ) -> np.ndarray:
     def return_edge_data(
         self, attribute: str, nodes_visible=False, include_all=False
     ) -> np.ndarray:
@@ -211,8 +207,6 @@ class Edges:
             raise ValueError(
                 "You must provide either (attributes and values) as str (one attribute) or as lists/np.array (several attributes) or visible_nodes as a list."
             )
-                "You must provide either (attributes and values) as str (one attribute) or as lists/np.array (several attributes) or visible_nodes as a list."
-            )
 
         if include_all:
             for edge in self.edges:
@@ -242,12 +236,7 @@ class Edges:
             raise ValueError(
                 "Either (attribute and value) or visible_nodes must be provided."
             )
-                "Either (attribute and value) or visible_nodes must be provided."
-            )
 
-    def set_edges_unvisible(
-        self, attributes=None, values=None, include_all=False, default_all_visible=True
-    ):
     def set_edges_unvisible(
         self, attributes=None, values=None, include_all=False, default_all_visible=True
     ):

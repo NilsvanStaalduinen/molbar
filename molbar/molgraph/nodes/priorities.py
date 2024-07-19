@@ -3,7 +3,6 @@ from scipy.stats import rankdata
 from molbar.helper.rank import Rank
 
 
-
 class Priorities:
 
     def cluster_priorities(self, cluster):
@@ -23,9 +22,6 @@ class Priorities:
             nodes_priorities[:max_n_nodes] + filler[len(nodes_priorities) :]
             for nodes_priorities in all_priorities
         ]
-            nodes_priorities[:max_n_nodes] + filler[len(nodes_priorities) :]
-            for nodes_priorities in all_priorities
-        ]
         return Rank(same_length_priorities).priorities
 
     def get_densities(self, eps, C, thrs=8):
@@ -37,9 +33,7 @@ class Priorities:
         return rounded_normed_densities
 
     def calculate_priorities(self, type="topology", thrs=8, include_all=False):
-    def calculate_priorities(self, type="topology", thrs=8, include_all=False):
         """
-        Returns the priority of each atom based on the mass spheres around it.
         Returns the priority of each atom based on the mass spheres around it.
 
         Returns:
@@ -79,14 +73,12 @@ class Priorities:
     def _get_atomic_spheres(self, atom: int) -> list:
         """
         NOT USED ANYMORE
-        NOT USED ANYMORE
         Constructs the atomic spheres around each atom based on atomic indices
 
         Args:
             atom (int): atomic index for which atomic spheres are to be obtained
         Returns:
             list: atomic spheres for atom, nth row -> atoms in molecule with distance n to atom.
-        """
         """
 
         # Get the distances of all the atoms in the molecule from the given atom.
@@ -99,29 +91,15 @@ class Priorities:
             for value in np.unique(list(distances.values()))
             if value != np.inf
         ]
-        spheres = [
-            [node for node in self.visible_nodes if distances[node] == value]
-            for value in np.unique(list(distances.values()))
-            if value != np.inf
-        ]
 
         # Update the atomic spheres based on the double and triple bonds.
-        for i in range(len(spheres) - 1):
         for i in range(len(spheres) - 1):
             for double_bond in self.double_bonds:
                 if (double_bond[0] in spheres[i]) & (double_bond[1] in spheres[i + 1]):
                     spheres[i + 1].append(double_bond[1])
                 if (double_bond[1] in spheres[i]) & (double_bond[0] in spheres[i + 1]):
                     spheres[i + 1].append(double_bond[0])
-                if (double_bond[0] in spheres[i]) & (double_bond[1] in spheres[i + 1]):
-                    spheres[i + 1].append(double_bond[1])
-                if (double_bond[1] in spheres[i]) & (double_bond[0] in spheres[i + 1]):
-                    spheres[i + 1].append(double_bond[0])
             for triple_bond in self.triple_bonds:
-                if (triple_bond[0] in spheres[i]) & (triple_bond[1] in spheres[i + 1]):
-                    spheres[i + 1] += 2 * [triple_bond[1]]
-                if (triple_bond[1] in spheres[i]) & (triple_bond[0] in spheres[i + 1]):
-                    spheres[i + 1] += 2 * [triple_bond[0]]
                 if (triple_bond[0] in spheres[i]) & (triple_bond[1] in spheres[i + 1]):
                     spheres[i + 1] += 2 * [triple_bond[1]]
                 if (triple_bond[1] in spheres[i]) & (triple_bond[0] in spheres[i + 1]):
@@ -132,14 +110,11 @@ class Priorities:
         """
         NOT USED ANYMORE
         Fills mass sphere matrix with zeros so that each mass sphere for each atom has the same size.
-        NOT USED ANYMORE
-        Fills mass sphere matrix with zeros so that each mass sphere for each atom has the same size.
 
         Args:
             mass_spheres_for_each_atom (list): mass spheres for each atom in molecule
         Returns:
             list: _description_
-        """
         """
 
         max_number_of_spheres = 0
@@ -161,14 +136,10 @@ class Priorities:
                 max_number_of_sphere_atoms = max(
                     max_number_of_sphere_atoms, len(mass_spheres_for_each_atom[j][n])
                 )
-                    max_number_of_sphere_atoms, len(mass_spheres_for_each_atom[j][n])
-                )
 
             for j in range(self.n_atoms):
 
                 new_sphere = mass_spheres_for_each_atom[j][n] + [0] * (
-                    max_number_of_sphere_atoms - len(mass_spheres_for_each_atom[j][n])
-                )
                     max_number_of_sphere_atoms - len(mass_spheres_for_each_atom[j][n])
                 )
 
@@ -179,9 +150,6 @@ class Priorities:
         for j in range(self.n_atoms):
 
             final_mass_spheres.append(
-                [atom for sphere in mass_spheres_for_each_atom[j] for atom in sphere]
-            )
-
                 [atom for sphere in mass_spheres_for_each_atom[j] for atom in sphere]
             )
 
