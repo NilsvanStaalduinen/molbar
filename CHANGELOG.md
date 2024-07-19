@@ -13,23 +13,11 @@ MolBar 1.1.2 is a maintenance release that fixes bugs discovered after the 1.1.1
   3. `invstruc coord.xyz` - Mirrors the structure to yield the enantiomer.
 
 ### Main Changes:
-- **Resolved Issue #152**: Improved error management in `get_molbar_from_coordinates`. Previously, running:
-  ```python
-  from molbar.barcode import get_molbar_from_coordinates
-
-  # methane
-  pos = np.random.random((5,3)) # Cartesian coordinates
-  z = [6, 1, 1, 1, 1] # does not work, raises unspecific error, only ["C", "H", "H", "H", "H"] would work with version 1.1.1
-
-  mb = get_molbar_from_coordinates(pos, z)
-  ```
-  would raise an unspecific molbar.exceptions.error.MolBarGenerationError: MolBarGenerationError, MolBar could not be generated for molecule. 
-  This was quite a generic error message to be honest.
-  
-  This has been resolved by adding better error management and type annotations. Now, every input is checked if it is of valid type with assertions.
-
+- **Added Total Charge**: Introduced an additional charge layer to MolBar, which represents the total charge of the molecule and is located after the molecular formula. For example, methane cation is represented as `MolBar | 1.1.2 | CH3 | 1 | -121 20 20 381 | 60 | -55 12 12 332 | 0`, while methane anion is represented as `MolBar | 1.1.2 | CH3 | -1 | -121 20 20 381 | 60 | -55 12 12 332 | 0`. See documentation for more details.
+- **Resolved Issue #152**: Enhanced error management and type annotations. All inputs are now validated for correctness.
+- Ensure wheel compatibility across different platforms using `auditwheel` for Linux and `delocate` for macOS. This includes bundling the necessary Fortran libraries to ensure that all dependencies are included in the wheel. `auditwheel` repairs the wheels by including external shared libraries, copying these libraries into the wheel itself, and automatically modifying the appropriate RPATH entries so that these libraries will be picked up at runtime. Similarly, `delocate` performs these tasks for macOS, ensuring the wheel is self-contained and all dynamic libraries are correctly referenced.
+- Added wheels for macOS 11.0+ for x86_64 architecture.
 - Enhanced numerical stability for the chirality index by improving the determination of asymmetry in molecules through symmetry operations recognition.
-- Ensured static linking for libgfortran, libquadmath, and libgcc in the bo_matrix Fortran module to avoid dynamic dependencies. 
 - Improved code quality by performing a comprehensive code cleanup and starting to increase the test suite coverage.
 - Adopted the use of the Black linter for consistent code formatting.
 
