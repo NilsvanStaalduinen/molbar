@@ -58,12 +58,13 @@ set_target_properties(${generated_module_file} PROPERTIES PREFIX "")
 if (UNIX)
   if (APPLE)
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
+    LINK_FLAGS  '-Wl,-dylib,-undefined,dynamic_lookup')
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic -lm")
+  LINK_FLAGS  '-Wl,--allow-shlib-undefined')
   endif()
 endif()
+
 
 if (SKBUILD)
   install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib)
@@ -123,12 +124,13 @@ set_target_properties(${generated_module_file} PROPERTIES PREFIX "")
 if (UNIX)
   if (APPLE)
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
+    LINK_FLAGS  '-Wl,-dylib,-undefined,dynamic_lookup')
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic -lm")
+  LINK_FLAGS  '-Wl,--allow-shlib-undefined')
   endif()
 endif()
+
 
 if (SKBUILD)
   install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib)
@@ -234,12 +236,13 @@ set_target_properties(${generated_module_file} PROPERTIES PREFIX "")
 if (UNIX)
   if (APPLE)
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
+    LINK_FLAGS  '-Wl,-dylib,-undefined,dynamic_lookup')
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic -lm")
+  LINK_FLAGS  '-Wl,--allow-shlib-undefined')
   endif()
 endif()
+
 
 if (SKBUILD)
   install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib/)
@@ -287,12 +290,13 @@ set_target_properties(${generated_module_file} PROPERTIES PREFIX "")
 if (UNIX)
   if (APPLE)
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,-dylib,-undefined,dynamic_lookup -static-libgfortran -static-libquadmath -static-libgcc")
+    LINK_FLAGS  '-Wl,-dylib,-undefined,dynamic_lookup')
   else()
     set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  "-Wl,--allow-shlib-undefined -Wl,-Bstatic -lgfortran -lquadmath -lgcc -Wl,-Bdynamic -lm")
+  LINK_FLAGS  '-Wl,--allow-shlib-undefined')
   endif()
 endif()
+
 
 if (SKBUILD)
   install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib/)
