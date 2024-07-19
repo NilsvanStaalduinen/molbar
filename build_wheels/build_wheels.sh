@@ -10,17 +10,16 @@ dist_path=$molbar_path/dist
 base_venv_name="venv_3"
 path_to_venv=$molbar_path/build_wheels
 homebrew_path=/opt/homebrew/bin
-
 # Create distribution directory if it doesn't exist
 mkdir -p $dist_path
 
-#cibuildwheel --output-dir $dist_path --platform linux --archs x86_64
-
 # Deactivate any active virtual environment
-deactivate
+if [ -n "$VIRTUAL_ENV" ]; then
+    deactivate
+fi
 
 # Loop through the Python versions 8 through 12
-for version in {12..12}
+for version in {8..12}
 do
     venv_name="${path_to_venv}/${base_venv_name}${version}"
     
@@ -42,7 +41,8 @@ do
     echo "Python version in virtual environment: $(python --version)"
     
     echo "Installing necessary packages"
-    pip install numpy scikit-build
+    pip install --upgrade pip
+    pip install numpy scikit-build delocate
     
     # Remove previous build artifacts if they exist
     [ -d $molbar_path/_skbuild ] && rm -r $molbar_path/_skbuild || echo "_skbuild directory does not exist."
@@ -53,19 +53,26 @@ do
     # Change to the molbar project directory
     cd $molbar_path
     
-    #export CC=/opt/homebrew/bin/gcc-11
-    #export CXX=/opt/homebrew/bin/g++-11
-    #export FC=/opt/homebrew/bin/gfortran-11
-    export MACOSX_DEPLOYMENT_TARGET=11.0
+    # Set environment variables for building with the macOS 11.0 SDK
+    export MACOSX_DEPLOYMENT_TARGET=14.0
+
     echo "Building wheel"
     python3 setup.py bdist_wheel
-    
-    export MACOSX_DEPLOYMENT_TARGET=14.0
-    
+
     # Construct wheel file name
+    wheelname_old="molbar-${molbar_version}-cp3${version}-cp3${version}-macosx_14_0_arm64.whl"
     wheelname="molbar-${molbar_version}-cp3${version}-cp3${version}-macosx_11_0_arm64.whl"
+
+    # Repair wheel with delocate
+    echo "Repairing wheel: ${dist_path}/${wheelname}"
     
+    delocate-wheel -v $dist_path/$wheelname_old
+
+    mv $dist_path/$wheelname_old $dist_path/$wheelname
+
     echo "Testing wheel: ${wheelname}"
+
+    export MACOSX_DEPLOYMENT_TARGET=14.0
     
     # Install and test the wheel
     pip install $dist_path/$wheelname
