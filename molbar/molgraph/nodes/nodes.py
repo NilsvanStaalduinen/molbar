@@ -177,6 +177,9 @@ class Nodes:
     def set_nodes_visible(
         self, attributes=None, values=None, visible_nodes=None, include_all=False
     ):
+    def set_nodes_visible(
+        self, attributes=None, values=None, visible_nodes=None, include_all=False
+    ):
         """
         Sets the nodes of the graph that have the specified attributes and values to visible.
 
@@ -233,6 +236,8 @@ class Nodes:
             nx.set_node_attributes(self, new_attributes)
         else:
             raise ValueError(
+                "Either (attribute and value) or visible_nodes must be provided."
+            )
                 "Either (attribute and value) or visible_nodes must be provided."
             )
 

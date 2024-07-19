@@ -47,6 +47,7 @@ def get_molbars_from_coordinates(
 
     """
 
+
     if not input_constraints:
         input_constraints = [None] * len(list_of_elements)
     if isinstance(total_charges, numbers.Integral):
@@ -108,6 +109,15 @@ def get_molbars_from_coordinates(
     return results
 
 
+def get_molbar_from_coordinates(
+    coordinates: list,
+    elements: list,
+    total_charge=0,
+    return_data=False,
+    timing=False,
+    input_constraint=None,
+    mode="mb",
+) -> Union[str, dict]:
 def get_molbar_from_coordinates(
     coordinates: list,
     elements: list,
@@ -245,6 +255,7 @@ def get_molbar_from_file(
           input_constraint (dict, optional): A dict of extra constraints for the calculation. See documentation for more information. USED ONLY IN EXCEPTIONAL CASES.
           mode (str): Whether to calculate the molecular barcode ("mb") or only the topology part of the molecular barcode ("topo").
           write_trj (bool, optional): Whether to write a trajectory of the unification process. Defaults to False.
+
 
       Returns:
 

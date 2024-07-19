@@ -8,7 +8,9 @@ __pycache__/
 
 # Distribution / packaging
 _skbuild/
+_skbuild/
 build/
+*venv*/
 *venv*/
 structures/
 develop-eggs/

@@ -125,6 +125,7 @@ def _init_barcode_calculation(arguments: dict) -> None:
                 with open(os.path.join(debug_path, "output.json"), "w") as f:
                     json.dump(result[1], f, indent=4)
 
+
         else:
             barcodes = get_molbars_from_files(
                 arguments["files"],
@@ -147,6 +148,8 @@ def _init_barcode_calculation(arguments: dict) -> None:
             for barcode in barcodes:
                 print(barcode, file=sys.stdout)
 
+
+if __name__ == "__main__":
 
 if __name__ == "__main__":
     main()
