@@ -67,7 +67,7 @@ do
 
     # Construct wheel file name
     wheelname_old="molbar-${molbar_version}-cp3${version}-cp3${version}-macosx_${build_macos_target%.*}_0_${architecture}.whl"
-    wheelname="molbar-${molbar_version}-cp3${version}-cp3${version}-macosx_${build_macos_target%.*}_0_${architecture}.whl"
+    wheelname="molbar-${molbar_version}-cp3${version}-cp3${version}-macosx_${final_macos_target%.*}_0_${architecture}.whl"
 
     # Repair wheel with delocate
     echo "Repairing wheel: ${dist_path}/${wheelname}"
