@@ -136,10 +136,9 @@ def _init_barcode_calculation(arguments: dict) -> None:
                 progress=arguments["progress"],
                 mode=arguments["mode"],
             )
-
         if arguments["save"]:
             for filename, barcode in zip(arguments["files"], barcodes):
-                file_without_extension = os.path.splitext(arguments["files"][0])[0]
+                file_without_extension = os.path.splitext(filename)[0]
                 output = file_without_extension + ".mb"
                 with open(output, "w") as output_file:
                     print(barcode, file=output_file)
