@@ -18,7 +18,7 @@ setup(
     name='molbar',
     author='Nils van Staalduinen',
     author_email='van.staalduinen@pc.rwth-aachen.de',
-    version='1.1.2',
+    version='1.1.3',
     description='Molecular Barcode (MolBar): Molecular Identifier for Organic and Inorganic Molecules',
     long_description=long_description,
     long_description_content_type='text/markdown',
@@ -43,6 +43,7 @@ setup(
             'molbar = molbar.main:main',
             'ensplit = molbar.helper.ensemble_splitter:main',
             'princax = molbar.helper.symcheck:main',
-            "invstruc = molbar.helper.invstruc:main"]
+            "invstruc = molbar.helper.invstruc:main",
+            "fragcount = molbar.helper.fragcount:main"]
     }
 )

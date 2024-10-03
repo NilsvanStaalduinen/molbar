@@ -1,6 +1,7 @@
 import os
 import shutil
 import numpy as np
+import subprocess
 from io import StringIO
 from contextlib import redirect_stderr
 from molbar.barcode import get_molbar_from_file, get_molbars_from_files, get_molbar_from_coordinates, get_molbars_from_coordinates
@@ -339,6 +340,30 @@ def test_get_molbars_from_coordinates():
 
                         assert result[1].startswith("TopoBar") 
 
+
+
+def test_create_file(tmpdir):
+    # Step 1: Use pytest's tmpdir fixture to create a temporary directory
+    temp_dir = tmpdir.mkdir("testdir")
+    script_path = os.path.dirname(os.path.abspath(__file__))
+    origin_filepath_m = os.path.join(script_path, "../../example/binol_m.xyz")
+    origin_filepath_p = os.path.join(script_path, "../../example/binol_p.xyz")
+    tmp_filepath_m = os.path.join(temp_dir, "binol_m.mb")
+    tmp_filepath_p = os.path.join(temp_dir, "binol_p.mb")
+    shutil.copy(origin_filepath_m, temp_dir)
+    shutil.copy(origin_filepath_p, temp_dir)
+    result = subprocess.run(
+        ["molbar",tmp_filepath_m, tmp_filepath_p, "-s"], 
+        capture_output=True,
+        text=True
+    )
+    assert os.path.exists(tmp_filepath_m), "File was not created"
+    assert os.path.exists(tmp_filepath_p), "File was not created"
+    with open(tmp_filepath_p, 'r') as f:
+        content_p = f.read()
+    with open(tmp_filepath_p, 'r') as f:
+        content_m = f.read()
+    assert content_p == content_m, "MolBars should be different."
 if __name__ == "__main__":
 
     test_idealize_structure_from_file()

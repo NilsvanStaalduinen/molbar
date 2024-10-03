@@ -54,6 +54,7 @@ include molbar/helper/input.py
 include molbar/helper/parser.py
 include molbar/helper/printer.py
 include molbar/helper/rank.py
+include molbar/helper/fragcount.py
 include molbar/helper/symcheck.py
 include molbar/helper/ensemble_splitter.py
 include molbar/helper/invstruc.py
