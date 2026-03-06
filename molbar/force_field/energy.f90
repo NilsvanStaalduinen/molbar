@@ -1,3 +1,11 @@
+!MolBar - Molecular Barcode Package
+!Copyright (c) 2025 Nils van Staalduinen, Christoph Bannwarth
+!SPDX-License-Identifier: MIT
+
+!This software is part of the MolBar package for molecular structure analysis
+!and barcode generation. It provides functionality for computing molecular
+!barcodes from atomic coordinates and structure files.
+
 module force_field_energy
 
 use fortran_helper, only :  get_R_ij, get_theta_ijk, get_cosphi_ijkl, get_sinphi_ijkl
@@ -24,7 +32,6 @@ subroutine get_energy(n_atoms, geometry, bonds, ideal_bonds, angles, ideal_angle
     E_angle = 0.0_wp
     E_dihedral = 0.0_wp
     E_rep = 0.0_wp
-
     do n=1, size(ideal_bonds)
 
         i = bonds(1, n)
@@ -46,7 +53,6 @@ subroutine get_energy(n_atoms, geometry, bonds, ideal_bonds, angles, ideal_angle
         E_angle = E_angle + k_angles*(ideal_angles(n)-thetaijk)**2
 
     enddo
-
     do n=1, size(ideal_dihedrals)
 
         i = dihedrals(1, n)
@@ -60,7 +66,7 @@ subroutine get_energy(n_atoms, geometry, bonds, ideal_bonds, angles, ideal_angle
         E_dihedral = E_dihedral + k_dihedrals*((cos(ideal_dihedrals(n))-cosphi_ijkl)**2 &
                 + (sin(ideal_dihedrals(n))-sinphi_ijkl)**2)
     enddo
-
+    
     do n=1, size(charges)
 
         i = repulsion(1, n)

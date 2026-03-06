@@ -1,3 +1,11 @@
+!MolBar - Molecular Barcode Package
+!Copyright (c) 2025 Nils van Staalduinen, Christoph Bannwarth
+!SPDX-License-Identifier: MIT
+
+!This software is part of the MolBar package for molecular structure analysis
+!and barcode generation. It provides functionality for computing molecular
+!barcodes from atomic coordinates and structure files.
+
 module b_angle_derivatives
 use fortran_helper, only: gidx
 implicit none
@@ -96,28 +104,28 @@ subroutine get_d2bdxidxi(yij, zij, bij, derivative)
 
 real(8), intent(in) :: yij, zij, bij
 real(8), intent(out) :: derivative
-derivative = (yij**2+zij**2)/bij**3
+derivative = (yij**2+zij**2)/(bij**3+1.0d-14)
 end subroutine get_d2bdxidxi
 
 subroutine get_d2bdxidyi(xij, yij ,bij, derivative)
 
 real(8), intent(in) :: xij, yij, bij
 real(8), intent(out) :: derivative
-derivative = -(xij*yij)/bij**3
+derivative = -(xij*yij)/(bij**3+1.0d-14)
 end subroutine get_d2bdxidyi
 
 subroutine get_d2bdxidxj(yij, zij,bij, derivative)
 
 real(8), intent(in) :: yij, zij, bij
 real(8), intent(out) :: derivative
-derivative = -(yij**2+zij**2)/bij**3
+derivative = -(yij**2+zij**2)/(bij**3+1.0d-14)
 end subroutine get_d2bdxidxj
 
 subroutine get_d2bdxidyj(xij, yij ,bij, derivative)
 
 real(8), intent(in) :: xij, yij, bij
 real(8), intent(out) :: derivative
-derivative = (xij*yij)/bij**3
+derivative = (xij*yij)/(bij**3+1.0d-14)
 end subroutine get_d2bdxidyj
 
 
@@ -149,12 +157,12 @@ end subroutine get_bgradient
 subroutine get_dbdxi(xij,bij,derivative)
     real(8), intent(in) :: xij, bij
     real(8), intent(out) :: derivative
-    derivative = xij/bij
+    derivative = xij/(bij+1.0d-14)
 end subroutine get_dbdxi
 
 subroutine get_dbdxj(xij,bij,derivative)
     real(8), intent(in) :: xij, bij
     real(8), intent(out) :: derivative
-    derivative = -xij/bij
+    derivative = -xij/(bij+1.0d-14)
 end subroutine get_dbdxj
 end module b_angle_derivatives

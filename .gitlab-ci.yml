@@ -1,0 +1,47 @@
+# GitLab CI/CD Pipeline for MolBar
+# Runs tests on merge requests and main branch
+
+stages:
+  - test
+  - deploy
+
+# Test job - runs on merge requests and main/dev branches
+test:
+  stage: test
+  image: python:3.11-slim
+  tags:
+    - docker
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  
+  before_script:
+    # Install system dependencies
+    - apt-get update -qq && apt-get install -y -qq 
+        build-essential 
+        cmake 
+        ninja-build 
+        gfortran 
+        python3-dev 
+    
+    # Set up Python environment
+    - python -m pip install --upgrade pip
+    - python -m venv venv
+    - source venv/bin/activate
+    
+    # Install development dependencies
+    - make install-requirements
+    - make install
+  
+  script:
+    - source venv/bin/activate
+    - pip list
+    # Run tests
+    - make test
+  
+  artifacts:
+    when: on_failure
+    paths:
+      - tests/test_results/
+    expire_in: 1 week
