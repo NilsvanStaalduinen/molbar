@@ -1,3 +1,11 @@
+!MolBar - Molecular Barcode Package
+!Copyright (c) 2025 Nils van Staalduinen, Christoph Bannwarth
+!SPDX-License-Identifier: MIT
+
+!This software is part of the MolBar package for molecular structure analysis
+!and barcode generation. It provides functionality for computing molecular
+!barcodes from atomic coordinates and structure files.
+
 module inv_rij_derivatives
 use fortran_helper, only: gidx
 implicit none
@@ -94,25 +102,25 @@ end subroutine get_qhessian
 subroutine get_d2qdxidxi(xij, yij, zij, rij, derivative)
 real(8), intent(in) :: xij,yij, zij,rij
 real(8), intent(out) :: derivative
-derivative = (2*xij**2-yij**2-zij**2)/rij**5
+derivative = (2*xij**2-yij**2-zij**2)/(rij**5+1.0d-14)
 end subroutine get_d2qdxidxi
 
 subroutine get_d2qdxidyi(xij, yij, rij, derivative)
 real(8), intent(in) :: xij, yij, rij
 real(8), intent(out) :: derivative
-derivative = (3*xij*yij)/rij**5
+derivative = (3*xij*yij)/(rij**5+1.0d-14)
 end subroutine get_d2qdxidyi
 
 subroutine get_d2qdxidxj(xij, yij, zij,rij, derivative)
 real(8), intent(in) :: xij, yij, zij, rij
 real(8), intent(out) :: derivative
-derivative = (-2*xij**2+yij**2+zij**2)/rij**5
+derivative = (-2*xij**2+yij**2+zij**2)/(rij**5+1.0d-14)
 end subroutine get_d2qdxidxj
 
 subroutine get_d2qdxidyj(xij, yij,rij, derivative)
 real(8), intent(in) :: xij, yij, rij
 real(8), intent(out) :: derivative
-derivative = -(3*xij*yij)/rij**5
+derivative = -(3*xij*yij)/(rij**5+1.0d-14)
 end subroutine get_d2qdxidyj
 
 subroutine get_qgradient(xij,yij,zij,rij,dqdx)
@@ -143,7 +151,7 @@ end subroutine get_qgradient
 subroutine get_dqdxi(xij,rij,derivative)
     real(8), intent(in) :: xij, rij
     real(8), intent(out) :: derivative
-    derivative = -xij/rij**3
+    derivative = -xij/(rij**3+1.0d-14)
 end subroutine get_dqdxi
 
 end module inv_rij_derivatives

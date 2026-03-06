@@ -1,3 +1,11 @@
+!MolBar - Molecular Barcode Package
+!Copyright (c) 2025 Nils van Staalduinen, Christoph Bannwarth
+!SPDX-License-Identifier: MIT
+
+!This software is part of the MolBar package for molecular structure analysis
+!and barcode generation. It provides functionality for computing molecular
+!barcodes from atomic coordinates and structure files.
+
 module angle_derivatives
 
 use fortran_helper, only :  get_aijk, get_bij
@@ -324,8 +332,15 @@ subroutine get_dVangledx(dcosdx, k_angles, costheta0, costheta, dVangledx)
 
 real(8), intent(in) :: dcosdx, k_angles, costheta0, costheta
 real(8), intent(out) :: dVangledx
+real(8) :: eps = 1.0d-10
 
-dVangledx = -2*k_angles*(dacos(costheta0)-dacos(costheta))*(-dcosdx/(sqrt(1-costheta**2)))
+if (abs(costheta) > 1.0d0 - eps .and. abs(costheta0) > 1.0d0 - eps) then
+    dVangledx = 0.0d0  ! Force approaches zero for linear configurations
+else
+    dVangledx = -2*k_angles*(dacos(costheta0)-dacos(costheta))*(-dcosdx/(sqrt(1-costheta**2+1.0d-14)))
+endif
+
+!dVangledx = -2*k_angles*(dacos(costheta0)-dacos(costheta))*(-dcosdx/(sqrt(1-costheta**2+1.0d-14)))
 
 end subroutine get_dVangledx
 
@@ -333,14 +348,19 @@ subroutine get_d2Vangledxdy(dcosdx, dcosdy, d2cosdxdy, k_angles, costheta0, cost
 real(8), intent(in) :: dcosdx, dcosdy, d2cosdxdy, k_angles, costheta0, costheta
 real(8), intent(out) :: d2Vangledxdy
 real(8) :: dthetadcos, d2thetadcos2
+real(8) :: eps = 1.0d-10
 
-dthetadcos = -1/sqrt(1-costheta**2)
+if (abs(costheta) > 1.0d0 - eps .and. abs(costheta0) > 1.0d0 - eps) then
+    d2Vangledxdy = 0.0d0  ! Force approaches zero for linear configurations
+else
 
-d2thetadcos2 = - costheta/sqrt(1-costheta**2)**1.5_wp
+    dthetadcos = -1/sqrt(1-costheta**2+1.0d-14)
 
-d2Vangledxdy = 2*k_angles*(-(dacos(costheta0)-dacos(costheta))*dthetadcos*d2cosdxdy &
-            -(dacos(costheta0)-dacos(costheta))*d2thetadcos2*dcosdx*dcosdy+dthetadcos**2*dcosdx*dcosdy)
+    d2thetadcos2 = - costheta/sqrt(1-costheta**2+1.0d-14)**1.5_wp
 
+    d2Vangledxdy = 2*k_angles*(-(dacos(costheta0)-dacos(costheta))*dthetadcos*d2cosdxdy &
+                -(dacos(costheta0)-dacos(costheta))*d2thetadcos2*dcosdx*dcosdy+dthetadcos**2*dcosdx*dcosdy)
+endif
 end subroutine get_d2Vangledxdy
 
 subroutine get_ddxi(aijk, bij, cjk, dadxi, dbdxi, ddxi)

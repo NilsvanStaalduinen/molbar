@@ -1,0 +1,31 @@
+# Development requirements for molbar testing
+pytest>=6.0.0
+pytest-cov>=4.0.0
+pytest-xdist>=3.0.0  # For parallel test execution
+pytest-html>=3.0.0   # For HTML test reports
+psutil>=7.0.0
+
+# Build and packaging tools
+build>=0.10.0
+wheel>=0.37.0
+twine>=4.0.0
+cibuildwheel>=2.16.0
+
+# Build system dependencies
+scikit-build>=0.15.0
+cmake>=3.18.0
+ninja>=1.10.0
+
+# Core dependencies for building and testing
+numpy>=1.21.0
+scipy>=1.7.0
+
+# Development tools
+black>=22.0.0  # Code formatting
+isort>=5.10.0  # Import sorting
+flake8>=4.0.0  # Linting
+mypy>=0.950    # Type checking
+
+# Platform-specific wheel repair tools
+delocate>=0.10.0; sys_platform == "darwin"  # macOS
+auditwheel>=5.0.0; sys_platform == "linux"  # Linux

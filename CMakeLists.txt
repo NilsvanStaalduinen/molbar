@@ -24,121 +24,7 @@ find_package(F2PY REQUIRED)
 message(STATUS "Cmake build directory: ${CMAKE_BINARY_DIR}$")
 message(STATUS "F2PY included from: ${F2PY_INCLUDE_DIR}")
 
-# Osipov-Pickup-Dunmir Index 
-set(f2py_module_name "opd")
-set(fortran_src_file "${CMAKE_SOURCE_DIR}/molbar/indices/opd.f90")
-set(generated_module_file ${f2py_module_name}${PYTHON_EXTENSION_MODULE_SUFFIX})
-
-add_custom_target(${f2py_module_name} ALL
-  DEPENDS "${fortran_src_file}"
-  )
-
-add_custom_command(
-  OUTPUT "${f2py_module_name}module.c" "${f2py_module_name}-f2pywrappers2.f90"
-  COMMAND ${F2PY_EXECUTABLE}
-    -m ${f2py_module_name}
-    ${fortran_src_file}
-  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-  DEPENDS ${fortran_src_file}
-  )
-
-add_library(${generated_module_file} MODULE
-            "${f2py_module_name}module.c"
-            "${F2PY_INCLUDE_DIR}/fortranobject.c"
-            "${f2py_module_name}-f2pywrappers2.f90"
-             ${fortran_src_file})
-
-target_include_directories(${generated_module_file} PUBLIC
-                           ${F2PY_INCLUDE_DIRS}
-                           ${PYTHON_INCLUDE_DIRS})
-set_target_properties(${generated_module_file} PROPERTIES SUFFIX "")
-set_target_properties(${generated_module_file} PROPERTIES PREFIX "")
-
-
-if (UNIX)
-  if (APPLE)
-    set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  '-Wl,-dylib,-undefined,dynamic_lookup')
-  else()
-    set_target_properties(${generated_module_file} PROPERTIES
-  LINK_FLAGS  '-Wl,--allow-shlib-undefined')
-  endif()
-endif()
-
-
-if (SKBUILD)
-  install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib)
-else()
-  install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib)
-endif()
-
-# Bond Order
-
-# Build libary
-add_library(unsaturated_graph STATIC "${CMAKE_SOURCE_DIR}/molbar/molgraph/edges/unsaturated_graph.f90")
-set_property(TARGET unsaturated_graph PROPERTY POSITION_INDEPENDENT_CODE ON)
-# build libary
-add_library(unsaturated_edges STATIC "${CMAKE_SOURCE_DIR}/molbar/molgraph/edges/unsaturated_edges.f90")
-set_property(TARGET unsaturated_edges PROPERTY POSITION_INDEPENDENT_CODE ON)
-# build libary
-add_library(valence_conditions STATIC "${CMAKE_SOURCE_DIR}/molbar/molgraph/edges/valence_conditions.f90")
-set_property(TARGET valence_conditions PROPERTY POSITION_INDEPENDENT_CODE ON)
-
-
-set(f2py_module_name "bo_matrix")
-set(fortran_src_file "${CMAKE_SOURCE_DIR}/molbar/molgraph/edges/bo_matrix.f90")
-set(generated_module_file ${f2py_module_name}${PYTHON_EXTENSION_MODULE_SUFFIX})
-
-add_custom_target(${f2py_module_name} ALL
-  DEPENDS "${fortran_src_file}"
-  )
-
-add_custom_command(
-  OUTPUT "${f2py_module_name}module.c" "${f2py_module_name}-f2pywrappers2.f90"
-  COMMAND ${F2PY_EXECUTABLE}
-    -m ${f2py_module_name}
-    ${fortran_src_file}
-  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-  DEPENDS ${fortran_src_file}
-  )
-
-
-add_library(${generated_module_file} MODULE
-            "${f2py_module_name}module.c"
-            "${F2PY_INCLUDE_DIR}/fortranobject.c"
-            "${f2py_module_name}-f2pywrappers2.f90"
-             ${fortran_src_file})
-
-add_dependencies(${generated_module_file} unsaturated_graph unsaturated_edges valence_conditions)
-
-target_link_libraries(${generated_module_file} unsaturated_graph)
-target_link_libraries(${generated_module_file} unsaturated_edges)
-target_link_libraries(${generated_module_file} valence_conditions)
-target_include_directories(${generated_module_file} PUBLIC
-                           ${F2PY_INCLUDE_DIRS}
-                           ${PYTHON_INCLUDE_DIRS})
-set_target_properties(${generated_module_file} PROPERTIES SUFFIX "")
-set_target_properties(${generated_module_file} PROPERTIES PREFIX "")
-
-
-if (UNIX)
-  if (APPLE)
-    set_target_properties(${generated_module_file} PROPERTIES
-    LINK_FLAGS  '-Wl,-dylib,-undefined,dynamic_lookup')
-  else()
-    set_target_properties(${generated_module_file} PROPERTIES
-  LINK_FLAGS  '-Wl,--allow-shlib-undefined')
-  endif()
-endif()
-
-
-if (SKBUILD)
-  install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib)
-else()
-  install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib)
-endif()
-
-
+#
 # Force field
 
 # Build libary
@@ -180,6 +66,12 @@ set_property(TARGET dihedral_derivatives PROPERTY POSITION_INDEPENDENT_CODE ON)
 # build libary
 add_library(repulsion_derivatives STATIC "${CMAKE_SOURCE_DIR}/molbar/force_field/repulsion_derivatives.f90")
 set_property(TARGET repulsion_derivatives PROPERTY POSITION_INDEPENDENT_CODE ON)
+#build libary
+add_library(analytical_derivatives STATIC "${CMAKE_SOURCE_DIR}/molbar/force_field/analytical_derivatives.f90")
+set_property(TARGET analytical_derivatives PROPERTY POSITION_INDEPENDENT_CODE ON)
+#build libary
+add_library(force_field_energy STATIC "${CMAKE_SOURCE_DIR}/molbar/force_field/energy.f90")
+set_property(TARGET force_field_energy PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 target_link_libraries(a_angle_derivatives fortran_helper)
 target_link_libraries(b_angle_derivatives fortran_helper)
@@ -193,14 +85,16 @@ target_link_libraries(bond_derivatives fortran_helper)
 target_link_libraries(angle_derivatives fortran_helper a_angle_derivatives c_angle_derivatives b_angle_derivatives)
 target_link_libraries(dihedral_derivatives fortran_helper a_dihedral_derivatives c_dihedral_derivatives b_dihedral_derivatives  d_dihedral_derivatives)
 target_link_libraries(repulsion_derivatives fortran_helper inv_rij_derivatives)
-
 target_link_libraries(angle_derivatives fortran_helper a_angle_derivatives c_angle_derivatives b_angle_derivatives)
 target_link_libraries(bond_derivatives fortran_helper b_angle_derivatives)
 target_link_libraries(dihedral_derivatives fortran_helper a_dihedral_derivatives c_dihedral_derivatives b_dihedral_derivatives  d_dihedral_derivatives)
 target_link_libraries(repulsion_derivatives fortran_helper inv_rij_derivatives)
+target_link_libraries(analytical_derivatives fortran_helper bond_derivatives angle_derivatives dihedral_derivatives repulsion_derivatives)
+target_link_libraries(force_field_energy fortran_helper)
 
-set(f2py_module_name "analytical_derivatives")
-set(fortran_src_file "${CMAKE_SOURCE_DIR}/molbar/force_field/analytical_derivatives.f90")
+# Create the F2PY module directly from ancopt_optimizer.f90
+set(f2py_module_name "fortran_ancopt")
+set(fortran_src_file "${CMAKE_SOURCE_DIR}/molbar/force_field/ancopt_optimizer.f90")
 set(generated_module_file ${f2py_module_name}${PYTHON_EXTENSION_MODULE_SUFFIX})
 
 add_custom_target(${f2py_module_name} ALL
@@ -222,10 +116,9 @@ add_library(${generated_module_file} MODULE
             "${f2py_module_name}-f2pywrappers2.f90"
              ${fortran_src_file})
 
-target_link_libraries(${generated_module_file} bond_derivatives)
-target_link_libraries(${generated_module_file} angle_derivatives)
-target_link_libraries(${generated_module_file} dihedral_derivatives)
-target_link_libraries(${generated_module_file} repulsion_derivatives)
+# Link against all the derivative libraries that ancopt_optimizer needs
+target_link_libraries(${generated_module_file} fortran_helper bond_derivatives angle_derivatives dihedral_derivatives repulsion_derivatives force_field_energy analytical_derivatives)
+
 target_include_directories(${generated_module_file} PUBLIC
                            ${F2PY_INCLUDE_DIRS}
                            ${PYTHON_INCLUDE_DIRS})
@@ -245,16 +138,15 @@ endif()
 
 
 if (SKBUILD)
-  install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib/)
+  install(TARGETS ${generated_module_file} DESTINATION molbar/force_field/)
 else()
-  install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib/)
+  install(TARGETS ${generated_module_file} DESTINATION molbar/force_field/)
 endif()
 
 
-# Force field energy
-# Build libary
-set(f2py_module_name "energy")
-set(fortran_src_file "${CMAKE_SOURCE_DIR}/molbar/force_field/energy.f90")
+# Osipov-Pickup-Dunmir Index 
+set(f2py_module_name "opd")
+set(fortran_src_file "${CMAKE_SOURCE_DIR}/molbar/chirality/opd.f90")
 set(generated_module_file ${f2py_module_name}${PYTHON_EXTENSION_MODULE_SUFFIX})
 
 add_custom_target(${f2py_module_name} ALL
@@ -276,10 +168,6 @@ add_library(${generated_module_file} MODULE
             "${f2py_module_name}-f2pywrappers2.f90"
              ${fortran_src_file})
 
-add_dependencies(${generated_module_file} fortran_helper)
-
-target_link_libraries(${generated_module_file} fortran_helper)
-
 target_include_directories(${generated_module_file} PUBLIC
                            ${F2PY_INCLUDE_DIRS}
                            ${PYTHON_INCLUDE_DIRS})
@@ -299,7 +187,9 @@ endif()
 
 
 if (SKBUILD)
-  install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib/)
+  install(TARGETS ${generated_module_file} DESTINATION molbar/chirality)
 else()
-  install(TARGETS ${generated_module_file} DESTINATION molbar/fortranlib/)
+  install(TARGETS ${generated_module_file} DESTINATION molbar/chirality)
 endif()
+
+

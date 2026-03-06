@@ -1,3 +1,11 @@
+!MolBar - Molecular Barcode Package
+!Copyright (c) 2025 Nils van Staalduinen, Christoph Bannwarth
+!SPDX-License-Identifier: MIT
+
+!This software is part of the MolBar package for molecular structure analysis
+!and barcode generation. It provides functionality for computing molecular
+!barcodes from atomic coordinates and structure files.
+
 module fortran_helper
 
 implicit none
@@ -55,7 +63,7 @@ subroutine get_theta_ijk(geometry, i, j, k, theta)
 
     numerator = dot_product(r_ij, r_kj)
 
-    denominator = norm_r_ij*norm_r_kj
+    denominator = norm_r_ij*norm_r_kj+1.0d-14
 
     theta = acos(numerator/denominator)
 
@@ -197,7 +205,7 @@ subroutine get_cosphi_ijkl(geometry, i, j, k, l, cosphi)
 
     call get_l2norm(cross_kjlk, norm_cross_kjlk)
 
-    denominator = norm_cross_jikj * norm_cross_kjlk
+    denominator = norm_cross_jikj * norm_cross_kjlk+1.0d-14
 
     cosphi = numerator/denominator
 
@@ -231,7 +239,7 @@ subroutine get_sinphi_ijkl(geometry, i, j, k, l, sinphi)
 
     call get_l2norm(cross_kjlk, norm_cross_kjlk)
 
-    denominator = norm_cross_jikj * norm_cross_kjlk
+    denominator = norm_cross_jikj * norm_cross_kjlk+1.0d-14
 
     sinphi = numerator/denominator
 
