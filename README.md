@@ -16,8 +16,8 @@
 https://doi.org/10.1039/D4DD00208C)
 
 - **Digital Discovery Paper:** https://doi.org/10.1039/D4DD00208C
-- **Documentation:** https://bannwarthlab.pages.rwth-aachen.de/molbardocs/
-- **Source code:** https://gitlab.git.nrw/rwth-bannwarthlab/molbar
+- **Documentation:** https://rwth-bannwarthlab.pages.git.nrw/docs/molbar
+**Source code:** https://gitlab.git.nrw/rwth-bannwarthlab/molbar
 - **Bug reports:** https://gitlab.git.nrw/rwth-bannwarthlab/molbar/-/issues
 - **Email contact:** van.staalduinen@pc.rwth-aachen.de
 
