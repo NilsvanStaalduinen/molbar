@@ -3,7 +3,7 @@
 # MolBar
 
 <div align="center">
-<img src="https://gitlab.git.nrw/rwth-bannwarthlab/molbar/-/raw/main/logo.png?ref_type=heads" alt="logo" width="400" />
+<img src="https://git.rwth-aachen.de/bannwarthlab/molbar/-/raw/main/logo.png?ref_type=heads" alt="logo" width="400" />
 </div>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
@@ -16,9 +16,9 @@
 https://doi.org/10.1039/D4DD00208C)
 
 - **Digital Discovery Paper:** https://doi.org/10.1039/D4DD00208C
-- **Documentation:** https://rwth-bannwarthlab.pages.git.nrw/docs/molbar
-- **Source code:** https://gitlab.git.nrw/rwth-bannwarthlab/molbar
-- **Bug reports:** https://gitlab.git.nrw/rwth-bannwarthlab/molbar/-/issues
+- **Documentation:** https://bannwarthlab.pages.rwth-aachen.de/molbardocs/
+- **Source code:** https://git.rwth-aachen.de/bannwarthlab/molbar
+- **Bug reports:** https://git.rwth-aachen.de/bannwarthlab/molbar/-/issues
 - **Email contact:** van.staalduinen@pc.rwth-aachen.de
 
 This package provides an implementation of the Molecular Barcode (MolBar), a molecular identifier based on quantum chemistry. It is designed to ensure the uniqueness of data in chemical 3D structure databases. The identifier is optimized for computational chemistry applications such as black-box chemical space exploration. It generates the identifier directly from 3D Cartesian coordinates, encoding the 3D shape of the molecule:
@@ -41,7 +41,7 @@ This package provides an implementation of the Molecular Barcode (MolBar), a mol
 pip install molbar
 
 # Install from source
-git clone https://gitlab.git.nrw/rwth-bannwarthlab/molbar.git
+git clone https://git.rwth-aachen.de/bannwarthlab/molbar.git
 cd molbar
 make install
 ```
@@ -81,20 +81,20 @@ The barcode format: `MolBar | version | formula | charge | multiplicity | topolo
 
 ## 📖 Documentation
 
-**📚 [Complete Documentation](https://rwth-bannwarthlab.pages.git.nrw/docs/molbar/)** - Comprehensive guides, tutorials, and API reference
+**📚 [Complete Documentation](https://bannwarthlab.pages.rwth-aachen.de/molbardocs/)** - Full documentation, tutorials, and API reference
 
 Quick links:
-- **[Installation Guide](https://rwth-bannwarthlab.pages.git.nrw/docs/molbar/installation/)** - Detailed installation instructions
-- **[User Guide](https://rwth-bannwarthlab.pages.git.nrw/docs/molbar/commandline/)** - Command-line usage and workflows
-- **[API Reference](https://rwth-bannwarthlab.pages.git.nrw/docs/molbar/api/)** - Python library documentation
-- **[Tutorials](https://rwth-bannwarthlab.pages.git.nrw/docs/molbar/tutorials/)** - Step-by-step examples
-- **[Utility Tools](https://rwth-bannwarthlab.pages.git.nrw/docs/molbar/tools/)** - Complete tool reference
-- **[Theory](https://rwth-bannwarthlab.pages.git.nrw/docs/molbar/theory/)** - Mathematical background
+- **[Installation Guide](https://bannwarthlab.pages.rwth-aachen.de/molbardocs/installation/)** - Detailed installation instructions
+- **[User Guide](https://bannwarthlab.pages.rwth-aachen.de/molbardocs/commandline/)** - Command-line usage and workflows
+- **[API Reference](https://bannwarthlab.pages.rwth-aachen.de/molbardocs/api/)** - Python library documentation
+- **[Tutorials](https://bannwarthlab.pages.rwth-aachen.de/molbardocs/tutorials/)** - Step-by-step examples
+- **[Utility Tools](https://bannwarthlab.pages.rwth-aachen.de/molbardocs/tools/)** - Complete tool reference
+- **[Theory](https://bannwarthlab.pages.rwth-aachen.de/molbardocs/theory/)** - Mathematical background
 
 
 ## 🛠️ Utility Tools
 
-MolBar includes additional tools described in the [documentation](https://rwth-bannwarthlab.pages.git.nrw/docs/molbar/tools):
+MolBar includes additional tools described in the [documentation](https://bannwarthlab.pages.rwth-aachen.de/molbardocs/tools):
 
 - **`ensplit`** - Split ensemble files by molecular barcodes
 - **`fragcount`** - Count molecular fragments
@@ -122,7 +122,7 @@ If you use MolBar in your research, please cite:
 ## 📞 Support
 
 - **📧 Contact**: [van.staalduinen@pc.rwth-aachen.de](mailto:van.staalduinen@pc.rwth-aachen.de)
-- **🐛 Issues**: [GitLab Issues](https://gitlab.git.nrw/rwth-bannwarthlab/molbar/-/issues)
+- **🐛 Issues**: [GitLab Issues](https://git.rwth-aachen.de/bannwarthlab/molbar/-/issues)
 
 ## MolBar License and Disclaimer
 
