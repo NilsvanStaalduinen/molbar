@@ -82,7 +82,7 @@ class Molecule:
         total_charge: int = 0,
         multiplicity: int = 1,
         steric_thrs: float = 0.75,
-        electronic_thrs: float = 0.5,
+        electronic_thrs: float = 0.66,
     ) -> None:
         """
         Initialize a Molecule object from file or direct input.
@@ -94,7 +94,7 @@ class Molecule:
             total_charge: Total molecular charge (default: 0)
             multiplicity: Spin multiplicity (default: 1)
             steric_thrs: Threshold for steric hindrance model (default: 0.75)
-            electronic_thrs: Threshold for electronic bond order model (default: 0.5
+            electronic_thrs: Threshold for electronic bond order model (default: 0.66
             
         Raises:
             InvalidMoleculeError: If input parameters are invalid

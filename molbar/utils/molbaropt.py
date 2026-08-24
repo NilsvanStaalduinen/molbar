@@ -14,7 +14,7 @@ from scipy.linalg import qr
 import numpy as np
 import molbar.force_field.fortran_ancopt as anc
 from molbar.utils.logger import logger
-from molbar.utils.symcheck import SymCheck
+from molbar.utils.symcheck import determine_potential_chirality
 
 class MolBarOpt:
     """
@@ -743,22 +743,11 @@ class MolBarOpt:
             self.n_var = 0
             self.is_linear = True
         else:
-            if self.masses is not None:
-                symcheck = SymCheck(coordinates, self.masses)
-                I_a, I_b, I_c = sorted(symcheck.return_moments_of_inertia())
-                I_a = np.round(I_a, decimals=decimal)
-                I_b = np.round(I_b, decimals=decimal)
-                I_c = np.round(I_c, decimals=decimal)
-                self.is_linear = (I_a < I_b) and (I_a < I_c) and np.isclose(I_b, I_c) and np.isclose(I_a, 0.0)
+            _, schoenflies = determine_potential_chirality(coordinates, priorities=self.atomic_numbers)
+            if schoenflies in ['C*v', 'D*v']:
+                self.is_linear = True
             else:
-                # Use unit masses if not provided
-                unit_masses = np.ones(self.n_atoms)
-                symcheck = SymCheck(coordinates, unit_masses)
-                I_a, I_b, I_c = sorted(symcheck.return_moments_of_inertia())
-                I_a = np.round(I_a, decimals=decimal)
-                I_b = np.round(I_b, decimals=decimal)
-                I_c = np.round(I_c, decimals=decimal)
-                self.is_linear = (I_a < I_b) and (I_a < I_c) and np.isclose(I_b, I_c) and np.isclose(I_a, 0.0)
+                self.is_linear = False
             self.n_var = 3*self.n_atoms - (5 if self.is_linear else 6)
 
     def _check_convergence(self, energy, x):

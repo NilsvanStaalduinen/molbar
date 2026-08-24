@@ -74,11 +74,12 @@ def _validate_coordinate_inputs(
     total_charges: Union[int, List[int]],
     input_constraints: List,
     threads: int,
-    mode: str
+    mode: str,
+    multiplicities: Union[int, List[int]] = 1
 ) -> None:
     """
     Validate input parameters for coordinate-based barcode calculations.
-    
+
     Args:
         list_of_coordinates: List of molecular coordinate arrays
         list_of_elements: List of element arrays for each molecule
@@ -86,6 +87,7 @@ def _validate_coordinate_inputs(
         input_constraints: List of constraint dictionaries
         threads: Number of processing threads
         mode: Calculation mode
+        multiplicities: Multiplicity(ies) for the molecule(s)
         
     Raises:
         InvalidInputError: If any input parameter is invalid
@@ -134,7 +136,15 @@ def _validate_coordinate_inputs(
             f"Number of charges ({len(total_charges)}) "
             f"must match number of molecules ({len(list_of_elements)})"
         )
-    
+
+    # Unchecked, a short list would be silently truncated by the zip that feeds
+    # the workers, returning fewer barcodes than molecules without any error.
+    if isinstance(multiplicities, list) and len(multiplicities) != len(list_of_elements):
+        raise InvalidInputError(
+            f"Number of multiplicities ({len(multiplicities)}) "
+            f"must match number of molecules ({len(list_of_elements)})"
+        )
+
     if threads < 1:
         raise InvalidInputError(f"Number of threads must be at least 1, got {threads}")
     
@@ -148,17 +158,19 @@ def _validate_file_inputs(
     total_charges: Union[int, List[int]],
     input_constraints: List,
     threads: int,
-    mode: str
+    mode: str,
+    multiplicities: Union[int, List[int]] = 1
 ) -> None:
     """
     Validate input parameters for file-based barcode calculations.
-    
+
     Args:
         files: List of file paths
         total_charges: Charge(s) for the molecule(s)
         input_constraints: List of constraint files
         threads: Number of processing threads
         mode: Calculation mode
+        multiplicities: Multiplicity(ies) for the molecule(s)
         
     Raises:
         InvalidInputError: If any input parameter is invalid
@@ -177,7 +189,14 @@ def _validate_file_inputs(
             f"Number of charges ({len(total_charges)}) "
             f"must match number of files ({len(files)})"
         )
-    
+
+    # See _validate_coordinate_inputs: a short list is otherwise dropped silently.
+    if isinstance(multiplicities, list) and len(multiplicities) != len(files):
+        raise InvalidInputError(
+            f"Number of multiplicities ({len(multiplicities)}) "
+            f"must match number of files ({len(files)})"
+        )
+
     if threads < 1:
         raise InvalidInputError(f"Number of threads must be at least 1, got {threads}")
     
@@ -192,7 +211,7 @@ def get_molbars_from_coordinates(
     total_charges: Union[int, List[int]] = 0,
     multiplicities: Union[int, List[int]] = 1,
     steric_thrs: float = 0.75,
-    electronic_thrs: float = 0.43,
+    electronic_thrs: float = 0.66,
     return_data: bool = False,
     threads: int = 1,
     timing: bool = False,
@@ -221,7 +240,7 @@ def get_molbars_from_coordinates(
         steric_thrs: Steric hindrance threshold (probability) for bond classification.
             Lower values classify more bonds as sterically hindered. Default is 0.75.
         electronic_thrs: Electronic hindrance threshold (probability) for bond classification.
-            Lower values classify more bonds as electronically hindered. Default is 0.43.
+            Lower values classify more bonds as electronically hindered. Default is 0.66.
         return_data: If True, returns both barcode and calculation data.
             If False, returns only the barcode string. Default is False.
         threads: Number of threads to use for parallel processing. Recommended for
@@ -262,8 +281,8 @@ def get_molbars_from_coordinates(
     try:
         # Validate input parameters
         _validate_coordinate_inputs(
-            list_of_coordinates, list_of_elements, total_charges, 
-            input_constraints, threads, mode
+            list_of_coordinates, list_of_elements, total_charges,
+            input_constraints, threads, mode, multiplicities
         )
         
         # Prepare input parameters
@@ -346,7 +365,7 @@ def get_molbar_from_coordinates(
     total_charge: int = 0,
     multiplicity: int = 1,
     steric_thrs: float = 0.75,
-    electronic_thrs: float = 0.43,   
+    electronic_thrs: float = 0.66,   
     return_data: bool = False,
     timing: bool = False,
     input_constraint: Dict= None,
@@ -373,7 +392,7 @@ def get_molbar_from_coordinates(
         steric_thrs: Steric hindrance threshold (probability) for bond classification.
             Lower values classify more bonds as sterically hindered. Default is 0.75.
         electronic_thrs: Electronic hindrance threshold (probability) for bond classification.
-            Lower values classify more bonds as electronically hindered. Default is 0.43.
+            Lower values classify more bonds as electronically hindered. Default is 0.66.
         return_data: If True, returns both barcode and calculation data.
             If False, returns only the barcode string. Default is False.
         timing: If True, prints the duration of the calculation. Default is False.
@@ -455,7 +474,7 @@ def get_molbars_from_files(
     total_charges: Union[int, List[int]] = 0,
     multiplicities: Union[int, List[int]] = 1,
     steric_thrs: float = 0.75,
-    electronic_thrs: float = 0.43,
+    electronic_thrs: float = 0.66,
     return_data: bool = False,
     threads: int = 1,
     timing: bool = False,
@@ -484,7 +503,7 @@ def get_molbars_from_files(
         steric_thrs: Steric hindrance threshold (probability) for bond classification.
             Lower values classify more bonds as sterically hindered. Default is 0.75.
         electronic_thrs: Electronic hindrance threshold (probability) for bond classification.
-            Lower values classify more bonds as electronically hindered. Default is 0.43.
+            Lower values classify more bonds as electronically hindered. Default is 0.66.
         return_data: If True, returns both barcode and calculation data.
             If False, returns only barcode strings. Default is False.
         threads: Number of threads to use for parallel processing. Recommended
@@ -526,7 +545,8 @@ def get_molbars_from_files(
     
     try:
         # Validate input parameters
-        _validate_file_inputs(files, total_charges, input_constraints, threads, mode)
+        _validate_file_inputs(files, total_charges, input_constraints, threads, mode,
+                              multiplicities)
         
         # Check if all files exist
         for file_path in files:
@@ -599,7 +619,7 @@ def get_molbar_from_file(
     total_charge: int = 0,
     multiplicity: int = 1,
     steric_thrs: float = 0.75,
-    electronic_thrs: float = 0.43,
+    electronic_thrs: float = 0.66,
     return_data: bool = False,
     timing: bool = False,
     input_constraint: Dict= None,
@@ -623,7 +643,7 @@ def get_molbar_from_file(
         steric_thrs: Steric hindrance threshold (probability) for bond classification.
             Lower values classify more bonds as sterically hindered. Default is 0.75.
         electronic_thrs: Electronic hindrance threshold (probability) for bond classification.
-            Lower values classify more bonds as electronically hindered. Default is 0.43.
+            Lower values classify more bonds as electronically hindered. Default is 0.66.
         return_data: If True, returns both barcode and calculation data.
             If False, returns only the barcode string. Default is False.
         timing: If True, prints the duration of the calculation. Default is False.

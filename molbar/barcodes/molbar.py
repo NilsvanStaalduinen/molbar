@@ -64,7 +64,7 @@ def get_molbar(
     total_charge: int = 0,
     multiplicity: int = 1,
     steric_thrs: float = 0.75,
-    electronic_thrs: float = 0.5,
+    electronic_thrs: float = 0.66,
     mode: str = "mb",
     single_constraint: Optional[Dict[str, Any]] = None,
     debug: bool = False,
@@ -87,7 +87,7 @@ def get_molbar(
         steric_thrs: Steric hindrance threshold (probability) for bond classification.
             Lower values classify more bonds as sterically hindered. Defaults to 0.75.
         electronic_thrs: Electronic hindrance threshold (probability) for bond classification.
-            Lower values classify more bonds as electronically hindered. Defaults to 0.5.
+            Lower values classify more bonds as electronically hindered. Defaults to 0.66.
         mode: Barcode mode - "mb" for full MolBar, "topo" for topology-only TopoBar.
         single_constraint: Dictionary containing constraint specifications for dihedral angles.
         debug: Enable debug mode for detailed calculation data and intermediate results.
@@ -444,7 +444,7 @@ def _get_molbar(mol: Any) -> str:
 
         input_file = mol.constraints and len(mol.constraints.keys()) > 0
         custom_steric = mol.steric_thrs != 0.75
-        custom_electronic = mol.electronic_thrs != 0.43
+        custom_electronic = mol.electronic_thrs != 0.66
 
         if input_file or custom_steric or custom_electronic:
             mb_version += "M"
@@ -514,7 +514,7 @@ def _get_topobar(mol: Any) -> str:
 
         input_file = mol.constraints and len(mol.constraints.keys()) > 0
         custom_steric = mol.steric_thrs != 0.75
-        custom_electronic = mol.electronic_thrs != 0.43
+        custom_electronic = mol.electronic_thrs != 0.66
 
         if input_file or custom_steric or custom_electronic:
             mb_version += "M"

@@ -10,6 +10,12 @@ barcodes from atomic coordinates and structure files.
 
 from argparse import ArgumentParser
 
+from molbar.utils.input import (
+    DEFAULT_WBO_CONNECTIVITY_THRS,
+    DEFAULT_WBO_ELECTRONIC_THRS,
+    load_xtb_wbo_file,
+)
+
 class MolParser(ArgumentParser):
     """
     ArgumentParser-derived objects to collect the arguments given by the commandline.
@@ -43,6 +49,32 @@ class MolParser(ArgumentParser):
             type=str,
             nargs="+",
             help="Path to input file to add further constraints. Example input can be found in the documentation.",
+        )
+
+        self.add_argument(
+            "-w",
+            "--wbo",
+            type=str,
+            nargs="+",
+            help="Path to a plain Wiberg bond order file as written by an xtb single point, "
+                 "one per input file. Bonds are taken from this file instead of being "
+                 "perceived from the geometry. Alternative to supplying 'custom_wbo' via -i.",
+        )
+
+        self.add_argument(
+            "--wbo-thrs",
+            type=float,
+            default=DEFAULT_WBO_CONNECTIVITY_THRS,
+            help=f"Minimum Wiberg bond order for two atoms to count as bonded when reading "
+                 f"a --wbo file (default: {DEFAULT_WBO_CONNECTIVITY_THRS}).",
+        )
+
+        self.add_argument(
+            "--wbo-electronic-thrs",
+            type=float,
+            default=DEFAULT_WBO_ELECTRONIC_THRS,
+            help=f"Minimum Wiberg bond order for a bond to count as electronically hindered "
+                 f"when reading a --wbo file (default: {DEFAULT_WBO_ELECTRONIC_THRS}).",
         )
 
         self.add_argument(
@@ -112,7 +144,7 @@ class MolParser(ArgumentParser):
             "-E",
             "--electronic-thrs",
             type=float,
-            default=0.43,
+            default=0.66,
             help="The electronic hindrance threshold (equals probability) for bond classification. For a lower threshold, more bonds will be classified as electronically hindered.",
         )
 
@@ -157,7 +189,32 @@ class MolParser(ArgumentParser):
                 time: bool, if timings should be printed out.
         """
 
-        if self.arguments.inp:
+        if self.arguments.inp and self.arguments.wbo:
+
+            raise ValueError(
+                "-i/--inp and -w/--wbo both define the bonding and cannot be combined. "
+                "Use --wbo for an xtb wbo file, or put 'custom_wbo' in the -i input file."
+            )
+
+        if self.arguments.wbo:
+
+            if len(self.arguments.files) != len(self.arguments.wbo):
+
+                raise ValueError(
+                    f"Number of files ({len(self.arguments.files)}) and wbo files "
+                    f"({len(self.arguments.wbo)}) do not match."
+                )
+
+            constraints = [
+                load_xtb_wbo_file(
+                    wbo_file,
+                    connectivity_thrs=self.arguments.wbo_thrs,
+                    electronic_thrs=self.arguments.wbo_electronic_thrs,
+                )
+                for wbo_file in self.arguments.wbo
+            ]
+
+        elif self.arguments.inp:
 
             if len(self.arguments.files) != len(self.arguments.inp):
 

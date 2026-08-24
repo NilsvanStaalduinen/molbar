@@ -303,17 +303,43 @@ class TestHelperFunctions:
         ])
         mol.is_metal_matrix = np.zeros((5, 5))
         mol.is_metal_matrix[0, :] = 1  # Atom 0 is metal
+        mol.is_metal_matrix[:, 0] = 1
         mol.metal_atoms = [0]
         mol.rigidity_matrix = np.zeros((5, 5))
         mol.neighbors = [set(np.where(mol.cn_matrix[i] > 0)[0]) for i in range(mol.n_atoms)]
         
         _find_rings(mol)
-        
         # Check that molecule attributes were set correctly
         assert hasattr(mol, 'rings')
         assert hasattr(mol, 'ring_atoms')
         assert hasattr(mol, 'ring_sizes')
+        # The organic subgraph (metal removed) already gives the 4-ring 1-4-2-3
+        # covering every non-metal atom, so both metal-containing cycles add no
+        # new atoms and are filtered out.
         assert len(mol.ring_sizes) == 1
+
+    def test_find_rings_metal_chelate(self):
+        """A chelate ring closed through the metal must be detected."""
+        # Metal 0 is bound to 1 and 4, which are bridged by the chain 1-2-3-4.
+        # The organic subgraph has no rings, so the only ring is the
+        # five-membered chelate 0-1-2-3-4 that closes through the metal.
+        mol = Mock(spec=Molecule)
+        mol.n_atoms = 5
+        mol.cn_matrix = np.zeros((5, 5), dtype=int)
+        for i, j in [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0)]:
+            mol.cn_matrix[i, j] = mol.cn_matrix[j, i] = 1
+        mol.is_metal_matrix = np.zeros((5, 5))
+        mol.is_metal_matrix[0, :] = 1
+        mol.is_metal_matrix[:, 0] = 1
+        mol.metal_atoms = [0]
+        mol.rigidity_matrix = np.zeros((5, 5))
+        mol.neighbors = [set(np.where(mol.cn_matrix[i] > 0)[0]) for i in range(mol.n_atoms)]
+
+        _find_rings(mol)
+
+        assert mol.ring_sizes == [5]
+        assert set(mol.rings[0]) == {0, 1, 2, 3, 4}
+        np.testing.assert_array_equal(mol.ring_atoms, [1, 2, 3, 4])
 
 
 class TestEdgeCases:

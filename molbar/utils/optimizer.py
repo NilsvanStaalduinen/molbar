@@ -18,10 +18,12 @@ __main__ = False
 
 def optimize_geometry(file=None, geometry=None, elements=None,
                      energy_func=None, gradient_func=None, hessian_func=None,
+                     custom_bonds=None, custom_angles=None, custom_dihedrals=None,
+                     k_bonds=1e6, k_angles=4e3, k_dihedrals=2e3,
                      masses=None,
                      trajectory_file="optimized_trajectory.xyz",
                      final_geometry_file="optimized_geometry.xyz",
-                     trust_radius=0.3, 
+                     trust_radius=0.3,
                      x_tol=1e-3,
                      e_tol=1e-2,
                      max_steps=1000,
@@ -44,6 +46,23 @@ def optimize_geometry(file=None, geometry=None, elements=None,
         Function that takes geometry and returns gradient
     hessian_func : callable, optional
         Function that takes geometry and returns hessian
+    custom_bonds : list of dict, optional
+        User-defined bond terms applied on top of the MolBar force field, as
+        [{"atoms": [i, j], "distance": r0_in_angstrom}, ...] with 0-indexed atoms.
+        A term whose atoms match a derived one replaces its target value; a term
+        for an atom pair without a bond is added. Every other term is untouched.
+        Cannot be combined with energy_func/gradient_func/hessian_func.
+    custom_angles : list of dict, optional
+        As custom_bonds, with [{"atoms": [i, j, k], "angle": a0_in_degrees}, ...].
+        The middle atom is the vertex.
+    custom_dihedrals : list of dict, optional
+        As custom_bonds, with [{"atoms": [i, j, k, l], "dihedral": d0_in_degrees}, ...].
+    k_bonds : float
+        Force constant applied to all bond terms
+    k_angles : float
+        Force constant applied to all angle terms
+    k_dihedrals : float
+        Force constant applied to all dihedral terms
     masses : np.ndarray, optional
         Atomic masses for moment of inertia calculations
     trajectory_file : str
@@ -82,57 +101,74 @@ def optimize_geometry(file=None, geometry=None, elements=None,
     >>> geometry = np.random.randn(5, 3)  # 5 atoms, random positions
     >>> elements = ['C', 'H', 'H', 'H', 'H']
     >>> converged, energy, final_geom, steps, duration, msg = optimize_geometry(
-    ...     geometry=geometry, elements=elements, 
+    ...     geometry=geometry, elements=elements,
     ...     energy_func=my_energy, gradient_func=my_gradient, hessian_func=my_hessian)
+    >>>
+    >>> # With the MolBar force field, retargeting one bond to drive a bond
+    >>> # formation while the rest of the force field stays as derived:
+    >>> converged, *_ = optimize_geometry(
+    ...     file="reactant.xyz",
+    ...     custom_bonds=[{"atoms": [2, 16], "distance": 1.55}],
+    ...     custom_angles=[{"atoms": [1, 2, 16], "angle": 109.5}])
     """
     from molbar.molecule.molecule import Molecule
 
-    print("""
-        ███╗   ███╗ ██████╗ ██╗     ██████╗  █████╗ ██████╗ 
-        ████╗ ████║██╔═══██╗██║     ██╔══██╗██╔══██╗██╔══██╗
-        ██╔████╔██║██║   ██║██║     ██████╔╝███████║██████╔╝
-        ██║╚██╔╝██║██║   ██║██║     ██╔══██╗██╔══██║██╔══██╗
-        ██║ ╚═╝ ██║╚██████╔╝███████╗██████╔╝██║  ██║██║  ██║
-        ╚═╝     ╚═╝ ╚═════╝ ╚══════╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝
+    if verbose:
+        print("""
+            ███╗   ███╗ ██████╗ ██╗     ██████╗  █████╗ ██████╗ 
+            ████╗ ████║██╔═══██╗██║     ██╔══██╗██╔══██╗██╔══██╗
+            ██╔████╔██║██║   ██║██║     ██████╔╝███████║██████╔╝
+            ██║╚██╔╝██║██║   ██║██║     ██╔══██╗██╔══██║██╔══██╗
+            ██║ ╚═╝ ██║╚██████╔╝███████╗██████╔╝██║  ██║██║  ██║
+            ╚═╝     ╚═╝ ╚═════╝ ╚══════╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝
+            
+                ██████╗ ██████╗ ████████╗██╗███╗   ███╗██╗███████╗███████╗██████╗ 
+                ██╔═══██╗██╔══██╗╚══██╔══╝██║████╗ ████║██║╚══███╔╝██╔════╝██╔══██╗
+                ██║   ██║██████╔╝   ██║   ██║██╔████╔██║██║  ███╔╝ █████╗  ██████╔╝
+                ██║   ██║██╔═══╝    ██║   ██║██║╚██╔╝██║██║ ███╔╝  ██╔══╝  ██╔══██╗
+                ╚██████╔╝██║        ██║   ██║██║ ╚═╝ ██║██║███████╗███████╗██║  ██║
+                ╚═════╝ ╚═╝        ╚═╝   ╚═╝╚═╝     ╚═╝╚═╝╚══════╝╚══════╝╚═╝  ╚═╝
         
-            ██████╗ ██████╗ ████████╗██╗███╗   ███╗██╗███████╗███████╗██████╗ 
-            ██╔═══██╗██╔══██╗╚══██╔══╝██║████╗ ████║██║╚══███╔╝██╔════╝██╔══██╗
-            ██║   ██║██████╔╝   ██║   ██║██╔████╔██║██║  ███╔╝ █████╗  ██████╔╝
-            ██║   ██║██╔═══╝    ██║   ██║██║╚██╔╝██║██║ ███╔╝  ██╔══╝  ██╔══██╗
-            ╚██████╔╝██║        ██║   ██║██║ ╚═╝ ██║██║███████╗███████╗██║  ██║
-            ╚═════╝ ╚═╝        ╚═╝   ╚═╝╚═╝     ╚═╝╚═╝╚══════╝╚══════╝╚═╝  ╚═╝
-    
-    ================================================================================
-    |                           MolBar Geometry Optimizer                           |
-    |                         Author: Nils van Staalduinen                          |
-    |                                                                               |
-    |  Algorithm: MolBarOpt                                                         |
-    |  Class for performing geometry optimization using the MolBarOpt algorithm.    |
-    |  Uses Approximate Normal Coordinates (ANC) with line search and backtracking. |
-    |                                                                               |
-    |  MolBar:                                                                      |
-    |  Nils van Staalduinen, Christoph Bannwarth, Digital Discovery,2024,3,2298-2319| 
-    |  https://doi.org/10.1039/D4DD00208C                                           |
-    |                                                                               | 
-    |  For ANC Basis:                                                               |
-    |  Pracht et al., J. Chem. Phys. 160, 114110 (2024)                             |
-    |  https://doi.org/10.1063/5.0197592                                            |
-    |                                                                               |
-    |                                                                               |                        
-    ================================================================================
-    """)
+        ================================================================================
+        |                           MolBar Geometry Optimizer                           |
+        |                         Author: Nils van Staalduinen                          |
+        |                                                                               |
+        |  Algorithm: MolBarOpt                                                         |
+        |  Class for performing geometry optimization using the MolBarOpt algorithm.    |
+        |  Uses Approximate Normal Coordinates (ANC) with line search and backtracking. |
+        |                                                                               |
+        |  MolBar:                                                                      |
+        |  Nils van Staalduinen, Christoph Bannwarth, Digital Discovery,2024,3,2298-2319| 
+        |  https://doi.org/10.1039/D4DD00208C                                           |
+        |                                                                               | 
+        |  For ANC Basis:                                                               |
+        |  Pracht et al., J. Chem. Phys. 160, 114110 (2024)                             |
+        |  https://doi.org/10.1063/5.0197592                                            |
+        |                                                                               |
+        |                                                                               |                        
+        ================================================================================
+        """)
 
-    # Print all settings
-    print("Optimization settings:")
-    print(f"  Input file: {file}")
-    print(f"  Output file: {final_geometry_file}")
-    print(f"  Trajectory file: {trajectory_file}")
-    print(f"  Trust radius: {trust_radius}")
-    print(f"  Coordinate tolerance: {x_tol}")
-    print(f"  Energy tolerance: {e_tol}")
-    print(f"  Maximum steps: {max_steps}")
-    print(f"  Maximum micro steps: {max_micro_steps}")
-    print()
+        # Print all settings
+        print("Optimization settings:")
+        print(f"  Input file: {file}")
+        print(f"  Output file: {final_geometry_file}")
+        print(f"  Trajectory file: {trajectory_file}")
+        print(f"  Trust radius: {trust_radius}")
+        print(f"  Coordinate tolerance: {x_tol}")
+        print(f"  Energy tolerance: {e_tol}")
+        print(f"  Maximum steps: {max_steps}")
+        print(f"  Maximum micro steps: {max_micro_steps}")
+        print()
+
+    custom_terms = (custom_bonds, custom_angles, custom_dihedrals)
+    if any(term is not None for term in custom_terms) and any(
+        func is not None for func in (energy_func, gradient_func, hessian_func)
+    ):
+        raise ValueError(
+            "custom_bonds/custom_angles/custom_dihedrals modify the MolBar force field "
+            "and cannot be combined with a custom energy_func/gradient_func/hessian_func."
+        )
 
     if file is not None and geometry is None and elements is None:
         mol = Molecule(filepath=file)
@@ -153,8 +189,8 @@ def optimize_geometry(file=None, geometry=None, elements=None,
         from molbar.constraints.ring_constraints import _define_ring_constraints
         from molbar.constraints.double_bond_constraints import _define_double_bond_constraints
         from molbar.constraints.allene_constraints import _define_allene_bond_constraints
-        
-        #_set_constraints_from_input(mol, single_constraint)
+        from molbar.constraints.custom_terms import _apply_custom_terms
+
         _define_bonds(mol)
         _find_rings(mol)
         _classify_geometries(mol, mol.cn_matrix)
@@ -164,6 +200,9 @@ def optimize_geometry(file=None, geometry=None, elements=None,
         _define_ring_constraints(mol)
         _define_double_bond_constraints(mol)
         _define_allene_bond_constraints(mol)
+
+        # Let user-defined terms override the derived ones; must run last.
+        changes = _apply_custom_terms(mol, custom_bonds, custom_angles, custom_dihedrals)
 
         rij0 = [bond["distance"] for bond in mol.bond_constraints]
         bonds = [[bond["nodes"]] for bond in mol.bond_constraints]
@@ -176,10 +215,13 @@ def optimize_geometry(file=None, geometry=None, elements=None,
 
         repulsion_pairs = [(i,j) for i in range(mol.n_atoms) for j in range(mol.n_atoms) if j > i]
         charges = [1e2]*len(repulsion_pairs)
-
+        print(f"Defined {len(bonds)} bond constraints, {len(angles)} angle constraints, {len(dihedrals)} dihedral constraints, and {len(repulsion_pairs)} repulsion pairs.")
+        for term_type, (n_overridden, n_added) in changes.items():
+            if n_overridden or n_added:
+                print(f"  User-defined {term_type}: {n_overridden} overridden, {n_added} added.")
         optimizer = MolBarOpt(mol.n_atoms, bonds, angles, dihedrals, repulsion_pairs,
                     rij0, alpha0, theta0, charges,
-                    k_bonds=1e6, k_angles=4e3, k_dihedrals=2e3,
+                    k_bonds=k_bonds, k_angles=k_angles, k_dihedrals=k_dihedrals,
                     elements=mol.elements, 
                     atomic_numbers=mol.atomic_numbers,
                     masses=mol.masses,

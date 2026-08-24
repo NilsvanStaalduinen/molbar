@@ -209,7 +209,7 @@ class TestBarcodeGeneration:
         mol.total_charge = 0
         mol.multiplicity = 1
         mol.steric_thrs = 0.75
-        mol.electronic_thrs = 0.43
+        mol.electronic_thrs = 0.66
         mol.topology_spectrum = [1.0, 2.0]
         mol.heavy_topology_spectrum = [3.0, 4.0]
         mol.topography_spectrum = [5.0, 6.0]
@@ -232,7 +232,7 @@ class TestBarcodeGeneration:
         mol.topology_spectrum = [1.0, 2.0]
         mol.heavy_topology_spectrum = [3.0, 4.0]
         mol.constraints = {}
-        mol.electronic_thrs = 0.43
+        mol.electronic_thrs = 0.66
         mol.steric_thrs = 0.75
         result = _get_topobar(mol)
         expected = "TopoBar | 1.0.0 | CH4 | 0 | 1 | 1 2 | 3 4"
@@ -248,7 +248,7 @@ class TestBarcodeGeneration:
         mol.total_charge = 1.0
         mol.multiplicity = 1
         mol.steric_thrs = 0.75
-        mol.electronic_thrs = 0.43
+        mol.electronic_thrs = 0.66
         mol.topology_spectrum = [1.0]
         mol.heavy_topology_spectrum = [2.0]
         mol.topography_spectrum = [3.0]
@@ -298,7 +298,7 @@ class TestGetMolbarIntegration:
         assert debug == {"debug": "data"}
         
         # Verify molecule initialization
-        mock_molecule.assert_called_once_with("test.xyz", None, None, 0, 1, 0.75, 0.5)
+        mock_molecule.assert_called_once_with("test.xyz", None, None, 0, 1, 0.75, 0.66)
         mock_bonds.assert_called_once_with(mock_mol)
         mock_topo_barcode.assert_called_once_with(mock_mol)
     
@@ -354,7 +354,7 @@ class TestGetMolbarIntegration:
         assert debug is None
         
         # Verify molecule initialization
-        mock_molecule.assert_called_once_with(None, [[0.0, 0.0, 0.0]], ["C"], 0, 1, 0.75, 0.5)
+        mock_molecule.assert_called_once_with(None, [[0.0, 0.0, 0.0]], ["C"], 0, 1, 0.75, 0.66)
     
     def test_get_molbar_invalid_inputs(self):
         """Test get_molbar with invalid inputs."""

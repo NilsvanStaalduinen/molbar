@@ -129,6 +129,27 @@ class TestCompareMolbars:
         
         assert result == "Identical"
     
+    def test_longer_chirality_spectrum_is_not_reported_identical(self):
+        """
+        Spectra are differenced over their common prefix, so an extra trailing
+        chirality entry must still be caught rather than read as identical.
+        """
+        molbar1 = "MolBar | 1.0 | C6H6 | 0 | 1 | 1.0 2.0 | 3.0 4.0 | 5.0 6.0 | 7.0 8.0"
+        molbar2 = "MolBar | 1.0 | C6H6 | 0 | 1 | 1.0 2.0 | 3.0 4.0 | 5.0 6.0 | 7.0 8.0 9.0"
+
+        result, _ = compare_molbars(molbar1, molbar2, None, None)
+
+        assert result == "Different number of fragments"
+
+    def test_longer_topology_spectrum_is_not_reported_identical(self):
+        """Same guard for a trailing topology entry."""
+        molbar1 = "MolBar | 1.0 | C6H6 | 0 | 1 | 1.0 2.0 | 3.0 4.0 | 5.0 6.0 | 7.0 8.0"
+        molbar2 = "MolBar | 1.0 | C6H6 | 0 | 1 | 1.0 2.0 9.0 | 3.0 4.0 | 5.0 6.0 | 7.0 8.0"
+
+        result, _ = compare_molbars(molbar1, molbar2, None, None)
+
+        assert result == "Different number of atoms"
+
     def test_different_formulas(self):
         """Test comparison of MolBars with different molecular formulas."""
         molbar1 = "MolBar | 1.0 | C6H6 | 0 | 1 | 1.0 2.0 | 3.0 4.0 | 5.0 6.0 | 7.0 8.0"

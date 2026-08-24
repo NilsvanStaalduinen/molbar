@@ -82,34 +82,23 @@ class RingDetection:
         rings = []
         ring_sizes = []
         stack = [(start_atom, [start_atom], set([start_atom]))]
-        if start_atom == 24:
-            pass
-        #print("____________________________________")
         while stack:
             current_atom, path, visited_path = stack.pop()
-            if start_atom == 24:
-                pass
-                #print(np.array(path)+1)
             if len(path) > self.max_ring_size:
                 continue
-                
             for neighbor in self.neighbors[current_atom]:
                 if neighbor == start_atom and len(path) >= 3:
                     ring = np.array(path, dtype=np.int32)
                     rings.append(ring)
                     ring_sizes.append(len(ring))     
                 elif neighbor not in visited_path and len(path) < self.max_ring_size:
-                    # Continue exploring
-                    if start_atom == 24:
-                        pass
-                        #print("Exploring to neighbor:", neighbor+1)
                     new_path = path + [neighbor]
                     new_visited = visited_path | {neighbor}
                     stack.append((neighbor, new_path, new_visited))
 
         if ring_sizes:
-            min_ring_size = min(ring_sizes)
-            rings = [ring for ring, size in zip(rings, ring_sizes)  if size == min_ring_size]
+            #min_ring_size = min(ring_sizes)
+            rings = [ring for ring, size in zip(rings, ring_sizes) if size <= 8]
         else:
             rings = []
         return rings
@@ -172,17 +161,18 @@ def _find_metal_rings(cn_matrix: np.ndarray, metal_atoms: Set[int],
     metal_ring_atoms = set()
     for ring in all_rings:
         if len(ring) > 3:
-            ring_set = set(ring)
-            # Check if ring contains metals and doesn't overlap with organic rings
-            if (ring_set & metal_atoms and 
-                not ring_set & organic_ring_atoms):
+            ring_set = set(ring) - metal_atoms
+            # Check if ring contains metals and has at least one atom that is not in ring yet
+            n_not_organic_ring = len(ring_set)-len(ring_set & organic_ring_atoms)
+            #print(ring_set, metal_atoms, n_not_organic_ring)
+            if (set(ring) & metal_atoms and
+                n_not_organic_ring > 0):
                 metal_rings.append(ring)
                 metal_ring_atoms.update(ring_set)
                 
-
     # Combine all ring atoms
     all_ring_atoms = organic_ring_atoms | metal_ring_atoms
-    
+
     return metal_rings, all_ring_atoms
 
 
@@ -230,6 +220,7 @@ def _find_rings(mol: Molecule) -> None:
     
     # Find organic rings first
     organic_rings, organic_ring_atoms = _find_organic_rings(organic_cn_matrix)
+
     # Find metal rings if metals are present
     if hasattr(mol, 'metal_atoms') and len(mol.metal_atoms) > 0:
         metal_rings, all_ring_atoms = _find_metal_rings(
@@ -260,16 +251,19 @@ def _find_connected_rings(mol):
     Args:
         mol: Molecule object with rings attribute
     """
+    connected_overlap_threshold = 8
+
     expanded = np.zeros((len(mol.rings), mol.n_atoms), dtype=bool)
     for i, ring in enumerate(mol.rings):
-        expanded[i, ring] = 1
-        liste = ring.tolist()
+        expanded[i, ring] = True
         for a in ring:
-            expanded[i, list(mol.neighbors[a])] = 1
-            liste.extend(mol.neighbors[a])
+            expanded[i, list(mol.neighbors[a])] = True
+
     expanded = expanded.astype(int)
     overlap = expanded @ expanded.T
-    ii, jj = np.where(np.triu(overlap >= 8, k=1))
+    # Treat ring pairs as connected when their expanded neighborhoods overlap strongly.
+    # Keep threshold fixed at 8 (empirical heuristic).
+    ii, jj = np.where(np.triu(overlap >= connected_overlap_threshold, k=1))
     for i, j in zip(ii, jj):
         ring_i = mol.rings[i]
         ring_j = mol.rings[j]
@@ -278,4 +272,3 @@ def _find_connected_rings(mol):
         idx = np.ix_(ring_j, ring_i)
         mol.rigidity_matrix[idx] += (mol.cn_matrix[idx] > 0.0).astype(int)
                        
-    

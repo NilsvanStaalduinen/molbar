@@ -345,3 +345,111 @@ def validate_bond_hindrance_file(input_file: str) -> bool:
         return True
     except Exception:
         return False
+
+
+DEFAULT_WBO_CONNECTIVITY_THRS = 0.6
+DEFAULT_WBO_ELECTRONIC_THRS = 1.25
+
+
+def load_xtb_wbo_file(
+    wbo_file: str,
+    connectivity_thrs: float = DEFAULT_WBO_CONNECTIVITY_THRS,
+    electronic_thrs: float = DEFAULT_WBO_ELECTRONIC_THRS,
+) -> BondHindranceDict:
+    """
+    Read a plain Wiberg bond order file as written by an xtb single point.
+
+    The file holds one bond per line as ``atom_i atom_j wbo`` with 1-based atom
+    indices, e.g.::
+
+                   1           2   1.0200031639346172
+                   2           3   1.7001228737759995
+
+    Bonds at or above ``connectivity_thrs`` define the connectivity; the
+    remaining weak interactions xtb also reports are dropped. Bonds at or above
+    ``electronic_thrs`` are additionally treated as electronically hindered.
+
+    This is an alternative to specifying ``custom_wbo`` in a YAML input file and
+    produces the same constraint structure, already converted to 0-based indices.
+
+    Args:
+        wbo_file: Path to the xtb wbo file.
+        connectivity_thrs: Minimum bond order for two atoms to count as bonded.
+        electronic_thrs: Minimum bond order for a bond to count as electronically
+            hindered (rigid).
+
+    Returns:
+        Constraint dictionary with a ``custom_wbo`` entry holding 0-based bonds,
+        their bond orders and the electronic threshold to apply.
+
+    Raises:
+        ValueError: If the file is missing, empty, or contains a malformed line.
+    """
+    path = Path(wbo_file)
+    if not path.is_file():
+        raise ValueError(f"WBO file not found: {wbo_file}")
+
+    if connectivity_thrs > electronic_thrs:
+        raise ValueError(
+            f"Connectivity threshold ({connectivity_thrs}) must not exceed the "
+            f"electronic threshold ({electronic_thrs}); no bond could be hindered."
+        )
+
+    bonds: List[List[int]] = []
+    orders: List[float] = []
+    skipped = 0
+
+    for line_number, raw_line in enumerate(path.read_text().splitlines(), 1):
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        fields = line.split()
+        if len(fields) != 3:
+            raise ValueError(
+                f"Malformed line {line_number} in {wbo_file}: expected "
+                f"'atom_i atom_j wbo', got {raw_line!r}"
+            )
+
+        try:
+            atom_i, atom_j = int(fields[0]), int(fields[1])
+            order = float(fields[2])
+        except ValueError as e:
+            raise ValueError(f"Malformed line {line_number} in {wbo_file}: {e}") from e
+
+        if atom_i < 1 or atom_j < 1:
+            raise ValueError(
+                f"Line {line_number} in {wbo_file}: atom indices are 1-based, "
+                f"got {atom_i} and {atom_j}"
+            )
+        if atom_i == atom_j:
+            raise ValueError(
+                f"Line {line_number} in {wbo_file}: self-bond on atom {atom_i}"
+            )
+
+        if order < connectivity_thrs:
+            skipped += 1
+            continue
+
+        bonds.append([atom_i - 1, atom_j - 1])
+        orders.append(order)
+
+    if not bonds:
+        raise ValueError(
+            f"No bonds at or above the connectivity threshold ({connectivity_thrs}) "
+            f"in {wbo_file}"
+        )
+
+    logger.debug(
+        f"Loaded {len(bonds)} bonds from {wbo_file} "
+        f"(connectivity_thrs={connectivity_thrs}, electronic_thrs={electronic_thrs}, "
+        f"{skipped} below threshold)"
+    )
+
+    return {
+        "custom_wbo": {
+            "bonds": bonds,
+            "wbo": orders,
+            "electronic_thrs": electronic_thrs,
+        }
+    }

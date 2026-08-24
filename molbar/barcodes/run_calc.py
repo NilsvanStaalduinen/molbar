@@ -365,7 +365,7 @@ def _run_molbar_calculation(
     total_charge: int = 0,
     multiplicity: int = 1,
     steric_thrs: float = 0.75,
-    electronic_thrs: float = 0.43,
+    electronic_thrs: float = 0.66,
     single_constraint: Union[str, dict, None] = None,
     debug: bool = False,
     mode: str = "mb",
@@ -389,7 +389,7 @@ def _run_molbar_calculation(
         steric_thrs: Steric hindrance threshold (probability) for bond classification.
             Lower values classify more bonds as sterically hindered (default: 0.75).
         electronic_thrs: Electronic hindrance threshold (probability) for bond classification.
-            Lower values classify more bonds as electronically hindered (default: 0.43).
+            Lower values classify more bonds as electronically hindered (default: 0.66).
         single_constraint: Optional calculation constraints.
         debug: Whether to return debug data along with barcode.
         mode: Calculation mode ("mb" for MolBar, "topo" for TopoBar).

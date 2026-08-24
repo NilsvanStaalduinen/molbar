@@ -178,6 +178,9 @@ logs/
 wheelhouse/
 _skbuild/
 
+# Test results - not tracked
+test_permutation_results/
+
 # Fortran compiled files
 *.mod
 *.o
@@ -207,4 +210,4 @@ permuted_structures
 geometries
 *.log
 *.h5
-/scripts/conformation/examples/*
+/robustness_tests/

@@ -4,3 +4,4 @@ tqdm
 joblib
 ase
 pyyaml
+pymatgen

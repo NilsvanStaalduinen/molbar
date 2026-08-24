@@ -16,7 +16,10 @@ from molbar.utils.input import (
     _get_molbar_bond_hindrance,
     _transform_molbar_bond_hindrance,
     load_and_transform_bond_hindrance,
-    validate_bond_hindrance_file
+    validate_bond_hindrance_file,
+    load_xtb_wbo_file,
+    DEFAULT_WBO_CONNECTIVITY_THRS,
+    DEFAULT_WBO_ELECTRONIC_THRS
 )
 
 
@@ -658,6 +661,101 @@ class TestBackwardCompatibilityAndErrorMessages:
         assert "Bond hindrance 0" in error_msg
         assert "atoms must be a list of 2 integers" in error_msg
         assert str(test_file) in error_msg
+
+
+class TestLoadXtbWboFile:
+    """Test reading plain Wiberg bond order files written by an xtb single point."""
+
+    # Two strong bonds, one double bond, one weak interaction xtb also reports.
+    SAMPLE = (
+        "           1           2   1.0200031639346172     \n"
+        "           2           3   1.7001228737759995     \n"
+        "           3           4   1.1801156309192351     \n"
+        "           2           5  0.10972940649032893     \n"
+    )
+
+    def _write(self, tmp_path, content, name="wbo"):
+        path = tmp_path / name
+        path.write_text(content)
+        return str(path)
+
+    def test_bonds_below_connectivity_threshold_are_dropped(self, tmp_path):
+        """The weak 0.11 interaction is not a bond at the default threshold."""
+        result = load_xtb_wbo_file(self._write(tmp_path, self.SAMPLE))
+
+        assert result["custom_wbo"]["bonds"] == [[0, 1], [1, 2], [2, 3]]
+        assert result["custom_wbo"]["wbo"] == pytest.approx(
+            [1.0200031639346172, 1.7001228737759995, 1.1801156309192351]
+        )
+
+    def test_indices_are_converted_to_zero_based(self, tmp_path):
+        """xtb writes 1-based indices; constraints downstream are 0-based."""
+        result = load_xtb_wbo_file(self._write(tmp_path, "  1  2  1.5\n"))
+
+        assert result["custom_wbo"]["bonds"] == [[0, 1]]
+
+    def test_electronic_threshold_is_carried_into_the_constraints(self, tmp_path):
+        """The threshold travels with the data so topology can apply it."""
+        result = load_xtb_wbo_file(self._write(tmp_path, self.SAMPLE))
+        assert result["custom_wbo"]["electronic_thrs"] == DEFAULT_WBO_ELECTRONIC_THRS
+
+        result = load_xtb_wbo_file(
+            self._write(tmp_path, self.SAMPLE), electronic_thrs=1.4
+        )
+        assert result["custom_wbo"]["electronic_thrs"] == 1.4
+
+    def test_custom_connectivity_threshold(self, tmp_path):
+        """Lowering the threshold keeps the weak interaction as a bond."""
+        result = load_xtb_wbo_file(
+            self._write(tmp_path, self.SAMPLE), connectivity_thrs=0.1
+        )
+
+        assert len(result["custom_wbo"]["bonds"]) == 4
+
+    def test_defaults_match_the_documented_values(self):
+        assert DEFAULT_WBO_CONNECTIVITY_THRS == 0.6
+        assert DEFAULT_WBO_ELECTRONIC_THRS == 1.25
+
+    def test_blank_lines_are_ignored(self, tmp_path):
+        content = "\n  1  2  1.5\n\n   \n  2  3  1.5\n"
+        result = load_xtb_wbo_file(self._write(tmp_path, content))
+
+        assert len(result["custom_wbo"]["bonds"]) == 2
+
+    def test_missing_file_raises(self, tmp_path):
+        with pytest.raises(ValueError, match="WBO file not found"):
+            load_xtb_wbo_file(str(tmp_path / "does_not_exist"))
+
+    def test_malformed_line_raises(self, tmp_path):
+        with pytest.raises(ValueError, match="Malformed line 2"):
+            load_xtb_wbo_file(self._write(tmp_path, "  1  2  1.5\n  1  2\n"))
+
+    def test_non_numeric_line_raises(self, tmp_path):
+        with pytest.raises(ValueError, match="Malformed line 1"):
+            load_xtb_wbo_file(self._write(tmp_path, "  a  b  c\n"))
+
+    def test_zero_based_indices_are_rejected(self, tmp_path):
+        """A 0 index means the file is not in xtb's 1-based convention."""
+        with pytest.raises(ValueError, match="1-based"):
+            load_xtb_wbo_file(self._write(tmp_path, "  0  1  1.5\n"))
+
+    def test_self_bond_is_rejected(self, tmp_path):
+        with pytest.raises(ValueError, match="self-bond"):
+            load_xtb_wbo_file(self._write(tmp_path, "  2  2  1.5\n"))
+
+    def test_no_bonds_above_threshold_raises(self, tmp_path):
+        """Silently returning an unbonded molecule would be worse than failing."""
+        with pytest.raises(ValueError, match="No bonds at or above"):
+            load_xtb_wbo_file(self._write(tmp_path, "  1  2  0.05\n"))
+
+    def test_connectivity_threshold_above_electronic_raises(self, tmp_path):
+        """No bond could ever be hindered, so the combination is a user error."""
+        with pytest.raises(ValueError, match="must not exceed"):
+            load_xtb_wbo_file(
+                self._write(tmp_path, self.SAMPLE),
+                connectivity_thrs=1.5,
+                electronic_thrs=1.25,
+            )
 
 
 if __name__ == "__main__":

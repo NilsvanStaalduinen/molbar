@@ -59,15 +59,23 @@ def _define_double_bond_constraints(mol) -> None:
         # Check if both atoms have allowed geometry classes
         if (mol.geometry_classes[atom1_idx] not in allowed_geometry_classes or 
             mol.geometry_classes[atom2_idx] not in allowed_geometry_classes):
-            if (atom1_idx not in mol.ring_atoms and atom2_idx not in mol.ring_atoms):
+            if (atom1_idx in mol.ring_atoms and atom2_idx in mol.ring_atoms):
+                continue  # Skip if both atoms are in a ring
+            else:
                 # Remove rigidity for this bond
                 mol.rigidity_matrix[atom1_idx, atom2_idx] = 0
                 mol.rigidity_matrix[atom2_idx, atom1_idx] = 0
-            continue
+                continue
         # Check if one atom is N-H group, if so, skip this bond
-        if (mol.geometry_classes[atom1_idx] == "bent" and mol.atomic_numbers[atom1_idx] == 7 and (sum([at == 1 for at in mol.atomic_numbers[mol.neighbors[atom1_idx]]]) == 1)) or \
-           (mol.geometry_classes[atom2_idx] == "bent" and mol.atomic_numbers[atom2_idx] == 7 and (sum([at == 1 for at in mol.atomic_numbers[mol.neighbors[atom2_idx]]]) == 1)):
-            continue
+        #if (mol.geometry_classes[atom1_idx] == "bent" and mol.atomic_numbers[atom1_idx] == 7 and (sum([at == 1 for at in mol.atomic_numbers[mol.neighbors[atom1_idx]]]) == 1)) or \
+        #   (mol.geometry_classes[atom2_idx] == "bent" and mol.atomic_numbers[atom2_idx] == 7 and (sum([at == 1 for at in mol.atomic_numbers[mol.neighbors[atom2_idx]]]) == 1)):
+        #    if (atom1_idx in mol.ring_atoms and atom2_idx in mol.ring_atoms):
+        #        continue  # Skip if both atoms are in a ring
+        #    else:
+        #        # Remove rigidity for this bond
+        #        mol.rigidity_matrix[atom1_idx, atom2_idx] = 0
+        #        mol.rigidity_matrix[atom2_idx, atom1_idx] = 0
+        #        continue
         # Check if this bond is already constrained by user input
         double_bond_set = {atom1_idx, atom2_idx}
         if any(double_bond_set.issubset(set(dihedral)) for dihedral in mol.input_dihedral):
