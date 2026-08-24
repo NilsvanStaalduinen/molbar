@@ -7,11 +7,13 @@ and topology barcode generation.
 """
 
 import numpy as np
+import pytest
 from unittest.mock import patch
 
 from molbar.molecule.molecule import Molecule
 from molbar.topology.topology import (
     _define_bonds,
+    _define_bonds_from_constraints,
     _define_coordination,
     _find_eta_bonds,
     _get_topology_barcode
@@ -421,3 +423,67 @@ class TestEdgeCases:
         
         # Check that function completes
         assert mol.cn_matrix.shape == (2, 2)
+
+
+class TestDefineBondsFromConstraints:
+    """Test bonding taken from custom WBO values rather than from the geometry."""
+
+    def _mol(self, custom_wbo):
+        # Three atoms in a row; geometry is irrelevant because the bonding comes
+        # entirely from the supplied bond orders.
+        mol = Molecule(
+            coordinates=[[0.0, 0.0, 0.0], [1.4, 0.0, 0.0], [2.8, 0.0, 0.0]],
+            elements=['C', 'C', 'C'],
+        )
+        mol.constraints = {"custom_wbo": custom_wbo}
+        return mol
+
+    def test_bonds_are_taken_from_the_constraints(self):
+        mol = self._mol({"bonds": [[0, 1], [1, 2]], "wbo": [1.0, 1.0]})
+        _define_bonds_from_constraints(mol)
+
+        assert mol.cn_matrix[0, 1] == 1
+        assert mol.cn_matrix[1, 2] == 1
+        assert mol.cn_matrix[0, 2] == 0
+
+    def test_default_electronic_threshold_is_unchanged(self):
+        """YAML input carries no threshold and must keep the original 1.24."""
+        mol = self._mol({"bonds": [[0, 1], [1, 2]], "wbo": [1.3, 1.2]})
+        _define_bonds_from_constraints(mol)
+
+        # 1.3 clears 1.24 and is rigid, 1.2 does not.
+        assert mol.bo_matrix[0, 1] == 2
+        assert mol.bo_matrix[1, 2] == 1
+
+    def test_electronic_threshold_from_constraints_is_applied(self):
+        """An xtb wbo file supplies its own threshold, which must win."""
+        mol = self._mol({
+            "bonds": [[0, 1], [1, 2]],
+            "wbo": [1.3, 1.2],
+            "electronic_thrs": 1.25,
+        })
+        _define_bonds_from_constraints(mol)
+
+        assert mol.bo_matrix[0, 1] == 2  # 1.3 >= 1.25
+        assert mol.bo_matrix[1, 2] == 1  # 1.2 <  1.25
+
+    def test_higher_threshold_makes_fewer_bonds_rigid(self):
+        mol = self._mol({
+            "bonds": [[0, 1], [1, 2]],
+            "wbo": [1.3, 1.2],
+            "electronic_thrs": 1.5,
+        })
+        _define_bonds_from_constraints(mol)
+
+        assert mol.bo_matrix[0, 1] == 1
+        assert mol.bo_matrix[1, 2] == 1
+
+    def test_missing_custom_wbo_raises(self):
+        mol = Molecule(
+            coordinates=[[0.0, 0.0, 0.0], [1.4, 0.0, 0.0]],
+            elements=['C', 'C'],
+        )
+        mol.constraints = {}
+
+        with pytest.raises(ValueError, match="Custom WBO values not found"):
+            _define_bonds_from_constraints(mol)

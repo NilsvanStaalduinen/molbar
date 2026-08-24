@@ -86,12 +86,17 @@ def _define_bonds_from_constraints(mol: Molecule):
     if custom_wbo is None:
         raise ValueError("Custom WBO values not found in molecule constraints.")
     
+    # Thresholding already happened for bonds read from an xtb wbo file, which
+    # also carries its own electronic threshold. YAML input keeps the original
+    # default so existing constraint files behave unchanged.
+    electronic_thrs = custom_wbo.get("electronic_thrs", 1.24)
+
     mol.cn_matrix = np.zeros((mol.n_atoms, mol.n_atoms), dtype=int)
     rigid_bonds = np.zeros((mol.n_atoms, mol.n_atoms), dtype=int)
     for bond, order in zip(custom_wbo["bonds"], custom_wbo["wbo"]):
         mol.cn_matrix[bond[0], bond[1]] = 1
         mol.cn_matrix[bond[1], bond[0]] = 1
-        if order >= 1.24:
+        if order >= electronic_thrs:
             rigid_bonds[bond[0], bond[1]] = 1
             rigid_bonds[bond[1], bond[0]] = 1
     mol.bo_matrix = mol.cn_matrix + rigid_bonds

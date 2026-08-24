@@ -1,7 +1,7 @@
 .PHONY: test coverage clean help build-wheels build-wheel dist upload-test upload release
 
 # Configuration
-PYTHON_VERSIONS := 3.8 3.9 3.10 3.11 3.12 3.13 3.14
+PYTHON_VERSIONS := 3.9 3.10 3.11 3.12 3.13 3.14
 DIST_DIR := dist
 BUILD_DIR := build
 WHEEL_DIR := wheelhouse
@@ -148,7 +148,7 @@ build-local: clean-build
 		if command -v $$python_cmd >/dev/null 2>&1; then \
 			echo ""; \
 			echo "===> Building wheel for Python $$version"; \
-			if ! $$python_cmd -c "import build" 2>/dev/null; then \
+			if ! $$python_cmd -c "import build, pytest" 2>/dev/null; then \
 				echo "  Installing build dependencies..."; \
 				if ! $$python_cmd -m pip install --quiet --upgrade build pytest 2>/dev/null; then \
 					echo "  Creating temporary venv for Python $$version..."; \

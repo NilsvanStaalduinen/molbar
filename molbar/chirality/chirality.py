@@ -13,6 +13,7 @@ from typing import Dict, List, Any
 from molbar.chirality.chirality_index import get_chirality_index
 from molbar.barcodes.diagonalization import _calculate_barcode
 from scipy.stats import rankdata
+from molbar.utils.logger import logger
 
 
 def _determine_absolute_configuration(mol) -> None:
@@ -51,7 +52,7 @@ def _determine_absolute_configuration(mol) -> None:
         if fragment_data.get("trivial", False):
             G0 = 0
         else:
-            G0 = get_chirality_index(coordinates, priorities, core_indices, eta_ligands)
+            G0 = get_chirality_index(coordinates, priorities, core_indices, eta_ligands, fragment_id)
 
         # Store pre-computed data for potential reuse
         fragment_absconf_data[fragment_id] = {
@@ -130,6 +131,7 @@ def _update_fragment_configurations(
         fragment_absconf_data: Pre-computed fragment data
         updated_priorities: New priority values
     """
+    logger.debug("Checking for pseudochirality effects and updating fragment configurations if needed.")
     for fragment_id, fragment_data in mol.fragments.items():
         if fragment_absconf_data[fragment_id]['G0'] == 0 and not fragment_absconf_data[fragment_id].get('trivial', False):
             atoms = fragment_absconf_data[fragment_id]['atoms']
@@ -143,7 +145,7 @@ def _update_fragment_configurations(
                 priorities = fragment_absconf_data[fragment_id]['priorities']
                 core_indices = fragment_absconf_data[fragment_id]["core_indices"]
                 eta_ligands = fragment_absconf_data[fragment_id].get("eta_ligands", [])
-                G0 = get_chirality_index(coordinates, priorities, core_indices, eta_ligands)
+                G0 = get_chirality_index(coordinates, priorities, core_indices, eta_ligands, fragment_id)
                 fragment_data["G0"] = G0
 
 
@@ -223,18 +225,17 @@ def _get_fragment_connectivity_matrix(mol) -> np.ndarray:
     
     n_fragments = len(mol.fragments)
     cn_matrix = np.zeros((n_fragments, n_fragments), dtype=bool)
-    
-    # Pre-compute atom sets for all fragments
+
+    # Pre-compute the full atom set and the core-atom set for every fragment.
     fragment_atom_sets = [set(fragment["atoms"]) for fragment in mol.fragments.values()]
-    
-    # Vectorized connectivity check
+    core_atom_sets = [
+        set(np.asarray(fragment["atoms"])[fragment["core_indices"]])
+        for fragment in mol.fragments.values()
+    ]
     for i in range(n_fragments):
-        atoms_a = mol.fragments[i]["atoms"]  # This is a list of atom indices for fragment i
-        core_indices_a = mol.fragments[i]["core_indices"]  # Core atom indices for fragment i
-        core_atoms_a = set(atoms_a[core_indices_a])  # Core atoms for fragment i
-        for j, atoms_b in enumerate(fragment_atom_sets[i+1:], i+1):
-            atoms_b = set(mol.fragments[j]["atoms"])  # This is a list of atom indices for fragment j
-            if core_atoms_a.intersection(atoms_b):
+        for j in range(i + 1, n_fragments):
+            if core_atom_sets[i].intersection(fragment_atom_sets[j]) or \
+               core_atom_sets[j].intersection(fragment_atom_sets[i]):
                 cn_matrix[i, j] = True
                 cn_matrix[j, i] = True
     return cn_matrix

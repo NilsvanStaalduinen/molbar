@@ -321,5 +321,74 @@ class TestMolParser:
             assert arguments["no_console"] is True
             assert arguments["debug"] is False  # Should still be False
 
+class TestWboArgument:
+    """Test the --wbo option that takes bonding from an xtb wbo file."""
+
+    WBO_CONTENT = (
+        "  1  2  1.02\n"
+        "  2  3  1.70\n"
+        "  2  4  0.11\n"
+    )
+
+    @pytest.fixture
+    def wbo_file(self, tmp_path):
+        path = tmp_path / "wbo"
+        path.write_text(self.WBO_CONTENT)
+        return str(path)
+
+    def test_wbo_file_becomes_constraints(self, wbo_file):
+        """The wbo file is read into custom_wbo constraints, not left as a path."""
+        with patch('sys.argv', ['molbar', 'test.xyz', '--wbo', wbo_file]):
+            arguments = MolParser().return_arguments()
+
+        constraints = arguments["constraints"]
+        assert len(constraints) == 1
+        custom_wbo = constraints[0]["custom_wbo"]
+        assert custom_wbo["bonds"] == [[0, 1], [1, 2]]  # 0.11 bond dropped
+        assert custom_wbo["electronic_thrs"] == 1.25
+
+    def test_short_flag(self, wbo_file):
+        with patch('sys.argv', ['molbar', 'test.xyz', '-w', wbo_file]):
+            arguments = MolParser().return_arguments()
+
+        assert "custom_wbo" in arguments["constraints"][0]
+
+    def test_thresholds_are_configurable(self, wbo_file):
+        with patch('sys.argv', ['molbar', 'test.xyz', '--wbo', wbo_file,
+                                '--wbo-thrs', '0.1', '--wbo-electronic-thrs', '1.5']):
+            arguments = MolParser().return_arguments()
+
+        custom_wbo = arguments["constraints"][0]["custom_wbo"]
+        assert len(custom_wbo["bonds"]) == 3  # weak bond now kept
+        assert custom_wbo["electronic_thrs"] == 1.5
+
+    def test_one_wbo_file_per_structure(self, tmp_path, wbo_file):
+        second = tmp_path / "wbo2"
+        second.write_text(self.WBO_CONTENT)
+
+        with patch('sys.argv', ['molbar', 'a.xyz', 'b.xyz', '--wbo', wbo_file, str(second)]):
+            arguments = MolParser().return_arguments()
+
+        assert len(arguments["constraints"]) == 2
+
+    def test_count_mismatch_raises(self, wbo_file):
+        with patch('sys.argv', ['molbar', 'a.xyz', 'b.xyz', '--wbo', wbo_file]):
+            with pytest.raises(ValueError, match="do not match"):
+                MolParser().return_arguments()
+
+    def test_wbo_and_inp_are_mutually_exclusive(self, wbo_file):
+        """Both define the bonding, so combining them must fail loudly."""
+        with patch('sys.argv', ['molbar', 'test.xyz', '--wbo', wbo_file, '-i', 'in.yml']):
+            with pytest.raises(ValueError, match="cannot be combined"):
+                MolParser().return_arguments()
+
+    def test_without_wbo_constraints_stay_empty(self):
+        """Default behaviour is unchanged when the flag is absent."""
+        with patch('sys.argv', ['molbar', 'test.xyz']):
+            arguments = MolParser().return_arguments()
+
+        assert arguments["constraints"] == [None]
+
+
 if __name__ == '__main__':
     pytest.main([__file__])

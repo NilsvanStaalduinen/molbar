@@ -64,14 +64,16 @@ def get_bonds_of_interest(data: dict) -> Tuple[List[Tuple[int, int]], List[Tuple
     """
     atomic_numbers = list(data["molecular_properties"]["atomic_numbers"].values())
     steric_bonds = data["topological_analysis"]["steric_bonds"]
+
     if steric_bonds is not None:
-        steric_bonds = [[bond[0]-1, bond[1]-1] for bond in data["topological_analysis"]["steric_bonds"]]
-    electronic_bonds = data["topological_analysis"]["high_wbo_bonds"]
-    
+        steric_bonds = [[bond[0]-1, bond[1]-1] for bond, p in data["topological_analysis"]["steric_bonds"]]
+
+    electronic_bonds = data["topological_analysis"]["electronic_bonds"]
+
     # Get high WBO amide bonds (C-N bonds with high bond order)
     amide_bonds = [
         (bond[0] - 1, bond[1] - 1)
-        for bond in electronic_bonds
+        for bond, p in electronic_bonds
         if (atomic_numbers[bond[0] - 1] == 6 and atomic_numbers[bond[1] - 1] == 7) or
            (atomic_numbers[bond[0] - 1] == 7 and atomic_numbers[bond[1] - 1] == 6)
     ]
@@ -179,14 +181,14 @@ def calculate_spectrum_difference(spectrum1: List[float], spectrum2: List[float]
         spectrum2: Second spectrum
         
     Returns:
-        List of differences (spectrum1 - spectrum2)
-        
-    Raises:
-        MolBarDifferenceError: If spectra have different lengths
-    """    
+        List of differences (spectrum1 - spectrum2). Spectra of unequal length
+        are compared over their common prefix only, so an all-zero result does
+        not by itself mean the two spectra are equal. Callers must compare the
+        lengths separately; compare_molbars does so before reporting "Identical".
+    """
     if len(spectrum1) == 0:
         return []
-    
+
     return [a - b for a, b in zip(spectrum1, spectrum2)]
 
 
@@ -242,19 +244,23 @@ def compare_molbars(molbar1_string: str, molbar2_string: str, data1: dict = None
         
         spectrum_diff_str = " | ".join(diff_parts)
         
-        # Determine the type of difference
-        if not (has_topo_diff or has_heavy_topo_diff or has_topography_diff or has_chirality_diff):
-            return "Identical", spectrum_diff_str
-        
+        # Determine the type of difference.
         if has_topo_diff or has_heavy_topo_diff:
             return "Different Connectivity", spectrum_diff_str
-        
-        if len(topo1) != len(topo2):
+
+        # The length checks come before the "Identical" verdict on purpose: the
+        # spectrum differences above only cover the common prefix, so two spectra
+        # of unequal length can compare all-zero and would otherwise be reported
+        # as identical.
+        if len(topo1) != len(topo2) or len(heavy_topo1) != len(heavy_topo2):
             return "Different number of atoms", spectrum_diff_str
-        
+
         if len(chirality1) != len(chirality2):
             return "Different number of fragments", spectrum_diff_str
-        
+
+        if not (has_topography_diff or has_chirality_diff):
+            return "Identical", spectrum_diff_str
+
         # Look into detailed data if provided
         if data1 is not None and data2 is not None:
             reason = compare_topography_from_data(data1, data2)
@@ -423,10 +429,10 @@ Examples:
                     file1, file2 = args.files[i], args.files[j]
                     try:
                         result, spectrum_diff = compare_molecules_from_files(file1, file2)
-                        print(f"{Path(file1).name} vs {Path(file2).name}: {result}")
+                        print(f"{file1} vs {file2}: {result}")
                         print(f"MolBarDiff: {spectrum_diff}")
                     except MolBarDifferenceError as e:
-                        print(f"{Path(file1).name} vs {Path(file2).name}: Error - {e}")
+                        print(f"{file1} vs {file2}: Error - {e}")
         else:
             print("Error: Need at least 2 files for comparison")
             sys.exit(1)

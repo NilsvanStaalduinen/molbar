@@ -1,21 +1,25 @@
 # Changelog
 
-## [1.2.0] - 2026-03-06
+## [1.2.0] - 2026-08-24
 
-MolBar 1.2.0 is a major release that includes complete code refactoring, support for atropisomerism, and extensive test coverage.
-This version introduces atropisomerism support while reducing the computational cost by half compared to the previous version. The codebase has been completely reorganized for improved maintainability and modularity. A comprehensive test suite has also been added to ensure robustness and stability.
+MolBar 1.2.0 is a major release that includes complete code refactoring, support for atropisomerism, extensive test coverage, and a new geometry-optimization toolkit.
+This version introduces atropisomerism support while reducing the computational cost by half compared to the previous version. The codebase has been completely reorganized for improved maintainability and modularity, and a comprehensive test suite has been added to ensure robustness and stability.
 
 ### Atropisomerism Detection
 
 Added automatic detection and idealization of atropisomeric structures through two independent classifiers:
 
-- **Steric Classifier**: Machine learning model that predicts rotational barriers around C-C, C-N, and N-N single bonds using Lennard-Jones potential energy scans. The model analyzes steric repulsion between substituents during bond rotation to identify bonds with high energy barriers.
+- **Steric Classifier**: Physics-based model that predicts rotational barriers using Coulomb potential energy scans. The model analyzes steric repulsion between substituents during bond rotation to identify bonds with high energy barriers.
 
-- **Electronic Classifier**: MPNN-based classifier that identifies bonds where electronic effects increase rotational barriers.
+- **Electronic Classifier**: MPNN-based classifier that identifies bonds where electronic effects increase rotational barriers. The default classification threshold was tuned to 0.66 based on validation against the BACE and QMUGS datasets, favoring recall over precision so that true C=C/aromatic double bonds are not missed.
 
-Both classifiers allow MolBar to describe two structures as conformers if the rotational barriers of all dihedral angles are below 20 kcal/mol. 
-However, if one dihedral angle exceeds 20 kcal/mol due to steric or electronic effects, the structures are described as distinct molecules.
-MolBar describes the absolute configuration for atropiomers.
+Both classifiers allow MolBar to describe two structures as conformers if the rotational barriers are below 20 kcal/mol.
+However, if the rotational barrier exceeds 20 kcal/mol due to steric or electronic effects, the structures are described as distinct molecules.
+MolBar describes the absolute configuration of atropisomers.
+
+### Multiplicity 
+The multiplicity is also now included in MolBar.
+Be default, S0 is assumed, but the user can specify the multiplicity of the molecule (e.g., S0, T1, D0) to distinguish between different electronic states. This is particularly useful for applications in photochemistry and excited-state dynamics where the same molecular structure can exist in multiple electronic states with different properties.
 
 ### Code Refactoring
 
@@ -52,6 +56,15 @@ Added new command-line tools for molecular analysis:
 - `molopt`: Geometry optimization using MolBar force field or custom functions
 - `mbslice`: Extract specific layers from MolBar strings for analysis
 - `fragcount`: Count molecular fragments in structures
+- `schoenflies`: Determines a molecule's potential chirality and point group (Schoenflies symbol)
+
+### Custom Force-Field Terms
+
+`molopt` / `optimize_geometry` now accept `custom_bonds`, `custom_angles`, and `custom_dihedrals` to override or add target values on top of the derived MolBar force field (e.g. to drive a specific bond to a target length during optimization). A term whose atoms match a derived one replaces its target value; a term for atoms without an existing entry is added. Cannot be combined with a custom `energy_func`/`gradient_func`/`hessian_func`. The force constants for these terms are also configurable via `k_bonds`, `k_angles`, and `k_dihedrals` (previously hardcoded).
+
+### xtb Wiberg Bond Order Input
+
+The `molbar` CLI gained `-w`/`--wbo` to read bonding directly from a plain Wiberg bond order file as written by an xtb single point, instead of perceiving bonds from geometry or supplying a YAML constraint file. `--wbo-thrs` and `--wbo-electronic-thrs` control the connectivity and electronic-hindrance thresholds respectively. This is also available as `load_xtb_wbo_file` in the Python API, as an alternative to specifying `custom_wbo` in a YAML input file.
 
 ### Error Handling and Logging
 
@@ -75,10 +88,16 @@ Improved error handling with custom exception hierarchy:
 - Vectorized bond order and geometry calculations
 - Reduced memory allocation in constraint generation
 
+### Bug Fixes
+
+- `get_molbars_from_files`/`get_molbars_from_coordinates`: A `multiplicities` list shorter than the number of molecules was silently truncated instead of raising an error, which could return fewer barcodes than molecules without any indication of why
+- `moldiff`: Two structures with spectra of unequal length could be misreported as "Identical", since the spectrum diff only compared the common prefix; length is now checked before the identity verdict
+
 ### Build System
 
 - Fixed source distribution to include CMakeLists.txt (resolves compilation failure when installing from tarball via pip)
 - Updated MANIFEST.in to properly include all Fortran source files and CMake configuration
+- Dropped Python 3.8 support (now requires Python 3.9+), matching what `cibuildwheel` 4.x can build
 
 ### Documentation
 
@@ -86,7 +105,7 @@ Improved error handling with custom exception hierarchy:
 - Included type hints for all public functions
 - Added copyright headers with SPDX license identifiers to all modules
 
-The Python versions supported by this release are 3.8-3.14.
+The Python versions supported by this release are 3.9-3.14.
 
 ## [1.1.2] - 2024-07-19
 

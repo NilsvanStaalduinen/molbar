@@ -49,7 +49,7 @@ def _find_connected_components(adjacency_matrix: np.ndarray) -> list:
             component = set()
             _dfs(node, component)
             components.append(component)
-    
+
     return components
 
 
@@ -275,19 +275,20 @@ def _find_eta_ligands(
     return eta_atoms, terminal_eta_ligands
 
 def _extract_fragment_constraints(
+    n_atoms: int,
     mol: Any,
     fragment: set,
+    terminal_eta_ligands: list,
     glob2loc: dict,
-    core_indices: list
 ) -> Tuple[list, list, list, list, list, list, list, list]:
     """
     Extract optimization constraints for a molecular fragment.
     
     Args:
+        n_atoms: Total number of atoms in the fragment (core + adjacent).
         mol: Molecule object containing constraint data.
         fragment: Set of core fragment atom indices.
         glob2loc: Global to local atom index mapping.
-        core_indices: List of core atom indices in local numbering.
         
     Returns:
         Tuple of (bonds, rij0, angles, alpha0, dihedrals, theta0, repulsion_pairs, charges):
@@ -300,6 +301,7 @@ def _extract_fragment_constraints(
             - repulsion_pairs: List of atom pairs for electrostatic repulsion
             - charges: List of charges for repulsion pairs
     """
+
     # Extract bond constraints
     rij0 = []
     bonds = []
@@ -310,6 +312,13 @@ def _extract_fragment_constraints(
                 rij0.append(bond["distance"])
             except KeyError:
                 continue
+    # Within all terminal eta ligands, set the bond distances to 0.0
+    for ligand in terminal_eta_ligands:
+        ligand_array = np.array(list(ligand))
+        for i in range(len(ligand_array)):
+            for j in range(i + 1, len(ligand_array)):
+                bonds.append([ligand_array[i], ligand_array[j]])
+                rij0.append(0.0)
     
     # Extract angle constraints
     alpha0 = []
@@ -333,12 +342,19 @@ def _extract_fragment_constraints(
             except KeyError:
                 continue
     
-    # Set up repulsion pairs between core atoms
-    repulsion_pairs = [
-        (i, j) for i in range(len(fragment)) for j in range(len(fragment)) if j > i
-    ]
-    charges = [1e2] * len(repulsion_pairs)
-    
+    repulsion_pairs = []
+    charges = []
+    for i in range(n_atoms):
+        for j in range(i + 1, n_atoms):
+            in_same_ligand = False
+            for ligand in terminal_eta_ligands:
+                if i in ligand and j in ligand:
+                    in_same_ligand = True
+                    break
+            if not in_same_ligand:
+                repulsion_pairs.append((i, j))
+                charges.append(1e2)
+
     return bonds, rij0, angles, alpha0, dihedrals, theta0, repulsion_pairs, charges
 
 def _idealize_fragment(
@@ -368,7 +384,7 @@ def _idealize_fragment(
     """
     # Convert fragment set to numpy array directly
     fragment_array = np.array(list(fragment))
-    
+  
     # Get all connections for fragment
     cn_submatrix = mol.cn_matrix[fragment_array, :]
     adjacent_mask = (cn_submatrix >= 0.5).any(axis=0)
@@ -399,7 +415,14 @@ def _idealize_fragment(
     
     # Extract constraints involving fragment atoms
     bonds, rij0, angles, alpha0, dihedrals, theta0, repulsion_pairs, charges = \
-        _extract_fragment_constraints(mol, fragment, glob2loc, core_indices)
+        _extract_fragment_constraints(len(atoms), mol, fragment, terminal_eta_ligands, glob2loc)
+
+    for ligand in terminal_eta_ligands:
+        ligand = [int(a) for a in ligand]
+        for i in range(len(ligand)):
+            for j in range(i + 1, len(ligand)):
+                bonds.append([ligand[i], ligand[j]])
+                rij0.append(0.0)
 
     # Set up debug path
     if write_trj and data_path is not None:
@@ -445,17 +468,21 @@ def _idealize_fragment(
         )
     else:
         # Use standard MolBarOpt optimizer
-        optimizer = MolBarOpt(
-                        len(elements),
-                        bonds, angles, dihedrals, repulsion_pairs,
-                        rij0, alpha0, theta0, charges,
-                        k_bonds=1e6, k_angles=4e3, k_dihedrals=2e3,
-                        elements=elements, 
-                        atomic_numbers=atomic_numbers,
-                        masses=masses,
-                        max_micro_steps=100
-                        )
+        optimizer = MolBarOpt(len(atoms), bonds, angles, dihedrals, repulsion_pairs,
+                    rij0, alpha0, theta0, charges,
+                    k_bonds=1e6, k_angles=4e3, k_dihedrals=2e3,
+                    elements=elements, 
+                    atomic_numbers=atomic_numbers,
+                    masses=masses,
+                    trust_radius=0.3,
+                    e_tol=1e-2,
+                    x_tol=1e-3,
+                    max_steps=1000,
+                    max_micro_steps=20,
+                    _molopt=True
+                    )
         convergence, final_energy, final_coordinates, steps, message = optimizer.optimize(coordinates, trajectory_file=trj_path, final_geometry_file=opt_path, verbose=verbose)
+
 
     if not convergence:
         logger.warning(f"Fragment {fragment_id+1} of {mol.filepath} did not converge: {message}")

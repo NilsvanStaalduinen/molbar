@@ -4,7 +4,7 @@ Advanced chirality index with core-focused approach.
 
 import numpy as np
 from scipy.spatial.transform import Rotation
-from molbar.utils.symcheck import SymCheck
+from molbar.utils.symcheck import determine_potential_chirality
 
 class CoreFocusedChiralityIndex:
     """
@@ -98,13 +98,18 @@ class CoreFocusedChiralityIndex:
         return 0 if abs(s) < 1e-6 else int(np.sign(s))
 
     def _check_chiral(self) -> bool:
-        """Use existing SymCheck for chiral pre-filtering."""
-        sc = SymCheck(self.optimized_geometry, self.priorities)
-        if not sc.check_for_possible_chiral():
+        """Use symcheck point-group pre-filtering."""
+        can_be_chiral, _ = determine_potential_chirality(
+            self.optimized_geometry,
+            priorities=self.priorities,
+        )
+        if not can_be_chiral:
             self.can_be_chiral = False
             return False
 
-        R_aligned = sc.return_aligned_coords()
+        w = self.priorities
+        mu = (w[:, None] * self.optimized_geometry).sum(axis=0) / w.sum()
+        R_aligned = self.optimized_geometry - mu
         w = self.priorities
         mu = (w[:, None] * R_aligned).sum(axis=0) / w.sum()
         X = R_aligned - mu

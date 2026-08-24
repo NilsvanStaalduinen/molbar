@@ -7,7 +7,7 @@ SKBUILD = "ON"
 
 [project]
 name = "molbar"
-version = "1.2.0rc1"
+version = "1.2.0"
 description = "Molecular Barcode (MolBar): Molecular Identifier for Organic and Inorganic Molecules"
 authors = [
   {name = "Nils van Staalduinen", email = "van.staalduinen@pc.rwth-aachen.de"},
@@ -17,21 +17,22 @@ authors = [
 maintainers = [
   {name = "Nils van Staalduinen", email = "van.staalduinen@pc.rwth-aachen.de"}
 ]
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 dependencies = [
     "scipy",
     "tqdm",
     "joblib",
     "ase",
     "numpy",
-    "pyyaml"]
+    "pyyaml",
+    "pymatgen"
+]
 
 readme = "README.md"
 license = {text = "MIT License"}
 keywords = ["molecular identifier", "chemical data science", "stereoisomerism"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
-  "Programming Language :: Python :: 3.8",
   "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
@@ -55,20 +56,21 @@ dev = [
     "isort>=5.0",
     "flake8>=4.0",
     "numpy",
-    "scipy"
+    "scipy",
+    "pymatgen"
 ]
 
 [project.urls]
-Homepage = "https://git.rwth-aachen.de/bannwarthlab/molbar/"
-Documentation = "https://git.rwth-aachen.de/bannwarthlab/molbar/"
-Repository = "https://git.rwth-aachen.de:bannwarthlab/molbar.git"
-Issues = "https://git.rwth-aachen.de/bannwarthlab/molbar/-/issues"
-Changelog = "https://git.rwth-aachen.de/bannwarthlab/molbar/-/issues"
+Homepage = "https://gitlab.git.nrw/rwth-bannwarthlab/molbar/"
+Documentation = "https://rwth-bannwarthlab.pages.git.nrw/docs/molbar/"
+Repository = "https://gitlab.git.nrw/rwth-bannwarthlab/molbar.git"
+Issues = "https://gitlab.git.nrw/rwth-bannwarthlab/molbar/-/issues"
+Changelog = "https://rwth-bannwarthlab.pages.git.nrw/docs/molbar/about/changelog/"
 
 [project.scripts]
 molbar = "molbar.main:main"
 ensplit = "molbar.utils.ensemble_splitter:main"
-princax = "molbar.utils.symcheck:main"
+schoenflies = "molbar.utils.schoenflies:main"
 invstruc = "molbar.utils.invstruc:main"
 fragcount = "molbar.utils.fragcount:main"
 mbslice = "molbar.utils.mbslice:main"
@@ -85,7 +87,7 @@ find = {include = ["molbar", "molbar.*"]}
 
 [tool.cibuildwheel]
 # Build settings for multiple platforms
-build = "cp38-* cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*"
+build = "cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*"
 
 # Platform-specific images
 manylinux-x86_64-image = "manylinux_2_28"

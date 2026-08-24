@@ -97,7 +97,7 @@ class DMPNNClassifierNumpy:
         w = m["weights"]
 
         # Threshold
-        self.thr = 0.43 
+        self.thr = 0.66
 
         # node embedding: Linear -> BatchNorm -> ReLU
         self.ne_W  = np.asarray(w["node_embedding.0.weight"], dtype=np.float32)  # (H, Fn)

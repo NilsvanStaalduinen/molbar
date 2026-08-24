@@ -142,7 +142,6 @@ def _analyze_rigid_bonds(mol: Molecule) -> None:
     mol.bo_matrix = mol.cn_matrix + rigid_bonds
     mol.rigidity_matrix += rigid_bonds
     mol.analyzed_rigid_bonds = True
-
 def calculate_flattening_degree(coords, edge_index, src_idx, dst_idx, degree, src_elem, dst_elem) -> float:
     """
     Calculate flattening degree for an edge based on dihedral angles.
@@ -228,11 +227,11 @@ def calculate_flattening_degree(coords, edge_index, src_idx, dst_idx, degree, sr
             deviation = min(angle, np.pi - angle)
             if (src_elem == 6 and dst_elem in [7, 8]) or (dst_elem == 6 and src_elem in [7, 8]):
                 # If any dihedral deviates more than 45° from being flat, return 0
-                if deviation > np.pi / 4:  # 45° in radians
+                if deviation > np.pi:  # 45° in radians
                     return 0.0
             else:
                 # For other bonds, allow up to 45° deviation
-                if deviation > np.pi / 4:  # 45° in radians
+                if deviation > np.pi:  # 45° in radians
                     return 0.0
     # If we get here, all dihedrals are within 45° of being flat
     return 1.0

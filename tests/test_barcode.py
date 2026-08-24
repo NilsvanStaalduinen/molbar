@@ -90,6 +90,37 @@ class TestValidationFunctions:
         with pytest.raises(InvalidInputError, match="must match number of coordinate arrays"):
             _validate_coordinate_inputs(coords, elements, 0, None, 1, "mb")
     
+    def test_validate_coordinate_inputs_mismatched_multiplicities(self):
+        """A short multiplicity list must be rejected, not silently truncated."""
+        coords = [[[0.0, 0.0, 0.0]], [[1.0, 0.0, 0.0]], [[2.0, 0.0, 0.0]]]
+        elements = [['H'], ['H'], ['H']]
+
+        with pytest.raises(InvalidInputError, match="Number of multiplicities .* must match number of molecules"):
+            _validate_coordinate_inputs(coords, elements, 0, None, 1, "mb", [1, 1])
+
+    def test_validate_coordinate_inputs_matching_multiplicities(self):
+        """A multiplicity list of the right length is accepted."""
+        coords = [[[0.0, 0.0, 0.0]], [[1.0, 0.0, 0.0]]]
+        elements = [['H'], ['H']]
+
+        _validate_coordinate_inputs(coords, elements, 0, None, 1, "mb", [1, 3])
+
+    def test_validate_coordinate_inputs_scalar_multiplicity(self):
+        """A scalar multiplicity applies to every molecule and is not length checked."""
+        coords = [[[0.0, 0.0, 0.0]], [[1.0, 0.0, 0.0]]]
+        elements = [['H'], ['H']]
+
+        _validate_coordinate_inputs(coords, elements, 0, None, 1, "mb", 1)
+
+    def test_validate_file_inputs_mismatched_multiplicities(self):
+        """Same guard on the file-based entry point."""
+        with pytest.raises(InvalidInputError, match="Number of multiplicities .* must match number of files"):
+            _validate_file_inputs(["a.xyz", "b.xyz", "c.xyz"], 0, None, 1, "mb", [1, 1])
+
+    def test_validate_file_inputs_matching_multiplicities(self):
+        """A multiplicity list of the right length is accepted."""
+        _validate_file_inputs(["a.xyz", "b.xyz"], 0, None, 1, "mb", [1, 3])
+
     def test_validate_coordinate_inputs_invalid_threads(self):
         """Test coordinate validation with invalid thread count."""
         coords = [[[0.0, 0.0, 0.0]]]
@@ -149,7 +180,7 @@ class TestGetMolbarFromCoordinates:
             total_charge=0,
             multiplicity=1,
             steric_thrs=0.75,
-            electronic_thrs=0.43,
+            electronic_thrs=0.66,
             single_constraint=None,
             debug=False,
             timing=False,
@@ -183,7 +214,7 @@ class TestGetMolbarFromCoordinates:
             total_charge=0,
             multiplicity=1,
             steric_thrs=0.75,
-            electronic_thrs=0.43,
+            electronic_thrs=0.66,
             single_constraint=None,
             debug=True,
             timing=False,
@@ -293,7 +324,7 @@ class TestGetMolbarFromFile:
             total_charge=0,
             multiplicity=1,
             steric_thrs=0.75,
-            electronic_thrs=0.43,
+            electronic_thrs=0.66,
             single_constraint=None,
             debug=False,
             timing=False,

@@ -10,14 +10,14 @@ barcodes from atomic coordinates and structure files.
 
 import numpy as np
 import molbar.chirality.opd as opd
-from molbar.utils.symcheck import SymCheck
-from scipy.spatial.transform import Rotation
+from molbar.utils.symcheck import determine_potential_chirality
+from molbar.utils.logger import logger
 
 
 class AbsoluteConfIndex:
     """Class for calculating absolute configuration indices of molecular structures."""
 
-    def __init__(self, optimized_geometry, priorities, core_indices=None):
+    def __init__(self, optimized_geometry, priorities, fragment_index=None, core_indices=None):
         """
         Initialize the AbsoluteConfIndex calculator.
 
@@ -27,12 +27,15 @@ class AbsoluteConfIndex:
             The optimized geometry of the molecule (n_atoms x 3).
         priorities : np.ndarray
             The priorities of the atoms (n_atoms,).
+        fragment_index : int
+            The index of the fragment for which to calculate chirality.
         core_indices : np.ndarray, optional
             The indices of the core atoms. If None, uses the first atom as core.
         """
         self.optimized_geometry = np.asarray(optimized_geometry, dtype=float)
         self.priorities = np.asarray(priorities, dtype=float)
-        
+        self.fragment_index = fragment_index
+
         # If core_indices not specified, use the first atom as the core
         if core_indices is None:
             self.core_indices = np.array([0])
@@ -41,6 +44,11 @@ class AbsoluteConfIndex:
         
         self.n_atoms = len(optimized_geometry)
         self.n_core = len(self.core_indices)
+        self.can_be_chiral, self.schoenflies = determine_potential_chirality(self.optimized_geometry, priorities=self.priorities)
+        if fragment_index is not None:
+            logger.debug(f"Symmetry analysis of fragment {self.fragment_index}: can_be_chiral={self.can_be_chiral}, schoenflies={self.schoenflies}")
+        else:
+            logger.debug(f"Symmetry analysis: can_be_chiral={self.can_be_chiral}, schoenflies={self.schoenflies}")
 
     def get_absconf_index(self) -> int:
         """
@@ -74,7 +82,7 @@ class AbsoluteConfIndex:
         int
             ODP chirality index: +1, -1, or 0
         """
-        if not self._is_chiral():
+        if not self.can_be_chiral:
             return 0
             
         # Prepare data for Fortran routine
@@ -104,6 +112,9 @@ class AbsoluteConfIndex:
         int
             Chirality index: +1, -1, or 0
         """
+        if not self.can_be_chiral:
+            return 0
+        
         if self.n_core != 1:
             return 0
             
@@ -139,38 +150,8 @@ class AbsoluteConfIndex:
         else:
             return 0
 
-    def _is_chiral(self) -> bool:
-        """
-        Check if the molecule is potentially chiral using symmetry analysis.
 
-        Returns
-        -------
-        bool
-            True if molecule is chiral, False otherwise
-        """
-        symcheck = SymCheck(self.optimized_geometry, self.priorities)
-        
-        if not symcheck.check_for_possible_chiral():
-            return False
-            
-        # Get aligned coordinates
-        centered_coordinates = symcheck.return_aligned_coords()
-        centered_coordinates_inverted = -1 * centered_coordinates.copy()
-        
-        # Try to align inverted structure with original
-        R, _ = Rotation.align_vectors(centered_coordinates, centered_coordinates_inverted)
-        coordinates_inverted_rotated = R.apply(centered_coordinates_inverted)
-        
-        # Calculate RMSD between original and inverted-rotated structures
-        rmsd = np.sqrt(
-            np.sum((centered_coordinates - coordinates_inverted_rotated) ** 2) / len(centered_coordinates)
-        )
-        
-        # If RMSD is small, structures are superimposable (achiral)
-        return rmsd >= 0.3
-
-
-def get_chirality_index(coordinates, priorities, core_indices=None, eta_ligands=None) -> int:
+def get_chirality_index(coordinates, priorities, core_indices=None, eta_ligands=None, fragment_index=None) -> int:
     """
     Calculate the chirality index of a molecular structure.
 
@@ -182,6 +163,9 @@ def get_chirality_index(coordinates, priorities, core_indices=None, eta_ligands=
         Atomic weights or priorities (n_atoms,)
     core_indices : array_like, optional
         Indices of core atoms for specialized methods
+    fragment_index : int, optional
+        The index of the fragment for which to calculate chirality
+
 
     Returns
     -------
@@ -204,6 +188,6 @@ def get_chirality_index(coordinates, priorities, core_indices=None, eta_ligands=
         # Core indices cannot be in eta_ligands, so ignore them 
         core_indices = [reordering.index(idx) for idx in core_indices if idx in reordering]
 
-    calculator = AbsoluteConfIndex(coordinates, priorities, core_indices)
+    calculator = AbsoluteConfIndex(coordinates, priorities, fragment_index, core_indices)
     G0 = calculator.get_absconf_index()
     return G0
